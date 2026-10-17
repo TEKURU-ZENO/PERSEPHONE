@@ -119,3 +119,80 @@ def test_compare_patient_regimens_on_patient1(patient1):
     assert comp.ttp_adaptive > 0.0
     assert comp.cumulative_dose_continuous > 0.0
     assert comp.cumulative_dose_adaptive > 0.0
+
+
+def test_no_competition_no_adaptive_advantage():
+    """
+    Standing Validation Test (Task 3.1):
+    With aRS = 0 (no interspecific competition), adaptive therapy must NOT beat
+    continuous therapy by more than 5 days. If it does, the endpoint is biased.
+    """
+    ttp_cont, dose_cont, _ = simulate_patient_regimen(
+        strategy="continuous",
+        r_S=0.08,
+        r_R=0.04,
+        K=200.0,
+        k_S=0.16,
+        k_R=0.0,
+        a_SR=1.0,
+        a_RS=0.0,  # Zero competitive suppression of resistant subclone
+        f_R=0.01,
+        V_0=30.0,
+        endpoint="primary",
+    )
+
+    ttp_adapt, dose_adapt, _ = simulate_patient_regimen(
+        strategy="adaptive",
+        r_S=0.08,
+        r_R=0.04,
+        K=200.0,
+        k_S=0.16,
+        k_R=0.0,
+        a_SR=1.0,
+        a_RS=0.0,  # Zero competitive suppression of resistant subclone
+        f_R=0.01,
+        V_0=30.0,
+        endpoint="primary",
+    )
+
+    delta_ttp = ttp_adapt - ttp_cont
+    assert delta_ttp <= 5.0, (
+        f"Endpoint is biased! With a_RS = 0.0, adaptive therapy gained {delta_ttp:+.1f} days "
+        f"(expected <= 5.0 days)."
+    )
+
+    # Also verify under secondary endpoint (TTF)
+    ttf_cont, _, _ = simulate_patient_regimen(
+        strategy="continuous",
+        r_S=0.08,
+        r_R=0.04,
+        K=200.0,
+        k_S=0.16,
+        k_R=0.0,
+        a_SR=1.0,
+        a_RS=0.0,
+        f_R=0.01,
+        V_0=30.0,
+        endpoint="secondary",
+    )
+
+    ttf_adapt, _, _ = simulate_patient_regimen(
+        strategy="adaptive",
+        r_S=0.08,
+        r_R=0.04,
+        K=200.0,
+        k_S=0.16,
+        k_R=0.0,
+        a_SR=1.0,
+        a_RS=0.0,
+        f_R=0.01,
+        V_0=30.0,
+        endpoint="secondary",
+    )
+
+    delta_ttf = ttf_adapt - ttf_cont
+    assert delta_ttf <= 5.0, (
+        f"Secondary endpoint is biased! With a_RS = 0.0, adaptive gained {delta_ttf:+.1f} days "
+        f"(expected <= 5.0 days)."
+    )
+

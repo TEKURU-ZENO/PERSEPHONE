@@ -31,6 +31,8 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 
 import numpy as np
 
+from scipy.integrate import solve_ivp
+
 from backend.python.compute.clinical_validation.calibration.fit_ias import (
     IASFitResult,
     fit_ias_patient,
@@ -55,6 +57,10 @@ class PatientRegimenComparison:
     dose_reduction_pct: float
     outcome_category: str
     parameters_used: Dict[str, float]
+    ttf_continuous: Optional[float] = None
+    ttf_adaptive: Optional[float] = None
+    delta_ttf: Optional[float] = None
+    outcome_category_secondary: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -84,6 +90,12 @@ class CohortRegimenSummary:
     iqr_dose_reduction_75: float
     sensitivity_analysis: SensitivityAnalysisResult
     patient_comparisons: List[PatientRegimenComparison]
+    fraction_adaptive_superior_secondary: Optional[float] = None
+    fraction_continuous_superior_secondary: Optional[float] = None
+    fraction_equivalent_secondary: Optional[float] = None
+    median_delta_ttf: Optional[float] = None
+    iqr_delta_ttf_25: Optional[float] = None
+    iqr_delta_ttf_75: Optional[float] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -103,13 +115,18 @@ def simulate_patient_regimen(
     unit_dose: float = 10.0,
     max_days: float = 2000.0,
     dt: float = 0.5,
+    endpoint: str = "primary",
 ) -> Tuple[float, float, float]:
     """
-    Simulates Lotka-Volterra competition under MTD or Adaptive protocol.
+    Simulates Lotka-Volterra competition under MTD or Adaptive protocol using LSODA integration.
+    Endpoints:
+      - 'primary': PSA >= 1.25 * V_0 (strictly symmetric for both arms)
+      - 'secondary': PSA >= 1.50 * V_0 (treatment failure / severe progression)
     Returns: (time_to_progression_days, cumulative_dose, nadir_volume)
     """
     S = max(0.0, (1.0 - f_R) * V_0)
     R = max(0.0, f_R * V_0)
+    y = np.array([S, R], dtype=float)
     t = 0.0
 
     days_on_tx = 0.0
@@ -119,39 +136,39 @@ def simulate_patient_regimen(
 
     threshold_50 = 0.50 * V_0
     threshold_100 = 1.00 * V_0
-    progression_cap = 1.25 * V_0
+
+    if endpoint == "secondary":
+        prog_thresh = 1.50 * V_0
+    else:
+        prog_thresh = 1.25 * V_0
+
+    def rhs(t_val: float, state: np.ndarray, u_val: float) -> List[float]:
+        s = max(0.0, float(state[0]))
+        r = max(0.0, float(state[1]))
+        ds = r_S * s * (1.0 - (s + a_SR * r) / K) - k_S * u_val * s
+        dr = r_R * r * (1.0 - (r + a_RS * s) / K) - k_R * u_val * r
+        return [ds, dr]
+
+    strat_lower = strategy.lower()
 
     while t < max_days:
-        vol = S + R
+        vol = float(y[0] + y[1])
         if vol < nadir:
             nadir = vol
 
-        if strategy.lower() == "continuous":
-            # Continuous MTD: check PCWG3 progression
-            if t > 5.0 and check_pcwg3_progression(vol, nadir):
-                ttp = t
-                break
+        if vol >= prog_thresh and t > 5.0:
+            ttp = t
+            break
+
+        if strat_lower == "continuous":
             u = 1.0
-        elif strategy.lower() == "adaptive":
-            # Adaptive therapy: treat to 50% drop, pause until 100% baseline rebound
+        elif strat_lower == "adaptive":
             if active_tx:
                 if vol <= threshold_50:
                     active_tx = False
-                elif vol >= progression_cap:
-                    ttp = t
-                    break
-                elif vol > 1.25 * nadir and vol >= nadir + 2.0 and vol > threshold_50:
-                    # On-treatment failure to control
-                    ttp = t
-                    break
             else:
                 if vol >= threshold_100:
                     active_tx = True
-                    nadir = vol
-                elif vol >= progression_cap:
-                    ttp = t
-                    break
-
             u = 1.0 if active_tx else 0.0
         else:
             raise ValueError(f"Unknown regimen strategy: {strategy}")
@@ -159,12 +176,17 @@ def simulate_patient_regimen(
         if u > 0:
             days_on_tx += dt
 
-        # Forward Euler with small step dt = 0.5 day
-        ds = r_S * S * (1.0 - (S + a_SR * R) / K) - k_S * u * S
-        dr = r_R * R * (1.0 - (R + a_RS * S) / K) - k_R * u * R
-
-        S = max(0.0, S + ds * dt)
-        R = max(0.0, R + dr * dt)
+        sol = solve_ivp(
+            rhs,
+            (t, t + dt),
+            y,
+            args=(u,),
+            method="LSODA",
+            rtol=1e-5,
+            atol=1e-7,
+        )
+        y[0] = max(0.0, float(sol.y[0][-1]))
+        y[1] = max(0.0, float(sol.y[1][-1]))
         t += dt
 
     cumulative_dose = days_on_tx * unit_dose
@@ -178,7 +200,8 @@ def compare_patient_regimens(
     max_days: float = 2000.0,
 ) -> PatientRegimenComparison:
     """
-    Simulates continuous MTD vs adaptive therapy on fitted patient parameters.
+    Simulates continuous MTD vs adaptive therapy on fitted patient parameters
+    under both Primary (1.25x baseline) and Secondary (1.50x baseline) symmetric endpoints.
     """
     if fitted_params is None:
         fit_res = fit_ias_patient(
@@ -201,37 +224,33 @@ def compare_patient_regimens(
     a_RS = float(fitted_params.get("aRS", 1.0))
     f_R = float(fitted_params.get("f_R", 0.005))
 
+    # Primary endpoint: PSA >= 1.25 * V_0
     ttp_cont, dose_cont, _ = simulate_patient_regimen(
         strategy="continuous",
-        r_S=r_S,
-        r_R=r_R,
-        K=K_val,
-        k_S=k_S,
-        k_R=k_R,
-        a_SR=a_SR,
-        a_RS=a_RS,
-        f_R=f_R,
-        V_0=V_0,
-        unit_dose=unit_dose,
-        max_days=max_days,
+        r_S=r_S, r_R=r_R, K=K_val, k_S=k_S, k_R=k_R, a_SR=a_SR, a_RS=a_RS, f_R=f_R, V_0=V_0,
+        unit_dose=unit_dose, max_days=max_days, endpoint="primary",
     )
-
     ttp_adapt, dose_adapt, _ = simulate_patient_regimen(
         strategy="adaptive",
-        r_S=r_S,
-        r_R=r_R,
-        K=K_val,
-        k_S=k_S,
-        k_R=k_R,
-        a_SR=a_SR,
-        a_RS=a_RS,
-        f_R=f_R,
-        V_0=V_0,
-        unit_dose=unit_dose,
-        max_days=max_days,
+        r_S=r_S, r_R=r_R, K=K_val, k_S=k_S, k_R=k_R, a_SR=a_SR, a_RS=a_RS, f_R=f_R, V_0=V_0,
+        unit_dose=unit_dose, max_days=max_days, endpoint="primary",
+    )
+
+    # Secondary endpoint: PSA >= 1.50 * V_0 (treatment failure)
+    ttf_cont, _, _ = simulate_patient_regimen(
+        strategy="continuous",
+        r_S=r_S, r_R=r_R, K=K_val, k_S=k_S, k_R=k_R, a_SR=a_SR, a_RS=a_RS, f_R=f_R, V_0=V_0,
+        unit_dose=unit_dose, max_days=max_days, endpoint="secondary",
+    )
+    ttf_adapt, _, _ = simulate_patient_regimen(
+        strategy="adaptive",
+        r_S=r_S, r_R=r_R, K=K_val, k_S=k_S, k_R=k_R, a_SR=a_SR, a_RS=a_RS, f_R=f_R, V_0=V_0,
+        unit_dose=unit_dose, max_days=max_days, endpoint="secondary",
     )
 
     delta_ttp = round(ttp_adapt - ttp_cont, 1)
+    delta_ttf = round(ttf_adapt - ttf_cont, 1)
+
     if dose_cont > 0:
         dose_red = round((dose_cont - dose_adapt) / dose_cont * 100.0, 1)
     else:
@@ -244,6 +263,13 @@ def compare_patient_regimens(
     else:
         outcome = "equivalent"
 
+    if delta_ttf > 5.0:
+        outcome_sec = "adaptive_superior"
+    elif delta_ttf < -5.0:
+        outcome_sec = "continuous_superior"
+    else:
+        outcome_sec = "equivalent"
+
     return PatientRegimenComparison(
         patient_id=patient.patient_id,
         cohort=patient.cohort,
@@ -254,6 +280,10 @@ def compare_patient_regimens(
         cumulative_dose_adaptive=round(dose_adapt, 1),
         dose_reduction_pct=dose_red,
         outcome_category=outcome,
+        ttf_continuous=round(ttf_cont, 1),
+        ttf_adaptive=round(ttf_adapt, 1),
+        delta_ttf=delta_ttf,
+        outcome_category_secondary=outcome_sec,
         parameters_used={
             "alpha1": r_S,
             "alpha2": r_R,
@@ -365,6 +395,22 @@ def run_cohort_regimen_comparison(
     delta_ttps = [c.delta_ttp for c in comparisons]
     q25_ttp, med_ttp, q75_ttp = np.percentile(delta_ttps, [25, 50, 75])
 
+    delta_ttfs = [c.delta_ttf for c in comparisons if c.delta_ttf is not None]
+    if delta_ttfs:
+        q25_ttf, med_ttf, q75_ttf = np.percentile(delta_ttfs, [25, 50, 75])
+        n_adapt_sup_sec = sum(1 for c in comparisons if c.outcome_category_secondary == "adaptive_superior")
+        n_cont_sup_sec = sum(1 for c in comparisons if c.outcome_category_secondary == "continuous_superior")
+        n_equiv_sec = sum(1 for c in comparisons if c.outcome_category_secondary == "equivalent")
+        frac_adapt_sec = round(n_adapt_sup_sec / n_tot, 3)
+        frac_cont_sec = round(n_cont_sup_sec / n_tot, 3)
+        frac_equiv_sec = round(n_equiv_sec / n_tot, 3)
+        m_ttf = round(float(med_ttf), 1)
+        q25_ttf_val = round(float(q25_ttf), 1)
+        q75_ttf_val = round(float(q75_ttf), 1)
+    else:
+        frac_adapt_sec = frac_cont_sec = frac_equiv_sec = None
+        m_ttf = q25_ttf_val = q75_ttf_val = None
+
     dose_reds = [c.dose_reduction_pct for c in comparisons]
     q25_dose, med_dose, q75_dose = np.percentile(dose_reds, [25, 50, 75])
 
@@ -383,25 +429,43 @@ def run_cohort_regimen_comparison(
         iqr_dose_reduction_75=round(float(q75_dose), 1),
         sensitivity_analysis=sensitivity,
         patient_comparisons=comparisons,
+        fraction_adaptive_superior_secondary=frac_adapt_sec,
+        fraction_continuous_superior_secondary=frac_cont_sec,
+        fraction_equivalent_secondary=frac_equiv_sec,
+        median_delta_ttf=m_ttf,
+        iqr_delta_ttf_25=q25_ttf_val,
+        iqr_delta_ttf_75=q75_ttf_val,
     )
 
 
 def format_regimen_comparison_markdown(summary: CohortRegimenSummary) -> str:
-    """Formats the MTD vs Adaptive findings into a comprehensive markdown report."""
+    """Formats the MTD vs Adaptive findings into a comprehensive markdown report under dual symmetric endpoints."""
     sens = summary.sensitivity_analysis
     lines = [
         "### In Silico Trial: Continuous MTD vs. Evolutionary Adaptive Therapy",
         f"*(Evaluated across N = {summary.total_evaluated_patients} authentic Bruchovsky 2006 / Tanaka 2010 patients with fitted parameters)*\n",
-        "#### 1. Cohort Outcome Distribution",
+        "#### 1. Primary Endpoint: Time to Progression (PSA $\\ge 1.25 \\times V_0$)",
         f"- **Adaptive Therapy Superior ($\\Delta\\text{{TTP}} > +5\\text{{ days}}$):** {summary.fraction_adaptive_superior * 100:.1f}% of cohort",
         f"- **Continuous MTD Superior ($\\Delta\\text{{TTP}} < -5\\text{{ days}}$):** {summary.fraction_continuous_superior * 100:.1f}% of cohort",
         f"- **Equivalent Outcome ($|\\Delta\\text{{TTP}}| \\le 5\\text{{ days}}$):** {summary.fraction_equivalent * 100:.1f}% of cohort",
         f"- **Median TTP Difference (Adaptive - MTD):** {summary.median_delta_ttp:+.1f} days [IQR: {summary.iqr_delta_ttp_25:+.1f}, {summary.iqr_delta_ttp_75:+.1f} days]",
         f"- **Median Cumulative Dose Reduction:** {summary.median_dose_reduction_pct:.1f}% [IQR: {summary.iqr_dose_reduction_25:.1f}%, {summary.iqr_dose_reduction_75:.1f}%]\n",
-        "#### 2. Competitive Suppression Sensitivity Grid ($\\Delta\\text{TTP}$ in Days)",
+    ]
+
+    if summary.fraction_adaptive_superior_secondary is not None:
+        lines.extend([
+            "#### 2. Secondary Endpoint: Time to Treatment Failure (PSA $\\ge 1.50 \\times V_0$)",
+            f"- **Adaptive Therapy Superior ($\\Delta\\text{{TTF}} > +5\\text{{ days}}$):** {summary.fraction_adaptive_superior_secondary * 100:.1f}% of cohort",
+            f"- **Continuous MTD Superior ($\\Delta\\text{{TTF}} < -5\\text{{ days}}$):** {summary.fraction_continuous_superior_secondary * 100:.1f}% of cohort",
+            f"- **Equivalent Outcome ($|\\Delta\\text{{TTF}}| \\le 5\\text{{ days}}$):** {summary.fraction_equivalent_secondary * 100:.1f}% of cohort",
+            f"- **Median TTF Difference (Adaptive - MTD):** {summary.median_delta_ttf:+.1f} days [IQR: {summary.iqr_delta_ttf_25:+.1f}, {summary.iqr_delta_ttf_75:+.1f} days]\n",
+        ])
+
+    lines.extend([
+        "#### 3. Competitive Suppression Sensitivity Grid ($\\Delta\\text{TTP}$ in Days)",
         "| Interspecific Competition ($a_{RS}$) | $f_R = 0.01\\%$ | $f_R = 0.1\\%$ | $f_R = 1.0\\%$ | $f_R = 5.0\\%$ | $f_R = 10.0\\%$ |",
         "| :--- | :--- | :--- | :--- | :--- | :--- |",
-    ]
+    ])
 
     for i, a_val in enumerate(sens.aRS_values):
         row_str = f"| **$a_{{RS}} = {a_val:.1f}$** | " + " | ".join(f"{val:+.1f} d" for val in sens.delta_ttp_matrix[i]) + " |"
