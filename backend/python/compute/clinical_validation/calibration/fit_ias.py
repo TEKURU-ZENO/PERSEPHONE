@@ -52,7 +52,7 @@ class IASFitResult:
     cohort: str
     log_psa_rmse: float
     fitted_parameters: Dict[str, float]
-    confidence_intervals_95: Dict[str, Tuple[float, float]]
+    confidence_intervals_95: Dict[str, Union[Tuple[float, float], str]]
     condition_number: float
     collinear_pairs: List[Dict[str, Any]]
     unidentifiable_parameters: List[str]
@@ -63,6 +63,7 @@ class IASFitResult:
     predicted_psa: List[Dict[str, Any]]
     random_seed: int
     n_restarts: int
+    parameters_at_bounds: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -194,10 +195,18 @@ def fit_ias_patient(
     n_restarts: int = 20,
     random_seed: int = 42,
     run_profile_likelihood: bool = True,
+    fixed_f_R: Optional[float] = 0.01,
 ) -> IASFitResult:
     """
     Fits Lotka-Volterra mechanistic parameters to an IAS patient trajectory
     using multi-start bounded least squares on log-PSA residuals.
+    
+    Identifiability & Reporting Grounding:
+      - By default, initial resistant fraction f_R is fixed at a documented population value
+        (fixed_f_R = 0.01; Gatenby et al. Cancer Res 2009; Zhang et al. Nat Commun 2017).
+        This eliminates the structural collinearity singularity between f_R and a_RS (r = 1.000).
+      - Parameter estimates at or near bounds are tracked in parameters_at_bounds.
+      - Any 95% confidence interval that touches a parameter bound is reported as 'not estimable'.
     """
     rng = np.random.default_rng(random_seed)
 
@@ -232,27 +241,63 @@ def fit_ias_patient(
     K_val = max(200.0, 2.5 * float(np.max(psa_obs)))
     k_R_val = 0.0  # complete resistance to androgen ablation
 
-    # Vector to fit: [r_S, r_R, k_S, a_RS, a_SR, f_R]
-    param_names = ["alpha1", "alpha2", "ES", "aRS", "aSR", "f_R"]
-    lb = np.array([
-        r_S_range[0],
-        r_R_range[0],
-        k_S_range[0],
-        a_RS_range[0],
-        a_SR_range[0],
-        1e-5,
-    ], dtype=float)
-    ub = np.array([
-        r_S_range[1],
-        r_R_range[1],
-        k_S_range[1],
-        a_RS_range[1],
-        a_SR_range[1],
-        0.20,
-    ], dtype=float)
+    # Vector to fit: [r_S, r_R, k_S, a_RS, a_SR] if fixed_f_R is set, else + [f_R]
+    if fixed_f_R is not None:
+        param_names = ["alpha1", "alpha2", "ES", "aRS", "aSR"]
+        lb = np.array([
+            r_S_range[0],
+            r_R_range[0],
+            k_S_range[0],
+            a_RS_range[0],
+            a_SR_range[0],
+        ], dtype=float)
+        ub = np.array([
+            r_S_range[1],
+            r_R_range[1],
+            k_S_range[1],
+            a_RS_range[1],
+            a_SR_range[1],
+        ], dtype=float)
+        canonical_x0 = np.array([
+            spec_params["alpha1"]["value"],
+            spec_params["alpha2"]["value"],
+            spec_params["ES"]["value"],
+            spec_params["aRS"]["value"],
+            spec_params["aSR"]["value"],
+        ], dtype=float)
+    else:
+        param_names = ["alpha1", "alpha2", "ES", "aRS", "aSR", "f_R"]
+        lb = np.array([
+            r_S_range[0],
+            r_R_range[0],
+            k_S_range[0],
+            a_RS_range[0],
+            a_SR_range[0],
+            1e-5,
+        ], dtype=float)
+        ub = np.array([
+            r_S_range[1],
+            r_R_range[1],
+            k_S_range[1],
+            a_RS_range[1],
+            a_SR_range[1],
+            0.20,
+        ], dtype=float)
+        canonical_x0 = np.array([
+            spec_params["alpha1"]["value"],
+            spec_params["alpha2"]["value"],
+            spec_params["ES"]["value"],
+            spec_params["aRS"]["value"],
+            spec_params["aSR"]["value"],
+            0.005,
+        ], dtype=float)
 
     def residuals(x: np.ndarray) -> np.ndarray:
-        r_s, r_r, k_s, a_rs, a_sr, f_r = x
+        if fixed_f_R is not None:
+            r_s, r_r, k_s, a_rs, a_sr = x
+            f_r = float(fixed_f_R)
+        else:
+            r_s, r_r, k_s, a_rs, a_sr, f_r = x
         _, s_pred, r_pred = simulate_lotka_volterra_psa(
             t_eval=t_obs,
             tx_schedule=tx_schedule,
@@ -271,16 +316,6 @@ def fit_ias_patient(
 
     best_res = None
     best_loss = float("inf")
-
-    # Canonical initial guess from default values
-    canonical_x0 = np.array([
-        spec_params["alpha1"]["value"],
-        spec_params["alpha2"]["value"],
-        spec_params["ES"]["value"],
-        spec_params["aRS"]["value"],
-        spec_params["aSR"]["value"],
-        0.005,
-    ], dtype=float)
 
     candidate_x0s = [canonical_x0]
     for _ in range(n_restarts - 1):
@@ -322,13 +357,31 @@ def fit_ias_patient(
     cov = s_sq * np.linalg.pinv(jtj)
     se = np.sqrt(np.maximum(0.0, np.diag(cov)))
 
-    cis_95: Dict[str, Tuple[float, float]] = {}
+    cis_95: Dict[str, Union[Tuple[float, float], str]] = {}
     fitted_params: Dict[str, float] = {}
+    parameters_at_bounds: List[str] = []
+
     for i, name in enumerate(param_names):
-        fitted_params[name] = float(opt_x[i])
-        lower_bound = float(max(lb[i], opt_x[i] - 1.96 * se[i]))
-        upper_bound = float(min(ub[i], opt_x[i] + 1.96 * se[i]))
-        cis_95[name] = (round(lower_bound, 6), round(upper_bound, 6))
+        val = float(opt_x[i])
+        fitted_params[name] = val
+
+        is_at_lb = abs(val - lb[i]) < 1e-4
+        is_at_ub = abs(val - ub[i]) < 1e-4
+        if is_at_lb or is_at_ub:
+            parameters_at_bounds.append(name)
+
+        raw_lower = val - 1.96 * se[i]
+        raw_upper = val + 1.96 * se[i]
+
+        # If Wald interval touches or exceeds bound, or estimate sits at bound, mark as not estimable
+        if is_at_lb or is_at_ub or raw_lower <= lb[i] or raw_upper >= ub[i] or np.isnan(se[i]) or se[i] == 0.0:
+            cis_95[name] = "not estimable"
+        else:
+            cis_95[name] = (round(raw_lower, 6), round(raw_upper, 6))
+
+    if fixed_f_R is not None:
+        fitted_params["f_R"] = float(fixed_f_R)
+        cis_95["f_R"] = "fixed (population prior: 0.01)"
 
     # Parameter correlation matrix
     diag_se = np.sqrt(np.maximum(1e-12, np.diag(cov)))
@@ -412,6 +465,11 @@ def fit_ias_patient(
             }
 
     # Generate fine trajectories for output
+    if fixed_f_R is not None:
+        f_r_final = float(fixed_f_R)
+    else:
+        f_r_final = float(opt_x[5])
+
     _, s_fitted, r_fitted = simulate_lotka_volterra_psa(
         t_eval=t_obs,
         tx_schedule=tx_schedule,
@@ -422,7 +480,7 @@ def fit_ias_patient(
         k_R=k_R_val,
         a_SR=opt_x[4],
         a_RS=opt_x[3],
-        f_R=opt_x[5],
+        f_R=f_r_final,
         V_0=V_0,
     )
     pred_psa = s_fitted + r_fitted
@@ -458,6 +516,7 @@ def fit_ias_patient(
         predicted_psa=pred_records,
         random_seed=random_seed,
         n_restarts=n_restarts,
+        parameters_at_bounds=parameters_at_bounds,
     )
 
 
@@ -467,24 +526,30 @@ def fit_ias_cohort(
     cycle_nums: Optional[List[int]] = None,
     n_restarts: int = 20,
     random_seed: int = 42,
-    run_profile_likelihood: bool = True,
+    run_profile_likelihood: bool = False,
+    fixed_f_R: Optional[float] = 0.01,
 ) -> List[IASFitResult]:
     """
     Fits parameters and identifiability across a cohort of patients.
+    Filters to eligible patients with >= 4 valid PSA measurements in target cycle.
     """
     results: List[IASFitResult] = []
-    cohort = patients[:max_patients] if max_patients else patients
+    target_cycle = cycle_nums[0] if cycle_nums else 1
+    eligible = [p for p in patients if len(p.get_valid_psa_measurements(target_cycle)) >= 4]
+    cohort = eligible[:max_patients] if max_patients else eligible
 
-    for p in cohort:
+    for i, p in enumerate(cohort):
         try:
             res = fit_ias_patient(
                 patient=p,
                 cycle_nums=cycle_nums,
                 n_restarts=n_restarts,
-                random_seed=random_seed,
+                random_seed=random_seed + i,
                 run_profile_likelihood=run_profile_likelihood,
+                fixed_f_R=fixed_f_R,
             )
             results.append(res)
+            print(f"  [{len(results)}/{len(cohort)}] Pt {p.patient_id} - Log-PSA RMSE: {res.log_psa_rmse:.4f} | Bounds hit: {res.parameters_at_bounds}")
         except Exception as err:
             print(f"[WARN] Skipping patient {p.patient_id}: {err}")
             continue

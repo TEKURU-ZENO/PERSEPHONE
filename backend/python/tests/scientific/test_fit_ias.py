@@ -69,11 +69,18 @@ def test_fit_cycle1_parameters_and_bounds(patient1):
             lb, ub = spec_params[p_name]["range"]
             assert lb <= val <= ub + 1e-6, f"{p_name} value {val} out of bounds [{lb}, {ub}]"
 
-    # 3. Confidence intervals validity
-    for p_name, (ci_low, ci_high) in result.confidence_intervals_95.items():
+    # 3. Confidence intervals validity and unidentifiability detection
+    for p_name, ci in result.confidence_intervals_95.items():
         pt_val = result.fitted_parameters[p_name]
-        assert ci_low <= pt_val + 1e-6
-        assert pt_val <= ci_high + 1e-6
+        if isinstance(ci, (tuple, list)):
+            ci_low, ci_high = ci
+            assert ci_low <= pt_val + 1e-6
+            assert pt_val <= ci_high + 1e-6
+        else:
+            assert ci == "not estimable" or "fixed" in ci
+
+    # Parameters at boundary are explicitly tracked
+    assert isinstance(result.parameters_at_bounds, list)
 
 
 def test_identifiability_analysis(patient1):
