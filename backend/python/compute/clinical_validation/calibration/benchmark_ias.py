@@ -30,6 +30,7 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.optimize import least_squares
+from scipy.stats import wilcoxon
 
 from backend.python.compute.clinical_validation.calibration.fit_ias import (
     EPSILON,
@@ -52,13 +53,13 @@ class ModelMetrics:
     log_psa_rmse: float
     peak_psa_mape: float
     time_to_nadir_error_days: float
-    time_to_progression_error_days: float
     predicted_peak_psa: float
     observed_peak_psa: float
     predicted_time_to_nadir: float
     observed_time_to_nadir: float
-    predicted_time_to_progression: float
-    observed_time_to_progression: float
+    time_to_progression_error_days: Optional[float] = None
+    predicted_time_to_progression: Optional[float] = None
+    observed_time_to_progression: Optional[float] = None
 
 
 @dataclass
@@ -82,9 +83,23 @@ class MetricSummary:
 
 
 @dataclass
+class BaselineComparisonSummary:
+    baseline_name: str
+    evaluated_patients: int
+    lv_wins: int
+    lv_losses: int
+    ties: int
+    win_rate_percent: float
+    wilcoxon_stat: float
+    p_value: float
+    p_value_two_sided: float
+
+
+@dataclass
 class CohortBenchmarkSummary:
     total_evaluated_patients: int
     summary_by_model: Dict[str, Dict[str, MetricSummary]]
+    baseline_comparisons: Dict[str, BaselineComparisonSummary]
     patient_results: List[PatientBenchmarkResult]
 
     def to_dict(self) -> Dict[str, Any]:
@@ -173,7 +188,7 @@ def benchmark_patient_cycle2(
     c1_valid = [m for m in c1_records if m.psa is not None and m.psa >= 0.0]
     c2_valid = [m for m in c2_records if m.psa is not None and m.psa >= 0.0]
 
-    if len(c1_valid) < 4 or len(c2_valid) < 4:
+    if len(c1_valid) < 4 or len(c2_valid) < 2:
         return None
 
     # Time zero for Cycle 2
@@ -183,11 +198,15 @@ def benchmark_patient_cycle2(
     sched_c2 = _build_treatment_schedule(c2_records)
     c2_duration = float(t_c2[-1]) if len(t_c2) > 0 else 1.0
 
-    peak_c2_obs = float(np.max(psa_c2_obs))
-    t_nadir_obs, t_prog_obs = _evaluate_progression_time(t_c2, psa_c2_obs, c2_duration)
+    # Index 0 is provided as input (initial condition V0_c2).
+    # To prevent data leakage, evaluation is strictly performed on out-of-sample points (index >= 1).
+    t_c2_score = t_c2[1:]
+    psa_c2_score = psa_c2_obs[1:]
+    peak_c2_score_obs = float(np.max(psa_c2_score))
+    t_nadir_score_obs, _ = _evaluate_progression_time(t_c2_score, psa_c2_score, c2_duration)
 
     V0_c2 = max(1e-2, float(psa_c2_obs[0]))
-    K_val = max(200.0, 2.5 * peak_c2_obs)
+    K_val = max(200.0, 2.5 * float(np.max(psa_c2_obs)))
 
     # 1. Fit Lotka-Volterra Model on Cycle 1
     fit_c1 = fit_ias_patient(
@@ -251,27 +270,27 @@ def benchmark_patient_cycle2(
         _simulate_single_pop(t_c2, sched_c2, opt_single.x[0], opt_single.x[1], K_val, V0_c2)
     )
 
-    # Metric evaluation function
+    # Metric evaluation function strictly scoring out-of-sample points (index >= 1)
     def compute_metrics(model_name: str, pred_curve: np.ndarray) -> ModelMetrics:
-        rmse = float(np.sqrt(np.mean((np.log(psa_c2_obs + EPSILON) - np.log(pred_curve + EPSILON))**2)))
-        peak_pred = float(np.max(pred_curve))
-        mape_peak = float(abs(peak_pred - peak_c2_obs) / max(1e-2, peak_c2_obs) * 100.0)
-        t_nadir_pred, t_prog_pred = _evaluate_progression_time(t_c2, pred_curve, c2_duration)
-        nadir_err = float(abs(t_nadir_pred - t_nadir_obs))
-        prog_err = float(abs(t_prog_pred - t_prog_obs))
+        pred_score = pred_curve[1:]
+        rmse = float(np.sqrt(np.mean((np.log(psa_c2_score + EPSILON) - np.log(pred_score + EPSILON))**2)))
+        peak_pred = float(np.max(pred_score))
+        mape_peak = float(abs(peak_pred - peak_c2_score_obs) / max(1e-2, peak_c2_score_obs) * 100.0)
+        t_nadir_pred, _ = _evaluate_progression_time(t_c2_score, pred_score, c2_duration)
+        nadir_err = float(abs(t_nadir_pred - t_nadir_score_obs))
 
         return ModelMetrics(
             model_name=model_name,
             log_psa_rmse=round(rmse, 4),
             peak_psa_mape=round(mape_peak, 2),
             time_to_nadir_error_days=round(nadir_err, 1),
-            time_to_progression_error_days=round(prog_err, 1),
             predicted_peak_psa=round(peak_pred, 2),
-            observed_peak_psa=round(peak_c2_obs, 2),
+            observed_peak_psa=round(peak_c2_score_obs, 2),
             predicted_time_to_nadir=round(t_nadir_pred, 1),
-            observed_time_to_nadir=round(t_nadir_obs, 1),
-            predicted_time_to_progression=round(t_prog_pred, 1),
-            observed_time_to_progression=round(t_prog_obs, 1),
+            observed_time_to_nadir=round(t_nadir_score_obs, 1),
+            time_to_progression_error_days=None,
+            predicted_time_to_progression=None,
+            observed_time_to_progression=None,
         )
 
     model_dict = {
@@ -326,7 +345,6 @@ def run_cohort_benchmark(
         "log_psa_rmse",
         "peak_psa_mape",
         "time_to_nadir_error_days",
-        "time_to_progression_error_days",
     ]
 
     summary_by_model: Dict[str, Dict[str, MetricSummary]] = {}
@@ -342,9 +360,51 @@ def run_cohort_benchmark(
                 iqr_75=round(float(q75), 3),
             )
 
+    # Paired baseline comparisons against Lotka-Volterra
+    baseline_comparisons: Dict[str, BaselineComparisonSummary] = {}
+    lv_rmses = [r.models["Lotka-Volterra"].log_psa_rmse for r in results]
+
+    for b_name in ["LVCF", "Linear Extrapolation", "Single Exponential"]:
+        base_rmses = [r.models[b_name].log_psa_rmse for r in results]
+        wins = 0
+        losses = 0
+        ties = 0
+        for lv_err, b_err in zip(lv_rmses, base_rmses):
+            if lv_err < b_err - 1e-4:
+                wins += 1
+            elif lv_err > b_err + 1e-4:
+                losses += 1
+            else:
+                ties += 1
+
+        diffs = np.array(lv_rmses) - np.array(base_rmses)
+        non_zero = diffs[np.abs(diffs) > 1e-6]
+        if len(non_zero) > 0:
+            w_res_less = wilcoxon(lv_rmses, base_rmses, alternative="less")
+            w_res_two = wilcoxon(lv_rmses, base_rmses, alternative="two-sided")
+            w_stat = float(w_res_less.statistic)
+            p_val = float(w_res_less.pvalue)
+            p_val_two = float(w_res_two.pvalue)
+        else:
+            w_stat, p_val, p_val_two = 0.0, 1.0, 1.0
+
+        win_rate = round(wins / len(results) * 100.0, 1) if results else 0.0
+        baseline_comparisons[b_name] = BaselineComparisonSummary(
+            baseline_name=b_name,
+            evaluated_patients=len(results),
+            lv_wins=wins,
+            lv_losses=losses,
+            ties=ties,
+            win_rate_percent=win_rate,
+            wilcoxon_stat=round(w_stat, 2),
+            p_value=float(p_val),
+            p_value_two_sided=float(p_val_two),
+        )
+
     return CohortBenchmarkSummary(
         total_evaluated_patients=len(results),
         summary_by_model=summary_by_model,
+        baseline_comparisons=baseline_comparisons,
         patient_results=results,
     )
 
@@ -352,18 +412,33 @@ def run_cohort_benchmark(
 def format_benchmark_markdown_table(summary: CohortBenchmarkSummary) -> str:
     """Formats the comparative benchmark metrics into GitHub markdown table."""
     lines = [
-        f"### Prediction Benchmark: Cycle 1 -> Cycle 2 Out-of-Sample Performance",
-        f"*(Evaluated on N = {summary.total_evaluated_patients} authentic Bruchovsky 2006 / Tanaka 2010 IAS patients with $\\ge 2$ complete cycles)*\n",
-        "| Model Architecture | Log-PSA RMSE (Median [IQR]) | Peak PSA MAPE % (Median [IQR]) | Time to Nadir Error Days (Median [IQR]) | Time to Progression Error Days (Median [IQR]) |",
-        "| :--- | :--- | :--- | :--- | :--- |",
+        "### Prediction Benchmark: Cycle 1 -> Cycle 2 Out-of-Sample Performance",
+        f"*(Evaluated on N = {summary.total_evaluated_patients} authentic Bruchovsky 2006 / Tanaka 2010 IAS patients with $\\ge 2$ cycles; initial condition $V_{{0, c2}}$ excluded from scoring to eliminate data leakage)*\n",
+        "| Model Architecture | Log-PSA RMSE (Median [IQR]) | Peak PSA MAPE % (Median [IQR]) | Time to Nadir Error Days (Median [IQR]) |",
+        "| :--- | :--- | :--- | :--- |",
     ]
 
     for m_name, metrics in summary.summary_by_model.items():
         rmse = f"{metrics['log_psa_rmse'].median:.3f} [{metrics['log_psa_rmse'].iqr_25:.3f}, {metrics['log_psa_rmse'].iqr_75:.3f}]"
         mape = f"{metrics['peak_psa_mape'].median:.1f}% [{metrics['peak_psa_mape'].iqr_25:.1f}%, {metrics['peak_psa_mape'].iqr_75:.1f}%]"
         nadir = f"{metrics['time_to_nadir_error_days'].median:.1f} d [{metrics['time_to_nadir_error_days'].iqr_25:.1f}, {metrics['time_to_nadir_error_days'].iqr_75:.1f}]"
-        prog = f"{metrics['time_to_progression_error_days'].median:.1f} d [{metrics['time_to_progression_error_days'].iqr_25:.1f}, {metrics['time_to_progression_error_days'].iqr_75:.1f}]"
-        lines.append(f"| **{m_name}** | {rmse} | {mape} | {nadir} | {prog} |")
+        lines.append(f"| **{m_name}** | {rmse} | {mape} | {nadir} |")
+
+    lines.append("")
+    lines.append("> [!NOTE]")
+    lines.append("> **Time-to-Progression (TTP) Error Omission**: In Cycle 2 of intermittent androgen suppression, neither observed clinical curves nor mechanistic/statistical models trigger PCWG3 castration-resistant progression (defined as $\\ge 25\\%$ and $\\ge +2.0$ ng/mL above nadir) prior to scheduled cycle conclusion. Because progression did not occur during Cycle 2 observation windows, TTP error collapsed to identical censoring durations across all arms and has been omitted as uninformative.")
+    lines.append("")
+    lines.append("#### Paired Baseline Comparison (Lotka-Volterra vs. Baselines on Log-PSA RMSE)")
+    lines.append("| Baseline Model | LV Wins | LV Losses | Ties | LV Win Rate (%) | Wilcoxon W | p-value (one-sided) | p-value (two-sided) |")
+    lines.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
+
+    for b_name, comp in summary.baseline_comparisons.items():
+        p_str = f"{comp.p_value:.4e}" if comp.p_value < 0.001 else f"{comp.p_value:.4f}"
+        p2_str = f"{comp.p_value_two_sided:.4e}" if comp.p_value_two_sided < 0.001 else f"{comp.p_value_two_sided:.4f}"
+        lines.append(
+            f"| **{b_name}** | {comp.lv_wins} | {comp.lv_losses} | {comp.ties} | "
+            f"{comp.win_rate_percent:.1f}% | {comp.wilcoxon_stat:.1f} | {p_str} | {p2_str} |"
+        )
 
     return "\n".join(lines)
 

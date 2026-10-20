@@ -54,7 +54,7 @@ def test_benchmark_patient1_beats_baselines(patient1):
         assert m.log_psa_rmse >= 0.0
         assert m.peak_psa_mape >= 0.0
         assert m.time_to_nadir_error_days >= 0.0
-        assert m.time_to_progression_error_days >= 0.0
+        assert m.time_to_progression_error_days is None or m.time_to_progression_error_days >= 0.0
 
     # Lotka-Volterra should achieve superior RMSE than naive baselines
     assert lv.log_psa_rmse < lvcf.log_psa_rmse
@@ -80,6 +80,10 @@ def test_cohort_benchmark_summary_and_table():
     assert "LVCF" in summary.summary_by_model
     assert "Linear Extrapolation" in summary.summary_by_model
     assert "Single Exponential" in summary.summary_by_model
+    assert "LVCF" in summary.baseline_comparisons
+    assert "Linear Extrapolation" in summary.baseline_comparisons
+    assert "Single Exponential" in summary.baseline_comparisons
+    assert summary.baseline_comparisons["LVCF"].evaluated_patients == 2
 
     for m_name, metrics in summary.summary_by_model.items():
         for k in ["log_psa_rmse", "peak_psa_mape", "time_to_nadir_error_days"]:
@@ -92,3 +96,4 @@ def test_cohort_benchmark_summary_and_table():
     assert "### Prediction Benchmark: Cycle 1 -> Cycle 2 Out-of-Sample Performance" in table_str
     assert "Lotka-Volterra" in table_str
     assert "LVCF" in table_str
+    assert "Paired Baseline Comparison" in table_str
