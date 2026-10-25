@@ -5,6 +5,7 @@ from backend.python.compute.optimization.environment.observation import build_ob
 from backend.python.compute.optimization.environment.action_space import get_action_dose
 from backend.python.compute.optimization.environment.reward.composite import CompositeReward
 from backend.python.compute.optimization.environment.constraints.validator import SafetyConstraintValidator
+from backend.python.compute.simulation.rules.progression import check_symmetric_progression
 
 from backend.python.compute.simulation.params import get_default_model_params
 
@@ -40,7 +41,7 @@ class TumorEvolutionEnv:
     self.SS_init = float(self.control_params.get('SS_init', p_params.get('SS_init', 80.0)))
     self.SR_init = float(self.control_params.get('SR_init', p_params.get('SR_init', 2.0)))
     self.V0 = self.SS_init + self.SR_init
-    self.progression_threshold = self.V0 * 1.2
+    self.progression_threshold = self.V0 * 1.25
 
     self.reset()
 
@@ -93,7 +94,7 @@ class TumorEvolutionEnv:
     self.t = self.step_idx * self.h
 
     total_vol = self.state[0] + self.state[1]
-    is_alive = total_vol < self.progression_threshold
+    is_alive = not check_symmetric_progression(total_vol, self.V0, 1.25)
 
     # Calculate step rewards
     reward = CompositeReward.calculate(total_vol, self.state[3], is_alive, actual_dose > 0.0)

@@ -185,8 +185,8 @@ export const SimulatorService = {
       cumulativeDose += currentDose;
 
       // Track Time-to-Progression (TTP)
-      // Defined clinically as when tumor volume exceeds 120% of baseline
-      if (timeToProgression === -1 && totalVolume > 1.2 * V0 && t > 10) {
+      // Defined clinically under symmetric baseline endpoint (tumor volume >= 1.25 * V0)
+      if (timeToProgression === -1 && totalVolume >= 1.25 * V0 && t > 10) {
         timeToProgression = t;
       }
 

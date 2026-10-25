@@ -2,6 +2,11 @@
 from backend.python.compute.simulation.solvers.rk4 import rk4_step
 from backend.python.compute.common.models.simulation import SimulationResult
 from backend.python.compute.simulation.params import get_default_model_params
+from backend.python.compute.simulation.rules.progression import (
+    check_symmetric_progression,
+    check_recist_progression,
+    check_pcwg3_progression,
+)
 
 def system_derivatives(t, y, alpha1, alpha2, K, ES, ER, ke, beta, gamma, dose, aSR=1.0, aRS=1.0):
   """
@@ -45,7 +50,8 @@ def simulate_trajectory(patient, strategy, control_params):
 
   y = [SS_init, SR_init, 0.0, 0.0]
   V0 = SS_init + SR_init
-  progression_threshold = V0 * 1.2
+  nadir_vol = V0
+  progression_rule = control_params.get('progression_rule', 'symmetric_1.25')
 
   duration = int(control_params.get('duration', 180))
   mtd_dose = float(control_params.get('mtdDose', 10.0))
@@ -98,8 +104,19 @@ def simulate_trajectory(patient, strategy, control_params):
 
     cumulative_dose += current_dose
 
-    if time_to_progression == duration and total_vol > progression_threshold and t > 10:
-      time_to_progression = t
+    if total_vol < nadir_vol:
+      nadir_vol = total_vol
+
+    if time_to_progression == duration and t > 10:
+      if progression_rule == "recist":
+        if check_recist_progression(total_vol, nadir_vol):
+          time_to_progression = t
+      elif progression_rule == "pcwg3":
+        if check_pcwg3_progression(total_vol, nadir_vol):
+          time_to_progression = t
+      else:
+        if check_symmetric_progression(total_vol, V0, 1.25):
+          time_to_progression = t
 
     timeline.append({
       "day": t,

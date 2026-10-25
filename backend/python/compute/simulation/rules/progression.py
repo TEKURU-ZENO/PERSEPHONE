@@ -35,3 +35,15 @@ def check_simplified_progression(current_volume: float, baseline_volume: float) 
     if baseline_volume <= 0.0:
         return False
     return current_volume >= 1.2 * baseline_volume
+
+
+def check_symmetric_progression(current_val: float, baseline_val: float, threshold_factor: float = 1.25) -> bool:
+    """
+    Symmetric baseline progression endpoint: current value >= threshold_factor * baseline.
+    Primary trial standard: threshold_factor = 1.25 (25% above baseline).
+    Secondary treatment failure standard: threshold_factor = 1.50 (50% above baseline).
+    """
+    if baseline_val <= 0.0:
+        return False
+    return current_val >= threshold_factor * baseline_val
+
