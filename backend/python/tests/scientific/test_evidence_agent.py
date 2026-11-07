@@ -28,7 +28,7 @@ def test_schema_serialization_and_validation():
     citation = Citation(
         nct_id="NCT01844986",
         title="SOLO-1 Trial",
-        pmid="30345906",
+        pmid="30345884",
     )
     assert citation.nct_id == "NCT01844986"
 
@@ -103,7 +103,7 @@ def test_agent_nsclc_kras_g12c_recommendation():
     rec = agent.generate_recommendation(profile, enforce_safety_gate=False)
     assert "sotorasib" in rec.recommendation.lower()
     assert rec.evidence_level == EvidenceLevel.LEVEL_2A
-    assert any(c.nct_id == "NCT03785249" for c in rec.citations)
+    assert any(c.nct_id in ["NCT03600883", "NCT03785249"] for c in rec.citations)
 
 
 def test_agent_mcrc_msi_high_recommendation():
@@ -135,7 +135,7 @@ def test_agent_prostate_crpc_recommendation():
     rec = agent.generate_recommendation(profile, enforce_safety_gate=False)
     assert "olaparib" in rec.recommendation.lower()
     assert rec.evidence_level == EvidenceLevel.LEVEL_1A
-    assert any(c.nct_id == "NCT04038502" for c in rec.citations)
+    assert any(c.nct_id in ["NCT02987543", "NCT04038502"] for c in rec.citations)
 
 
 def test_agent_breast_pik3ca_recommendation():

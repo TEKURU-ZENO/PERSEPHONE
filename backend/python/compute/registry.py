@@ -33,23 +33,16 @@ from backend.python.compute.optimization.experiments.tracker import ExperimentTr
 from backend.python.compute.optimization.benchmark.runner import execute_benchmark_suite
 
 # Validation Platform imports
-from backend.python.compute.clinical_validation.calibration.loader import load_clinical_cohort_timeline
-from backend.python.compute.clinical_validation.calibration.calibrator import fit_patient_parameters
 from backend.python.compute.clinical_validation.validation.metrics import calculate_goodness_of_fit
-from backend.python.compute.clinical_validation.sensitivity.local import run_local_sensitivity
-from backend.python.compute.clinical_validation.uncertainty.samplers.monte_carlo import run_monte_carlo_uncertainty
-from backend.python.compute.clinical_validation.ablation.ablation_runner import execute_ablation_sweep
 from backend.python.compute.clinical_validation.reports.markdown import generate_validation_markdown_report
 
 # CAIR imports
 from backend.python.compute.ai_runtime.cair import ClinicalAIRuntime
-from backend.python.compute.ai_runtime.registry.providers import ProviderRegistry
+from backend.python.compute.ai_runtime.registry.providers import NoModelConfigured, ProviderRegistry
 from backend.python.compute.ai_runtime.health.provider_health import ProviderHealthMonitor
 from backend.python.compute.ai_runtime.observability.metrics import TokenAccountingTelemetry
 from backend.python.compute.ai_runtime.agents.runtime import AgentCouncilRuntime
 
-# Multimodal Imaging Intelligence Platform imports
-from backend.python.compute.multimodal.registry import MultimodalRegistry
 
 # Genomic Intelligence & Pharmacogenomics imports
 from backend.python.compute.genomics.registry import GenomicsRegistry
@@ -58,7 +51,12 @@ from backend.python.compute.pharmacogenomics.registry import PharmacogenomicsReg
 # Clinical Trials Intelligence Platform imports
 from backend.python.compute.trials.registry import ClinicalTrialsRegistry
 
+# Tumor Intelligence Layer imports
+from backend.python.compute.tumor_intelligence.cancer_registry import CancerSpecialistRegistry
+from backend.python.compute.tumor_intelligence.registry import TumorIntelligenceRegistry
+
 # Clinical Monitoring & Longitudinal Intelligence imports
+from backend.python.compute.governance.validation.drift import DriftDetector
 from backend.python.compute.monitoring.registry import MonitoringRegistry
 
 # Response Intelligence Platform imports
@@ -109,7 +107,7 @@ class ComputeRegistry:
 
     GraphValidator.validate(patient_id)
 
-    nodes, edges = find_causal_path(patient_id)
+    nodes, edges = find_causal_path(patient_id, data.get("variants"))
     logger.info(f"SCR: Pathway traced. Nodes: {len(nodes)}, Edges: {len(edges)}")
 
     metrics = profile_compute(start, algorithm="BKG_CausalPathfind", additional_metadata={"nodesCount": len(nodes)})
@@ -296,57 +294,6 @@ class ComputeRegistry:
     }
 
   @staticmethod
-  def run_validation_fit(data):
-    """
-    Fits mechanistic parameters and evaluates goodness-of-fit stats.
-    """
-    start = time.perf_counter()
-    patient_raw = data.get('patient', {})
-    patient = PatientTwin.from_json(patient_raw)
-    
-    logger.info(f"SCR: Running parameter calibration fit for: {patient.patient_id}")
-    empirical_data = load_clinical_cohort_timeline(patient.patient_id)
-    
-    # 1. SciPy calibration fit
-    fit_results = fit_patient_parameters(patient, empirical_data)
-    
-    # 2. Run forward trajectory matching and evaluate goodness of fit
-    # true_vols vs. sim_vols
-    from backend.python.compute.clinical_validation.calibration.calibrator import evaluate_sim_mse
-    from backend.python.compute.simulation.core.simulator import simulate_trajectory
-    
-    # Generate matching simulation trajectory using fitted params
-    fit_p = fit_results["calibratedParams"]
-    sim_data = simulate_trajectory(
-      patient,
-      "mtd",
-      {"alpha1": fit_p["alpha1"], "alpha2": fit_p["alpha2"], "K": fit_p["K"]}
-    )
-    
-    timeline = sim_data.timeline
-    sim_vols = {pt["day"]: pt["totalVolume"] for pt in timeline}
-    
-    obs_days = [pt["day"] for pt in empirical_data]
-    true_vols = [pt["volume"] for pt in empirical_data]
-    matched_sim_vols = [sim_vols.get(d, sim_vols[max(sim_vols.keys())]) for d in obs_days]
-    
-    fit_metrics = calculate_goodness_of_fit(true_vols, matched_sim_vols)
-    
-    # Generate markdown report
-    sens_results = run_local_sensitivity(patient, empirical_data)
-    report_md = generate_validation_markdown_report(patient, fit_results, fit_metrics, sens_results)
-    
-    metrics = profile_compute(start, algorithm="Validation_Fit")
-    
-    return {
-      "calibration": fit_results,
-      "metrics": fit_metrics,
-      "syntheticReference": empirical_data,
-      "markdownReport": report_md,
-      "metadata": metrics
-    }
-
-  @staticmethod
   def run_validation_ias_benchmark():
     """
     Returns authentic Bruchovsky 2006 / Tanaka 2010 Patient #1 fit and benchmark data.
@@ -399,59 +346,6 @@ class ComputeRegistry:
 
 
   @staticmethod
-  def run_validation_sensitivity(data):
-    """
-    Evaluates local finite difference sensitivities.
-    """
-    start = time.perf_counter()
-    patient_raw = data.get('patient', {})
-    patient = PatientTwin.from_json(patient_raw)
-    
-    logger.info(f"SCR: Running local sensitivity check for: {patient.patient_id}")
-    empirical_data = load_clinical_cohort_timeline(patient.patient_id)
-    sens_results = run_local_sensitivity(patient, empirical_data)
-    
-    metrics = profile_compute(start, algorithm="Validation_Sensitivity")
-    return {
-      "sensitivity": sens_results,
-      "metadata": metrics
-    }
-
-  @staticmethod
-  def run_validation_uncertainty(data):
-    """
-    Evaluates Monte Carlo prediction intervals.
-    """
-    start = time.perf_counter()
-    patient_raw = data.get('patient', {})
-    fitted_params = data.get('fittedParams', {"K": 200.0, "alpha1": 0.08, "alpha2": 0.045})
-    patient = PatientTwin.from_json(patient_raw)
-    
-    logger.info(f"SCR: Running Monte Carlo uncertainty sweeps for: {patient.patient_id}")
-    timeline_uncertainty = run_monte_carlo_uncertainty(patient, fitted_params)
-    
-    metrics = profile_compute(start, algorithm="Validation_Uncertainty")
-    return {
-      "uncertaintyBand": timeline_uncertainty,
-      "metadata": metrics
-    }
-
-  @staticmethod
-  def run_validation_ablation(data):
-    """
-    Measures ablation drops.
-    """
-    start = time.perf_counter()
-    logger.info("SCR: Running platform ablation sweep")
-    ablation_results = execute_ablation_sweep()
-    
-    metrics = profile_compute(start, algorithm="Validation_Ablation")
-    return {
-      "ablation": ablation_results,
-      "metadata": metrics
-    }
-
-  @staticmethod
   def run_ai_generate(data):
     """
     Invokes the Clinical AI Runtime (CAIR) structured response generator.
@@ -463,12 +357,15 @@ class ComputeRegistry:
     
     logger.info(f"SCR: Resolving model routing and executing CAIR generation")
     
-    response_json = ClinicalAIRuntime.generate_structured_response(
-      prompt, 
-      capability=capability, 
-      system_instruction=system_instruction
-    )
-    
+    try:
+      response_json = ClinicalAIRuntime.generate_structured_response(
+        prompt,
+        capability=capability,
+        system_instruction=system_instruction
+      )
+    except NoModelConfigured as err:
+      return {"response": None, "error": str(err), "metadata": profile_compute(start, algorithm="CAIR_Completion")}
+
     metrics = profile_compute(start, algorithm="CAIR_Completion")
     return {
       "response": response_json,
@@ -530,6 +427,9 @@ class ComputeRegistry:
       "agentMetrics": debate_results["agentMetrics"],
       "consensusStatus": debate_results["consensusStatus"],
       "finalDecision": debate_results["finalDecision"],
+      "failedAgents": debate_results["failedAgents"],
+      "provider": debate_results["provider"],
+      "notice": debate_results["notice"],
       "metadata": metrics
     }
 
@@ -544,18 +444,31 @@ class ComputeRegistry:
     target_drug = data.get("target_drug_or_query")
     
     from backend.python.compute.clinical_evidence.evidence_agent import EvidenceAgent
+    from backend.python.compute.clinical_evidence.patient_input import required_patient_fields
     from backend.python.compute.clinical_evidence.schemas import PatientClinicalProfile
-    
+
     profile = PatientClinicalProfile(
-      patient_id=patient_raw.get("id", "PT-CURRENT"),
-      cancer_type=patient_raw.get("cancer_type", patient_raw.get("cancerType", "High-Grade Serous Ovarian Cancer")),
-      stage=patient_raw.get("stage", "Stage IV"),
-      somatic_mutations=patient_raw.get("variants", patient_raw.get("somatic_mutations", ["BRCA1"])),
+      patient_id=patient_raw.get("id"),
+      **required_patient_fields(patient_raw),
       germline_variants=patient_raw.get("germline_variants", []),
       prior_therapies=patient_raw.get("prior_therapies", patient_raw.get("priorTherapies", [])),
       allergies_hypersensitivities=patient_raw.get("allergies_hypersensitivities", []),
+      organ_function=patient_raw.get("organ_function") or patient_raw.get("organFunction") or patient_raw.get("labs") or {},
+      current_medications=patient_raw.get("current_medications", patient_raw.get("currentMedications", [])),
     )
     
+    # Language models answer through the evidence pipeline, so they answer only from what it retrieved.
+    from backend.python.compute.evidence_rag import EvidencePipeline, select_provider
+    if mode == "evidence_dag" or (mode == "llm_gate" and select_provider()):
+      dag = EvidencePipeline().run(profile, target_drug)
+      metrics = profile_compute(start, algorithm="Evidence_DAG")
+      return {
+        "mode": mode,
+        "recommendation": dag.recommendation.model_dump(mode="json"),
+        "evidence_dag": dag.model_dump(mode="json"),
+        "metadata": metrics
+      }
+
     enforce_gate = (mode != "rule-based-ungated")
     agent = EvidenceAgent()
     rec = agent.generate_recommendation(profile, target_drug_or_query=target_drug, enforce_safety_gate=enforce_gate)
@@ -567,52 +480,6 @@ class ComputeRegistry:
     }
 
   @staticmethod
-  def run_multimodal_segment(data):
-    """
-    Validates, routes, profiles, and executes multimodal imaging segmentation.
-    Supports both pathology (WSI) and radiology (CT/MRI) pipelines.
-    """
-    start = time.perf_counter()
-    modality = data.get('modality', 'pathology')
-    slide_path = data.get('slidePath', 'slides/patient-a/H&E.svs')
-    logger.info(f"SCR: Running multimodal {modality} segmentation pipeline")
-
-    if modality == 'pathology':
-      result = MultimodalRegistry.run_pathology_pipeline(slide_path)
-    else:
-      result = MultimodalRegistry.run_radiology_pipeline(slide_path, modality=modality)
-
-    # Run spatial analysis if cell positions are provided
-    cell_positions = data.get('cellPositions')
-    if cell_positions:
-      spatial = MultimodalRegistry.run_spatial_analysis(cell_positions)
-      result["spatial"] = spatial
-
-    metrics = profile_compute(start, algorithm="Multimodal_Segment")
-    return {
-      "result": result,
-      "metadata": metrics
-    }
-
-  @staticmethod
-  def run_multimodal_retrieval(data):
-    """
-    Validates, routes, profiles, and executes slide retrieval via ANN search.
-    """
-    start = time.perf_counter()
-    query_embedding = data.get('queryEmbedding', [0.5] * 128)
-    top_k = data.get('topK', 5)
-    logger.info(f"SCR: Running multimodal slide retrieval (top_k={top_k})")
-
-    result = MultimodalRegistry.run_slide_retrieval(query_embedding, top_k)
-
-    metrics = profile_compute(start, algorithm="Multimodal_Retrieval")
-    return {
-      "result": result,
-      "metadata": metrics
-    }
-
-  @staticmethod
   def run_genomic_analysis(data):
     """
     Validates, routes, profiles, and executes the genomic intelligence pipeline.
@@ -620,8 +487,8 @@ class ComputeRegistry:
     """
     start = time.perf_counter()
     patient_variants = {
-      "genes": data.get("genes", ["BRCA1"]),
-      "variant_count": data.get("variantCount", 8),
+      "genes": data.get("genes") or [],
+      "variant_count": data.get("variant_count", data.get("variantCount")),
       "microsatellite_loci": data.get("microsatelliteLoci", None)
     }
     logger.info(f"SCR: Running genomic analysis pipeline for {len(patient_variants['genes'])} genes")
@@ -641,7 +508,7 @@ class ComputeRegistry:
     Resolves drug-gene interactions, predicts sensitivity, maps resistance, estimates synergy.
     """
     start = time.perf_counter()
-    gene_variants = data.get("genes", ["BRCA1"])
+    gene_variants = data.get("genes") or []
     drug_candidates = data.get("drugCandidates", None)
     logger.info(f"SCR: Running pharmacogenomics pipeline for {len(gene_variants)} genes")
 
@@ -693,9 +560,9 @@ class ComputeRegistry:
     Validates, routes, and executes longitudinal timeline extraction.
     """
     start = time.perf_counter()
-    patient_id = data.get("patientId") or data.get("id") or "patient-a"
+    patient_id = data.get("patientId") or data.get("id")
     logger.info(f"SCR: Fetching longitudinal timeline for {patient_id}")
-    result = MonitoringRegistry.get_timeline(patient_id)
+    result = MonitoringRegistry.get_timeline(patient_id, data.get("timeline"))
     metrics = profile_compute(start, algorithm="Longitudinal_Timeline")
     return {
       "result": result,
@@ -708,9 +575,9 @@ class ComputeRegistry:
     Validates, routes, and executes RECIST 1.1 longitudinal response evaluation.
     """
     start = time.perf_counter()
-    patient_id = data.get("patientId") or data.get("id") or "patient-a"
+    patient_id = data.get("patientId") or data.get("id")
     logger.info(f"SCR: Evaluating longitudinal response for {patient_id}")
-    result = MonitoringRegistry.get_response(patient_id)
+    result = MonitoringRegistry.get_response(patient_id, data.get("timeline"))
     metrics = profile_compute(start, algorithm="Response_Evaluation")
     return {
       "result": result,
@@ -723,9 +590,9 @@ class ComputeRegistry:
     Validates, routes, and executes clinical alert stream generation.
     """
     start = time.perf_counter()
-    patient_id = data.get("patientId") or data.get("id") or "patient-a"
+    patient_id = data.get("patientId") or data.get("id")
     logger.info(f"SCR: Generating clinical alerts for {patient_id}")
-    result = MonitoringRegistry.get_alerts(patient_id)
+    result = MonitoringRegistry.get_alerts(patient_id, data.get("timeline"))
     metrics = profile_compute(start, algorithm="Clinical_Alerts")
     return {
       "result": result,
@@ -738,7 +605,7 @@ class ComputeRegistry:
     Validates, routes, and executes treatment response prediction and kinetics.
     """
     start = time.perf_counter()
-    proposed_drug = data.get("proposed_drug") or data.get("drug") or "Olaparib"
+    proposed_drug = data.get("proposed_drug") or data.get("drug")
     logger.info(f"SCR: Predicting response for candidate therapy: {proposed_drug}")
     result = ResponseIntelligenceRegistry.predict_response(data, proposed_drug=proposed_drug)
     metrics = profile_compute(start, algorithm="Response_Prediction")
@@ -786,7 +653,7 @@ class ComputeRegistry:
     seed = int(data.get("seed", 42))
     variance_scale = float(data.get("variance_scale", 0.15))
     result = CounterfactualRegistry.generate_synthetic_cohort(
-      patient_data=data,
+      patient_data={**(data.get("patient") or {}), **data},
       cohort_size=cohort_size,
       seed=seed,
       variance_scale=variance_scale
@@ -832,7 +699,7 @@ class ComputeRegistry:
     """
     start = time.perf_counter()
     logger.info("SCR: Assembling first-class ClinicalEvidenceGraph")
-    patient = data.get("patient") or data.get("patient_data") or {"id": data.get("patientId", "patient-a")}
+    patient = data.get("patient") or data.get("patient_data") or {"id": data.get("patientId")}
     drug = data.get("drug") or data.get("proposed_drug")
     result = ResearchIntelligenceRegistry.assemble_evidence_graph(patient, drug)
     metrics = profile_compute(start, algorithm="Evidence_Graph_Assembly")
@@ -848,7 +715,7 @@ class ComputeRegistry:
     """
     start = time.perf_counter()
     logger.info("SCR: Running GroundingGate on ClinicalClaims")
-    patient = data.get("patient") or data.get("patient_data") or {"id": data.get("patientId", "patient-a")}
+    patient = data.get("patient") or data.get("patient_data") or {"id": data.get("patientId")}
     drug = data.get("drug") or data.get("proposed_drug")
     graph_res = ResearchIntelligenceRegistry.assemble_evidence_graph(patient, drug)
     result = {
@@ -925,8 +792,8 @@ class ComputeRegistry:
     """
     start = time.perf_counter()
     logger.info("SCR: Evaluating clinical safety rules & contraindications")
-    patient = data.get("patient") or data.get("patient_data") or {"id": data.get("patientId", "patient-a")}
-    drug = data.get("drug") or data.get("proposed_drug", "Olaparib")
+    patient = data.get("patient") or data.get("patient_data") or {"id": data.get("patientId")}
+    drug = data.get("drug") or data.get("proposed_drug")
     result = GovernanceRegistry.evaluate_safety(patient, drug)
     metrics = profile_compute(start, algorithm="Governance_Safety_Evaluation")
     return {
@@ -942,8 +809,8 @@ class ComputeRegistry:
     """
     start = time.perf_counter()
     logger.info("SCR: Evaluating deterministic clinical abstention gate")
-    patient = data.get("patient") or data.get("patient_data") or {"id": data.get("patientId", "patient-a")}
-    drug = data.get("drug") or data.get("proposed_drug", "Olaparib")
+    patient = data.get("patient") or data.get("patient_data") or {"id": data.get("patientId")}
+    drug = data.get("drug") or data.get("proposed_drug")
     imaging = data.get("imaging") or data.get("imaging_signals") or {}
     monitoring = data.get("monitoring") or data.get("monitoring_signals") or {}
     result = GovernanceRegistry.evaluate_abstention(patient, drug, imaging, monitoring)
@@ -960,11 +827,11 @@ class ComputeRegistry:
     """
     start = time.perf_counter()
     logger.info("SCR: Auditing multimodal consistency, factuality & calibration")
-    patient = data.get("patient") or data.get("patient_data") or {"id": data.get("patientId", "patient-a")}
+    patient = data.get("patient") or data.get("patient_data") or {"id": data.get("patientId")}
     imaging = data.get("imaging") or data.get("imaging_signals") or {}
     monitoring = data.get("monitoring") or data.get("monitoring_signals") or {}
     claims = data.get("claims") or []
-    drug = data.get("drug") or data.get("proposed_drug", "Olaparib")
+    drug = data.get("drug") or data.get("proposed_drug")
     result = GovernanceRegistry.validate_consistency(patient, imaging, monitoring, claims, drug)
     metrics = profile_compute(start, algorithm="Governance_Multimodal_Validation")
     return {
@@ -979,14 +846,7 @@ class ComputeRegistry:
     """
     start = time.perf_counter()
     logger.info("SCR: Auditing population stability index & covariate drift")
-    features = data.get("features") or {
-      "baseline_tumor_volume": float(data.get("tumor_volume", 82.0)),
-      "carrying_capacity_K": float(data.get("carrying_capacity", 205.0)),
-      "resistant_fraction": float(data.get("resistant_fraction", 0.05)),
-      "tmb_score": float(data.get("tmb_score", 7.0)),
-      "hrd_score": float(data.get("hrd_score", 58.0))
-    }
-    result = GovernanceRegistry.validate_consistency(data.get("patient", {}), features).get("drift", {})
+    result = DriftDetector.evaluate_feature_drift(data.get("features") or {}, data.get("baseline"))
     metrics = profile_compute(start, algorithm="Population_Drift_Audit")
     return {
       "result": result,
@@ -1052,6 +912,62 @@ class ComputeRegistry:
     Executes deterministic case replay and validates mathematical parity.
     """
     return OSRegistry.replay_case(data)
+
+  @staticmethod
+  def run_cancer_catalog():
+    """
+    Lists every cancer type and which parts of its specialist exist.
+    """
+    return CancerSpecialistRegistry.catalog()
+
+  @staticmethod
+  def run_cancer_detail(code):
+    """
+    Returns one cancer's validation results and gene lists, starting training if it is missing.
+    """
+    return CancerSpecialistRegistry.detail(code)
+
+  @staticmethod
+  def run_cancer_genes(code, gene):
+    """
+    Looks up a gene in one cancer's genome-wide table.
+    """
+    return CancerSpecialistRegistry.genes(code, gene)
+
+  @staticmethod
+  def run_cancer_score(data):
+    """
+    Scores an expression profile with the specialist for its cancer type.
+    """
+    return CancerSpecialistRegistry.score(data)
+
+  @staticmethod
+  def run_tumor_intelligence_status():
+    """
+    Reports model readiness and validation results, starting training if a model is missing.
+    """
+    return TumorIntelligenceRegistry.status()
+
+  @staticmethod
+  def run_tumor_intelligence_patients():
+    """
+    Lists IAS cohort patients available to the intensity simulator.
+    """
+    return TumorIntelligenceRegistry.list_patients()
+
+  @staticmethod
+  def run_tumor_intelligence_simulate(data):
+    """
+    Personalizes the intensity model to a patient and projects a future schedule.
+    """
+    return TumorIntelligenceRegistry.simulate(data)
+
+  @staticmethod
+  def run_tumor_intelligence_classify(data):
+    """
+    Classifies a breast mass from fine-needle-aspirate nuclear features.
+    """
+    return TumorIntelligenceRegistry.classify_mass(data)
 
 
 

@@ -1,0 +1,220 @@
+{
+ "run_utc": "2026-11-07T07:12:22.148793+00:00",
+ "scenarios": {
+  "os_pipeline": {
+   "first_call_ms": 117.8,
+   "later_calls": {
+    "n": 19,
+    "p50_ms": 5.4,
+    "p95_ms": 7.8,
+    "max_ms": 8.6
+   }
+  },
+  "safety_rules": {
+   "first_call_ms": 0.2,
+   "later_calls": {
+    "n": 49,
+    "p50_ms": 0.0,
+    "p95_ms": 0.0,
+    "max_ms": 0.1
+   }
+  },
+  "cancer_specialist_score": {
+   "first_call_ms": 490.5,
+   "later_calls": {
+    "n": 9,
+    "p50_ms": 60.4,
+    "p95_ms": 66.8,
+    "max_ms": 68.5
+   }
+  },
+  "psa_simulation": {
+   "first_call_ms": 15.7,
+   "later_calls": {
+    "n": 9,
+    "p50_ms": 7.7,
+    "p95_ms": 9.8,
+    "max_ms": 10.7
+   }
+  },
+  "evidence_pipeline_no_model": {
+   "cold_cache": {
+    "total": {
+     "n": 10,
+     "p50_ms": 8579.6,
+     "p95_ms": 16380.0,
+     "max_ms": 20075.2
+    },
+    "steps": {
+     "intake": {
+      "n": 10,
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "max_ms": 0.0
+     },
+     "normalize_variants": {
+      "n": 10,
+      "p50_ms": 0.3,
+      "p95_ms": 5.7,
+      "max_ms": 9.7
+     },
+     "structured_lookup": {
+      "n": 10,
+      "p50_ms": 4838.7,
+      "p95_ms": 14059.7,
+      "max_ms": 16908.8
+     },
+     "literature_search": {
+      "n": 10,
+      "p50_ms": 3569.7,
+      "p95_ms": 6989.0,
+      "max_ms": 7338.9
+     },
+     "sufficiency_check": {
+      "n": 10,
+      "p50_ms": 3150.4,
+      "p95_ms": 6433.2,
+      "max_ms": 6483.4
+     },
+     "rank_evidence": {
+      "n": 8,
+      "p50_ms": 27.9,
+      "p95_ms": 52.3,
+      "max_ms": 53.2
+     },
+     "generate": {
+      "n": 8,
+      "p50_ms": 0.1,
+      "p95_ms": 0.1,
+      "max_ms": 0.1
+     }
+    }
+   },
+   "warm_cache": {
+    "total": {
+     "n": 10,
+     "p50_ms": 146.5,
+     "p95_ms": 232.3,
+     "max_ms": 258.3
+    },
+    "steps": {
+     "intake": {
+      "n": 10,
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "max_ms": 0.0
+     },
+     "normalize_variants": {
+      "n": 10,
+      "p50_ms": 0.3,
+      "p95_ms": 0.6,
+      "max_ms": 0.6
+     },
+     "structured_lookup": {
+      "n": 10,
+      "p50_ms": 82.0,
+      "p95_ms": 137.3,
+      "max_ms": 162.1
+     },
+     "literature_search": {
+      "n": 10,
+      "p50_ms": 57.3,
+      "p95_ms": 126.8,
+      "max_ms": 161.3
+     },
+     "sufficiency_check": {
+      "n": 10,
+      "p50_ms": 43.0,
+      "p95_ms": 105.8,
+      "max_ms": 111.4
+     },
+     "rank_evidence": {
+      "n": 8,
+      "p50_ms": 23.7,
+      "p95_ms": 40.0,
+      "max_ms": 42.8
+     },
+     "generate": {
+      "n": 8,
+      "p50_ms": 0.1,
+      "p95_ms": 0.1,
+      "max_ms": 0.1
+     }
+    }
+   }
+  },
+  "evidence_pipeline_with_model": {
+   "warm_cache": {
+    "total": {
+     "n": 5,
+     "p50_ms": 11373.3,
+     "p95_ms": 22133.4,
+     "max_ms": 24518.8
+    },
+    "steps": {
+     "intake": {
+      "n": 5,
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "max_ms": 0.0
+     },
+     "normalize_variants": {
+      "n": 5,
+      "p50_ms": 0.2,
+      "p95_ms": 12.0,
+      "max_ms": 14.9
+     },
+     "structured_lookup": {
+      "n": 5,
+      "p50_ms": 43.4,
+      "p95_ms": 146.9,
+      "max_ms": 157.6
+     },
+     "literature_search": {
+      "n": 5,
+      "p50_ms": 54.3,
+      "p95_ms": 72.0,
+      "max_ms": 76.4
+     },
+     "sufficiency_check": {
+      "n": 5,
+      "p50_ms": 35.9,
+      "p95_ms": 80.2,
+      "max_ms": 91.1
+     },
+     "rank_evidence": {
+      "n": 5,
+      "p50_ms": 22.8,
+      "p95_ms": 36.4,
+      "max_ms": 36.8
+     },
+     "generate": {
+      "n": 5,
+      "p50_ms": 11181.2,
+      "p95_ms": 21888.7,
+      "max_ms": 24247.9
+     },
+     "verify_claims": {
+      "n": 5,
+      "p50_ms": 3.0,
+      "p95_ms": 24.2,
+      "max_ms": 28.7
+     },
+     "resistance_check": {
+      "n": 4,
+      "p50_ms": 9.2,
+      "p95_ms": 17.1,
+      "max_ms": 18.0
+     },
+     "rule_gate": {
+      "n": 4,
+      "p50_ms": 2.5,
+      "p95_ms": 4.6,
+      "max_ms": 4.8
+     }
+    }
+   },
+   "model": "ollama:llama3:8b"
+  }
+ }
+}

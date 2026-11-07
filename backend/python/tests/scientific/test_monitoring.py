@@ -1,3 +1,5 @@
+import json
+import os
 import unittest
 from backend.python.compute.monitoring.timeline import PatientTimeline
 from backend.python.compute.monitoring.treatment_cycles import TreatmentCycleTracker
@@ -10,9 +12,14 @@ from backend.python.compute.monitoring.alerts import ClinicalAlertGenerator
 from backend.python.compute.monitoring.monitor import ClinicalMonitor
 from backend.python.compute.monitoring.registry import MonitoringRegistry
 
+EXAMPLE_TIMELINE = json.load(open(
+    os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "tests", "fixtures", "example_timeline.json"), encoding="utf-8"
+))["timeline"]
+
+
 class TestPatientTimeline(unittest.TestCase):
     def test_get_elena_timeline(self):
-        timeline = PatientTimeline.get_patient_timeline("patient-a")
+        timeline = PatientTimeline.get_patient_timeline("example", EXAMPLE_TIMELINE)
         self.assertIsInstance(timeline, list)
         self.assertGreaterEqual(len(timeline), 10)
         categories = set(e.get("category") for e in timeline)
@@ -23,7 +30,7 @@ class TestPatientTimeline(unittest.TestCase):
         self.assertIn("genomics", categories)
 
     def test_get_metrics_stream(self):
-        timeline = PatientTimeline.get_patient_timeline("patient-a")
+        timeline = PatientTimeline.get_patient_timeline("example", EXAMPLE_TIMELINE)
         vol_stream = PatientTimeline.get_metrics_stream(timeline, "tumorVolume")
         self.assertGreaterEqual(len(vol_stream), 4)
         self.assertEqual(vol_stream[0]["day"], 0)
@@ -31,7 +38,7 @@ class TestPatientTimeline(unittest.TestCase):
 
 class TestTreatmentCycleTracker(unittest.TestCase):
     def test_analyze_cycles(self):
-        timeline = PatientTimeline.get_patient_timeline("patient-a")
+        timeline = PatientTimeline.get_patient_timeline("example", EXAMPLE_TIMELINE)
         res = TreatmentCycleTracker.analyze_cycles(timeline)
         self.assertIn("cycles", res)
         self.assertGreater(res["totalCyclesDelivered"], 0)
@@ -40,7 +47,7 @@ class TestTreatmentCycleTracker(unittest.TestCase):
 
 class TestTumorTrajectory(unittest.TestCase):
     def test_analyze_trajectory(self):
-        timeline = PatientTimeline.get_patient_timeline("patient-a")
+        timeline = PatientTimeline.get_patient_timeline("example", EXAMPLE_TIMELINE)
         res = TumorTrajectoryAnalyzer.analyze_trajectory(timeline)
         self.assertIn("trajectory", res)
         self.assertEqual(res["baselineVolume"], 82.0)
@@ -51,7 +58,7 @@ class TestTumorTrajectory(unittest.TestCase):
 
 class TestTreatmentResponse(unittest.TestCase):
     def test_evaluate_response(self):
-        timeline = PatientTimeline.get_patient_timeline("patient-a")
+        timeline = PatientTimeline.get_patient_timeline("example", EXAMPLE_TIMELINE)
         traj = TumorTrajectoryAnalyzer.analyze_trajectory(timeline)
         res = TreatmentResponseEvaluator.evaluate_response(traj)
         self.assertIn("bestOverallResponse", res)
@@ -62,7 +69,7 @@ class TestTreatmentResponse(unittest.TestCase):
 
 class TestToxicityTracker(unittest.TestCase):
     def test_evaluate_toxicities(self):
-        timeline = PatientTimeline.get_patient_timeline("patient-a")
+        timeline = PatientTimeline.get_patient_timeline("example", EXAMPLE_TIMELINE)
         res = ToxicityTracker.evaluate_toxicities(timeline)
         self.assertIn("records", res)
         self.assertEqual(res["maxGradeObserved"], 2)
@@ -71,7 +78,7 @@ class TestToxicityTracker(unittest.TestCase):
 
 class TestBiomarkers(unittest.TestCase):
     def test_analyze_biomarkers(self):
-        timeline = PatientTimeline.get_patient_timeline("patient-a")
+        timeline = PatientTimeline.get_patient_timeline("example", EXAMPLE_TIMELINE)
         res = BiomarkerKineticsAnalyzer.analyze_biomarkers(timeline)
         self.assertIn("ca125", res)
         self.assertIn("ctdnaVaf", res)
@@ -80,7 +87,7 @@ class TestBiomarkers(unittest.TestCase):
 
 class TestProgression(unittest.TestCase):
     def test_evaluate_progression(self):
-        timeline = PatientTimeline.get_patient_timeline("patient-a")
+        timeline = PatientTimeline.get_patient_timeline("example", EXAMPLE_TIMELINE)
         traj = TumorTrajectoryAnalyzer.analyze_trajectory(timeline)
         resp = TreatmentResponseEvaluator.evaluate_response(traj)
         bio = BiomarkerKineticsAnalyzer.analyze_biomarkers(timeline)
@@ -91,7 +98,7 @@ class TestProgression(unittest.TestCase):
 
 class TestAlerts(unittest.TestCase):
     def test_generate_alerts(self):
-        timeline = PatientTimeline.get_patient_timeline("patient-a")
+        timeline = PatientTimeline.get_patient_timeline("example", EXAMPLE_TIMELINE)
         traj = TumorTrajectoryAnalyzer.analyze_trajectory(timeline)
         resp = TreatmentResponseEvaluator.evaluate_response(traj)
         tox = ToxicityTracker.evaluate_toxicities(timeline)
@@ -104,7 +111,7 @@ class TestAlerts(unittest.TestCase):
 
 class TestClinicalMonitorAndRegistry(unittest.TestCase):
     def test_end_to_end_monitoring(self):
-        state = ClinicalMonitor.evaluate_patient_state("patient-a")
+        state = ClinicalMonitor.evaluate_patient_state("example", EXAMPLE_TIMELINE)
         self.assertIn("timeline", state)
         self.assertIn("trajectory", state)
         self.assertIn("response", state)
@@ -115,11 +122,11 @@ class TestClinicalMonitorAndRegistry(unittest.TestCase):
         self.assertIn("summaryMetrics", state)
 
     def test_monitoring_registry_methods(self):
-        tl = MonitoringRegistry.get_timeline("patient-a")
+        tl = MonitoringRegistry.get_timeline("example", EXAMPLE_TIMELINE)
         self.assertIn("timeline", tl)
-        resp = MonitoringRegistry.get_response("patient-a")
+        resp = MonitoringRegistry.get_response("example", EXAMPLE_TIMELINE)
         self.assertIn("response", resp)
-        al = MonitoringRegistry.get_alerts("patient-a")
+        al = MonitoringRegistry.get_alerts("example", EXAMPLE_TIMELINE)
         self.assertIn("alerts", al)
 
 if __name__ == '__main__':

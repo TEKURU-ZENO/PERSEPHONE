@@ -1,3 +1,8 @@
+from scipy.stats import hypergeom
+
+# Approximate count of human protein-coding genes, the background for the hypergeometric test.
+BACKGROUND_GENES = 20000
+
 class PathwayEnrichmentEngine:
     """
     Computes pathway enrichment scores and hierarchy for a set of input genes.
@@ -35,8 +40,8 @@ class PathwayEnrichmentEngine:
             total_genes = len(pathway_genes)
             
             if genes_hit > 0:
-                p_value = 0.001 * (total_genes / genes_hit)
-                fold_enrichment = float(genes_hit) / total_genes * 10.0 # Mock factor
+                p_value = float(hypergeom.sf(genes_hit - 1, BACKGROUND_GENES, total_genes, len(variant_set)))
+                fold_enrichment = (genes_hit / len(variant_set)) / (total_genes / BACKGROUND_GENES)
                 
                 enriched_pathways.append({
                     "pathway_id": pathway["pathway_id"],
@@ -52,27 +57,9 @@ class PathwayEnrichmentEngine:
         return {"enriched_pathways": enriched_pathways}
 
     @staticmethod
-    def get_pathway_hierarchy(pathway_id):
-        """
-        Retrieves upstream and downstream connections for a pathway.
-        
-        Args:
-            pathway_id (str): The Reactome pathway ID.
-            
-        Returns:
-            dict: Pathway hierarchy including upstream and downstream lists.
-        """
-        return {
-            "pathway_id": pathway_id,
-            "name": next((p["name"] for p in PathwayEnrichmentEngine._PATHWAY_DB if p["pathway_id"] == pathway_id), "Unknown"),
-            "upstream": ["R-HSA-0000001", "R-HSA-0000002"], # Mock data
-            "downstream": ["R-HSA-0000003", "R-HSA-0000004"] # Mock data
-        }
-
-    @staticmethod
     def compute_pathway_impact_score(enriched_pathways):
         """
-        Computes a normalized impact score for the affected pathways.
+        Share of the listed pathways enriched after Bonferroni correction.
         
         Args:
             enriched_pathways (list): Output from enrich_variants.
@@ -83,8 +70,5 @@ class PathwayEnrichmentEngine:
         if not enriched_pathways:
             return 0.0
             
-        score_sum = sum((1.0 / p["p_value"]) * p["fold_enrichment"] for p in enriched_pathways if p["p_value"] > 0)
-        normalization_factor = 10000.0 # Arbitrary large number for normalization
-        
-        impact_score = min(score_sum / normalization_factor, 1.0)
-        return float(impact_score)
+        significant = sum(p["p_value"] * len(PathwayEnrichmentEngine._PATHWAY_DB) < 0.05 for p in enriched_pathways)
+        return significant / len(PathwayEnrichmentEngine._PATHWAY_DB)

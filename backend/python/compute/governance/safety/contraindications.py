@@ -59,8 +59,16 @@ class ContraindicationsEvaluator:
     def evaluate_contraindications(
         cls,
         patient_data: Dict[str, Any],
-        proposed_drug: str
+        proposed_drug: Optional[str]
     ) -> Dict[str, Any]:
+        if not proposed_drug:
+            return {
+                "proposed_drug": None,
+                "has_contraindications": False,
+                "contraindications": [],
+                "rule_versions_applied": [],
+                "cleared_for_therapy": False
+            }
         drug_up = proposed_drug.strip().upper()
         variants = [str(v).upper() for v in (patient_data.get("variants") or [])]
         conditions = [str(c).upper() for c in (patient_data.get("conditions") or patient_data.get("comorbidities") or [])]

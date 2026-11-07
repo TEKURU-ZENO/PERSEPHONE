@@ -80,12 +80,6 @@ export const ClinicalMemoryService = {
       // 4. Patient Matches (Weight = 5)
       if (rec.patientId.toUpperCase().includes(canonical)) {
         patientMatches++;
-      } else if (canonical.includes('ELENA') && rec.patientId === 'patient-a') {
-        patientMatches++;
-      } else if (canonical.includes('ARTHUR') && rec.patientId === 'patient-b') {
-        patientMatches++;
-      } else if (canonical.includes('MARCUS') && rec.patientId === 'patient-c') {
-        patientMatches++;
       }
 
       // 5. Citation Matches (Weight = 3)

@@ -1,4 +1,7 @@
 import assert from 'assert';
+import { readFileSync } from 'fs';
+
+const { timeline } = JSON.parse(readFileSync(new URL('../fixtures/example_timeline.json', import.meta.url)));
 
 export async function run() {
   console.log('  Running Clinical Monitoring & Longitudinal Intelligence Integration tests...');
@@ -9,7 +12,7 @@ export async function run() {
     const response = await fetch('http://127.0.0.1:3000/api/v1/python/monitoring/timeline', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ patientId: 'patient-a' })
+      body: JSON.stringify({ patientId: 'example', timeline })
     });
     assert.strictEqual(response.status, 200, 'Monitoring timeline endpoint must return 200');
     timelineResult = await response.json();
@@ -29,7 +32,7 @@ export async function run() {
     const response = await fetch('http://127.0.0.1:3000/api/v1/python/monitoring/response', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ patientId: 'patient-a' })
+      body: JSON.stringify({ patientId: 'example', timeline })
     });
     assert.strictEqual(response.status, 200, 'Monitoring response endpoint must return 200');
     responseResult = await response.json();
@@ -49,7 +52,7 @@ export async function run() {
     const response = await fetch('http://127.0.0.1:3000/api/v1/python/monitoring/alerts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ patientId: 'patient-a' })
+      body: JSON.stringify({ patientId: 'example', timeline })
     });
     assert.strictEqual(response.status, 200, 'Monitoring alerts endpoint must return 200');
     alertsResult = await response.json();

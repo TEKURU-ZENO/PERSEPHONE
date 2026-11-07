@@ -9,7 +9,7 @@ import { patientStore } from '../../state/patient.store.js';
 
 export function initGraphExplorer(containerEl) {
   let activePatient = patientStore.getActivePatient();
-  let causalSubgraph = GraphService.findCausalPathForPatient(activePatient.id);
+  let causalSubgraph = GraphService.findCausalPathForPatientJS(activePatient.id, activePatient.variants || []);
   let selectedNode = null;
 
   // Set up structure
@@ -21,7 +21,7 @@ export function initGraphExplorer(containerEl) {
           <button id="btn-zoom-in" class="graph-btn" title="Zoom In"><i data-lucide="zoom-in"></i></button>
           <button id="btn-zoom-out" class="graph-btn" title="Zoom Out"><i data-lucide="zoom-out"></i></button>
           <button id="btn-reset-zoom" class="graph-btn" title="Reset View"><i data-lucide="refresh-cw"></i></button>
-          <span class="active-pathway-banner">Active Pathway: <strong id="active-pathway-txt" class="text-purple">BRCA1 repair cascade</strong></span>
+          <span class="active-pathway-banner">Active Pathway: <strong id="active-pathway-txt" class="text-purple">—</strong></span>
         </div>
         <canvas id="kg-canvas"></canvas>
       </div>
@@ -94,7 +94,7 @@ export function initGraphExplorer(containerEl) {
 
   // Update active pathways when store updates
   function updateHighlights() {
-    causalSubgraph = GraphService.findCausalPathForPatient(activePatient.id);
+    causalSubgraph = GraphService.findCausalPathForPatientJS(activePatient.id, activePatient.variants || []);
     const subNodeIds = new Set(causalSubgraph.nodes.map(n => n.id));
 
     graphNodes.forEach(n => {
@@ -107,16 +107,9 @@ export function initGraphExplorer(containerEl) {
 
     // Update banner
     if (pathwayText) {
-      if (activePatient.id === 'patient-a') {
-        pathwayText.textContent = "Homologous Recombination Deficiency (HRD) Loop";
-        pathwayText.className = "text-purple";
-      } else if (activePatient.id === 'patient-b') {
-        pathwayText.textContent = "EGFR Kinase & MET Amplification Bypass Pathway";
-        pathwayText.className = "text-amber";
-      } else {
-        pathwayText.textContent = "RAS-MAPK Activating Mutation Path";
-        pathwayText.className = "text-green";
-      }
+      const pathways = causalSubgraph.nodes.filter(n => n.type === 'Pathway').map(n => n.label);
+      pathwayText.textContent = pathways.join(', ') || 'No pathway found for the recorded variants';
+      pathwayText.className = pathways.length ? 'text-purple' : 'text-muted';
     }
   }
 

@@ -55,7 +55,7 @@ class ClinicalCaseContext:
 
     @classmethod
     def create(cls, raw_payload: Dict[str, Any], run_meta: Optional[ExecutionRunMetadata] = None) -> "ClinicalCaseContext":
-        meta = run_meta or ExecutionRunMetadata(case_id=str(raw_payload.get("patient", {}).get("id", "patient-a")))
+        meta = run_meta or ExecutionRunMetadata(case_id=str(raw_payload.get("patient", {}).get("id")))
         patient = raw_payload.get("patient", {})
         bb = BlackboardMemory()
         bb.write("patient_twin", patient)

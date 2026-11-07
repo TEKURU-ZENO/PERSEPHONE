@@ -9,12 +9,12 @@ export function renderPatientCard(containerEl, patient) {
     <div class="mutation-item">
       <div class="mutation-meta">
         <span class="mutation-gene">${v.gene}</span>
-        <span class="mutation-change">${v.variant} (${v.effect})</span>
+        <span class="mutation-change">${v.variant || ''}${v.effect ? ` (${v.effect})` : ''}</span>
       </div>
-      <div class="mutation-consequence">${v.consequence}</div>
+      ${v.consequence ? `<div class="mutation-consequence">${v.consequence}</div>` : ''}
       <div class="mutation-stats">
-        <span>VAF: <strong>${v.VAF}</strong></span>
-        <span>Class: <strong>${v.classification}</strong></span>
+        <span>VAF: <strong>${v.VAF ?? 'Not recorded'}</strong></span>
+        <span>Class: <strong>${v.classification || 'Not recorded'}</strong></span>
       </div>
     </div>
   `).join('');
@@ -25,7 +25,7 @@ export function renderPatientCard(containerEl, patient) {
       <div class="patient-avatar">${patient.avatar}</div>
       <div class="patient-meta">
         <h3>${patient.name}</h3>
-        <p>${patient.age} y/o • ${patient.gender} • ${patient.stage}</p>
+        <p>${[patient.age !== null && patient.age !== undefined ? `${patient.age} y/o` : null, patient.gender, patient.stage].filter(Boolean).join(' • ') || 'No demographics recorded'}</p>
       </div>
     </div>
 
@@ -34,20 +34,20 @@ export function renderPatientCard(containerEl, patient) {
       <div class="patient-metric-tile">
         <span>Diagnosis</span>
         <span style="font-size:0.75rem; font-weight:600; color:var(--text-primary); margin-top:0.25rem;">
-          ${patient.diagnosis}
+          ${patient.diagnosis || 'Not recorded'}
         </span>
       </div>
       <div class="patient-metric-tile">
-        <span>Renal Health</span>
+        <span>eGFR</span>
         <span style="font-size:0.75rem; font-weight:600; color:var(--text-primary); margin-top:0.25rem;">
-          ${patient.clinicalMetrics.renal.split(' ')[1] || 'Normal'}
+          ${patient.labs?.eGFR ?? 'Not measured'}
         </span>
       </div>
     </div>
 
     <!-- Summary Box -->
     <div class="patient-summary">
-      ${patient.clinicalSummary}
+      ${patient.clinicalSummary || 'No clinical summary recorded.'}
     </div>
 
     <!-- Genomics List -->

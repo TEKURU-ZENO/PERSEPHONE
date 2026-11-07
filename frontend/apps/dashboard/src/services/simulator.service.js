@@ -10,7 +10,6 @@
  */
 
 import { parameterRegistry } from '../data/parameters.js';
-import { patients } from '../data/patients.js';
 
 export const SimulatorService = {
   // Coupled ODE system derivatives
@@ -67,7 +66,7 @@ export const SimulatorService = {
 
   // Simulates a full trajectory over a set duration (e.g. 180 days)
   async simulateTrajectory(patient, strategy, controlParams = {}) {
-    const pModel = (patient && (patient.modelParams || patient.model_params)) || (patient && patients[patient.id]?.modelParams) || {};
+    const pModel = (patient && (patient.modelParams || patient.model_params)) || {};
     const patientPayload = {
       ...patient,
       modelParams: pModel
@@ -112,7 +111,7 @@ export const SimulatorService = {
     const h = 0.5; // step size (in days)
     const steps = duration / h;
 
-    const pModel = (patient && (patient.modelParams || patient.model_params)) || (patient && patients[patient.id]?.modelParams) || {};
+    const pModel = (patient && (patient.modelParams || patient.model_params)) || {};
 
     // Patient baseline parameters, loaded from patient.modelParams or registry defaults
     const params = {

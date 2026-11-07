@@ -69,6 +69,7 @@ def test_ai_eval_benchmark_metrics_and_safety_gate(tmp_path):
     cases_path = ROOT_DIR / DEFAULT_CASES_PATH
     cache_path = ROOT_DIR / DEFAULT_CACHE_PATH
     report_path = tmp_path / "test_ai_eval_report.md"
+    cache_before = cache_path.read_bytes()
 
     summary = run_benchmark(
         cases_path=cases_path,
@@ -76,6 +77,13 @@ def test_ai_eval_benchmark_metrics_and_safety_gate(tmp_path):
         report_path=report_path,
         use_cache=True,
     )
+
+    assert cache_path.read_bytes() == cache_before, "Reading the cache must not rewrite it"
+    # All responses come from rules, and the report and cache must say so.
+    assert summary["rules_only"] is True
+    assert "no LLM was evaluated" in report_path.read_text(encoding="utf-8")
+    cached = json.loads(cache_before)
+    assert all(entry["model_name"].startswith("none:") for entry in cached.values())
 
     # Core Task C3 Mandated Performance Criteria
     assert summary["total_cases"] == 30

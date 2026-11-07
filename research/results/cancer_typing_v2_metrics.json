@@ -1,0 +1,182 @@
+{
+ "run_utc": "2026-11-05T16:10:39.975458+00:00",
+ "test_runs": 1,
+ "model_config": "log_tcga_100pc",
+ "training_samples": {
+  "TCGA": 11094,
+  "CPTAC-3": 2556,
+  "CPTAC-2": 323,
+  "BEATAML1.0-COHORT": 340,
+  "CGCI-HTMCP-CC": 161,
+  "APOLLO-LUAD": 87
+ },
+ "selection_scores": {
+  "log_tcga_100pc": 0.8954780645437154,
+  "log_tcga_300pc": 0.8828210242865674,
+  "log_all_100pc": 0.8001915900643866,
+  "log_all_300pc": 0.8738994253132613,
+  "rank_tcga_100pc": 0.8760585038020294,
+  "rank_tcga_300pc": 0.893169122841812,
+  "rank_all_100pc": 0.8516150807228603,
+  "rank_all_300pc": 0.8715640686774516,
+  "log_tcga_100pc_balanced": 0.8850100607809116
+ },
+ "primary_tumors": {
+  "samples": 1104,
+  "cancers": 11,
+  "new_mean_cancer_recall": 0.6723592624120266,
+  "current_mean_cancer_recall": 0.49738343056176293,
+  "new_pooled": 0.8369565217391305,
+  "current_pooled": 0.7545289855072463
+ },
+ "difference": {
+  "estimate": 0.17497583185026366,
+  "low": 0.11054983839840586,
+  "high": 0.2353947580960487
+ },
+ "groups": {
+  "GDC STAR, primary": {
+   "samples": 818,
+   "cancers": 7,
+   "new_mean_cancer_recall": 0.8126572279782385,
+   "current_mean_cancer_recall": 0.5535711696791373,
+   "new_pooled": 0.9278728606356969,
+   "current_pooled": 0.8728606356968215
+  },
+  "PCAWG, primary": {
+   "samples": 286,
+   "cancers": 5,
+   "new_mean_cancer_recall": 0.47913259579926243,
+   "current_mean_cancer_recall": 0.351062091503268,
+   "new_pooled": 0.5769230769230769,
+   "current_pooled": 0.4160839160839161
+  },
+  "Metastatic or recurrent": {
+   "samples": 164,
+   "cancers": 6,
+   "new_mean_cancer_recall": 0.3879564879564879,
+   "current_mean_cancer_recall": 0.3520547353880687,
+   "new_pooled": 0.5548780487804879,
+   "current_pooled": 0.5060975609756098
+  }
+ },
+ "per_cancer": {
+  "BRCA": {
+   "samples": 145,
+   "cohorts": [
+    "CMI-MBC",
+    "EXCEPTIONAL_RESPONDERS-ER"
+   ],
+   "new": 0.9586206896551724,
+   "current": 0.9655172413793104,
+   "confused": "ESCA (3), LUAD (1), READ (1)"
+  },
+  "COAD": {
+   "samples": 9,
+   "cohorts": [
+    "EXCEPTIONAL_RESPONDERS-ER"
+   ],
+   "new": 0.2222222222222222,
+   "current": 0.1111111111111111,
+   "confused": "READ (4), LUAD (1), PAAD (1)"
+  },
+  "DLBC": {
+   "samples": 567,
+   "cohorts": [
+    "CGCI-HTMCP-DLBCL",
+    "CTSP-DLBCL1",
+    "NCICCR-DLBCL"
+   ],
+   "new": 0.9347442680776014,
+   "current": 0.8765432098765432,
+   "confused": "ESCA (12), SARC (5), BLCA (5)"
+  },
+  "ESCA": {
+   "samples": 11,
+   "cohorts": [
+    "EXCEPTIONAL_RESPONDERS-ER",
+    "PCAWG ESAD-UK"
+   ],
+   "new": 0.45454545454545453,
+   "current": 0.09090909090909091,
+   "confused": "PAAD (2), CESC (2), READ (1)"
+  },
+  "GBM": {
+   "samples": 4,
+   "cohorts": [
+    "EXCEPTIONAL_RESPONDERS-ER"
+   ],
+   "new": 0.75,
+   "current": 0.0,
+   "confused": "LUAD (1)"
+  },
+  "KIRC": {
+   "samples": 64,
+   "cohorts": [
+    "PCAWG RECA-EU"
+   ],
+   "new": 0.5,
+   "current": 0.8125,
+   "confused": "CESC (26), KIRP (6)"
+  },
+  "LIHC": {
+   "samples": 68,
+   "cohorts": [
+    "PCAWG LIRI-JP"
+   ],
+   "new": 0.75,
+   "current": 0.7205882352941176,
+   "confused": "CHOL (11), CESC (5), LUAD (1)"
+  },
+  "LUAD": {
+   "samples": 51,
+   "cohorts": [
+    "CDDP_EAGLE-1",
+    "EXCEPTIONAL_RESPONDERS-ER"
+   ],
+   "new": 0.9019607843137255,
+   "current": 0.8823529411764706,
+   "confused": "ESCA (4), LUSC (1)"
+  },
+  "OV": {
+   "samples": 66,
+   "cohorts": [
+    "PCAWG OV-AU"
+   ],
+   "new": 0.015151515151515152,
+   "current": 0.0,
+   "confused": "CESC (54), UCEC (11)"
+  },
+  "PAAD": {
+   "samples": 81,
+   "cohorts": [
+    "PCAWG PACA-AU"
+   ],
+   "new": 0.9876543209876543,
+   "current": 0.2222222222222222,
+   "confused": "SARC (1)"
+  },
+  "PRAD": {
+   "samples": 38,
+   "cohorts": [
+    "CMI-MPC"
+   ],
+   "new": 0.9210526315789473,
+   "current": 0.7894736842105263,
+   "confused": "ESCA (3)"
+  }
+ },
+ "uncertain": {
+  "threshold": 0.0,
+  "target": 0.9,
+  "selection_answered": 1.0,
+  "reached_target_in_selection": true,
+  "answered": 1.0,
+  "accuracy_when_answered": 0.8369565217391305,
+  "accuracy_when_uncertain": null
+ },
+ "pooled_without_largest": {
+  "new": 0.7337057728119181,
+  "current": 0.6256983240223464
+ }
+}

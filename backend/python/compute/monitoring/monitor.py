@@ -17,11 +17,30 @@ class ClinicalMonitor:
     """
 
     @classmethod
-    def evaluate_patient_state(cls, patient_id="patient-a"):
+    def evaluate_patient_state(cls, patient_id=None, events=None):
         """
         Executes end-to-end longitudinal state evaluation for a patient.
         """
-        timeline = PatientTimeline.get_patient_timeline(patient_id)
+        timeline = PatientTimeline.get_patient_timeline(patient_id, events)
+
+        if not timeline:
+            return {
+                "patientId": str(patient_id),
+                "status": "NO_RECORD",
+                "timeline": [],
+                "cycles": {},
+                "trajectory": {},
+                "response": {},
+                "toxicity": {},
+                "biomarkers": {},
+                "progression": {},
+                "alerts": [],
+                "summaryMetrics": {
+                    "currentVolume": None, "currentVelocity": None, "bestResponse": None, "currentResponse": None,
+                    "maxToxicityGrade": None, "currentCa125": None, "currentVaf": None, "progressionSignal": None,
+                    "totalAlerts": 0, "criticalAlertsCount": 0
+                }
+            }
 
         # 1. Treatment cycles & adherence
         cycles = TreatmentCycleTracker.analyze_cycles(timeline)

@@ -4,7 +4,6 @@
  * Features tab switching between the "Live DAG Debate" and "Clinical Memory Workspace".
  */
 
-import { TumorBoardService } from '../../services/tumor.board.service.js';
 import { patientStore } from '../../state/patient.store.js';
 import { SimulatorService } from '../../services/simulator.service.js';
 import { renderClinicalMemory } from '../clinical-memory/ClinicalMemory.js';
@@ -13,7 +12,6 @@ import { renderGraphRAG } from '../graph-rag/GraphRAGPanel.js';
 import { renderPolicyOptimization } from '../optimization/PolicyOptimizationPanel.js';
 import { renderClinicalValidation } from '../validation/ClinicalValidationPanel.js';
 import { renderClinicalAI } from '../ai-settings/AISettingsPanel.js';
-import { renderMultimodalLab } from '../multimodal/MultimodalLabPanel.js';
 import { renderGenomicLab } from '../genomics/GenomicLabPanel.js';
 import { renderClinicalTrials } from '../trials/ClinicalTrialsPanel.js';
 import { renderClinicalMonitoring } from '../monitoring/ClinicalMonitoringPanel.js';
@@ -21,6 +19,8 @@ import { renderResponseIntelligence } from '../response/ResponseIntelligencePane
 import { renderCounterfactualLab } from '../counterfactual/CounterfactualLabPanel.js';
 import { renderResearchIntelligence } from '../research/ResearchIntelligencePanel.js';
 import { renderClinicalGovernance } from '../governance/ClinicalGovernancePanel.js';
+import { renderTumorIntelligence } from '../tumor-intelligence/TumorIntelligencePanel.js';
+import { renderCancerSpecialists } from '../tumor-intelligence/CancerSpecialistsPanel.js';
 import { renderPersephoneOSCockpit } from '../os/PersephoneOSCockpit.js';
 
 export function initTumorBoard(containerEl) {
@@ -41,7 +41,6 @@ export function initTumorBoard(containerEl) {
           <button class="workspace-tab-btn" id="tab-policy-optimization">Policy Optimization</button>
           <button class="workspace-tab-btn" id="tab-clinical-validation">Clinical Validation</button>
           <button class="workspace-tab-btn" id="tab-cair">Clinical AI Runtime</button>
-          <button class="workspace-tab-btn" id="tab-multimodal">Multimodal Lab</button>
           <button class="workspace-tab-btn" id="tab-genomics">Genomic Intelligence</button>
           <button class="workspace-tab-btn" id="tab-trials">Clinical Trials</button>
           <button class="workspace-tab-btn" id="tab-monitoring">Clinical Monitoring</button>
@@ -49,6 +48,8 @@ export function initTumorBoard(containerEl) {
           <button class="workspace-tab-btn" id="tab-counterfactual">Regimen Scenario Lab</button>
           <button class="workspace-tab-btn" id="tab-research">Research Intelligence</button>
           <button class="workspace-tab-btn" id="tab-governance">Clinical Governance</button>
+          <button class="workspace-tab-btn" id="tab-tumor-intelligence">Tumor Intelligence</button>
+          <button class="workspace-tab-btn" id="tab-cancer-specialists">Cancer Specialists</button>
           <button class="workspace-tab-btn" id="tab-os">PERSEPHONE OS</button>
         </div>
         
@@ -66,7 +67,6 @@ export function initTumorBoard(containerEl) {
     const tabOptimization = containerEl.querySelector('#tab-policy-optimization');
     const tabValidation = containerEl.querySelector('#tab-clinical-validation');
     const tabCAIR = containerEl.querySelector('#tab-cair');
-    const tabMultimodal = containerEl.querySelector('#tab-multimodal');
     const tabGenomics = containerEl.querySelector('#tab-genomics');
     const tabTrials = containerEl.querySelector('#tab-trials');
     const tabMonitoring = containerEl.querySelector('#tab-monitoring');
@@ -74,6 +74,8 @@ export function initTumorBoard(containerEl) {
     const tabCounterfactual = containerEl.querySelector('#tab-counterfactual');
     const tabResearch = containerEl.querySelector('#tab-research');
     const tabGovernance = containerEl.querySelector('#tab-governance');
+    const tabTumorIntelligence = containerEl.querySelector('#tab-tumor-intelligence');
+    const tabCancerSpecialists = containerEl.querySelector('#tab-cancer-specialists');
     const tabOS = containerEl.querySelector('#tab-os');
     const tabBody = containerEl.querySelector('#workspace-tab-body');
 
@@ -145,7 +147,6 @@ export function initTumorBoard(containerEl) {
       tabGraphRAG.classList.remove('active');
       tabOptimization.classList.remove('active');
       tabCAIR.classList.remove('active');
-      tabMultimodal.classList.remove('active');
       renderClinicalValidation(tabBody);
     });
 
@@ -159,24 +160,7 @@ export function initTumorBoard(containerEl) {
       tabGraphRAG.classList.remove('active');
       tabOptimization.classList.remove('active');
       tabValidation.classList.remove('active');
-      tabMultimodal.classList.remove('active');
       renderClinicalAI(tabBody);
-    });
-
-    tabMultimodal.addEventListener('click', () => {
-      if (activeTab === 'multimodal') return;
-      activeTab = 'multimodal';
-      tabMultimodal.classList.add('active');
-      tabDebate.classList.remove('active');
-      tabMemory.classList.remove('active');
-      tabBiobank.classList.remove('active');
-      tabGraphRAG.classList.remove('active');
-      tabOptimization.classList.remove('active');
-      tabValidation.classList.remove('active');
-      tabCAIR.classList.remove('active');
-      tabGenomics.classList.remove('active');
-      tabTrials.classList.remove('active');
-      renderMultimodalLab(tabBody);
     });
 
     tabGenomics.addEventListener('click', () => {
@@ -190,7 +174,6 @@ export function initTumorBoard(containerEl) {
       tabOptimization.classList.remove('active');
       tabValidation.classList.remove('active');
       tabCAIR.classList.remove('active');
-      tabMultimodal.classList.remove('active');
       tabTrials.classList.remove('active');
       tabMonitoring.classList.remove('active');
       renderGenomicLab(tabBody);
@@ -207,7 +190,6 @@ export function initTumorBoard(containerEl) {
       tabOptimization.classList.remove('active');
       tabValidation.classList.remove('active');
       tabCAIR.classList.remove('active');
-      tabMultimodal.classList.remove('active');
       tabGenomics.classList.remove('active');
       tabMonitoring.classList.remove('active');
       renderClinicalTrials(tabBody);
@@ -253,6 +235,22 @@ export function initTumorBoard(containerEl) {
       renderClinicalGovernance(tabBody);
     });
 
+    tabTumorIntelligence.addEventListener('click', () => {
+      if (activeTab === 'tumor-intelligence') return;
+      activeTab = 'tumor-intelligence';
+      containerEl.querySelectorAll('.workspace-tab-btn').forEach(b => b.classList.remove('active'));
+      tabTumorIntelligence.classList.add('active');
+      renderTumorIntelligence(tabBody);
+    });
+
+    tabCancerSpecialists.addEventListener('click', () => {
+      if (activeTab === 'cancer-specialists') return;
+      activeTab = 'cancer-specialists';
+      containerEl.querySelectorAll('.workspace-tab-btn').forEach(b => b.classList.remove('active'));
+      tabCancerSpecialists.classList.add('active');
+      renderCancerSpecialists(tabBody);
+    });
+
     tabOS.addEventListener('click', () => {
       if (activeTab === 'os') return;
       activeTab = 'os';
@@ -273,13 +271,13 @@ export function initTumorBoard(containerEl) {
         <div class="dag-pipeline-container">
           <div class="dag-node" id="node-evolution" data-step="EVOLUTION">
             <div class="node-indicator"></div>
-            <span class="node-title">Evolution</span>
+            <span class="node-title">Patient</span>
           </div>
           <div class="dag-arrow"><i data-lucide="chevron-right"></i></div>
           
           <div class="dag-node" id="node-planning" data-step="PLANNING">
             <div class="node-indicator"></div>
-            <span class="node-title">Planning</span>
+            <span class="node-title">Clinical</span>
           </div>
           <div class="dag-arrow"><i data-lucide="chevron-right"></i></div>
           
@@ -341,9 +339,12 @@ export function initTumorBoard(containerEl) {
   async function triggerOrchestrator() {
     if (activeTab !== 'debate') return;
     if (isExecuting) return;
+
+    // The store calls this once on subscribe, before the layout exists.
+    const tabBody = containerEl.querySelector('#workspace-tab-body');
+    if (!tabBody) return;
     isExecuting = true;
 
-    const tabBody = containerEl.querySelector('#workspace-tab-body');
     const nodes = tabBody.querySelectorAll('.dag-node');
     nodes.forEach(n => n.className = 'dag-node');
 
@@ -472,23 +473,17 @@ export function initTumorBoard(containerEl) {
         <div class="rec-scorecard-grid">
           <div class="scorecard-column">
             <span class="scorecard-label">Recommended Therapy</span>
-            <span class="scorecard-val glow-cyan-text">${
-              activePatient.id === 'patient-a'
-                ? 'Carboplatin/Paclitaxel → Olaparib Maint.'
-                : activePatient.id === 'patient-b'
-                  ? 'Osimertinib + Savolitinib / Amivantamab'
-                  : 'FOLFIRI + Bevacizumab Continuation'
-            }</span>
+            <span class="scorecard-val glow-cyan-text">${result.finalDecision?.recommendation || 'No recommendation produced'}</span>
           </div>
 
           <div class="scorecard-column">
             <span class="scorecard-label">Overall Confidence</span>
             <span class="scorecard-val text-amber">${
               result.overallConfidence != null
-                ? `${Math.round(result.overallConfidence * 100)}%`
-                : (result.agentMetrics && result.agentMetrics.length)
-                  ? `${Math.round((result.agentMetrics.reduce((acc, m) => acc + (m.confidence || 0), 0) / result.agentMetrics.length) * 100)}%`
-                  : '—'
+                  ? `${Math.round(result.overallConfidence * 100)}%`
+                  : (result.agentMetrics && result.agentMetrics.length)
+                    ? `${Math.round((result.agentMetrics.reduce((acc, m) => acc + (m.confidence || 0), 0) / result.agentMetrics.length) * 100)}%`
+                    : '—'
             }</span>
           </div>
 
@@ -498,18 +493,14 @@ export function initTumorBoard(containerEl) {
           </div>
         </div>
 
+        ${result.notice ? `<p class="consensus-rec-text text-amber" style="font-weight:600; margin-top:0.4rem;">${result.notice}</p>` : ''}
+        ${result.failedAgents && result.failedAgents.length ? `<p class="consensus-rec-text text-red">Agents that failed: ${result.failedAgents.map(f => f.agent).join(', ')}.</p>` : ''}
         <p class="consensus-rec-text" style="border-top:1px dashed rgba(255,255,255,0.05); padding-top:0.4rem; margin-top:0.4rem;">
-          ${
-            activePatient.id === 'patient-a'
-              ? 'The council recommends completing primary platinum-based chemotherapy (Carboplatin + Paclitaxel, Cycles 4-6). Upon confirmed clinical response, initiate Olaparib maintenance therapy per SOLO-1 evidence under adaptive monitoring to suppress reversion mutations and maintain clonal sensitivity.'
-              : activePatient.id === 'patient-b'
-                ? 'The council recommends combination therapy targeting both EGFR driver and acquired high-level MET amplification (CN=12) bypass resistance (Savolitinib + Osimertinib via Trial NCT03944772 or Amivantamab-based regimen).'
-                : 'The council recommends continuing first-line FOLFIRI + bevacizumab continuation (disease stable by RECIST 1.1). No approved KRAS G12D targeted therapy exists; screen for active investigational G12D or pan-RAS(ON) inhibitor clinical trials upon progression.'
-          }
+          ${result.finalDecision?.rationale || ''}
         </p>
 
         <div class="consensus-footer">
-          <span>Basis: <strong>23-Agent Collaborative Council (5 Planes)</strong></span>
+          <span>Basis: <strong>Agent Council outputs (5 Planes)</strong></span>
         </div>
       </div>
     `;
@@ -540,9 +531,6 @@ export function initTumorBoard(containerEl) {
     } else if (activeTab === 'cair') {
       const tabBody = containerEl.querySelector('#workspace-tab-body');
       if (tabBody) renderClinicalAI(tabBody);
-    } else if (activeTab === 'multimodal') {
-      const tabBody = containerEl.querySelector('#workspace-tab-body');
-      if (tabBody) renderMultimodalLab(tabBody);
     } else if (activeTab === 'genomics') {
       const tabBody = containerEl.querySelector('#workspace-tab-body');
       if (tabBody) renderGenomicLab(tabBody);

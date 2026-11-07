@@ -1,0 +1,274 @@
+{
+  "_metadata": {
+    "description": "PERSEPHONE Verified PubMed Evidence Registry",
+    "version": "1.0.0",
+    "last_audit": "2026-11-02",
+    "verification_source": "NCBI E-utilities, checked by scripts/verify_registry.py"
+  },
+  "verified": {
+    "30345884": {
+      "pmid": "30345884",
+      "title": "Maintenance Olaparib in Patients with Newly Diagnosed Advanced Ovarian Cancer",
+      "first_author": "Moore K",
+      "journal": "N Engl J Med",
+      "year": 2018,
+      "doi": "10.1056/NEJMoa1810858",
+      "matched_trial": "SOLO-1",
+      "nct_id": "NCT01844986",
+      "verification_status": "verified_pubmed"
+    },
+    "31751012": {
+      "pmid": "31751012",
+      "title": "Overall Survival with Osimertinib in Untreated, EGFR-Mutated Advanced NSCLC",
+      "first_author": "Ramalingam SS",
+      "journal": "N Engl J Med",
+      "year": 2020,
+      "doi": "10.1056/NEJMoa1913662",
+      "matched_trial": "FLAURA",
+      "nct_id": "NCT02296125",
+      "verification_status": "verified_pubmed"
+    },
+    "34096690": {
+      "pmid": "34096690",
+      "title": "Sotorasib for Lung Cancers with KRAS p.G12C Mutation",
+      "first_author": "Skoulidis F",
+      "journal": "N Engl J Med",
+      "year": 2021,
+      "doi": "10.1056/NEJMoa2103695",
+      "matched_trial": "CodeBreaK 100",
+      "nct_id": "NCT03600883",
+      "verification_status": "verified_pubmed"
+    },
+    "35658005": {
+      "pmid": "35658005",
+      "title": "Adagrasib in Non-Small-Cell Lung Cancer Harboring a KRAS(G12C) Mutation",
+      "first_author": "Jänne PA",
+      "journal": "N Engl J Med",
+      "year": 2022,
+      "doi": "10.1056/NEJMoa2204619",
+      "matched_trial": "KRYSTAL-1",
+      "nct_id": "NCT03785249",
+      "verification_status": "verified_pubmed"
+    },
+    "32343890": {
+      "pmid": "32343890",
+      "title": "Olaparib for Metastatic Castration-Resistant Prostate Cancer",
+      "first_author": "de Bono J",
+      "journal": "N Engl J Med",
+      "year": 2020,
+      "doi": "10.1056/NEJMoa1911440",
+      "matched_trial": "PROfound",
+      "nct_id": "NCT02987543",
+      "verification_status": "verified_pubmed"
+    },
+    "33264544": {
+      "pmid": "33264544",
+      "title": "Pembrolizumab in Microsatellite-Instability-High Advanced Colorectal Cancer",
+      "first_author": "André T",
+      "journal": "N Engl J Med",
+      "year": 2020,
+      "doi": "10.1056/NEJMoa2017699",
+      "matched_trial": "KEYNOTE-177",
+      "nct_id": "NCT02563002",
+      "verification_status": "verified_pubmed"
+    },
+    "31091374": {
+      "pmid": "31091374",
+      "title": "Alpelisib for PIK3CA-Mutated, Hormone Receptor-Positive Advanced Breast Cancer",
+      "first_author": "André F",
+      "journal": "N Engl J Med",
+      "year": 2019,
+      "doi": "10.1056/NEJMoa1813904",
+      "matched_trial": "SOLAR-1",
+      "nct_id": "NCT02437318",
+      "verification_status": "verified_pubmed"
+    },
+    "28578601": {
+      "pmid": "28578601",
+      "title": "Olaparib for Metastatic Breast Cancer in Patients with a Germline BRCA Mutation",
+      "first_author": "Robson M",
+      "journal": "N Engl J Med",
+      "year": 2017,
+      "doi": "10.1056/NEJMoa1706450",
+      "matched_trial": "OlympiAD",
+      "nct_id": "NCT02000622",
+      "verification_status": "verified_pubmed"
+    },
+    "22149875": {
+      "pmid": "22149875",
+      "title": "Pertuzumab plus trastuzumab plus docetaxel for metastatic breast cancer",
+      "first_author": "Baselga J",
+      "journal": "N Engl J Med",
+      "year": 2012,
+      "doi": "10.1056/NEJMoa1113216",
+      "matched_trial": "CLEOPATRA",
+      "nct_id": "NCT00567190",
+      "verification_status": "verified_pubmed"
+    },
+    "26027431": {
+      "pmid": "26027431",
+      "title": "Combined Nivolumab and Ipilimumab or Monotherapy in Untreated Melanoma",
+      "first_author": "Larkin J",
+      "journal": "N Engl J Med",
+      "year": 2015,
+      "doi": "10.1056/NEJMoa1504030",
+      "matched_trial": "CheckMate 067",
+      "nct_id": "NCT01844505",
+      "verification_status": "verified_pubmed"
+    },
+    "27718847": {
+      "pmid": "27718847",
+      "title": "Pembrolizumab versus Chemotherapy for PD-L1-Positive Non-Small-Cell Lung Cancer",
+      "first_author": "Reck M",
+      "journal": "N Engl J Med",
+      "year": 2016,
+      "doi": "10.1056/NEJMoa1606774",
+      "matched_trial": "KEYNOTE-024",
+      "nct_id": "NCT02142738",
+      "verification_status": "verified_pubmed"
+    },
+    "29658856": {
+      "pmid": "29658856",
+      "title": "Pembrolizumab plus Chemotherapy in Metastatic Non-Small-Cell Lung Cancer",
+      "first_author": "Gandhi L",
+      "journal": "N Engl J Med",
+      "year": 2018,
+      "doi": "10.1056/NEJMoa1801005",
+      "matched_trial": "KEYNOTE-189",
+      "nct_id": "NCT02578680",
+      "verification_status": "verified_pubmed"
+    },
+    "30280635": {
+      "pmid": "30280635",
+      "title": "Pembrolizumab plus Chemotherapy for Squamous Non-Small-Cell Lung Cancer",
+      "first_author": "Paz-Ares L",
+      "journal": "N Engl J Med",
+      "year": 2018,
+      "doi": "10.1056/NEJMoa1810865",
+      "matched_trial": "KEYNOTE-407",
+      "nct_id": "NCT02775435",
+      "verification_status": "verified_pubmed"
+    },
+    "31566309": {
+      "pmid": "31566309",
+      "title": "Encorafenib, Binimetinib, and Cetuximab in BRAF V600E-Mutated Colorectal Cancer",
+      "first_author": "Kopetz S",
+      "journal": "N Engl J Med",
+      "year": 2019,
+      "doi": "10.1056/NEJMoa1908075",
+      "matched_trial": "BEACON CRC",
+      "nct_id": "NCT02928224",
+      "verification_status": "verified_pubmed"
+    },
+    "35584336": {
+      "pmid": "35584336",
+      "title": "Elacestrant (oral selective estrogen receptor degrader) Versus Standard Endocrine Therapy for Estrogen Receptor-Positive, Human Epidermal Growth Factor Receptor 2-Negative Advanced Breast Cancer: Results From the Randomized Phase III EMERALD Trial",
+      "first_author": "Bidard FC",
+      "journal": "J Clin Oncol",
+      "year": 2022,
+      "doi": "10.1200/JCO.22.00338",
+      "matched_trial": "EMERALD",
+      "nct_id": "NCT03778931",
+      "verification_status": "verified_pubmed"
+    },
+    "37071094": {
+      "pmid": "37071094",
+      "title": "Panitumumab vs Bevacizumab Added to Standard First-line Chemotherapy and Overall Survival Among Patients With RAS Wild-type, Left-Sided Metastatic Colorectal Cancer: A Randomized Clinical Trial",
+      "first_author": "Watanabe J",
+      "journal": "JAMA",
+      "year": 2023,
+      "doi": "10.1001/jama.2023.4428",
+      "matched_trial": "PARADIGM",
+      "nct_id": "NCT02394795",
+      "verification_status": "verified_pubmed"
+    },
+    "31329516": {
+      "pmid": "31329516",
+      "title": "ARCHES: A Randomized, Phase III Study of Androgen Deprivation Therapy With Enzalutamide or Placebo in Men With Metastatic Hormone-Sensitive Prostate Cancer",
+      "first_author": "Armstrong AJ",
+      "journal": "J Clin Oncol",
+      "year": 2019,
+      "doi": "10.1200/JCO.19.00799",
+      "matched_trial": "ARCHES",
+      "nct_id": "NCT02677896",
+      "verification_status": "verified_pubmed"
+    },
+    "24881730": {
+      "pmid": "24881730",
+      "title": "Enzalutamide in metastatic prostate cancer before chemotherapy",
+      "first_author": "Beer TM",
+      "journal": "N Engl J Med",
+      "year": 2014,
+      "doi": "10.1056/NEJMoa1405095",
+      "matched_trial": "PREVAIL",
+      "nct_id": "NCT01212991",
+      "verification_status": "verified_pubmed"
+    },
+    "24637997": {
+      "pmid": "24637997",
+      "title": "Bevacizumab combined with chemotherapy for platinum-resistant recurrent ovarian cancer: The AURELIA open-label randomized phase III trial",
+      "first_author": "Pujade-Lauraine E",
+      "journal": "J Clin Oncol",
+      "year": 2014,
+      "doi": "10.1200/JCO.2013.51.4489",
+      "matched_trial": "AURELIA",
+      "nct_id": "NCT00976911",
+      "verification_status": "verified_pubmed"
+    },
+    "22204724": {
+      "pmid": "22204724",
+      "title": "Incorporation of bevacizumab in the primary treatment of ovarian cancer",
+      "first_author": "Burger RA",
+      "journal": "N Engl J Med",
+      "year": 2011,
+      "doi": "10.1056/NEJMoa1104390",
+      "matched_trial": "GOG-0218",
+      "nct_id": "NCT00262847",
+      "verification_status": "verified_pubmed"
+    },
+    "28632865": {
+      "pmid": "28632865",
+      "title": "Effect of First-Line Chemotherapy Combined With Cetuximab or Bevacizumab on Overall Survival in Patients With KRAS Wild-Type Advanced or Metastatic Colorectal Cancer: A Randomized Clinical Trial",
+      "first_author": "Venook AP",
+      "journal": "JAMA",
+      "year": 2017,
+      "doi": "10.1001/jama.2017.7105",
+      "matched_trial": "CALGB/SWOG 80405",
+      "nct_id": "NCT00265850",
+      "verification_status": "verified_pubmed"
+    },
+    "16783817": {
+      "pmid": "16783817",
+      "title": "Final results of the Canadian prospective phase II trial of intermittent androgen suppression for men in biochemical recurrence after radiotherapy for locally advanced prostate cancer: clinical parameters",
+      "first_author": "Bruchovsky N",
+      "journal": "Cancer",
+      "year": 2006,
+      "doi": "10.1002/cncr.21989",
+      "matched_trial": "IAS Clinical Benchmark",
+      "nct_id": null,
+      "verification_status": "verified_pubmed"
+    },
+    "29152729": {
+      "pmid": "29152729",
+      "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for Dihydropyrimidine Dehydrogenase Genotype and Fluoropyrimidine Dosing: 2017 Update",
+      "first_author": "Amstutz U",
+      "journal": "Clin Pharmacol Ther",
+      "year": 2018,
+      "doi": "10.1002/cpt.911",
+      "matched_trial": "CPIC DPYD Guideline",
+      "nct_id": null,
+      "verification_status": "verified_pubmed"
+    },
+    "35929986": {
+      "pmid": "35929986",
+      "title": "Preclinical Characterization of AZD5305, A Next-Generation, Highly Selective PARP1 Inhibitor and Trapper",
+      "first_author": "Illuzzi G",
+      "journal": "Clin Cancer Res",
+      "year": 2022,
+      "doi": "10.1158/1078-0432.CCR-22-0301",
+      "matched_trial": "PETRA",
+      "nct_id": "NCT04644068",
+      "verification_status": "verified_pubmed"
+    }
+  }
+}

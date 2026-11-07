@@ -1,0 +1,169 @@
+/**
+ * Patient Entry Component
+ * The dashboard holds no patients of its own. Everything shown comes from what
+ * is entered here; a field left blank stays blank and is reported as not assessed.
+ */
+
+import { patientStore } from '../../state/patient.store.js';
+
+// Same plausible ranges as backend/python/compute/clinical_evidence/lab_units.py. A value outside them is refused, not converted.
+const LABS = [
+  { key: 'eGFR', label: 'eGFR (mL/min/1.73m²)', low: 1, high: 200 },
+  { key: 'AST_ALT_xULN', label: 'AST/ALT (× ULN)', low: 0.05, high: 100, aboveHint: 'This looks like U/L. Divide by the upper limit of normal.' },
+  { key: 'bilirubin_xULN', label: 'Bilirubin (× ULN)', low: 0.05, high: 50, aboveHint: 'This looks like µmol/L. Divide by the upper limit of normal.' },
+  { key: 'ANC', label: 'ANC (cells/µL)', low: 50, high: 100000, belowHint: 'This looks like ×10⁹/L. Multiply by 1000.' },
+  { key: 'platelets', label: 'Platelets (/µL)', low: 2000, high: 2000000, belowHint: 'This looks like ×10⁹/L. Multiply by 1000.' },
+  { key: 'QTc', label: 'QTc (ms)', low: 250, high: 700, belowHint: 'This looks like seconds. Multiply by 1000.' }
+];
+
+export function labProblems(fields) {
+  const problems = [];
+  LABS.forEach(({ key, low, high, belowHint, aboveHint }) => {
+    if (fields[key] === undefined || String(fields[key]).trim() === '') return;
+    const value = parseFloat(fields[key]);
+    if (!Number.isFinite(value)) problems.push(`${key} must be a number.`);
+    else if (value < low) problems.push(`${key} = ${value} is below the plausible range (${low} to ${high}). ${belowHint || ''}`.trim());
+    else if (value > high) problems.push(`${key} = ${value} is above the plausible range (${low} to ${high}). ${aboveHint || ''}`.trim());
+  });
+  return problems;
+}
+
+const number = (value) => {
+  const n = parseFloat(value);
+  return Number.isFinite(n) ? n : null;
+};
+
+const initials = (name) => name.split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+
+export function buildPatient(fields) {
+  const variants = fields.variants.split('\n').map(v => v.trim()).filter(Boolean);
+  const labs = {};
+  LABS.forEach(({ key }) => {
+    const value = number(fields[key]);
+    if (value !== null) labs[key] = value;
+  });
+  const name = fields.name.trim() || fields.id.trim();
+  const diagnosis = fields.diagnosis.trim();
+
+  return {
+    id: fields.id.trim(),
+    name,
+    age: number(fields.age),
+    gender: fields.sex || null,
+    sex: fields.sex || null,
+    diagnosis,
+    cancer_type: diagnosis,
+    cancerType: diagnosis,
+    tumorType: diagnosis,
+    stage: fields.stage.trim(),
+    avatar: initials(name),
+    status: 'Entered',
+    proposedDrug: fields.drug.trim() || null,
+    recommendedTherapy: fields.drug.trim() || null,
+    priorTherapies: [],
+    clinicalSummary: fields.summary.trim(),
+    modelParams: null,
+    tumor_volume: number(fields.tumor_volume),
+    hrd_score: number(fields.hrd_score),
+    tmb: number(fields.tmb),
+    variants,
+    genomics: {
+      variants: variants.map(v => {
+        const [gene, ...rest] = v.split(/\s+/);
+        return { gene, variant: rest.join(' ') };
+      }),
+      tumorMutationalBurden: number(fields.tmb),
+      microsatelliteStatus: null,
+      pathwayDisruption: {}
+    },
+    transcriptomics: { markers: [] },
+    clinicalMetrics: { renal: '', hepatic: '', blood: '', toxicityGrade: {} },
+    labs,
+    timeline: fields.timeline,
+    trials: [],
+    citations: [],
+    telemetry: null
+  };
+}
+
+export function parseTimeline(text) {
+  if (!text.trim()) return [];
+  const parsed = JSON.parse(text);
+  const events = Array.isArray(parsed) ? parsed : parsed.timeline;
+  if (!Array.isArray(events)) throw new Error('Timeline must be a list of events.');
+  return events;
+}
+
+export function openPatientEntry({ dismissable = true } = {}) {
+  document.getElementById('patient-entry-overlay')?.remove();
+
+  const input = (name, label, attrs = '') => `
+    <label style="display:flex; flex-direction:column; gap:3px; font-size:0.72rem; color:var(--text-secondary);">
+      ${label}
+      <input name="${name}" ${attrs} style="background:#0b1320; border:1px solid rgba(0,255,255,0.2); color:#fff; font-size:0.8rem; padding:6px 8px; border-radius:4px;">
+    </label>`;
+  const area = (name, label, rows, placeholder = '') => `
+    <label style="display:flex; flex-direction:column; gap:3px; font-size:0.72rem; color:var(--text-secondary);">
+      ${label}
+      <textarea name="${name}" rows="${rows}" placeholder="${placeholder}" style="background:#0b1320; border:1px solid rgba(0,255,255,0.2); color:#fff; font-size:0.78rem; padding:6px 8px; border-radius:4px; font-family:inherit;"></textarea>
+    </label>`;
+  const heading = (text) => `<div style="font-size:0.75rem; font-weight:600; color:var(--cyan); margin-top:0.25rem;">${text}</div>`;
+  const grid = (html) => `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.6rem;">${html}</div>`;
+
+  const overlay = document.createElement('div');
+  overlay.id = 'patient-entry-overlay';
+  overlay.style.cssText = 'position:fixed; inset:0; z-index:1000; display:flex; align-items:flex-start; justify-content:center; overflow-y:auto; padding:2rem 1rem; background:rgba(3,7,18,0.92);';
+  overlay.innerHTML = `
+    <form id="patient-entry-form" class="panel-card" style="width:100%; max-width:720px; padding:1.25rem; display:flex; flex-direction:column; gap:0.75rem; background:#0a1220; border:1px solid rgba(0,255,255,0.2); border-radius:8px;">
+      <div>
+        <h2 style="margin:0; font-size:1.05rem;">Enter a patient</h2>
+        <p class="text-muted" style="margin:0.3rem 0 0; font-size:0.75rem;">PERSEPHONE ships with no patients. Anything left blank is reported as not assessed, and a safety check that needs it will abstain. Saved only in this browser. Research use only.</p>
+      </div>
+      ${heading('Identity')}
+      ${grid(input('id', 'Patient ID (required)', 'required') + input('name', 'Name or label') + input('age', 'Age', 'type="number" min="0" max="130"') + `
+        <label style="display:flex; flex-direction:column; gap:3px; font-size:0.72rem; color:var(--text-secondary);">
+          Sex
+          <select name="sex" style="background:#0b1320; border:1px solid rgba(0,255,255,0.2); color:#fff; font-size:0.8rem; padding:6px 8px; border-radius:4px;">
+            <option value="">Not recorded</option><option value="Female">Female</option><option value="Male">Male</option>
+          </select>
+        </label>`)}
+      ${heading('Disease')}
+      ${grid(input('diagnosis', 'Diagnosis') + input('stage', 'Stage') + input('drug', 'Proposed drug'))}
+      ${area('variants', 'Variants, one per line (gene first)', 3, 'GENE p.Change')}
+      ${grid(input('hrd_score', 'HRD score', 'type="number" step="any"') + input('tmb', 'TMB (mut/Mb)', 'type="number" step="any"') + input('tumor_volume', 'Tumor volume (cm³)', 'type="number" step="any"'))}
+      ${heading('Labs')}
+      ${grid(LABS.map(l => input(l.key, l.label, 'type="number" step="any"')).join(''))}
+      ${heading('Record')}
+      ${area('summary', 'Clinical summary', 2)}
+      ${area('timeline', 'Timeline events as JSON (optional)', 3, '[{&quot;day&quot;: 0, &quot;category&quot;: &quot;imaging&quot;, &quot;title&quot;: &quot;...&quot;, &quot;metrics&quot;: {&quot;tumorVolume&quot;: 0}}]')}
+      <div id="patient-entry-error" style="display:none; color:#f87171; font-size:0.75rem;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+        ${dismissable ? '<button type="button" id="patient-entry-cancel" class="btn-sm">Cancel</button>' : ''}
+        <button type="submit" class="btn-sm">Save patient</button>
+      </div>
+    </form>
+  `;
+  document.body.appendChild(overlay);
+
+  overlay.querySelector('#patient-entry-cancel')?.addEventListener('click', () => overlay.remove());
+  overlay.querySelector('#patient-entry-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fields = Object.fromEntries(new FormData(e.target).entries());
+    const error = overlay.querySelector('#patient-entry-error');
+    const problems = labProblems(fields);
+    if (problems.length) {
+      error.textContent = problems.join(' ');
+      error.style.display = 'block';
+      return;
+    }
+    try {
+      fields.timeline = parseTimeline(fields.timeline);
+    } catch (err) {
+      error.textContent = `Timeline is not valid JSON: ${err.message}`;
+      error.style.display = 'block';
+      return;
+    }
+    overlay.remove();
+    patientStore.addPatient(buildPatient(fields));
+  });
+}

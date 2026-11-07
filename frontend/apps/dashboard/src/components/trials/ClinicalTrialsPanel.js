@@ -9,13 +9,7 @@ import { patientStore } from '../../state/patient.store.js';
 import { verifiedTrials } from '../../data/verified-trials.js';
 
 export function renderClinicalTrials(container) {
-  let activePatient = patientStore.getActivePatient() || {
-    id: 'patient-a',
-    name: 'Elena Rostova',
-    diagnosis: 'High-Grade Serous Ovarian Cancer',
-    stage: 'Stage IIIC',
-    trials: []
-  };
+  let activePatient = patientStore.getActivePatient();
 
   container.innerHTML = `
     <div style="display:flex; flex-direction:column; gap:1rem; padding:0.5rem;">

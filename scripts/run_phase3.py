@@ -23,6 +23,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import Any, Optional
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
@@ -69,13 +70,17 @@ def get_git_commit() -> str:
 def run_pipeline(
     restarts: int = 20,
     seed: int = 42,
-    benchmark_patients: int = 10,
-    trial_patients: int = 10,
+    benchmark_patients: Optional[int] = None,
+    trial_patients: Optional[int] = None,
 ) -> Path:
     start_time = time.time()
     commit_hash = get_git_commit()
     timestamp_str = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    cmd_str = f"python scripts/run_phase3.py --restarts {restarts} --seed {seed} --benchmark-patients {benchmark_patients} --trial-patients {trial_patients}"
+    cmd_str = f"python scripts/run_phase3.py --restarts {restarts} --seed {seed}"
+    if benchmark_patients:
+        cmd_str += f" --benchmark-patients {benchmark_patients}"
+    if trial_patients:
+        cmd_str += f" --trial-patients {trial_patients}"
 
     print(f"============================================================")
     print(f"  PERSEPHONE PHASE 3 AUTOMATED MODEL RIGOR PIPELINE")
@@ -168,6 +173,19 @@ def run_pipeline(
     return report_path
 
 
+def benchmark_findings(pred_summary: Any) -> str:
+    """States each baseline comparison from this run, so the wording cannot outlast the numbers."""
+    medians = pred_summary.summary_by_model
+    lv_name = next(name for name in medians if name not in pred_summary.baseline_comparisons)
+    lv_rmse = medians[lv_name]["log_psa_rmse"].median
+    lines = []
+    for name, c in pred_summary.baseline_comparisons.items():
+        verdict = "significantly lower error" if c.p_value_two_sided < 0.05 and c.lv_wins > c.lv_losses else "no significant difference" if c.p_value_two_sided >= 0.05 else "significantly higher error"
+        lines.append(f"- **vs. {name}:** {verdict}. Median log-PSA RMSE {lv_rmse:.3f} vs. {medians[name]['log_psa_rmse'].median:.3f}, "
+                     f"{c.lv_wins} wins of {c.evaluated_patients} patients, two-sided Wilcoxon {'p < 0.0001' if c.p_value_two_sided < 0.0001 else f'p = {c.p_value_two_sided:.4f}'}.")
+    return "\n".join(lines)
+
+
 def _build_report_markdown(
     commit_hash: str,
     seed: int,
@@ -180,12 +198,14 @@ def _build_report_markdown(
 ) -> str:
     md_table_pred = format_benchmark_markdown_table(pred_summary)
     md_table_trial = format_regimen_comparison_markdown(trial_summary)
+    findings = benchmark_findings(pred_summary)
 
     # Formatting fitted parameters
     p_rows = []
     for p_name, val in fit_p1.fitted_parameters.items():
         ci = fit_p1.confidence_intervals_95.get(p_name, (val, val))
-        p_rows.append(f"| `{p_name}` | {val:.5f} | [{ci[0]:.5f}, {ci[1]:.5f}] |")
+        ci_text = "not estimable" if any(isinstance(bound, str) for bound in ci) else f"[{ci[0]:.5f}, {ci[1]:.5f}]"
+        p_rows.append(f"| `{p_name}` | {val:.5f} | {ci_text} |")
     params_table = "\n".join(p_rows)
 
     collinear_rows = []
@@ -212,7 +232,7 @@ def _build_report_markdown(
 
 ## 1. Executive Summary & Clinical Provenance
 
-Phase 3 establishes rigorous biophysical grounding for PERSEPHONE's Lotka-Volterra cross-competition mathematical oncology engine.
+This report tests PERSEPHONE's Lotka-Volterra competition model on real longitudinal PSA data. It is a retrospective test on one cohort, using PSA alone, and is not evidence that any regimen improves outcomes for patients.
 All empirical benchmarks are executed on authentic human longitudinal clinical data from Nicholas Bruchovsky's intermittent androgen suppression (IAS) trial (**Bruchovsky et al., Cancer 2006; 107:389–395**; **Tanaka et al., Phil. Trans. R. Soc. A 2010; 368:5029–5044**), comprising 90 patients (72 Bruchovsky + 18 Shaw).
 
 ### Implementing Source Files
@@ -257,14 +277,15 @@ Models were calibrated strictly on Cycle 1 and tasked with predicting the comple
 {md_table_pred}
 
 ### Benchmark Findings
-1. **Mechanistic Superiority:** The Lotka-Volterra competition model achieves substantially lower out-of-sample log-PSA RMSE than Last Value Carried Forward (LVCF) and Linear Extrapolation.
-2. **Biphasic Dynamics:** Unlike single-population exponential decay, the two-population competitive system successfully captures both on-treatment tumor decline and off-treatment competitive rebound without overfitting.
+{findings}
 
 ---
 
 ## 4. In Silico Trial: Continuous MTD vs. Evolutionary Adaptive Therapy
 
 {md_table_trial}
+
+**How to read this section:** these are simulations of the fitted model, not observed outcomes. The result depends on assumptions the data does not settle, including the carrying capacity K and the absence of a mutation term from sensitive to resistant cells. Use the sensitivity results above, and do not read it as evidence that adaptive therapy is better for patients.
 
 ---
 
@@ -281,8 +302,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run Phase 3 automated pipeline and report generator.")
     parser.add_argument("--restarts", type=int, default=20, help="Random restarts for optimization (default: 20).")
     parser.add_argument("--seed", type=int, default=42, help="Random seed (default: 42).")
-    parser.add_argument("--benchmark-patients", type=int, default=10, help="Number of benchmark patients (default: 10).")
-    parser.add_argument("--trial-patients", type=int, default=10, help="Number of trial patients (default: 10).")
+    parser.add_argument("--benchmark-patients", type=int, default=None, help="Limit benchmark patients, for quick testing only (default: all).")
+    parser.add_argument("--trial-patients", type=int, default=None, help="Limit trial patients, for quick testing only (default: all).")
 
     args = parser.parse_args()
     try:

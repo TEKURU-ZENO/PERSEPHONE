@@ -18,7 +18,6 @@ const PORT = 3000;
 const WORKSPACE_ROOT = path.resolve(path.join(__dirname, '..', '..'));
 const PUBLIC_DIR = path.join(WORKSPACE_ROOT, 'frontend', 'apps', 'dashboard');
 const AUDIT_DIR = path.join(WORKSPACE_ROOT, 'audit');
-const PATHOLOGY_FILE = 'C:\\Users\\Dev Mehta\\.gemini\\antigravity\\brain\\6a1d99a5-7691-4033-a869-6f056ffe847e\\histopathology_slide_1780681211809.png';
 
 const PYTHON_SCR_PORT = 5000;
 
@@ -87,19 +86,6 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Pathology slide endpoint
-  if (pathname === '/api/pathology') {
-    fs.access(PATHOLOGY_FILE, fs.constants.F_OK, (err) => {
-      if (err) {
-        res.writeHead(404, { 'Content-Type': 'text/plain' });
-        res.end('Histopathology slide image asset not found.');
-        return;
-      }
-      res.writeHead(200, { 'Content-Type': 'image/png' });
-      fs.createReadStream(PATHOLOGY_FILE).pipe(res);
-    });
-    return;
-  }
 
   // GET /api/recommendations
   if (pathname === '/api/recommendations' && req.method === 'GET') {

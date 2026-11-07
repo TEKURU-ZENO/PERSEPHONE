@@ -1,0 +1,16 @@
+{
+  "case_id": "UNIQUE-ID",
+  "author": "Same full name as the author's review file",
+  "patient": {
+    "cancer_type": "",
+    "stage": "",
+    "histology": null,
+    "somatic_mutations": [],
+    "germline_variants": [],
+    "prior_therapies": [],
+    "allergies_hypersensitivities": [],
+    "organ_function": {},
+    "current_medications": []
+  },
+  "proposed_recommendation": "The treatment recommendation under review, written with dose and frequency"
+}

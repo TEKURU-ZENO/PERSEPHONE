@@ -33,8 +33,12 @@ class ContradictionDetector:
         """
         conflicts = []
         patient_variants = [str(v).upper() for v in (patient_data.get("variants") or [])]
-        hrd_score = float(patient_data.get("hrd_score", 52.0 if any("BRCA" in v for v in patient_variants) else 20.0))
-        patient_stage = str(patient_data.get("stage", "Stage III")).upper()
+        hrd_score = float(patient_data.get("hrd_score") or 0.0)
+        patient_stage = str(patient_data.get("stage") or "").upper()
+
+        if not proposed_drug:
+            return {"proposed_drug": None, "overall_concordance": "NOT_EVALUATED", "conflict_count": 0, "conflicts": [],
+                    "inspection_metadata": {"patient_stage": patient_stage, "variants": patient_variants}, "status": "NO_DRUG"}
 
         drug_up = proposed_drug.upper()
 

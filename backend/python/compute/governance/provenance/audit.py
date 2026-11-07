@@ -39,7 +39,7 @@ class GovernanceAuditLogger:
             "decision_status": decision_status,
             "safety_status": safety_status,
             "abstention_code": abstention_code,
-            "calibrated_confidence": calibrated_confidence,
+            "rule_score": calibrated_confidence,
             "evaluator_id": evaluator_id,
             "rule_versions_applied": rule_versions,
             "timestamp": timestamp,

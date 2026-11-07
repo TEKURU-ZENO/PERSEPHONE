@@ -3,7 +3,7 @@
 ## 1. Protected Health Information (PHI) & HIPAA Compliance
 PERSEPHONE is an **exploratory computational oncology research prototype and simulation engine**.
 - **No Protected Health Information (PHI):** The system does not ingest, store, or transmit identifiable real-world patient records.
-- **Synthetic Data Baseline:** All patient profiles (Elena Rostova, Arthur Pendelton, Marcus Vance), synthetic cohorts, IoT telemetry streams, and histopathology/radiology images are entirely **synthetic and simulated** for research and technological benchmarking.
+- **Synthetic Data Baseline:** The dashboard ships with no patients. Test fixtures, synthetic cohorts, and histopathology/radiology images are entirely **synthetic and simulated** for research and technological benchmarking.
 - **Cryptographic Audit Integrity:** Clinical recommendations, decision contexts, and experiment manifests are hashed using SHA-256 and stored in an append-only `ProvenanceLedger` to provide a tamper-evident audit trail without exposing sensitive clinical data.
 
 ---

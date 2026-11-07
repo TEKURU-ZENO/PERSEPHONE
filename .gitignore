@@ -42,6 +42,9 @@ __pycache__/
 *$py.class
 *.pt.backup
 
+# Responses cached by the evidence pipeline (git-ignored)
+datasets/evidence_cache/
+
 # External downloaded clinical datasets (git-ignored)
 data/
 

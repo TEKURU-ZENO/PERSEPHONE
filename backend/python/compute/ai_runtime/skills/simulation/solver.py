@@ -9,7 +9,6 @@ class SimulationSolverSkill:
     control_params = params or {
       "mtdDose": 10,
       "dosingInterval": 7,
-      "initialResistantRatio": 2.4,
       "duration": 180
     }
     return simulate_trajectory(patient_twin, strategy, control_params)

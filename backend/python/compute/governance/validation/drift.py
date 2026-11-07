@@ -19,7 +19,16 @@ class DriftDetector:
         current_features: Dict[str, float],
         baseline_distribution: Optional[Dict[str, Dict[str, float]]] = None
     ) -> Dict[str, Any]:
-        baseline = baseline_distribution or cls._get_default_baseline()
+        if not baseline_distribution:
+            return {
+                "drift_status": "NOT_EVALUATED",
+                "has_drift": False,
+                "drifted_features_count": 0,
+                "drifted_features": [],
+                "feature_reports": {},
+                "safe_for_inference": None
+            }
+        baseline = baseline_distribution
 
         drifted_features = []
         feature_reports = {}
@@ -70,15 +79,4 @@ class DriftDetector:
             "drifted_features": drifted_features,
             "feature_reports": feature_reports,
             "safe_for_inference": overall_drift_status != "OOD_CRITICAL_DRIFT"
-        }
-
-    @staticmethod
-    def _get_default_baseline() -> Dict[str, Dict[str, float]]:
-        return {
-            "baseline_tumor_volume": {"mean": 82.0, "std": 24.0},
-            "carrying_capacity_K": {"mean": 210.0, "std": 45.0},
-            "resistant_fraction": {"mean": 0.05, "std": 0.03},
-            "tmb_score": {"mean": 6.5, "std": 4.0},
-            "hrd_score": {"mean": 45.0, "std": 20.0},
-            "eGFR": {"mean": 88.0, "std": 18.0}
         }

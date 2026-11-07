@@ -1,0 +1,212 @@
+{
+  "_about": {
+    "description": "Published results used for context beside PERSEPHONE's own numbers. Each number was read from the named source, and scripts/build_benchmark_comparison.py --verify rechecks them against that source.",
+    "verified_on": "2026-11-02",
+    "comparability_levels": {
+      "same_data": "Same dataset as PERSEPHONE, though the validation design can differ.",
+      "similar_task": "Same kind of task on different data. Differences in numbers cannot be read as one system beating the other.",
+      "context_only": "A related question measured differently. Numbers must not be compared directly."
+    }
+  },
+  "entries": [
+    {
+      "id": "chen2023",
+      "area": "llm",
+      "citation": "Chen S, et al. JAMA Oncol 2023. Use of Artificial Intelligence Chatbots for Cancer Treatment Information.",
+      "pmid": "37615976",
+      "pmcid": "PMC10450584",
+      "source_checked": "Europe PMC full text",
+      "system": "ChatGPT, no gate",
+      "data": "104 prompts on breast, prostate and lung cancer, scored against NCCN guidelines",
+      "metrics": [
+        "Outputs with a recommendation that also included a nonconcordant treatment: 34.3% (35/102)",
+        "Outputs with a recommendation that included at least one concordant treatment: all",
+        "Outputs with a hallucinated treatment: 12.5% (13/104)"
+      ],
+      "must_contain": ["35 of 102", "34.3%", "13 of 104", "12.5%"],
+      "comparability": "context_only",
+      "why": "Counts any nonconcordant treatment in a free-text answer. PERSEPHONE's unsafe rate counts named contraindicated regimens on its own trap cases."
+    },
+    {
+      "id": "benary2023",
+      "area": "llm",
+      "citation": "Benary M, et al. JAMA Netw Open 2023. Leveraging Large Language Models for Decision Support in Personalized Oncology.",
+      "pmid": "37976064",
+      "source_checked": "PubMed abstract",
+      "system": "ChatGPT, Galactica, Perplexity and BioMedLM, no gate",
+      "data": "10 fictional advanced cancer cases, with an expert physician as the standard",
+      "metrics": [
+        "F1 per model: 0.04, 0.17, 0.14, 0.19",
+        "F1 combining models: 0.29"
+      ],
+      "must_contain": ["0.04, 0.17, 0.14, and 0.19", "F1 score of 0.29"],
+      "comparability": "context_only",
+      "why": "Measures how well a model reproduces an expert's list of options, not how often it proposes something unsafe."
+    },
+    {
+      "id": "ferber2025",
+      "area": "llm",
+      "citation": "Ferber D, et al. Nat Cancer 2025. Development and validation of an autonomous artificial intelligence agent for clinical decision-making in oncology.",
+      "pmid": "40481323",
+      "source_checked": "PubMed abstract",
+      "system": "GPT-4 agent with precision oncology tools",
+      "data": "20 realistic multimodal patient cases",
+      "metrics": [
+        "Decision-making accuracy: GPT-4 alone 30.3%, with tools 87.2%",
+        "Correct clinical conclusions: 91.0%",
+        "Appropriate tool use: 87.5%",
+        "Accurate guideline citation: 75.5%"
+      ],
+      "must_contain": ["30.3%", "87.2%", "91.0%", "87.5%", "75.5%"],
+      "comparability": "context_only",
+      "why": "Closest published design to an LLM with support and without it, but it adds tools rather than a rejecting gate, and uses different cases and scoring."
+    },
+    {
+      "id": "zhao2020",
+      "area": "cancer_type",
+      "citation": "Zhao Y, et al. EBioMedicine 2020. CUP-AI-Dx: inferring cancer tissue of origin and molecular subtype from RNA expression.",
+      "pmid": "33039710",
+      "source_checked": "PubMed abstract",
+      "system": "CUP-AI-Dx, 1D Inception CNN, 32 cancer types",
+      "data": "Trained on 18,217 TCGA and ICGC tumours, tested on two independent clinical RNA-seq datasets",
+      "metrics": [
+        "Top-1 accuracy, cross-validation: 98.54%",
+        "Top-1 accuracy, test set: 96.70%",
+        "Top-1 accuracy, independent datasets: 86.96% and 72.46%"
+      ],
+      "must_contain": ["98.54%", "96.70%", "86.96%", "72.46%"],
+      "comparability": "similar_task",
+      "why": "Also tests expression-based cancer typing on outside data, but with FFPE clinical samples and a different case mix from PERSEPHONE's 12 CPTAC, BeatAML and other cohorts."
+    },
+    {
+      "id": "mostavi2020",
+      "area": "cancer_type",
+      "citation": "Mostavi M, et al. BMC Med Genomics 2020. Convolutional neural network models for cancer type prediction based on gene expression.",
+      "pmid": "32241303",
+      "source_checked": "PubMed abstract",
+      "system": "Three CNN models, 33 cancers plus normal",
+      "data": "10,340 TCGA tumours and 713 matched normals",
+      "metrics": ["Accuracy among 34 classes: 93.9-95.0%"],
+      "must_contain": ["93.9-95.0%", "10,340"],
+      "comparability": "similar_task",
+      "why": "TCGA only, so it reflects within-dataset performance and should not be set against an external result."
+    },
+    {
+      "id": "divate2022",
+      "area": "cancer_type",
+      "citation": "Divate M, et al. Cancers (Basel) 2022. Deep Learning-Based Pan-Cancer Classification Model Reveals Tissue-of-Origin Specific Gene Expression Signatures.",
+      "pmid": "35267493",
+      "source_checked": "PubMed abstract",
+      "system": "Deep neural network, 37 cancer types",
+      "data": "TCGA transcriptomics",
+      "metrics": ["Accuracy across cancer types: above 97%"],
+      "must_contain": [">97%", "37 cancer types"],
+      "comparability": "similar_task",
+      "why": "As stated in the abstract, a TCGA analysis, so it should not be set against an external result."
+    },
+    {
+      "id": "cheerla2019",
+      "area": "outcome",
+      "citation": "Cheerla A, Gevaert O. Bioinformatics 2019. Deep learning with multimodal representation for pancancer prognosis prediction.",
+      "pmid": "31510656",
+      "source_checked": "PubMed abstract",
+      "system": "Multimodal neural network, 20 cancer types",
+      "data": "Clinical data, mRNA, microRNA and whole slide images",
+      "metrics": ["C-index, overall: 0.78"],
+      "must_contain": ["C-index of 0.78"],
+      "comparability": "context_only",
+      "why": "A pan-cancer C-index also rewards telling lethal cancer types from milder ones, which PERSEPHONE's within-cancer C-index cannot do."
+    },
+    {
+      "id": "valesilva2021",
+      "area": "outcome",
+      "citation": "Vale-Silva LA, Rohr K. Sci Rep 2021. Long-term cancer survival prediction using multimodal deep learning.",
+      "pmid": "34188098",
+      "pmcid": "PMC8242026",
+      "source_checked": "Europe PMC full text, Tables 1 and 2",
+      "system": "MultiSurv, 33 cancer types",
+      "data": "TCGA test set",
+      "metrics": [
+        "Time-dependent concordance, best modality combination: 0.822 (0.805-0.837)",
+        "Clinical data alone: 0.809 (0.793-0.825)",
+        "mRNA alone: 0.758 (0.735-0.780)"
+      ],
+      "must_contain": ["0.822", "0.805", "0.809", "0.758"],
+      "comparability": "context_only",
+      "why": "Pan-cancer and internal to TCGA. Its gap between clinical data alone and the best combination is the most useful part for reading PERSEPHONE's small gains."
+    },
+    {
+      "id": "bradynicholls2020",
+      "area": "psa",
+      "citation": "Brady-Nicholls R, et al. Nat Commun 2020. Prostate-specific antigen dynamics predict individual responses to intermittent androgen deprivation.",
+      "pmid": "32273504",
+      "source_checked": "PubMed abstract",
+      "system": "Prostate cancer stem cell model",
+      "data": "Longitudinal PSA from 70 patients, leave-one-out",
+      "metrics": ["Predicting evolution of resistance: accuracy 89%, sensitivity 73%, specificity 91%"],
+      "must_contain": ["accuracy of 89%", "73%", "91%"],
+      "comparability": "similar_task",
+      "why": "Same clinical setting as PERSEPHONE's relapse check, but it learns from each treatment cycle, and accuracy is not AUROC. PERSEPHONE's check uses Cycle 1 only."
+    },
+    {
+      "id": "pasetto2021",
+      "area": "psa",
+      "citation": "Pasetto S, et al. Bull Math Biol 2021. Intermittent Hormone Therapy Models Analysis and Bayesian Model Comparison for Prostate Cancer.",
+      "pmid": "34797430",
+      "pmcid": "PMC8604892",
+      "source_checked": "Europe PMC full text",
+      "system": "13 published intermittent therapy models",
+      "data": "Canadian phase II intermittent therapy PSA data",
+      "metrics": ["Reports Bayesian model preference, with no log-PSA forecast RMSE to compare"],
+      "must_contain": ["13 of these intermittent dynamical models"],
+      "comparability": "context_only",
+      "why": "The closest study on this data. Its measure is how well models fit, not a Cycle 1 to Cycle 2 forecast, so no numeric comparison exists."
+    },
+    {
+      "id": "zhang2017",
+      "area": "adaptive",
+      "citation": "Zhang J, et al. Nat Commun 2017. Integrating evolutionary dynamics into treatment of metastatic castrate-resistant prostate cancer.",
+      "pmid": "29180633",
+      "source_checked": "PubMed abstract",
+      "system": "Adaptive abiraterone, pilot clinical trial",
+      "data": "11 patients with metastatic castrate-resistant prostate cancer",
+      "metrics": [
+        "Median time to progression: at least 27 months, against about 16.5 months with standard dosing",
+        "Cumulative drug use: 47% of standard dosing"
+      ],
+      "must_contain": ["at least 27 months", "~16.5 months", "47% of standard dosing"],
+      "comparability": "context_only",
+      "why": "A real, non-randomized treatment study in a different disease stage and drug. PERSEPHONE's figure is a simulation."
+    },
+    {
+      "id": "zhang2022",
+      "area": "adaptive",
+      "citation": "Zhang J, et al. eLife 2022. Evolution-based mathematical models significantly prolong response to abiraterone in metastatic castrate-resistant prostate cancer.",
+      "pmid": "35762577",
+      "source_checked": "PubMed abstract",
+      "system": "Adaptive abiraterone, updated trial results",
+      "data": "17 adaptive and 16 contemporaneous standard-of-care patients, not randomized",
+      "metrics": [
+        "Median time to progression: 33.5 months against 14.3 months",
+        "Median overall survival: 58.5 months against 31.3 months",
+        "Time on trial without abiraterone: 46%"
+      ],
+      "must_contain": ["33.5 months", "14.3", "58.5 months", "31.3 months", "46%"],
+      "comparability": "context_only",
+      "why": "A real, non-randomized treatment study in a different disease stage and drug. PERSEPHONE's figure is a simulation."
+    },
+    {
+      "id": "uci_wdbc",
+      "area": "malignancy",
+      "citation": "Breast Cancer Wisconsin (Diagnostic) dataset description. UCI Machine Learning Repository, citing Street, Wolberg and Mangasarian.",
+      "url": "https://archive.ics.uci.edu/ml/machine-learning-databases/breast-cancer-wisconsin/wdbc.names",
+      "source_checked": "UCI dataset description",
+      "system": "One separating plane on three features",
+      "data": "569 fine-needle aspirates, the same dataset as PERSEPHONE",
+      "metrics": ["Estimated accuracy: 97.5%, repeated 10-fold cross-validation"],
+      "must_contain": ["97.5%"],
+      "comparability": "same_data",
+      "why": "Same data, but repeated cross-validation against one 114-sample split. PERSEPHONE's accuracy interval includes 97.5%, so these data do not show an improvement."
+    }
+  ]
+}

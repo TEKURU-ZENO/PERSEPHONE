@@ -1,0 +1,124 @@
+{
+ "run_utc": "2026-11-07T17:07:10.359029+00:00",
+ "model_config": "log_tcga_100pc",
+ "gate_min_probability": 0.05,
+ "familiarity_limit": 0.7023,
+ "familiarity_percentile": 99,
+ "outside_tumors": 2809,
+ "gate_refused": 0.0349,
+ "unfamiliar": 0.0246,
+ "error_when_familiar": 0.0916,
+ "error_when_unfamiliar": 0.3478,
+ "per_cancer": {
+  "BRCA": {
+   "tumors": 117,
+   "cohorts": [
+    "CPTAC-2"
+   ],
+   "gate_refused": 0.0171,
+   "unfamiliar": 0.0085,
+   "top_choice_correct": 0.9829
+  },
+  "CESC": {
+   "tumors": 161,
+   "cohorts": [
+    "CGCI-HTMCP-CC"
+   ],
+   "gate_refused": 0.0248,
+   "unfamiliar": 0.0062,
+   "top_choice_correct": 0.882
+  },
+  "COAD": {
+   "tumors": 105,
+   "cohorts": [
+    "CPTAC-2"
+   ],
+   "gate_refused": 0.0,
+   "unfamiliar": 0.0,
+   "top_choice_correct": 1.0
+  },
+  "GBM": {
+   "tumors": 250,
+   "cohorts": [
+    "CPTAC-3"
+   ],
+   "gate_refused": 0.032,
+   "unfamiliar": 0.008,
+   "top_choice_correct": 0.824
+  },
+  "HNSC": {
+   "tumors": 205,
+   "cohorts": [
+    "CPTAC-3"
+   ],
+   "gate_refused": 0.3073,
+   "unfamiliar": 0.0683,
+   "top_choice_correct": 0.5366
+  },
+  "KIRC": {
+   "tumors": 342,
+   "cohorts": [
+    "CPTAC-3"
+   ],
+   "gate_refused": 0.0029,
+   "unfamiliar": 0.0029,
+   "top_choice_correct": 0.9825
+  },
+  "LAML": {
+   "tumors": 340,
+   "cohorts": [
+    "BEATAML1.0-COHORT"
+   ],
+   "gate_refused": 0.0,
+   "unfamiliar": 0.0971,
+   "top_choice_correct": 1.0
+  },
+  "LUAD": {
+   "tumors": 368,
+   "cohorts": [
+    "APOLLO-LUAD",
+    "CPTAC-3"
+   ],
+   "gate_refused": 0.0,
+   "unfamiliar": 0.0027,
+   "top_choice_correct": 0.9837
+  },
+  "LUSC": {
+   "tumors": 133,
+   "cohorts": [
+    "CPTAC-3"
+   ],
+   "gate_refused": 0.0526,
+   "unfamiliar": 0.0,
+   "top_choice_correct": 0.8947
+  },
+  "OV": {
+   "tumors": 101,
+   "cohorts": [
+    "CPTAC-2"
+   ],
+   "gate_refused": 0.0396,
+   "unfamiliar": 0.0198,
+   "top_choice_correct": 0.8317
+  },
+  "PAAD": {
+   "tumors": 228,
+   "cohorts": [
+    "CPTAC-3"
+   ],
+   "gate_refused": 0.0,
+   "unfamiliar": 0.0,
+   "top_choice_correct": 0.9693
+  },
+  "UCEC": {
+   "tumors": 459,
+   "cohorts": [
+    "CPTAC-3"
+   ],
+   "gate_refused": 0.0196,
+   "unfamiliar": 0.0305,
+   "top_choice_correct": 0.8584
+  }
+ },
+ "notice": "Measured on GDC cohorts outside TCGA that the final model was not fitted on. Not a test of the model."
+}

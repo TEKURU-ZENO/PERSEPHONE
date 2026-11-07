@@ -223,11 +223,9 @@ class TestFrontendTemplateIntegrity(unittest.TestCase):
         self.assertNotIn('>8.0 cm³<', content)
         self.assertNotIn('>+0.10 cm³/day<', content)
 
-        # Biomarkers must have synthetic badge and no hardcoded numeric definitions
-        self.assertIn('Scripted synthetic timeline', content)
-        self.assertIn('id="bio-ca125-base">—<', content)
-        self.assertIn('id="bio-ctdna-base">—<', content)
-        self.assertIn('id="bio-lead-time-title">—<', content)
+        # Biomarkers come from the patient's own timeline
+        self.assertIn("card('Serum CA-125', 'ca125', 'U/mL')", content)
+        self.assertNotIn('Scripted synthetic timeline', content)
         self.assertNotIn('const ca125 = { baseline: 420.0', content)
         self.assertNotIn('const ctdna = { baseline: 38.5', content)
         self.assertNotIn('const leadTimeDays = 65', content)
@@ -261,18 +259,13 @@ class TestFrontendTemplateIntegrity(unittest.TestCase):
         self.assertIn("scenario_manifest", adaptive_comp)
 
     def test_validation_tab_has_no_observed_label(self):
-        """ClinicalValidationPanel.js and calibration loader.py must not contain the word 'observed'."""
+        """ClinicalValidationPanel.js must not contain the word 'observed'."""
         val_path = os.path.join(self.components_dir, "validation", "ClinicalValidationPanel.js")
-        loader_path = os.path.join(REPO_ROOT, "backend", "python", "compute", "clinical_validation", "calibration", "loader.py")
 
         with open(val_path, "r", encoding="utf-8") as f:
             val_content = f.read().lower()
-        with open(loader_path, "r", encoding="utf-8") as f:
-            loader_content = f.read().lower()
 
         self.assertNotIn("observed", val_content, "The word 'observed' must not appear in ClinicalValidationPanel.js")
-        self.assertNotIn("observed", loader_content, "The word 'observed' must not appear in loader.py")
-        self.assertIn("synthetic reference trajectory vs. rk4 simulation", val_content)
 
 
 if __name__ == '__main__':

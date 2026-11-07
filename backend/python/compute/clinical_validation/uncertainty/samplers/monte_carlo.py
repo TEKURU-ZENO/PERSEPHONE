@@ -19,8 +19,8 @@ def run_monte_carlo_uncertainty(patient, fitted_params, samples=50):
   steps = int(duration / h)
   
   p_params = getattr(patient, 'model_params', {}) or {}
-  SS_init = float(p_params.get('SS_init', 80.0 if getattr(patient, 'patient_id', '') == 'patient-a' else 70.0))
-  SR_init = float(p_params.get('SR_init', 2.0 if getattr(patient, 'patient_id', '') == 'patient-a' else 10.0))
+  SS_init = float(p_params.get('SS_init', 80.0))
+  SR_init = float(p_params.get('SR_init', 2.0))
   
   trajectories = []
   

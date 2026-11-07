@@ -1,0 +1,624 @@
+{
+ "seed": 42,
+ "bridge_quality": {
+  "genes_total": 20530,
+  "genes_converted": 18964,
+  "held_out_samples": 2133,
+  "held_out_median_spearman": 0.9919983186302579,
+  "held_out_p05_spearman": 0.9820639617423659
+ },
+ "criteria": {
+  "tissue_min_auroc": 0.95,
+  "tissue_min_sensitivity": 0.9,
+  "tissue_min_specificity": 0.9,
+  "type_check_max_false_refusal": 0.1,
+  "outcome_rule": "95% CI of genomic minus clinical concordance excludes zero",
+  "outcome_min_events": 20
+ },
+ "cancers": {
+  "BRCA": {
+   "projects": [
+    "CPTAC-2"
+   ],
+   "n_samples": 117,
+   "type_check": {
+    "correct_top_choice": 0.9743589743589743,
+    "own_samples_refused": 0.017094017094017096,
+    "meets_criteria": true,
+    "most_confused_with": {
+     "LUAD": 1,
+     "UCEC": 1,
+     "HNSC": 1
+    }
+   },
+   "familiarity_refused": 0.0,
+   "tumor_vs_normal": {
+    "status": "tested",
+    "n_tumor": 117,
+    "n_normal": 0,
+    "decided_fraction": 1.0,
+    "tumor_called_tumor": 1.0,
+    "tumor_called_normal": 0.0,
+    "normal_called_normal": null,
+    "normal_called_tumor": null,
+    "training_auroc": 0.9988085528314863,
+    "auroc": null,
+    "auroc_ci95": null,
+    "meets_criteria": null
+   },
+   "outcome": {
+    "status": "too_few_events",
+    "n_patients": 0,
+    "n_events": 0
+   }
+  },
+  "CESC": {
+   "projects": [
+    "CGCI-HTMCP-CC"
+   ],
+   "n_samples": 161,
+   "type_check": {
+    "correct_top_choice": 0.6708074534161491,
+    "own_samples_refused": 0.037267080745341616,
+    "meets_criteria": true,
+    "most_confused_with": {
+     "HNSC": 35,
+     "UCEC": 4,
+     "LUSC": 3
+    }
+   },
+   "familiarity_refused": 0.2546583850931677,
+   "tumor_vs_normal": {
+    "status": "no_model",
+    "n_tumor": 161,
+    "n_normal": 0
+   },
+   "outcome": {
+    "status": "tested",
+    "endpoint_trained": "PFI",
+    "endpoint_tested": "OS",
+    "n_patients": 72,
+    "n_events": 72,
+    "clinical_variables_with_data": [
+     "age",
+     "stage",
+     "grade"
+    ],
+    "genomic_feature_set": "atlas_panel",
+    "deployed_feature_set": "atlas_panel",
+    "adds_to_clinical_in_training": true,
+    "concordance_clinical": 0.5991767644882202,
+    "concordance_genomic": 0.49313995242118835,
+    "clinical_ci95": [
+     0.5030700355768204,
+     0.6839477062225342
+    ],
+    "genomic_ci95": [
+     0.40519798174500465,
+     0.5812951549887657
+    ],
+    "gain_ci95": [
+     -0.1927354298532009,
+     -0.02449386343359951
+    ],
+    "training_gain": 0.12440025806427002,
+    "replicated": false
+   }
+  },
+  "COAD": {
+   "projects": [
+    "CPTAC-2"
+   ],
+   "n_samples": 105,
+   "type_check": {
+    "correct_top_choice": 0.6,
+    "own_samples_refused": 0.01904761904761905,
+    "meets_criteria": true,
+    "most_confused_with": {
+     "READ": 37,
+     "LUAD": 5
+    }
+   },
+   "familiarity_refused": 0.009523809523809525,
+   "tumor_vs_normal": {
+    "status": "tested",
+    "n_tumor": 105,
+    "n_normal": 0,
+    "decided_fraction": 1.0,
+    "tumor_called_tumor": 1.0,
+    "tumor_called_normal": 0.0,
+    "normal_called_normal": null,
+    "normal_called_tumor": null,
+    "training_auroc": 1.0,
+    "auroc": null,
+    "auroc_ci95": null,
+    "meets_criteria": null
+   },
+   "outcome": {
+    "status": "too_few_events",
+    "n_patients": 0,
+    "n_events": 0
+   }
+  },
+  "GBM": {
+   "projects": [
+    "CPTAC-3"
+   ],
+   "n_samples": 252,
+   "type_check": {
+    "correct_top_choice": 0.051587301587301584,
+    "own_samples_refused": 0.13095238095238096,
+    "meets_criteria": false,
+    "most_confused_with": {
+     "LGG": 128,
+     "KIRC": 101,
+     "HNSC": 9
+    }
+   },
+   "familiarity_refused": 0.6944444444444444,
+   "tumor_vs_normal": {
+    "status": "no_model",
+    "n_tumor": 250,
+    "n_normal": 2
+   },
+   "outcome": {
+    "status": "tested",
+    "endpoint_trained": "PFI",
+    "endpoint_tested": "OS",
+    "n_patients": 190,
+    "n_events": 143,
+    "clinical_variables_with_data": [
+     "age"
+    ],
+    "genomic_feature_set": "atlas_panel",
+    "deployed_feature_set": "clinical",
+    "adds_to_clinical_in_training": false,
+    "concordance_clinical": 0.6118958592414856,
+    "concordance_genomic": 0.610523521900177,
+    "clinical_ci95": [
+     0.557969605922699,
+     0.6627406552433968
+    ],
+    "genomic_ci95": [
+     0.5549263849854469,
+     0.6602033689618111
+    ],
+    "gain_ci95": [
+     -0.050232647359371184,
+     0.05039218068122856
+    ],
+    "training_gain": -0.011120975017547607,
+    "replicated": false
+   }
+  },
+  "HNSC": {
+   "projects": [
+    "CPTAC-3"
+   ],
+   "n_samples": 273,
+   "type_check": {
+    "correct_top_choice": 0.6593406593406593,
+    "own_samples_refused": 0.14285714285714285,
+    "meets_criteria": false,
+    "most_confused_with": {
+     "KIRC": 53,
+     "LUAD": 26,
+     "BRCA": 11
+    }
+   },
+   "familiarity_refused": 0.21978021978021978,
+   "tumor_vs_normal": {
+    "status": "tested",
+    "n_tumor": 205,
+    "n_normal": 68,
+    "decided_fraction": 0.9633699633699634,
+    "tumor_called_tumor": 0.9902439024390244,
+    "tumor_called_normal": 0.004878048780487805,
+    "normal_called_normal": 0.8382352941176471,
+    "normal_called_tumor": 0.029411764705882353,
+    "training_auroc": 0.9945804195804195,
+    "auroc": 0.9887374461979913,
+    "auroc_ci95": [
+     0.9725924324769434,
+     1.0
+    ],
+    "meets_criteria": false
+   },
+   "outcome": {
+    "status": "tested",
+    "endpoint_trained": "PFI",
+    "endpoint_tested": "OS",
+    "n_patients": 106,
+    "n_events": 39,
+    "clinical_variables_with_data": [
+     "age",
+     "stage",
+     "grade"
+    ],
+    "genomic_feature_set": "atlas_panel",
+    "deployed_feature_set": "atlas_panel",
+    "adds_to_clinical_in_training": true,
+    "concordance_clinical": 0.5653409361839294,
+    "concordance_genomic": 0.5880681872367859,
+    "clinical_ci95": [
+     0.4517851658165455,
+     0.6729846313595771
+    ],
+    "genomic_ci95": [
+     0.4736641101539135,
+     0.6974522471427917
+    ],
+    "gain_ci95": [
+     -0.0546434111893177,
+     0.08930000066757202
+    ],
+    "training_gain": 0.07729381322860718,
+    "replicated": false
+   }
+  },
+  "KIRC": {
+   "projects": [
+    "CPTAC-3"
+   ],
+   "n_samples": 495,
+   "type_check": {
+    "correct_top_choice": 0.9939393939393939,
+    "own_samples_refused": 0.0,
+    "meets_criteria": true,
+    "most_confused_with": {
+     "LUAD": 2,
+     "KICH": 1
+    }
+   },
+   "familiarity_refused": 0.0,
+   "tumor_vs_normal": {
+    "status": "tested",
+    "n_tumor": 342,
+    "n_normal": 153,
+    "decided_fraction": 0.6303030303030303,
+    "tumor_called_tumor": 0.45614035087719296,
+    "tumor_called_normal": 0.008771929824561403,
+    "normal_called_normal": 1.0,
+    "normal_called_tumor": 0.0,
+    "training_auroc": 0.9932249322493225,
+    "auroc": 0.9999808890417765,
+    "auroc_ci95": [
+     0.9998771096182205,
+     1.0
+    ],
+    "meets_criteria": false
+   },
+   "outcome": {
+    "status": "tested",
+    "endpoint_trained": "PFI",
+    "endpoint_tested": "OS",
+    "n_patients": 199,
+    "n_events": 32,
+    "clinical_variables_with_data": [
+     "age",
+     "stage",
+     "grade"
+    ],
+    "genomic_feature_set": "atlas_panel",
+    "deployed_feature_set": "clinical",
+    "adds_to_clinical_in_training": false,
+    "concordance_clinical": 0.754478394985199,
+    "concordance_genomic": 0.7629083395004272,
+    "clinical_ci95": [
+     0.6479052171111107,
+     0.8529024615883827
+    ],
+    "genomic_ci95": [
+     0.6628609895706177,
+     0.8610610738396645
+    ],
+    "gain_ci95": [
+     -0.01161869466304779,
+     0.026404516398906692
+    ],
+    "training_gain": 0.005799472332000732,
+    "replicated": false
+   }
+  },
+  "LAML": {
+   "projects": [
+    "BEATAML1.0-COHORT"
+   ],
+   "n_samples": 340,
+   "type_check": {
+    "correct_top_choice": 0.9794117647058823,
+    "own_samples_refused": 0.008823529411764706,
+    "meets_criteria": true,
+    "most_confused_with": {
+     "LUAD": 5,
+     "HNSC": 1,
+     "PAAD": 1
+    }
+   },
+   "familiarity_refused": 0.023529411764705882,
+   "tumor_vs_normal": {
+    "status": "no_model",
+    "n_tumor": 340,
+    "n_normal": 0
+   },
+   "outcome": {
+    "status": "too_few_events",
+    "n_patients": 0,
+    "n_events": 0
+   }
+  },
+  "LUAD": {
+   "projects": [
+    "APOLLO-LUAD",
+    "CPTAC-3"
+   ],
+   "n_samples": 600,
+   "type_check": {
+    "correct_top_choice": 0.9233333333333333,
+    "own_samples_refused": 0.0016666666666666668,
+    "meets_criteria": true,
+    "most_confused_with": {
+     "KIRC": 27,
+     "LUSC": 13,
+     "MESO": 2
+    }
+   },
+   "familiarity_refused": 0.37,
+   "tumor_vs_normal": {
+    "status": "tested",
+    "n_tumor": 368,
+    "n_normal": 232,
+    "decided_fraction": 1.0,
+    "tumor_called_tumor": 1.0,
+    "tumor_called_normal": 0.0,
+    "normal_called_normal": 0.6982758620689655,
+    "normal_called_tumor": 0.3017241379310345,
+    "training_auroc": 0.9997696231693269,
+    "auroc": 0.9986647301349326,
+    "auroc_ci95": [
+     0.9972184275966096,
+     0.999871077152269
+    ],
+    "meets_criteria": false
+   },
+   "outcome": {
+    "status": "tested",
+    "endpoint_trained": "PFI",
+    "endpoint_tested": "OS",
+    "n_patients": 291,
+    "n_events": 140,
+    "clinical_variables_with_data": [
+     "age",
+     "stage"
+    ],
+    "genomic_feature_set": "transcriptome_mutations",
+    "deployed_feature_set": "clinical",
+    "adds_to_clinical_in_training": false,
+    "concordance_clinical": 0.6175582408905029,
+    "concordance_genomic": 0.6300527453422546,
+    "clinical_ci95": [
+     0.5689683824777603,
+     0.6701808929443359
+    ],
+    "genomic_ci95": [
+     0.5807238146662712,
+     0.6901430651545525
+    ],
+    "gain_ci95": [
+     -0.014280790090560913,
+     0.03980297297239303
+    ],
+    "training_gain": 0.01916569471359253,
+    "replicated": false
+   }
+  },
+  "LUSC": {
+   "projects": [
+    "CPTAC-3"
+   ],
+   "n_samples": 239,
+   "type_check": {
+    "correct_top_choice": 0.26359832635983266,
+    "own_samples_refused": 0.07531380753138076,
+    "meets_criteria": true,
+    "most_confused_with": {
+     "LUAD": 127,
+     "HNSC": 26,
+     "KIRC": 22
+    }
+   },
+   "familiarity_refused": 0.012552301255230125,
+   "tumor_vs_normal": {
+    "status": "tested",
+    "n_tumor": 133,
+    "n_normal": 106,
+    "decided_fraction": 1.0,
+    "tumor_called_tumor": 1.0,
+    "tumor_called_normal": 0.0,
+    "normal_called_normal": 0.9905660377358491,
+    "normal_called_tumor": 0.009433962264150943,
+    "training_auroc": 0.999062573236466,
+    "auroc": 0.994112640090793,
+    "auroc_ci95": [
+     0.9801043725929506,
+     1.0
+    ],
+    "meets_criteria": true
+   },
+   "outcome": {
+    "status": "tested",
+    "endpoint_trained": "PFI",
+    "endpoint_tested": "OS",
+    "n_patients": 103,
+    "n_events": 32,
+    "clinical_variables_with_data": [
+     "age",
+     "stage"
+    ],
+    "genomic_feature_set": "atlas_panel",
+    "deployed_feature_set": "clinical",
+    "adds_to_clinical_in_training": false,
+    "concordance_clinical": 0.6141495108604431,
+    "concordance_genomic": 0.5900652408599854,
+    "clinical_ci95": [
+     0.5176444038748741,
+     0.7111489251255988
+    ],
+    "genomic_ci95": [
+     0.4924921974539757,
+     0.6886137574911118
+    ],
+    "gain_ci95": [
+     -0.08027071058750153,
+     0.025350546836852995
+    ],
+    "training_gain": 0.02125382423400879,
+    "replicated": false
+   }
+  },
+  "OV": {
+   "projects": [
+    "CPTAC-2"
+   ],
+   "n_samples": 101,
+   "type_check": {
+    "correct_top_choice": 0.16831683168316833,
+    "own_samples_refused": 0.19801980198019803,
+    "meets_criteria": false,
+    "most_confused_with": {
+     "LUAD": 48,
+     "UCEC": 24,
+     "READ": 4
+    }
+   },
+   "familiarity_refused": 0.0297029702970297,
+   "tumor_vs_normal": {
+    "status": "no_model",
+    "n_tumor": 101,
+    "n_normal": 0
+   },
+   "outcome": {
+    "status": "too_few_events",
+    "n_patients": 0,
+    "n_events": 0
+   }
+  },
+  "PAAD": {
+   "projects": [
+    "CPTAC-3"
+   ],
+   "n_samples": 280,
+   "type_check": {
+    "correct_top_choice": 0.9178571428571428,
+    "own_samples_refused": 0.0035714285714285713,
+    "meets_criteria": true,
+    "most_confused_with": {
+     "KIRC": 21,
+     "LUAD": 2
+    }
+   },
+   "familiarity_refused": 0.017857142857142856,
+   "tumor_vs_normal": {
+    "status": "no_model",
+    "n_tumor": 228,
+    "n_normal": 52
+   },
+   "outcome": {
+    "status": "tested",
+    "endpoint_trained": "PFI",
+    "endpoint_tested": "OS",
+    "n_patients": 158,
+    "n_events": 128,
+    "clinical_variables_with_data": [
+     "age",
+     "stage",
+     "grade"
+    ],
+    "genomic_feature_set": "transcriptome",
+    "deployed_feature_set": "clinical",
+    "adds_to_clinical_in_training": false,
+    "concordance_clinical": 0.6203182339668274,
+    "concordance_genomic": 0.6214826107025146,
+    "clinical_ci95": [
+     0.5696659952402114,
+     0.6679818287491799
+    ],
+    "genomic_ci95": [
+     0.5644035577774048,
+     0.6762515068054199
+    ],
+    "gain_ci95": [
+     -0.04567647278308868,
+     0.05177858173847198
+    ],
+    "training_gain": 0.014342188835144043,
+    "replicated": false
+   }
+  },
+  "UCEC": {
+   "projects": [
+    "CPTAC-3"
+   ],
+   "n_samples": 504,
+   "type_check": {
+    "correct_top_choice": 0.45634920634920634,
+    "own_samples_refused": 0.12698412698412698,
+    "meets_criteria": false,
+    "most_confused_with": {
+     "KIRC": 142,
+     "CESC": 73,
+     "LUAD": 49
+    }
+   },
+   "familiarity_refused": 0.6845238095238095,
+   "tumor_vs_normal": {
+    "status": "tested",
+    "n_tumor": 459,
+    "n_normal": 45,
+    "decided_fraction": 0.9821428571428571,
+    "tumor_called_tumor": 0.9934640522875817,
+    "tumor_called_normal": 0.002178649237472767,
+    "normal_called_normal": 0.6666666666666666,
+    "normal_called_tumor": 0.17777777777777778,
+    "training_auroc": 0.9952651515151516,
+    "auroc": 0.9667877027354151,
+    "auroc_ci95": [
+     0.9186582311219625,
+     0.9968471507823663
+    ],
+    "meets_criteria": false
+   },
+   "outcome": {
+    "status": "tested",
+    "endpoint_trained": "PFI",
+    "endpoint_tested": "OS",
+    "n_patients": 223,
+    "n_events": 33,
+    "clinical_variables_with_data": [
+     "age",
+     "stage",
+     "grade"
+    ],
+    "genomic_feature_set": "transcriptome",
+    "deployed_feature_set": "clinical",
+    "adds_to_clinical_in_training": false,
+    "concordance_clinical": 0.6296707987785339,
+    "concordance_genomic": 0.6592526435852051,
+    "clinical_ci95": [
+     0.5171177223324775,
+     0.7308167889714241
+    ],
+    "genomic_ci95": [
+     0.5450213178992271,
+     0.7543387755751609
+    ],
+    "gain_ci95": [
+     0.006063911318778992,
+     0.053158842772245404
+    ],
+    "training_gain": 0.0390356183052063,
+    "replicated": true
+   }
+  }
+ }
+}

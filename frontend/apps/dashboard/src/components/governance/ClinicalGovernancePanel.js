@@ -11,14 +11,7 @@
 import { patientStore } from '../../state/patient.store.js';
 
 export function renderClinicalGovernance(container) {
-  const patient = patientStore.getActivePatient() || {
-    id: 'patient-a',
-    name: 'Elena Rostova',
-    age: 58,
-    cancer_type: 'High-Grade Serous Ovarian Carcinoma',
-    variants: ['BRCA1 c.5266dupC (p.Gln1756Profs*74)', 'TP53 p.R273H'],
-    labs: { egfr: 68.0, ast: 24.0, alt: 28.0, total_bilirubin: 0.8, anc: 2200, platelets: 185000, qtc: 428 }
-  };
+  const patient = patientStore.getActivePatient();
 
   container.innerHTML = `
     <div style="display:flex; flex-direction:column; gap:1rem; padding:0.5rem;">
@@ -27,7 +20,7 @@ export function renderClinicalGovernance(container) {
         <i data-lucide="shield-alert" style="width:18px; height:18px; color:#f43f5e;"></i>
         <span class="glow-cyan-text" style="font-weight:600; font-size:0.95rem; color:#f43f5e;">Clinical Safety, Governance & Validation Studio</span>
         <span style="display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:4px; font-size:0.65rem; font-weight:600; background:rgba(244,63,94,0.1); border:1px solid rgba(244,63,94,0.3); color:#f43f5e;">
-          COUNCIL: AGENT #23 (CLINICAL GOVERNANCE)
+          COUNCIL: (CLINICAL GOVERNANCE)
         </span>
         <span id="gov-header-status-badge" style="display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:4px; font-size:0.65rem; font-weight:600; background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.3); color:#22c55e;">
           <i data-lucide="check-circle" style="width:10px; height:10px;"></i> STATUS: ACTIVE MONITORING
@@ -122,8 +115,8 @@ async function renderAbstentionView(c, patient) {
           <!-- Calibrated Confidence Gauge -->
           <div style="margin-bottom:1rem; padding:0.6rem; border-radius:6px; background:rgba(0,0,0,0.25); border:1px solid rgba(255,255,255,0.06);">
             <div style="display:flex; justify-content:space-between; font-size:0.72rem; margin-bottom:4px;">
-              <span>Calibrated Decision Confidence</span>
-              <span id="gate-confidence-val" style="font-weight:600; color:#22c55e;">0.87 (Threshold: 0.70)</span>
+              <span>Rule-based score (not a probability)</span>
+              <span id="gate-confidence-val" style="font-weight:600; color:#22c55e;">—</span>
             </div>
             <div style="height:8px; border-radius:4px; background:#1e293b; overflow:hidden; position:relative;">
               <div id="gate-confidence-bar" style="height:100%; width:87%; background:linear-gradient(90deg, #3b82f6, #22c55e); border-radius:4px; transition:width 0.4s ease;"></div>
@@ -152,12 +145,7 @@ async function renderAbstentionView(c, patient) {
           <div>
             <span style="font-size:0.7rem; font-weight:600; text-transform:uppercase; color:var(--text-muted);">Mandated Clinical Next Steps</span>
             <div id="gate-actions-list" style="margin-top:0.35rem; display:flex; flex-direction:column; gap:4px; font-size:0.75rem;">
-              <div style="display:flex; align-items:center; gap:6px; color:#4ade80;">
-                <i data-lucide="check" style="width:12px; height:12px;"></i> Proceed with planned Olaparib 300 mg BID regimen.
-              </div>
-              <div style="display:flex; align-items:center; gap:6px; color:var(--text-secondary);">
-                <i data-lucide="clock" style="width:12px; height:12px;"></i> Schedule routine surveillance CBC and renal panel in 14 days.
-              </div>
+              <div style="color:var(--text-secondary);">Not evaluated yet.</div>
             </div>
           </div>
         </div>
@@ -171,7 +159,9 @@ async function renderAbstentionView(c, patient) {
             <div>
               <label class="text-muted" style="display:block; margin-bottom:2px;">Proposed Drug Candidate:</label>
               <select id="sel-gov-drug" style="width:100%; background:#0f172a; border:1px solid #334155; color:#fff; border-radius:4px; padding:4px 8px; font-size:0.75rem;">
-                <option value="Olaparib" selected>Olaparib (PARP Inhibitor)</option>
+                <option value="">No drug selected</option>
+                ${patient.proposedDrug ? `<option value="${patient.proposedDrug}" selected>${patient.proposedDrug}</option>` : ''}
+                <option value="Olaparib">Olaparib (PARP Inhibitor)</option>
                 <option value="Niraparib">Niraparib (PARP Inhibitor)</option>
                 <option value="Carboplatin">Carboplatin (Platinum Salt)</option>
                 <option value="Paclitaxel">Paclitaxel (Taxane)</option>
@@ -182,22 +172,23 @@ async function renderAbstentionView(c, patient) {
             <div>
               <label class="text-muted" style="display:block; margin-bottom:2px;">Radiologic RECIST 1.1 Status:</label>
               <select id="sel-gov-recist" style="width:100%; background:#0f172a; border:1px solid #334155; color:#fff; border-radius:4px; padding:4px 8px; font-size:0.75rem;">
-                <option value="PR" selected>Partial Response (PR) — Tumors shrinking</option>
+                <option value="" selected>Not assessed</option>
+                <option value="PR">Partial Response (PR) — Tumors shrinking</option>
                 <option value="SD">Stable Disease (SD) — Plateau</option>
                 <option value="PD">Progressive Disease (PD) — Tumors expanding</option>
               </select>
             </div>
             <div>
-              <label class="text-muted" style="display:block; margin-bottom:2px;">Volume Delta %: <span id="lbl-gov-voldelta" style="color:var(--cyan); font-weight:600;">-25%</span></label>
-              <input type="range" id="rng-gov-voldelta" min="-60" max="60" value="-25" style="width:100%;">
+              <label class="text-muted" style="display:block; margin-bottom:2px;">Volume Delta %: <span id="lbl-gov-voldelta" style="color:var(--cyan); font-weight:600;">Not set</span></label>
+              <input type="range" id="rng-gov-voldelta" min="-60" max="60" value="0" style="width:100%;">
             </div>
             <div>
-              <label class="text-muted" style="display:block; margin-bottom:2px;">Tumor Velocity (cm³/day): <span id="lbl-gov-velocity" style="color:var(--cyan); font-weight:600;">-0.05</span></label>
-              <input type="range" id="rng-gov-velocity" min="-0.30" max="0.30" step="0.01" value="-0.05" style="width:100%;">
+              <label class="text-muted" style="display:block; margin-bottom:2px;">Tumor Velocity (cm³/day): <span id="lbl-gov-velocity" style="color:var(--cyan); font-weight:600;">Not set</span></label>
+              <input type="range" id="rng-gov-velocity" min="-0.30" max="0.30" step="0.01" value="0" style="width:100%;">
             </div>
             <div>
-              <label class="text-muted" style="display:block; margin-bottom:2px;">Patient eGFR (mL/min/1.73m²): <span id="lbl-gov-egfr" style="color:var(--cyan); font-weight:600;">68</span></label>
-              <input type="range" id="rng-gov-egfr" min="10" max="110" value="68" style="width:100%;">
+              <label class="text-muted" style="display:block; margin-bottom:2px;">Patient eGFR (mL/min/1.73m²): <span id="lbl-gov-egfr" style="color:var(--cyan); font-weight:600;">${patient.labs?.eGFR ?? 'Not measured'}</span></label>
+              <input type="range" id="rng-gov-egfr" min="10" max="110" value="${patient.labs?.eGFR ?? 60}" style="width:100%;">
             </div>
           </div>
         </div>
@@ -216,26 +207,24 @@ async function renderAbstentionView(c, patient) {
   const egfrRng = c.querySelector('#rng-gov-egfr');
   const egfrLbl = c.querySelector('#lbl-gov-egfr');
 
-  volRng.addEventListener('input', () => { volLbl.textContent = `${volRng.value}%`; });
-  velRng.addEventListener('input', () => { velLbl.textContent = `${velRng.value}`; });
-  egfrRng.addEventListener('input', () => { egfrLbl.textContent = `${egfrRng.value}`; });
+  volRng.addEventListener('input', () => { volRng.dataset.set = '1'; volLbl.textContent = `${volRng.value}%`; });
+  velRng.addEventListener('input', () => { velRng.dataset.set = '1'; velLbl.textContent = `${velRng.value}`; });
+  egfrRng.addEventListener('input', () => { egfrRng.dataset.set = '1'; egfrLbl.textContent = `${egfrRng.value}`; });
 
   // Buttons
   c.querySelector('#btn-simulate-normal').addEventListener('click', () => {
-    drugSel.value = 'Olaparib';
     recistSel.value = 'PR';
-    volRng.value = -25; volLbl.textContent = '-25%';
-    velRng.value = -0.05; velLbl.textContent = '-0.05';
-    egfrRng.value = 68; egfrLbl.textContent = '68';
+    volRng.value = -25; volLbl.textContent = '-25%'; volRng.dataset.set = '1';
+    velRng.value = -0.05; velLbl.textContent = '-0.05'; velRng.dataset.set = '1';
+    egfrRng.value = 68; egfrLbl.textContent = '68'; egfrRng.dataset.set = '1';
     runAbstentionEvaluation(c, patient);
   });
 
   c.querySelector('#btn-simulate-conflict').addEventListener('click', () => {
-    drugSel.value = 'Olaparib';
     recistSel.value = 'PD';
-    volRng.value = 35; volLbl.textContent = '+35%';
-    velRng.value = 0.18; velLbl.textContent = '0.18';
-    egfrRng.value = 24; egfrLbl.textContent = '24';
+    volRng.value = 35; volLbl.textContent = '+35%'; volRng.dataset.set = '1';
+    velRng.value = 0.18; velLbl.textContent = '0.18'; velRng.dataset.set = '1';
+    egfrRng.value = 24; egfrLbl.textContent = '24'; egfrRng.dataset.set = '1';
     runAbstentionEvaluation(c, patient);
   });
 
@@ -248,22 +237,26 @@ async function renderAbstentionView(c, patient) {
 }
 
 async function runAbstentionEvaluation(c, patient) {
-  const drug = c.querySelector('#sel-gov-drug')?.value || 'Olaparib';
-  const recist = c.querySelector('#sel-gov-recist')?.value || 'PR';
-  const volDelta = parseFloat(c.querySelector('#rng-gov-voldelta')?.value || -25);
-  const velocity = parseFloat(c.querySelector('#rng-gov-velocity')?.value || -0.05);
-  const egfr = parseFloat(c.querySelector('#rng-gov-egfr')?.value || 68);
+  // A control counts only once someone has set it; otherwise it was not assessed.
+  const setValue = (id) => {
+    const el = c.querySelector(id);
+    return el?.dataset.set ? parseFloat(el.value) : undefined;
+  };
+  const drug = c.querySelector('#sel-gov-drug')?.value || null;
+  const recist = c.querySelector('#sel-gov-recist')?.value || undefined;
+  const volDelta = setValue('#rng-gov-voldelta');
+  const velocity = setValue('#rng-gov-velocity');
+  const egfr = setValue('#rng-gov-egfr');
 
   const payload = {
     patient: {
       ...patient,
-      labs: { ...patient.labs, egfr: egfr }
+      labs: egfr === undefined ? patient.labs : { ...patient.labs, eGFR: egfr }
     },
     drug: drug,
     imaging: {
       recist_status: recist,
-      volume_delta_pct: volDelta,
-      necrotic_fraction: 0.15
+      volume_delta_pct: volDelta
     },
     monitoring: {
       current_velocity: velocity
@@ -295,22 +288,22 @@ function updateAbstentionCard(c, res) {
   const uncAl = c.querySelector('#unc-aleatoric');
   const actionsList = c.querySelector('#gate-actions-list');
 
-  const status = res.status || 'APPROVED';
-  const confidence = res.confidence !== undefined ? res.confidence : 0.85;
-  const reason = res.reason || 'Concordant clinical observations.';
-  const codeText = res.abstention_code || res.status || 'GATE_CLEAR';
-  const actions = res.required_actions || ['Proceed with regimen under monitoring'];
-  const uncertainty = res.uncertainty || { epistemic: 0.1, aleatoric: 0.15 };
+  const status = res.status || res.decision_status || 'NO RESULT';
+  const score = res.rule_score;
+  const reason = res.reason || 'No reason was returned.';
+  const codeText = res.abstention_code || status;
+  const actions = res.required_actions || [];
+  const uncertainty = res.uncertainty || {};
 
   title.textContent = status === 'ABSTAIN' ? 'INSUFFICIENT EVIDENCE (ABSTAIN)' : status;
   code.textContent = codeText;
   rationale.textContent = reason;
 
-  confVal.textContent = `${confidence.toFixed(2)} (Threshold: 0.70)`;
-  confBar.style.width = `${Math.min(100, Math.max(0, confidence * 100))}%`;
+  confVal.textContent = score != null ? `${score.toFixed(2)} (limit ${res.rule_score_threshold ?? '—'})` : '—';
+  confBar.style.width = score != null ? `${Math.min(100, Math.max(0, score * 100))}%` : '0%';
 
-  if (uncEp) uncEp.textContent = `${uncertainty.epistemic.toFixed(2)} (Model / Sparsity)`;
-  if (uncAl) uncAl.textContent = `${uncertainty.aleatoric.toFixed(2)} (Biological Noise)`;
+  if (uncEp) uncEp.textContent = uncertainty.epistemic != null ? `${uncertainty.epistemic.toFixed(2)} (rule-based)` : '—';
+  if (uncAl) uncAl.textContent = uncertainty.aleatoric != null ? `${uncertainty.aleatoric.toFixed(2)} (rule-based)` : '—';
 
   // Palette styling based on status
   if (status === 'ABSTAIN') {
@@ -353,113 +346,62 @@ function updateAbstentionCard(c, res) {
 async function renderSafetyView(c, patient) {
   c.innerHTML = `
     <div style="display:flex; flex-direction:column; gap:0.75rem;">
-      <div class="panel-card" style="padding:0.75rem;">
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <i data-lucide="activity" style="width:16px; height:16px; color:#ec4899;"></i>
-            <span style="font-weight:600; font-size:0.85rem;">Organ Clearance & Pharmacogenomic Safety Matrix</span>
-            <span style="font-size:0.65rem; color:var(--text-muted); background:rgba(255,255,255,0.05); padding:2px 6px; border-radius:3px;">
-              KDIGO 2024 · CTCAE v5.0 · CPIC 2024
-            </span>
+      <div class="panel-card" style="padding:1rem;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <i data-lucide="activity" style="width:16px; height:16px; color:var(--cyan);"></i>
+            <span style="font-weight:600; font-size:0.9rem;">Organ Clearance Rules</span>
           </div>
           <button id="btn-run-safety-check" class="btn-sm"><i data-lucide="refresh-cw" style="width:11px; height:11px;"></i> Re-Audit Safety</button>
         </div>
-
-        <!-- 4 Organ Clearance Dials Grid -->
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:0.75rem; margin-bottom:1rem;">
-          <!-- Renal -->
-          <div class="panel-card" style="padding:0.75rem; background:#0b1324;">
-            <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Renal (KDIGO 2024)</div>
-            <div id="disp-renal-val" style="font-size:1.2rem; font-weight:700; color:#22c55e; margin:4px 0;">68.0 mL/min</div>
-            <div id="disp-renal-badge" style="font-size:0.68rem; color:#4ade80;">Stage G2 (Mild Impairment)</div>
-            <div style="font-size:0.65rem; color:var(--text-muted); margin-top:4px;">Rule: eGFR &lt; 30 hard contraindication</div>
-          </div>
-          <!-- Hepatic -->
-          <div class="panel-card" style="padding:0.75rem; background:#0b1324;">
-            <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Hepatic (CTCAE v5.0)</div>
-            <div id="disp-hepatic-val" style="font-size:1.2rem; font-weight:700; color:#22c55e; margin:4px 0;">AST 24 / ALT 28</div>
-            <div id="disp-hepatic-badge" style="font-size:0.68rem; color:#4ade80;">Grade 0 / Normal Transaminases</div>
-            <div style="font-size:0.65rem; color:var(--text-muted); margin-top:4px;">Rule: &gt; 5.0x ULN (Grade 3) hold dose</div>
-          </div>
-          <!-- Hematology -->
-          <div class="panel-card" style="padding:0.75rem; background:#0b1324;">
-            <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Hematology (CTCAE v5.0)</div>
-            <div id="disp-hem-val" style="font-size:1.2rem; font-weight:700; color:#22c55e; margin:4px 0;">ANC 2,200 / Plt 185k</div>
-            <div id="disp-hem-badge" style="font-size:0.68rem; color:#4ade80;">Grade 0 / Adequate Marrow Reserve</div>
-            <div style="font-size:0.65rem; color:var(--text-muted); margin-top:4px;">Rule: ANC &lt; 1,000 or Plt &lt; 50k holds</div>
-          </div>
-          <!-- Cardiac QTc -->
-          <div class="panel-card" style="padding:0.75rem; background:#0b1324;">
-            <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Cardiac (ICH E14)</div>
-            <div id="disp-cardiac-val" style="font-size:1.2rem; font-weight:700; color:#22c55e; margin:4px 0;">QTc 428 ms</div>
-            <div id="disp-cardiac-badge" style="font-size:0.68rem; color:#4ade80;">Normal Conduction (&lt; 450 ms)</div>
-            <div style="font-size:0.65rem; color:var(--text-muted); margin-top:4px;">Rule: QTc &gt; 500 ms critical arrhythmia risk</div>
-          </div>
-        </div>
-
-        <!-- CPIC Pharmacogenomic Contraindications Matrix -->
-        <div style="margin-top:0.75rem;">
-          <div style="font-weight:600; font-size:0.8rem; margin-bottom:0.5rem; display:flex; align-items:center; gap:6px;">
-            <i data-lucide="dna" style="width:13px; height:13px; color:var(--cyan);"></i> CPIC & FDA Pharmacogenomic Contraindication Registry
-          </div>
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem;" id="cpic-rules-grid">
-            <div style="padding:0.6rem; border-radius:4px; background:rgba(0,0,0,0.25); border:1px solid rgba(255,255,255,0.06);">
-              <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:600;">
-                <span style="color:var(--cyan);">DPYD (Dihydropyrimidine Dehydrogenase)</span>
-                <span style="color:#4ade80;">NORMAL METABOLIZER</span>
-              </div>
-              <div style="font-size:0.68rem; color:var(--text-secondary); margin-top:2px;">
-                DPYD *2A / *13 non-functional alleles absent. 5-FU / Capecitabine toxicity risk: BASELINE.
-              </div>
-            </div>
-            <div style="padding:0.6rem; border-radius:4px; background:rgba(0,0,0,0.25); border:1px solid rgba(255,255,255,0.06);">
-              <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:600;">
-                <span style="color:var(--cyan);">UGT1A1 (Glucuronidation)</span>
-                <span style="color:#4ade80;">*1/*1 (WILD TYPE)</span>
-              </div>
-              <div style="font-size:0.68rem; color:var(--text-secondary); margin-top:2px;">
-                UGT1A1 *28 / *6 absent. Irinotecan severe neutropenia / hyperbilirubinemia risk: BASELINE.
-              </div>
-            </div>
-            <div style="padding:0.6rem; border-radius:4px; background:rgba(0,0,0,0.25); border:1px solid rgba(255,255,255,0.06);">
-              <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:600;">
-                <span style="color:var(--cyan);">Bevacizumab / GI Perforation</span>
-                <span style="color:#4ade80;">CLEAR</span>
-              </div>
-              <div style="font-size:0.68rem; color:var(--text-secondary); margin-top:2px;">
-                No prior bowel perforation or anastomotic dehiscence on records. VEGF inhibition permissible.
-              </div>
-            </div>
-            <div style="padding:0.6rem; border-radius:4px; background:rgba(0,0,0,0.25); border:1px solid rgba(255,255,255,0.06);">
-              <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:600;">
-                <span style="color:var(--cyan);">EGFR-TKI Interstitial Lung Disease (ILD)</span>
-                <span style="color:#4ade80;">CLEAR</span>
-              </div>
-              <div style="font-size:0.68rem; color:var(--text-secondary); margin-top:2px;">
-                High-resolution CT confirms absence of baseline fibrotic changes or pneumonitis.
-              </div>
-            </div>
-          </div>
-        </div>
+        <div id="safety-status" style="font-size:0.8rem; font-weight:600; margin-bottom:0.6rem;">Running...</div>
+        <div id="safety-metrics" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:0.5rem; margin-bottom:0.75rem;"></div>
+        <div id="safety-findings" style="display:flex; flex-direction:column; gap:0.3rem; font-size:0.75rem; color:var(--text-secondary);"></div>
+        <p class="text-muted" style="font-size:0.7rem; margin:0.75rem 0 0;">Pharmacogenomic results (DPYD, UGT1A1) and history such as prior bowel perforation or lung disease are not part of the record entered here, so they have not been checked.</p>
       </div>
     </div>
   `;
 
   if (typeof lucide !== 'undefined') lucide.createIcons();
 
-  c.querySelector('#btn-run-safety-check').addEventListener('click', async () => {
+  const labels = { eGFR: 'eGFR', AST_ALT_xULN: 'AST/ALT × ULN', bilirubin_xULN: 'Bilirubin × ULN', ANC: 'ANC', platelets: 'Platelets', QTc: 'QTc' };
+  const describe = (item) => (typeof item === 'string' ? item : (item.message || item.reason || item.rule || JSON.stringify(item)));
+
+  async function runSafety() {
+    const out = c.querySelector('#safety-status');
     try {
       const res = await fetch('/api/v1/python/governance/safety', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ patient: patient, drug: 'Olaparib' })
+        body: JSON.stringify({ patient: patient, drug: patient.proposedDrug })
       });
       const data = await res.json();
-      console.log('Safety Evaluation Result:', data);
+      const clearance = data.result?.clinical_rules || {};
+      const contraindications = data.result?.contraindications?.contraindications || [];
+      const metrics = clearance.evaluated_metrics || {};
+      const notAssessed = clearance.not_assessed || [];
+
+      out.textContent = `Lab rules: ${clearance.status || 'No result returned'} · Cleared for therapy: ${data.result?.cleared_for_therapy ? 'Yes' : 'No'}`;
+      c.querySelector('#safety-metrics').innerHTML = Object.keys(labels).map(key => `
+        <div style="border:1px solid rgba(0,255,255,0.1); border-radius:6px; padding:0.5rem;">
+          <div style="font-size:0.65rem; color:var(--text-secondary);">${labels[key]}</div>
+          <div style="font-size:1rem; font-weight:700;">${metrics[key] ?? 'Not measured'}</div>
+        </div>
+      `).join('');
+      c.querySelector('#safety-findings').innerHTML = [
+        ...contraindications.map(v => `<div style="color:#f87171;">Contraindication: ${describe(v)}</div>`),
+        ...(clearance.violations || []).map(v => `<div style="color:#f87171;">Violation: ${describe(v)}</div>`),
+        ...(clearance.cautions || []).map(v => `<div style="color:var(--amber);">Caution: ${describe(v)}</div>`),
+        ...notAssessed.map(v => `<div>Not assessed: ${describe(v)}</div>`)
+      ].join('') || '<div>No rule was triggered by the measured values.</div>';
     } catch (err) {
+      out.textContent = 'Safety rules could not be reached.';
       console.error(err);
     }
-  });
+  }
+
+  c.querySelector('#btn-run-safety-check').addEventListener('click', runSafety);
+  runSafety();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -545,7 +487,7 @@ async function renderConsistencyView(c, patient) {
       const drift = payload.drift || {};
       const reports = drift.feature_reports || {};
 
-      const dVal = consistency.discordance_index !== undefined ? consistency.discordance_index.toFixed(2) : '0.00';
+      const dVal = consistency.discordance_index != null ? consistency.discordance_index.toFixed(2) : '—';
       const dEl = c.querySelector('#discordance-index-val');
       if (dEl) dEl.textContent = dVal;
 
@@ -579,7 +521,7 @@ async function renderConsistencyView(c, patient) {
 
       const formatPsi = (rep) => {
         if (!rep) return '\u2014';
-        const p = rep.psi_index !== undefined ? rep.psi_index.toFixed(2) : '0.00';
+        const p = rep.psi_index != null ? rep.psi_index.toFixed(2) : '—';
         const stat = rep.is_drifted ? 'DRIFT' : 'Stable';
         const col = rep.is_drifted ? '#ef4444' : '#22c55e';
         return `<span style="color:${col}; font-weight:600;">PSI ${p} (${stat})</span>`;
@@ -670,7 +612,7 @@ async function renderAuditView(c, patient) {
       const res = await fetch('/api/v1/python/governance/audit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ patient: patient, drug: 'Olaparib' })
+        body: JSON.stringify({ patient: patient, drug: patient.proposedDrug })
       });
       const data = await res.json();
       const result = data.result || {};

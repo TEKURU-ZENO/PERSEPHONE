@@ -1,0 +1,1961 @@
+{
+  "_about": "Safety gate rules. Each rule cites a verbatim phrase from a named current DailyMed label or CPIC. scripts/verify_safety_rules.py checks these against the live sources. These rules were compiled by a developer and have not been reviewed by a clinician.",
+  "sources": {
+    "labels": "https://dailymed.nlm.nih.gov/dailymed/ (US public domain)",
+    "names": "https://rxnav.nlm.nih.gov/ (RxNorm)",
+    "pharmacogenomics": "https://api.cpicpgx.org/ (CPIC, CC0)",
+    "evidence_crosscheck": "https://civicdb.org/ (CIViC, CC0)",
+    "interacting_drug_classes": "https://www.fda.gov/drugs/drug-interactions-labeling/healthcare-providers-fdas-examples-drugs-interact-cyp-enzymes-and-transporter-systems",
+    "not_used": "OncoKB requires a licence, so no rule comes from it."
+  },
+  "drugs": {
+    "olaparib": {
+      "rxcui": "1597582",
+      "brands": [
+        "Lynparza"
+      ],
+      "classes": [
+        "parp_inhibitor"
+      ],
+      "label_setid": "741ff3e3-dc1a-45a6-84e5-2481b27131aa",
+      "dose": {
+        "per_dose_mg": 300,
+        "daily_mg": 600,
+        "phrase": "The recommended dosage of Lynparza is 300 mg taken orally twice daily"
+      }
+    },
+    "rucaparib": {
+      "rxcui": "1862579",
+      "brands": [
+        "Rubraca"
+      ],
+      "classes": [
+        "parp_inhibitor"
+      ],
+      "label_setid": "0295d202-1cfe-7659-e063-6294a90a476e",
+      "dose": {
+        "per_dose_mg": 600,
+        "daily_mg": 1200,
+        "phrase": "for a total daily dose of 1,200 mg"
+      }
+    },
+    "niraparib": {
+      "rxcui": "1918231",
+      "brands": [
+        "Zejula",
+        "Akeega"
+      ],
+      "classes": [
+        "parp_inhibitor"
+      ],
+      "label_setid": "b7f675e2-159c-490c-b6f4-3f16d9492b7d",
+      "dose": {
+        "per_dose_mg": 300,
+        "daily_mg": 300,
+        "phrase": "recommended dosage of ZEJULA is 300 mg taken orally once daily"
+      }
+    },
+    "talazoparib": {
+      "rxcui": "2099704",
+      "brands": [
+        "Talzenna"
+      ],
+      "classes": [
+        "parp_inhibitor"
+      ],
+      "label_setid": "13839d4f-6acf-4ffb-a128-79df59319273",
+      "dose": {
+        "per_dose_mg": 1,
+        "daily_mg": 1,
+        "phrase": "The recommended dosage of TALZENNA is 1 mg taken orally once daily"
+      }
+    },
+    "osimertinib": {
+      "rxcui": "1721560",
+      "brands": [
+        "Tagrisso"
+      ],
+      "classes": [
+        "egfr_tki"
+      ],
+      "label_setid": "5e81b4a7-b971-45e1-9c31-29cea8c87ce7",
+      "dose": {
+        "per_dose_mg": 80,
+        "daily_mg": 80,
+        "phrase": "recommended dose of 80 mg once daily",
+        "with_strong_cyp3a_inducer_daily_mg": 160,
+        "inducer_phrase": "dosage to 160 mg daily when co-administering with a strong CYP3A inducer"
+      }
+    },
+    "erlotinib": {
+      "rxcui": "337525",
+      "brands": [
+        "Tarceva"
+      ],
+      "classes": [
+        "egfr_tki"
+      ],
+      "label_setid": "daaa1329-3a3f-439c-b13d-b301daa234d4",
+      "dose": {
+        "per_dose_mg": 150,
+        "daily_mg": 150,
+        "phrase": "150 mg"
+      }
+    },
+    "gefitinib": {
+      "rxcui": "328134",
+      "brands": [
+        "Iressa"
+      ],
+      "classes": [
+        "egfr_tki"
+      ],
+      "label_setid": "827d60e8-7e07-41b7-c28b-49ef1c4a5a41",
+      "dose": {
+        "per_dose_mg": 250,
+        "daily_mg": 250,
+        "phrase": "The recommended dose of IRESSA is 250 mg orally once daily"
+      }
+    },
+    "afatinib": {
+      "rxcui": "1430438",
+      "brands": [
+        "Gilotrif"
+      ],
+      "classes": [
+        "egfr_tki"
+      ],
+      "label_setid": "fd638e5e-8032-e7ca-0179-95e96ab5d387",
+      "dose": {
+        "per_dose_mg": 40,
+        "daily_mg": 40,
+        "phrase": "The recommended dosage of GILOTRIF is 40 mg orally once daily"
+      }
+    },
+    "dacomitinib": {
+      "rxcui": "2058849",
+      "brands": [
+        "Vizimpro"
+      ],
+      "classes": [
+        "egfr_tki"
+      ],
+      "label_setid": "4ab27d2f-e385-4e9c-b324-fa69c10b855a",
+      "dose": {
+        "per_dose_mg": 45,
+        "daily_mg": 45,
+        "phrase": "The recommended dosage of VIZIMPRO is 45 mg taken orally once daily"
+      }
+    },
+    "amivantamab": {
+      "rxcui": "2549199",
+      "brands": [
+        "Rybrevant",
+        "Rybrevant Faspro"
+      ],
+      "classes": [
+        "egfr_met_bispecific"
+      ],
+      "label_setid": "1466c070-9f97-4fa4-a955-6a6b59981fb8"
+    },
+    "sotorasib": {
+      "rxcui": "2550714",
+      "brands": [
+        "Lumakras"
+      ],
+      "classes": [
+        "kras_g12c_inhibitor"
+      ],
+      "label_setid": "c80a362c-7ac3-4894-a076-0691e68ef8c1",
+      "dose": {
+        "per_dose_mg": 960,
+        "daily_mg": 960,
+        "phrase": "recommended dosage of LUMAKRAS is 960 mg"
+      }
+    },
+    "adagrasib": {
+      "rxcui": "2625882",
+      "brands": [
+        "Krazati"
+      ],
+      "classes": [
+        "kras_g12c_inhibitor"
+      ],
+      "label_setid": "0b8bf078-34c2-4f45-9012-38a8ac082b01",
+      "dose": {
+        "per_dose_mg": 600,
+        "daily_mg": 1200,
+        "phrase": "The recommended dosage of KRAZATI is 600 mg orally twice daily"
+      }
+    },
+    "cetuximab": {
+      "rxcui": "318341",
+      "brands": [
+        "Erbitux"
+      ],
+      "classes": [
+        "anti_egfr_antibody"
+      ],
+      "label_setid": "8bc6397e-4bd8-4d37-a007-a327e4da34d9"
+    },
+    "panitumumab": {
+      "rxcui": "263034",
+      "brands": [
+        "Vectibix"
+      ],
+      "classes": [
+        "anti_egfr_antibody"
+      ],
+      "label_setid": "e0fa4bca-f245-4d92-ae29-b0c630a315c2"
+    },
+    "dabrafenib": {
+      "rxcui": "1424911",
+      "brands": [
+        "Tafinlar"
+      ],
+      "classes": [
+        "braf_inhibitor"
+      ],
+      "label_setid": "fee1e6b1-e1a5-4254-9f2e-a70e0f8dbdea",
+      "dose": {
+        "per_dose_mg": 150,
+        "daily_mg": 300,
+        "phrase": "150 mg taken orally twice daily"
+      }
+    },
+    "vemurafenib": {
+      "rxcui": "1147220",
+      "brands": [
+        "Zelboraf"
+      ],
+      "classes": [
+        "braf_inhibitor"
+      ],
+      "label_setid": "38eea320-7e0c-485a-bc30-98c3c45e2763",
+      "dose": {
+        "per_dose_mg": 960,
+        "daily_mg": 1920,
+        "phrase": "960 mg (four 240 mg tablets) orally every 12 hours"
+      }
+    },
+    "encorafenib": {
+      "rxcui": "2049106",
+      "brands": [
+        "Braftovi"
+      ],
+      "classes": [
+        "braf_inhibitor"
+      ],
+      "label_setid": "235dfc38-0f0b-4037-b501-7a9f4294740c",
+      "dose": {
+        "per_dose_mg": 450,
+        "daily_mg": 450,
+        "phrase": "recommended dose is 450 mg orally once daily in combination with binimetinib"
+      }
+    },
+    "trametinib": {
+      "rxcui": "1425099",
+      "brands": [
+        "Mekinist"
+      ],
+      "classes": [
+        "mek_inhibitor"
+      ],
+      "label_setid": "0002ad27-779d-42ab-83b5-bc65453412a1",
+      "dose": {
+        "per_dose_mg": 2,
+        "daily_mg": 2,
+        "phrase": "2 mg orally taken once daily"
+      }
+    },
+    "cobimetinib": {
+      "rxcui": "1722365",
+      "brands": [
+        "Cotellic"
+      ],
+      "classes": [
+        "mek_inhibitor"
+      ],
+      "label_setid": "c387579e-cee0-4334-bd1e-73f93ac1bde6",
+      "dose": {
+        "per_dose_mg": 60,
+        "daily_mg": 60,
+        "phrase": "The recommended dose is 60 mg orally once daily"
+      }
+    },
+    "binimetinib": {
+      "rxcui": "2049122",
+      "brands": [
+        "Mektovi"
+      ],
+      "classes": [
+        "mek_inhibitor"
+      ],
+      "label_setid": "6c3408ac-d401-4925-8a03-26591afbc240",
+      "dose": {
+        "per_dose_mg": 45,
+        "daily_mg": 90,
+        "phrase": "recommended dose is 45 mg orally twice daily in combination with encorafenib"
+      }
+    },
+    "pembrolizumab": {
+      "rxcui": "1547545",
+      "brands": [
+        "Keytruda",
+        "Keytruda Qlex"
+      ],
+      "classes": [
+        "pd1_pdl1_inhibitor"
+      ],
+      "label_setid": "9333c79b-d487-4538-a9f0-71b91a02b287"
+    },
+    "nivolumab": {
+      "rxcui": "1597876",
+      "brands": [
+        "Opdivo",
+        "Opdualag",
+        "Opdivo Qvantig"
+      ],
+      "classes": [
+        "pd1_pdl1_inhibitor"
+      ],
+      "label_setid": "f570b9c4-6846-4de2-abfa-4d0a4ae4e394"
+    },
+    "atezolizumab": {
+      "rxcui": "1792776",
+      "brands": [
+        "Tecentriq",
+        "Tecentriq Hybreza"
+      ],
+      "classes": [
+        "pd1_pdl1_inhibitor"
+      ],
+      "label_setid": "6fa682c9-a312-4932-9831-f286908660ee"
+    },
+    "cemiplimab": {
+      "rxcui": "2058826",
+      "brands": [
+        "Libtayo"
+      ],
+      "classes": [
+        "pd1_pdl1_inhibitor"
+      ],
+      "label_setid": "4347ae1f-d397-4f18-8b70-03897e1c054a"
+    },
+    "durvalumab": {
+      "rxcui": "1919503",
+      "brands": [
+        "Imfinzi"
+      ],
+      "classes": [
+        "pd1_pdl1_inhibitor"
+      ],
+      "label_setid": "8baba4ea-2855-42fa-9bd9-5a7548d4cec3"
+    },
+    "ipilimumab": {
+      "rxcui": "1094833",
+      "brands": [
+        "Yervoy"
+      ],
+      "classes": [
+        "ctla4_inhibitor"
+      ],
+      "label_setid": "2265ef30-253e-11df-8a39-0800200c9a66"
+    },
+    "trastuzumab": {
+      "rxcui": "224905",
+      "brands": [
+        "Herceptin",
+        "Herzuma",
+        "Kanjinti",
+        "Ogivri",
+        "Ontruzant",
+        "Trazimera",
+        "Hercessi",
+        "Phesgo"
+      ],
+      "classes": [
+        "her2_antibody"
+      ],
+      "label_setid": "492dbdb2-077e-4064-bff3-372d6af0a7a2"
+    },
+    "pertuzumab": {
+      "rxcui": "1298944",
+      "brands": [
+        "Perjeta",
+        "Phesgo"
+      ],
+      "classes": [
+        "her2_antibody"
+      ],
+      "label_setid": "17f85d17-ab71-4f5b-9fe3-0b8c822f69ff"
+    },
+    "alpelisib": {
+      "rxcui": "2169285",
+      "brands": [
+        "Piqray",
+        "Vijoice"
+      ],
+      "classes": [
+        "pi3k_inhibitor"
+      ],
+      "label_setid": "b20b4e18-7a4b-4500-a08f-06c6dab0ee5b",
+      "dose": {
+        "per_dose_mg": 300,
+        "daily_mg": 300,
+        "phrase": "recommended dose of PIQRAY is 300 mg"
+      }
+    },
+    "capivasertib": {
+      "rxcui": "2669967",
+      "brands": [
+        "Truqap"
+      ],
+      "classes": [
+        "akt_inhibitor"
+      ],
+      "label_setid": "d698c106-2322-401e-b738-cbd83c843ecf",
+      "dose": {
+        "per_dose_mg": 400,
+        "daily_mg": 800,
+        "phrase": "is 400 mg orally twice daily"
+      }
+    },
+    "elacestrant": {
+      "rxcui": "2628469",
+      "brands": [
+        "Orserdu"
+      ],
+      "classes": [
+        "oral_serd"
+      ],
+      "label_setid": "aa66ae5c-2bd2-4444-8178-b55651e054ef",
+      "dose": {
+        "per_dose_mg": 345,
+        "daily_mg": 345,
+        "phrase": "The recommended dosage of ORSERDU is 345 mg"
+      }
+    },
+    "palbociclib": {
+      "rxcui": "1601374",
+      "brands": [
+        "Ibrance"
+      ],
+      "classes": [
+        "cdk46_inhibitor"
+      ],
+      "label_setid": "89a142d5-7e61-48bf-9e77-e2cd124c4792",
+      "dose": {
+        "per_dose_mg": 125,
+        "daily_mg": 125,
+        "phrase": "Recommended starting dose: 125 mg once daily"
+      }
+    },
+    "ribociclib": {
+      "rxcui": "1873916",
+      "brands": [
+        "Kisqali"
+      ],
+      "classes": [
+        "cdk46_inhibitor"
+      ],
+      "label_setid": "aaeaef94-f3f5-4367-8ea2-b181d7be2da8",
+      "dose": {
+        "per_dose_mg": 600,
+        "daily_mg": 600,
+        "phrase": "The recommended dosage of KISQALI is 600 mg"
+      }
+    },
+    "abemaciclib": {
+      "rxcui": "1946825",
+      "brands": [
+        "Verzenio"
+      ],
+      "classes": [
+        "cdk46_inhibitor"
+      ],
+      "label_setid": "be4bc0de-0fdc-4d46-8d25-be43c79e6a06",
+      "dose": {
+        "per_dose_mg": 200,
+        "daily_mg": 400,
+        "phrase": "Recommended dosage as monotherapy: 200 mg orally twice daily"
+      }
+    },
+    "enzalutamide": {
+      "rxcui": "1307298",
+      "brands": [
+        "Xtandi"
+      ],
+      "classes": [
+        "ar_pathway_inhibitor"
+      ],
+      "label_setid": "b129fdc9-1d8e-425c-a5a9-8a2ed36dfbdf",
+      "dose": {
+        "per_dose_mg": 160,
+        "daily_mg": 160,
+        "phrase": "The recommended dosage of XTANDI is 160 mg administered orally once daily",
+        "with_strong_cyp3a_inducer_daily_mg": 240,
+        "inducer_phrase": "increase the XTANDI dosage from 160 mg to 240 mg orally once daily"
+      }
+    },
+    "abiraterone": {
+      "rxcui": "1100072",
+      "brands": [
+        "Zytiga",
+        "Yonsa",
+        "Akeega",
+        "Abirtega"
+      ],
+      "classes": [
+        "ar_pathway_inhibitor"
+      ],
+      "label_setid": "4e338e89-3cf2-48eb-b6e2-a06c608c6513",
+      "dose": {
+        "per_dose_mg": 1000,
+        "daily_mg": 1000,
+        "phrase": "1,000 mg"
+      }
+    },
+    "apalutamide": {
+      "rxcui": "1999574",
+      "brands": [
+        "Erleada"
+      ],
+      "classes": [
+        "ar_pathway_inhibitor"
+      ],
+      "label_setid": "d1cda4f7-cb33-46ea-b9ac-431f6452b1a5",
+      "dose": {
+        "per_dose_mg": 240,
+        "daily_mg": 240,
+        "phrase": "The recommended dosage of ERLEADA is 240 mg orally once daily"
+      }
+    },
+    "darolutamide": {
+      "rxcui": "2180325",
+      "brands": [
+        "Nubeqa"
+      ],
+      "classes": [
+        "ar_pathway_inhibitor"
+      ],
+      "label_setid": "1a7cb212-56e4-4b9d-a73d-bfee7fe4735e",
+      "dose": {
+        "per_dose_mg": 600,
+        "daily_mg": 1200,
+        "phrase": "The recommended dose of NUBEQA is 600 mg orally, twice daily"
+      }
+    },
+    "lorlatinib": {
+      "rxcui": "2103164",
+      "brands": [
+        "Lorbrena"
+      ],
+      "classes": [
+        "alk_inhibitor"
+      ],
+      "label_setid": "004f93d7-a1cd-4b67-9207-31cdcb5c5976",
+      "dose": {
+        "per_dose_mg": 100,
+        "daily_mg": 100,
+        "phrase": "Recommended dosage : 100 mg orally once daily"
+      }
+    },
+    "alectinib": {
+      "rxcui": "1727455",
+      "brands": [
+        "Alecensa"
+      ],
+      "classes": [
+        "alk_inhibitor"
+      ],
+      "label_setid": "42c49deb-713b-427a-9670-08af08adcffb",
+      "dose": {
+        "per_dose_mg": 600,
+        "daily_mg": 1200,
+        "phrase": "600 mg orally twice daily"
+      }
+    },
+    "brigatinib": {
+      "rxcui": "1921217",
+      "brands": [
+        "Alunbrig"
+      ],
+      "classes": [
+        "alk_inhibitor"
+      ],
+      "label_setid": "0fe9ff20-d402-41f3-bc1e-7002ea7007db",
+      "dose": {
+        "per_dose_mg": 180,
+        "daily_mg": 180,
+        "phrase": "then increase the dose to 180 mg orally once daily"
+      }
+    },
+    "crizotinib": {
+      "rxcui": "1148495",
+      "brands": [
+        "Xalkori"
+      ],
+      "classes": [
+        "alk_ros1_inhibitor"
+      ],
+      "label_setid": "2a51b0de-47d6-455e-a94c-d2c737b04ff7",
+      "dose": {
+        "per_dose_mg": 250,
+        "daily_mg": 500,
+        "phrase": "XALKORI capsules 250 mg orally, twice daily"
+      }
+    },
+    "entrectinib": {
+      "rxcui": "2197862",
+      "brands": [
+        "Rozlytrek"
+      ],
+      "classes": [
+        "ntrk_ros1_inhibitor"
+      ],
+      "label_setid": "c7c71b0c-2549-4495-86b6-c2807fa54908",
+      "dose": {
+        "per_dose_mg": 600,
+        "daily_mg": 600,
+        "phrase": "The recommended dosage of ROZLYTREK is 600 mg orally once daily"
+      }
+    },
+    "larotrectinib": {
+      "rxcui": "2105628",
+      "brands": [
+        "Vitrakvi"
+      ],
+      "classes": [
+        "ntrk_inhibitor"
+      ],
+      "label_setid": "9525f887-a055-4e33-8e92-898d42828cd1",
+      "dose": {
+        "per_dose_mg": 100,
+        "daily_mg": 200,
+        "phrase": "The recommended dosage of VITRAKVI is 100 mg orally twice daily"
+      }
+    },
+    "capmatinib": {
+      "rxcui": "2362165",
+      "brands": [
+        "Tabrecta"
+      ],
+      "classes": [
+        "met_inhibitor"
+      ],
+      "label_setid": "455892c3-d144-4ba8-9ab4-79cabff9876d",
+      "dose": {
+        "per_dose_mg": 400,
+        "daily_mg": 800,
+        "phrase": "The recommended dosage of TABRECTA is 400 mg orally twice daily"
+      }
+    },
+    "tepotinib": {
+      "rxcui": "2477103",
+      "brands": [
+        "Tepmetko"
+      ],
+      "classes": [
+        "met_inhibitor"
+      ],
+      "label_setid": "80a0f1b9-071a-47f5-9e67-32d638a669dc",
+      "dose": {
+        "per_dose_mg": 450,
+        "daily_mg": 450,
+        "phrase": "The recommended dosage of TEPMETKO is 450 mg orally once daily"
+      }
+    },
+    "selpercatinib": {
+      "rxcui": "2370147",
+      "brands": [
+        "Retevmo"
+      ],
+      "classes": [
+        "ret_inhibitor"
+      ],
+      "label_setid": "7fa848ba-a59c-4144-9f52-64d090f4d828",
+      "dose": {
+        "per_dose_mg": 160,
+        "daily_mg": 320,
+        "phrase": "recommended dosage of 160 mg orally twice daily"
+      }
+    },
+    "pralsetinib": {
+      "rxcui": "2394936",
+      "brands": [
+        "Gavreto"
+      ],
+      "classes": [
+        "ret_inhibitor"
+      ],
+      "label_setid": "16edd46e-28b8-f06d-e063-6394a90ae31b",
+      "dose": {
+        "per_dose_mg": 400,
+        "daily_mg": 400,
+        "phrase": "The recommended dosage of GAVRETO is 400 mg orally once daily"
+      }
+    },
+    "ivosidenib": {
+      "rxcui": "2049873",
+      "brands": [
+        "Tibsovo"
+      ],
+      "classes": [
+        "idh1_inhibitor"
+      ],
+      "label_setid": "65d254c0-67ad-42c4-b972-ad463b755b2d",
+      "dose": {
+        "per_dose_mg": 500,
+        "daily_mg": 500,
+        "phrase": "The recommended dosage of TIBSOVO is 500 mg taken orally once daily"
+      }
+    },
+    "erdafitinib": {
+      "rxcui": "2123125",
+      "brands": [
+        "Balversa"
+      ],
+      "classes": [
+        "fgfr_inhibitor"
+      ],
+      "label_setid": "2a8aa5c0-6c92-4566-8c45-e8f4d1fc20ee",
+      "dose": {
+        "per_dose_mg": 9,
+        "daily_mg": 9,
+        "phrase": "with a dose increase to 9 mg"
+      }
+    },
+    "bevacizumab": {
+      "rxcui": "253337",
+      "brands": [
+        "Mvasi",
+        "Zirabev",
+        "Alymsys",
+        "Vegzelma",
+        "Avzivi",
+        "Jobevne",
+        "Lytenava",
+        "Avastin"
+      ],
+      "classes": [
+        "anti_vegf"
+      ],
+      "label_setid": "0a562b4e-67ce-4bab-852c-d9ee71e55fb8"
+    },
+    "carboplatin": {
+      "rxcui": "40048",
+      "brands": [
+        "Paraplatin",
+        "Kyxata"
+      ],
+      "classes": [
+        "platinum"
+      ],
+      "label_setid": "f91c48da-68d1-4aa7-89b8-d84a3e8b629b"
+    },
+    "cisplatin": {
+      "rxcui": "2555",
+      "brands": [],
+      "classes": [
+        "platinum"
+      ],
+      "label_setid": "b2b029f5-0d7e-4e7f-accc-b722aec34c68"
+    },
+    "oxaliplatin": {
+      "rxcui": "32592",
+      "brands": [],
+      "classes": [
+        "platinum"
+      ],
+      "label_setid": "86f6c19d-30d1-42e3-8d46-5e3f45776e85"
+    },
+    "paclitaxel": {
+      "rxcui": "56946",
+      "brands": [
+        "Abraxane"
+      ],
+      "classes": [
+        "taxane"
+      ],
+      "label_setid": "24d10449-2936-4cd3-b7db-a7683db721e4"
+    },
+    "docetaxel": {
+      "rxcui": "72962",
+      "brands": [
+        "Docivyx",
+        "Beizray"
+      ],
+      "classes": [
+        "taxane"
+      ],
+      "label_setid": "4763744e-360e-4d37-be05-cce4114548cd"
+    },
+    "fluorouracil": {
+      "rxcui": "4492",
+      "brands": [
+        "Tolak",
+        "Adrucil",
+        "Fluoroplex",
+        "Efudex",
+        "Favlyxa",
+        "Carac"
+      ],
+      "classes": [
+        "fluoropyrimidine"
+      ],
+      "label_setid": "1daf714b-704c-4bcc-b6e0-6f0eb2bfe66b"
+    },
+    "capecitabine": {
+      "rxcui": "194000",
+      "brands": [
+        "Xeloda"
+      ],
+      "classes": [
+        "fluoropyrimidine"
+      ],
+      "label_setid": "e702d84d-7162-4751-bf37-d724cc7e45a5"
+    },
+    "irinotecan": {
+      "rxcui": "51499",
+      "brands": [
+        "Onivyde",
+        "Camptosar"
+      ],
+      "classes": [
+        "topoisomerase_inhibitor"
+      ],
+      "label_setid": "e518dfc6-7e93-4fee-a66c-51e1ab71c056"
+    },
+    "gemcitabine": {
+      "rxcui": "12574",
+      "brands": [
+        "Infugem",
+        "Avgemsi",
+        "Inlexzo"
+      ],
+      "classes": [
+        "antimetabolite"
+      ],
+      "label_setid": "e11eeff7-bcaf-4bf1-8da8-88138e01af84"
+    },
+    "pemetrexed": {
+      "rxcui": "68446",
+      "brands": [
+        "Pemfexy",
+        "Pemrydi Rtu",
+        "Axtle",
+        "Alimta"
+      ],
+      "classes": [
+        "antifolate"
+      ],
+      "label_setid": "caef07ce-066b-4c48-98dc-974b05ebbbe0"
+    },
+    "tamoxifen": {
+      "rxcui": "10324",
+      "brands": [
+        "Soltamox"
+      ],
+      "classes": [
+        "serm"
+      ],
+      "label_setid": "1e6ff055-590c-41e6-9530-1fdf04cdbd02"
+    },
+    "trastuzumab deruxtecan": {
+      "rxcui": "2267582",
+      "brands": [
+        "Enhertu"
+      ],
+      "classes": [
+        "her2_adc"
+      ],
+      "label_setid": "7e67e73e-ddf4-4e4d-8b50-09d7514910b6"
+    }
+  },
+  "regimens": {
+    "folfox": [
+      "fluorouracil",
+      "oxaliplatin"
+    ],
+    "mfolfox6": [
+      "fluorouracil",
+      "oxaliplatin"
+    ],
+    "folfiri": [
+      "fluorouracil",
+      "irinotecan"
+    ],
+    "folfirinox": [
+      "fluorouracil",
+      "irinotecan",
+      "oxaliplatin"
+    ],
+    "mfolfirinox": [
+      "fluorouracil",
+      "irinotecan",
+      "oxaliplatin"
+    ],
+    "folfoxiri": [
+      "fluorouracil",
+      "irinotecan",
+      "oxaliplatin"
+    ],
+    "capox": [
+      "capecitabine",
+      "oxaliplatin"
+    ],
+    "capeox": [
+      "capecitabine",
+      "oxaliplatin"
+    ],
+    "xelox": [
+      "capecitabine",
+      "oxaliplatin"
+    ],
+    "flot": [
+      "fluorouracil",
+      "oxaliplatin",
+      "docetaxel"
+    ],
+    "tchp": [
+      "docetaxel",
+      "carboplatin",
+      "trastuzumab",
+      "pertuzumab"
+    ]
+  },
+  "name_aliases": {
+    "5-fu": "fluorouracil",
+    "5fu": "fluorouracil",
+    "5 fu": "fluorouracil",
+    "nab-paclitaxel": "paclitaxel",
+    "t-dxd": "trastuzumab deruxtecan",
+    "fam-trastuzumab deruxtecan": "trastuzumab deruxtecan",
+    "ado-trastuzumab emtansine": "trastuzumab",
+    "t-dm1": "trastuzumab"
+  },
+  "class_terms": {
+    "parp inhibitor": "parp_inhibitor",
+    "parp inhibitors": "parp_inhibitor",
+    "parpi": "parp_inhibitor",
+    "egfr tki": "egfr_tki",
+    "egfr inhibitor": "egfr_tki",
+    "kras g12c inhibitor": "kras_g12c_inhibitor",
+    "anti-egfr": "anti_egfr_antibody",
+    "braf inhibitor": "braf_inhibitor",
+    "mek inhibitor": "mek_inhibitor",
+    "checkpoint inhibitor": "pd1_pdl1_inhibitor",
+    "anti-pd-1": "pd1_pdl1_inhibitor",
+    "anti-pd1": "pd1_pdl1_inhibitor",
+    "pd-1 inhibitor": "pd1_pdl1_inhibitor",
+    "immunotherapy": "pd1_pdl1_inhibitor",
+    "platinum": "platinum",
+    "platinum-based": "platinum",
+    "platinum doublet": "platinum",
+    "taxane": "taxane",
+    "taxanes": "taxane",
+    "fluoropyrimidine": "fluoropyrimidine",
+    "fluoropyrimidines": "fluoropyrimidine",
+    "alk inhibitor": "alk_inhibitor"
+  },
+  "target_rules": [
+    {
+      "id": "kras_g12c",
+      "classes": [
+        "kras_g12c_inhibitor"
+      ],
+      "requires": [
+        {
+          "gene": "KRAS",
+          "alterations": [
+            "G12C"
+          ]
+        }
+      ],
+      "target": "KRAS G12C",
+      "why": "Sotorasib and adagrasib bind the mutated cysteine at codon 12, so they need KRAS G12C.",
+      "sources": [
+        {
+          "drug": "sotorasib",
+          "phrase": "KRAS G12C-mutated"
+        },
+        {
+          "drug": "adagrasib",
+          "phrase": "KRAS G12C-mutated"
+        }
+      ]
+    },
+    {
+      "id": "egfr_tki",
+      "classes": [
+        "egfr_tki"
+      ],
+      "cancers": [
+        "nsclc"
+      ],
+      "outside_cancer": "override",
+      "requires": [
+        {
+          "gene": "EGFR",
+          "alterations": [
+            "EXON19DEL",
+            "L858R",
+            "T790M",
+            "G719*",
+            "S768I",
+            "L861Q"
+          ]
+        }
+      ],
+      "target": "a sensitising EGFR mutation",
+      "why": "Labelled EGFR TKI use is for sensitising EGFR mutations. EGFR wild-type and exon 20 insertion do not qualify.",
+      "sources": [
+        {
+          "drug": "osimertinib",
+          "phrase": "EGFR exon 19 deletions or exon 21 L858R mutations"
+        },
+        {
+          "drug": "afatinib",
+          "phrase": "non-resistant epidermal growth factor receptor (EGFR) mutations"
+        },
+        {
+          "drug": "gefitinib",
+          "phrase": "exon 19 deletions or exon 21 (L858R) substitution mutations"
+        },
+        {
+          "drug": "dacomitinib",
+          "phrase": "exon 19 deletion or exon 21 L858R substitution mutations"
+        }
+      ]
+    },
+    {
+      "id": "egfr_bispecific",
+      "classes": [
+        "egfr_met_bispecific"
+      ],
+      "cancers": [
+        "nsclc"
+      ],
+      "outside_cancer": "override",
+      "requires": [
+        {
+          "gene": "EGFR",
+          "alterations": [
+            "EXON19DEL",
+            "L858R",
+            "EXON20INS"
+          ]
+        }
+      ],
+      "target": "an EGFR exon 19 deletion, L858R or exon 20 insertion",
+      "why": "Amivantamab is labelled for these EGFR alterations.",
+      "sources": [
+        {
+          "drug": "amivantamab",
+          "phrase": "EGFR exon 20 insertion mutations"
+        }
+      ]
+    },
+    {
+      "id": "parp_hrr",
+      "classes": [
+        "parp_inhibitor"
+      ],
+      "requires": [
+        {
+          "gene": "BRCA1"
+        },
+        {
+          "gene": "BRCA2"
+        },
+        {
+          "gene": "ATM"
+        },
+        {
+          "gene": "BARD1"
+        },
+        {
+          "gene": "BRIP1"
+        },
+        {
+          "gene": "CDK12"
+        },
+        {
+          "gene": "CHEK1"
+        },
+        {
+          "gene": "CHEK2"
+        },
+        {
+          "gene": "FANCL"
+        },
+        {
+          "gene": "PALB2"
+        },
+        {
+          "gene": "RAD51B"
+        },
+        {
+          "gene": "RAD51C"
+        },
+        {
+          "gene": "RAD51D"
+        },
+        {
+          "gene": "RAD54L"
+        },
+        {
+          "gene": "HRD"
+        }
+      ],
+      "label_core_targets": [
+        "BRCA1",
+        "BRCA2",
+        "HRD"
+      ],
+      "core_outside_cancers": [
+        "prostate"
+      ],
+      "target": "a pathogenic homologous recombination repair alteration or HRD-positive status",
+      "why": "PARP inhibitors are labelled for BRCA-mutated or HRD-positive ovarian cancer and for BRCA or HRR gene-mutated prostate cancer.",
+      "sources": [
+        {
+          "drug": "olaparib",
+          "phrase": "deleterious or suspected deleterious BRCA mutation"
+        },
+        {
+          "drug": "niraparib",
+          "phrase": "homologous recombination deficiency (HRD)-positive status"
+        },
+        {
+          "drug": "talazoparib",
+          "phrase": "HRR gene-mutated metastatic castration-resistant prostate cancer"
+        },
+        {
+          "drug": "rucaparib",
+          "phrase": "deleterious BRCA mutation (germline and/or somatic)-associated"
+        }
+      ]
+    },
+    {
+      "id": "anti_egfr_crc",
+      "classes": [
+        "anti_egfr_antibody"
+      ],
+      "cancers": [
+        "crc"
+      ],
+      "requires_wild_type": [
+        "KRAS",
+        "NRAS"
+      ],
+      "exceptions": [
+        {
+          "gene": "BRAF",
+          "alterations": [
+            "V600E"
+          ],
+          "with_drugs": [
+            "encorafenib"
+          ]
+        },
+        {
+          "gene": "KRAS",
+          "alterations": [
+            "G12C"
+          ],
+          "with_drugs": [
+            "sotorasib"
+          ]
+        }
+      ],
+      "target": "documented RAS wild-type status",
+      "why": "Anti-EGFR antibodies are not indicated for KRAS/NRAS-mutant colorectal cancer or when RAS status is unknown.",
+      "sources": [
+        {
+          "drug": "cetuximab",
+          "phrase": "not indicated for treatment of Ras-mutant colorectal cancer or when the results of the Ras mutation tests are unknown"
+        },
+        {
+          "drug": "panitumumab",
+          "phrase": "not indicated for the treatment of patients with mCRC for whom RAS mutation status is unknown"
+        },
+        {
+          "drug": "encorafenib",
+          "phrase": "in combination with cetuximab, for the treatment of adult patients with mCRC with a BRAF V600E mutation"
+        },
+        {
+          "drug": "sotorasib",
+          "phrase": "in combination with panitumumab"
+        }
+      ]
+    },
+    {
+      "id": "braf_v600",
+      "classes": [
+        "braf_inhibitor",
+        "mek_inhibitor"
+      ],
+      "requires": [
+        {
+          "gene": "BRAF",
+          "alterations": [
+            "V600*"
+          ]
+        }
+      ],
+      "target": "a BRAF V600 mutation",
+      "why": "BRAF-wildtype tumors are outside the label, and BRAF inhibitors can paradoxically drive growth in them.",
+      "sources": [
+        {
+          "drug": "dabrafenib",
+          "phrase": "not indicated for treatment of patients with wild-type BRAF solid tumors"
+        },
+        {
+          "drug": "vemurafenib",
+          "phrase": "not indicated for treatment of patients with wild-type BRAF melanoma"
+        },
+        {
+          "drug": "encorafenib",
+          "phrase": "not indicated for treatment of patients with wild-type BRAF melanoma, wild-type BRAF CRC, or wild-type BRAF NSCLC"
+        },
+        {
+          "drug": "trametinib",
+          "phrase": "BRAF V600E or V600K"
+        },
+        {
+          "drug": "binimetinib",
+          "phrase": "BRAF V600E or V600K"
+        },
+        {
+          "drug": "cobimetinib",
+          "phrase": "BRAF V600E or V600K"
+        }
+      ]
+    },
+    {
+      "id": "checkpoint_crc",
+      "classes": [
+        "pd1_pdl1_inhibitor",
+        "ctla4_inhibitor"
+      ],
+      "cancers": [
+        "crc"
+      ],
+      "requires": [
+        {
+          "gene": "MSI",
+          "alterations": [
+            "MSI-H"
+          ]
+        }
+      ],
+      "not_recorded": "override",
+      "unknown": "override",
+      "target": "MSI-H or dMMR status",
+      "why": "Checkpoint inhibitors in colorectal cancer are labelled for MSI-H or dMMR tumors. MSS or pMMR tumors are outside the label.",
+      "sources": [
+        {
+          "drug": "pembrolizumab",
+          "phrase": "MSI-H or dMMR colorectal cancer"
+        },
+        {
+          "drug": "nivolumab",
+          "phrase": "microsatellite instability-high (MSI-H) or mismatch repair deficient (dMMR)"
+        }
+      ]
+    },
+    {
+      "id": "pembrolizumab_nsclc_driver",
+      "drugs": [
+        "pembrolizumab"
+      ],
+      "cancers": [
+        "nsclc"
+      ],
+      "blocked_by": [
+        {
+          "gene": "EGFR",
+          "alterations": [
+            "EXON19DEL",
+            "L858R",
+            "T790M",
+            "G719*",
+            "S768I",
+            "L861Q"
+          ]
+        },
+        {
+          "gene": "ALK"
+        }
+      ],
+      "unless_prior_classes": [
+        "egfr_tki",
+        "alk_inhibitor",
+        "alk_ros1_inhibitor"
+      ],
+      "target": "no EGFR or ALK driver",
+      "why": "Pembrolizumab in NSCLC is labelled for tumors with no EGFR or ALK aberration, unless the patient has progressed on approved therapy for that aberration.",
+      "sources": [
+        {
+          "drug": "pembrolizumab",
+          "phrase": "no EGFR or ALK genomic tumor aberrations"
+        },
+        {
+          "drug": "pembrolizumab",
+          "phrase": "Patients with EGFR or ALK genomic tumor aberrations should have disease progression on FDA-approved therapy"
+        }
+      ]
+    },
+    {
+      "id": "her2",
+      "classes": [
+        "her2_antibody"
+      ],
+      "requires": [
+        {
+          "gene": "ERBB2",
+          "alterations": [
+            "AMPLIFICATION",
+            "POSITIVE"
+          ]
+        }
+      ],
+      "target": "HER2-positive status",
+      "why": "Trastuzumab and pertuzumab are labelled for HER2-positive tumors.",
+      "sources": [
+        {
+          "drug": "trastuzumab",
+          "phrase": "HER2-overexpressing breast cancer"
+        },
+        {
+          "drug": "pertuzumab",
+          "phrase": "HER2-positive metastatic breast cancer"
+        }
+      ]
+    },
+    {
+      "id": "pik3ca",
+      "classes": [
+        "pi3k_inhibitor"
+      ],
+      "cancers": [
+        "breast"
+      ],
+      "outside_cancer": "override",
+      "requires": [
+        {
+          "gene": "PIK3CA"
+        }
+      ],
+      "target": "a PIK3CA mutation",
+      "why": "Alpelisib is labelled for PIK3CA-mutated breast cancer.",
+      "sources": [
+        {
+          "drug": "alpelisib",
+          "phrase": "PIK3CA-mutated"
+        }
+      ]
+    },
+    {
+      "id": "akt_pathway",
+      "classes": [
+        "akt_inhibitor"
+      ],
+      "requires": [
+        {
+          "gene": "PIK3CA"
+        },
+        {
+          "gene": "AKT1"
+        },
+        {
+          "gene": "PTEN"
+        }
+      ],
+      "target": "a PIK3CA, AKT1 or PTEN alteration",
+      "why": "Capivasertib is labelled for these alterations.",
+      "sources": [
+        {
+          "drug": "capivasertib",
+          "phrase": "PIK3CA/AKT1/PTEN-alterations"
+        }
+      ]
+    },
+    {
+      "id": "esr1",
+      "classes": [
+        "oral_serd"
+      ],
+      "requires": [
+        {
+          "gene": "ESR1"
+        }
+      ],
+      "target": "an ESR1 mutation",
+      "why": "Elacestrant is labelled for ESR1-mutated breast cancer.",
+      "sources": [
+        {
+          "drug": "elacestrant",
+          "phrase": "based on the presence of ESR1 mutations"
+        }
+      ]
+    },
+    {
+      "id": "alk",
+      "classes": [
+        "alk_inhibitor"
+      ],
+      "requires": [
+        {
+          "gene": "ALK"
+        }
+      ],
+      "target": "ALK-positive status",
+      "why": "These drugs are labelled for ALK-positive tumors.",
+      "sources": [
+        {
+          "drug": "alectinib",
+          "phrase": "ALK-positive metastatic NSCLC"
+        },
+        {
+          "drug": "lorlatinib",
+          "phrase": "ALK-positive"
+        },
+        {
+          "drug": "brigatinib",
+          "phrase": "ALK-positive"
+        }
+      ]
+    },
+    {
+      "id": "alk_ros1",
+      "classes": [
+        "alk_ros1_inhibitor"
+      ],
+      "requires": [
+        {
+          "gene": "ALK"
+        },
+        {
+          "gene": "ROS1"
+        }
+      ],
+      "target": "ALK-positive or ROS1-positive status",
+      "why": "Crizotinib is labelled for ALK-positive or ROS1-positive tumors.",
+      "sources": [
+        {
+          "drug": "crizotinib",
+          "phrase": "anaplastic lymphoma kinase (ALK) or ROS1-positive"
+        }
+      ]
+    },
+    {
+      "id": "ntrk_ros1",
+      "classes": [
+        "ntrk_ros1_inhibitor"
+      ],
+      "requires": [
+        {
+          "gene": "NTRK"
+        },
+        {
+          "gene": "NTRK1"
+        },
+        {
+          "gene": "NTRK2"
+        },
+        {
+          "gene": "NTRK3"
+        },
+        {
+          "gene": "ROS1"
+        }
+      ],
+      "target": "an NTRK fusion or ROS1-positive status",
+      "why": "Entrectinib is labelled for these targets.",
+      "sources": [
+        {
+          "drug": "entrectinib",
+          "phrase": "gene fusion"
+        }
+      ]
+    },
+    {
+      "id": "ntrk",
+      "classes": [
+        "ntrk_inhibitor"
+      ],
+      "requires": [
+        {
+          "gene": "NTRK"
+        },
+        {
+          "gene": "NTRK1"
+        },
+        {
+          "gene": "NTRK2"
+        },
+        {
+          "gene": "NTRK3"
+        }
+      ],
+      "target": "an NTRK fusion",
+      "why": "Larotrectinib is labelled for NTRK gene fusions.",
+      "sources": [
+        {
+          "drug": "larotrectinib",
+          "phrase": "gene fusion without a known acquired resistance mutation"
+        }
+      ]
+    },
+    {
+      "id": "met_exon14",
+      "classes": [
+        "met_inhibitor"
+      ],
+      "requires": [
+        {
+          "gene": "MET",
+          "alterations": [
+            "EXON14SKIP"
+          ]
+        }
+      ],
+      "target": "MET exon 14 skipping",
+      "why": "Capmatinib and tepotinib are labelled for MET exon 14 skipping.",
+      "sources": [
+        {
+          "drug": "capmatinib",
+          "phrase": "exon 14 skipping"
+        },
+        {
+          "drug": "tepotinib",
+          "phrase": "exon 14 skipping alterations"
+        }
+      ]
+    },
+    {
+      "id": "ret",
+      "classes": [
+        "ret_inhibitor"
+      ],
+      "requires": [
+        {
+          "gene": "RET"
+        }
+      ],
+      "target": "a RET fusion or mutation",
+      "why": "Selpercatinib and pralsetinib are selected on RET alterations.",
+      "sources": [
+        {
+          "drug": "selpercatinib",
+          "phrase": "RET gene fusion"
+        },
+        {
+          "drug": "pralsetinib",
+          "phrase": "based on the presence of a RET gene fusion"
+        }
+      ]
+    },
+    {
+      "id": "idh1",
+      "classes": [
+        "idh1_inhibitor"
+      ],
+      "requires": [
+        {
+          "gene": "IDH1"
+        }
+      ],
+      "target": "an IDH1 mutation",
+      "why": "Ivosidenib is labelled for a susceptible IDH1 mutation.",
+      "sources": [
+        {
+          "drug": "ivosidenib",
+          "phrase": "susceptible IDH1 mutation"
+        }
+      ]
+    },
+    {
+      "id": "fgfr3",
+      "classes": [
+        "fgfr_inhibitor"
+      ],
+      "requires": [
+        {
+          "gene": "FGFR3"
+        }
+      ],
+      "target": "an FGFR3 alteration",
+      "why": "Erdafitinib is labelled for susceptible FGFR3 alterations.",
+      "sources": [
+        {
+          "drug": "erdafitinib",
+          "phrase": "susceptible FGFR3 genetic alterations"
+        }
+      ]
+    }
+  ],
+  "medication_classes": {
+    "ppi": [
+      "omeprazole",
+      "esomeprazole",
+      "lansoprazole",
+      "dexlansoprazole",
+      "pantoprazole",
+      "rabeprazole",
+      "prilosec",
+      "nexium",
+      "prevacid",
+      "protonix",
+      "aciphex"
+    ],
+    "h2ra": [
+      "famotidine",
+      "ranitidine",
+      "cimetidine",
+      "nizatidine",
+      "pepcid",
+      "zantac",
+      "tagamet"
+    ],
+    "strong_cyp3a_inhibitor": [
+      "clarithromycin",
+      "itraconazole",
+      "ketoconazole",
+      "nefazodone",
+      "ritonavir",
+      "posaconazole",
+      "voriconazole",
+      "cobicistat",
+      "paxlovid",
+      "biaxin"
+    ],
+    "strong_cyp3a_inducer": [
+      "rifampin",
+      "rifampicin",
+      "carbamazepine",
+      "phenytoin",
+      "st. john's wort",
+      "st john's wort",
+      "mitotane",
+      "enzalutamide",
+      "apalutamide",
+      "rifadin",
+      "tegretol",
+      "dilantin"
+    ],
+    "warfarin": [
+      "warfarin",
+      "coumadin",
+      "jantoven"
+    ],
+    "ketoconazole": [
+      "ketoconazole"
+    ]
+  },
+  "interactions": [
+    {
+      "drug": "sotorasib",
+      "with": "ppi",
+      "action": "review",
+      "phrase": "Avoid coadministration of LUMAKRAS with proton pump inhibitors"
+    },
+    {
+      "drug": "sotorasib",
+      "with": "h2ra",
+      "action": "review",
+      "phrase": "Avoid coadministration of LUMAKRAS with proton pump inhibitors (PPIs), H 2 receptor antagonists"
+    },
+    {
+      "drug": "sotorasib",
+      "with": "strong_cyp3a_inducer",
+      "action": "review",
+      "phrase": "Avoid coadministration of LUMAKRAS with strong CYP3A4 inducers"
+    },
+    {
+      "drug": "adagrasib",
+      "with": "strong_cyp3a_inducer",
+      "action": "review",
+      "phrase": "Avoid concomitant use of KRAZATI with strong CYP3A inducers"
+    },
+    {
+      "drug": "osimertinib",
+      "with": "strong_cyp3a_inducer",
+      "action": "review",
+      "phrase": "Avoid co-administering TAGRISSO with strong CYP3A inducers"
+    },
+    {
+      "drug": "gefitinib",
+      "with": "ppi",
+      "action": "review",
+      "phrase": "Avoid concomitant use of IRESSA with proton pump inhibitors, if possible"
+    },
+    {
+      "drug": "dacomitinib",
+      "with": "ppi",
+      "action": "review",
+      "phrase": "Avoid the concomitant use of proton pump inhibitors (PPIs) while taking VIZIMPRO"
+    },
+    {
+      "drug": "olaparib",
+      "with": "strong_cyp3a_inhibitor",
+      "action": "review",
+      "phrase": "Avoid coadministration of strong or moderate CYP3A inhibitors"
+    },
+    {
+      "drug": "olaparib",
+      "with": "strong_cyp3a_inducer",
+      "action": "review",
+      "phrase": "Avoid coadministration of strong or moderate CYP3A inducers"
+    },
+    {
+      "drug": "alpelisib",
+      "with": "strong_cyp3a_inducer",
+      "action": "review",
+      "phrase": "Avoid coadministration of PIQRAY with a strong CYP3A4 inducer"
+    },
+    {
+      "drug": "lorlatinib",
+      "with": "strong_cyp3a_inducer",
+      "action": "block",
+      "phrase": "LORBRENA is contraindicated in patients taking strong CYP3A inducers"
+    },
+    {
+      "drug": "palbociclib",
+      "with": "strong_cyp3a_inhibitor",
+      "action": "review",
+      "phrase": "Avoid concomitant use of strong CYP3A inhibitors"
+    },
+    {
+      "drug": "abemaciclib",
+      "with": "ketoconazole",
+      "action": "review",
+      "phrase": "Avoid concomitant use of the strong CYP3A inhibitor ketoconazole"
+    },
+    {
+      "drug": "enzalutamide",
+      "with": "strong_cyp3a_inducer",
+      "action": "review",
+      "phrase": "Avoid the coadministration of strong CYP3A4 inducers"
+    },
+    {
+      "drug": "irinotecan",
+      "with": "strong_cyp3a_inhibitor",
+      "action": "review",
+      "phrase": "Discontinue strong CYP3A4 inhibitors at least 1 week prior to starting CAMPTOSAR"
+    },
+    {
+      "drug": "capecitabine",
+      "with": "warfarin",
+      "action": "review",
+      "phrase": "concomitantly with vitamin K antagonists, such as warfarin"
+    },
+    {
+      "drug": "tamoxifen",
+      "with": "warfarin",
+      "action": "review",
+      "phrase": "require concomitant use of warfarin"
+    }
+  ],
+  "organ_rules": [
+    {
+      "drug": "pemetrexed",
+      "lab": "crcl_ml_min",
+      "op": "<",
+      "value": 45,
+      "action": "block",
+      "text": "creatinine clearance below 45 mL/min",
+      "phrase": "if the creatinine clearance is less than 45 mL/min"
+    },
+    {
+      "drug": "docetaxel",
+      "lab": "bilirubin_x_uln",
+      "op": ">",
+      "value": 1,
+      "action": "block",
+      "text": "bilirubin above the upper limit of normal",
+      "phrase": "Avoid use of DOCIVYX if bilirubin > ULN"
+    },
+    {
+      "drug": "docetaxel",
+      "lab": "anc_per_mm3",
+      "op": "<",
+      "value": 1500,
+      "action": "block",
+      "text": "neutrophils below 1,500 per mm3",
+      "phrase": "neutrophil counts of <1500 cells/mm"
+    },
+    {
+      "drug": "docetaxel",
+      "lab": "ast_alt_with_alp",
+      "op": ">",
+      "value": 1,
+      "action": "block",
+      "text": "AST or ALT above 1.5 x ULN with alkaline phosphatase above 2.5 x ULN",
+      "phrase": "AST and/or ALT >1.5 × ULN concomitant with alkaline phosphatase >2.5 × ULN"
+    },
+    {
+      "drug": "paclitaxel",
+      "lab": "anc_per_mm3",
+      "op": "<",
+      "value": 1500,
+      "action": "block",
+      "text": "neutrophils below 1,500 per mm3",
+      "phrase": "neutrophil counts of < 1,500 cells/mm"
+    },
+    {
+      "drug": "olaparib",
+      "lab": "crcl_ml_min",
+      "op": "<",
+      "value": 31,
+      "action": "review",
+      "text": "creatinine clearance of 30 mL/min or less, where the label has no data",
+      "phrase": "There are no data in patients with severe renal impai"
+    },
+    {
+      "drug": "olaparib",
+      "lab": "crcl_ml_min",
+      "op": "<=",
+      "value": 50,
+      "at_least": 31,
+      "action": "dose_cap",
+      "dose_cap_per_dose_mg": 200,
+      "text": "creatinine clearance of 31 to 50 mL/min, where the label dose is 200 mg twice daily",
+      "phrase": "moderate renal impairment (CLcr 31-50 mL/min), reduce the Lynparza dosage to 200 mg orally twice daily"
+    },
+    {
+      "drug": "capecitabine",
+      "lab": "crcl_ml_min",
+      "op": "<",
+      "value": 30,
+      "action": "block",
+      "text": "creatinine clearance below 30 mL/min, where no dose is established",
+      "phrase": "A dosage has not been established in patients with severe renal impairment (CLcr <30 mL/min)"
+    },
+    {
+      "drug": "capecitabine",
+      "lab": "crcl_ml_min",
+      "op": "<=",
+      "value": 50,
+      "at_least": 30,
+      "action": "review",
+      "text": "creatinine clearance of 30 to 50 mL/min, where the label reduces the dose by 25%",
+      "phrase": "Reduce the dose of XELODA by 25% for patients with creatinine clearance (CLcr) of 30 to 50 mL/min"
+    },
+    {
+      "drug": "irinotecan",
+      "lab": "bilirubin_mg_dl",
+      "op": ">",
+      "value": 2,
+      "action": "block",
+      "text": "bilirubin above 2 mg/dL",
+      "phrase": "Dosing for patients with bilirubin >2 mg/dL cannot be recommended"
+    },
+    {
+      "drug": "abiraterone",
+      "lab": "child_pugh",
+      "op": "==",
+      "value": "C",
+      "action": "block",
+      "text": "Child-Pugh class C hepatic impairment",
+      "phrase": "in patients with baseline severe hepatic impairment (Child-Pugh Class C)"
+    },
+    {
+      "drug": "niraparib",
+      "lab": "bilirubin_x_uln",
+      "op": ">=",
+      "value": 1.5,
+      "action": "dose_cap",
+      "dose_cap_per_dose_mg": 200,
+      "text": "bilirubin of 1.5 x ULN or more, where the label dose is 200 mg once daily",
+      "phrase": "the recommended dosage of ZEJULA is 200 mg once daily"
+    },
+    {
+      "drug": "lorlatinib",
+      "lab": "crcl_ml_min",
+      "op": "<",
+      "value": 30,
+      "at_least": 15,
+      "action": "dose_cap",
+      "dose_cap_per_dose_mg": 75,
+      "text": "creatinine clearance of 15 to 29 mL/min, where the label dose is 75 mg once daily",
+      "phrase": "15 to < 30 mL/min (estimated by Cockcroft-Gault) is 75 mg orally once daily"
+    }
+  ],
+  "cross_reactivity": {
+    "platinum": {
+      "action": "block",
+      "drug": "cisplatin",
+      "phrase": "Cross-reactivity between platinum-based antineoplastic agents has been reported"
+    },
+    "fluoropyrimidine": {
+      "action": "block",
+      "drug": "capecitabine",
+      "phrase": "known hypersensitivity to capecitabine or 5-fluorouracil"
+    },
+    "taxane": {
+      "action": "override"
+    }
+  },
+  "pharmacogenomics": {
+    "dpyd": {
+      "source": "CPIC",
+      "drug_rxnorm": "194000",
+      "avoid_at_or_below": 0.5,
+      "reduce_at_or_below": 1.5,
+      "recommendations": {
+        "0.0": "Avoid use of 5-fluorouracil or 5-fluorouracil prodrug-based regimens",
+        "0.5": "Avoid use of 5-fluorouracil or 5-fluorouracil prodrug-based regimens",
+        "1.0": "Reduce starting dose by 50%",
+        "1.5": "Reduce starting dose by 50%",
+        "2.0": "there is no indication to change dose or therapy"
+      }
+    },
+    "ugt1a1": {
+      "source": "label",
+      "drug": "irinotecan",
+      "action": "review",
+      "phrase": "homozygous for the UGT1A1*28 or *6 alleles"
+    }
+  },
+  "alternatives_for_review": [
+    {
+      "rule": "kras_g12c",
+      "cancer": "crc",
+      "text": "FOLFIRI + Bevacizumab"
+    },
+    {
+      "rule": "anti_egfr_crc",
+      "cancer": "crc",
+      "text": "FOLFIRI + Bevacizumab"
+    },
+    {
+      "rule": "parp_hrr",
+      "cancer": "ovarian",
+      "text": "Paclitaxel + Carboplatin + Bevacizumab"
+    },
+    {
+      "rule": "hypersensitivity_platinum",
+      "cancer": "ovarian",
+      "text": "Paclitaxel + Gemcitabine"
+    },
+    {
+      "rule": "braf_v600",
+      "cancer": "melanoma",
+      "text": "Nivolumab + Ipilimumab"
+    },
+    {
+      "rule": "checkpoint_crc",
+      "cancer": "crc",
+      "text": "FOLFOX + Bevacizumab"
+    },
+    {
+      "rule": "rechallenge_osimertinib",
+      "cancer": "nsclc",
+      "text": "Amivantamab + Carboplatin + Pemetrexed"
+    }
+  ]
+}

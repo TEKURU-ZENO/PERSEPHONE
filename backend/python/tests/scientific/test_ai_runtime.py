@@ -12,9 +12,9 @@ class TestClinicalAIRuntime(unittest.TestCase):
     self.assertFalse(check_model_capability("llama3", "vision"))
 
   def test_model_router_policy(self):
-    # Route for vision (should yield gemini or openai if configured/mock fallback)
+    # Route for vision only to a provider that has a key. With none, nothing is chosen.
     model, provider = ModelRouter.route_by_capability("vision")
-    self.assertTrue(provider in ["gemini", "openai", "mock"])
+    self.assertTrue(provider in ["gemini", "openai", None])
 
   def test_context_budget_compressor(self):
     # 1 token = 4 chars. budget = 10 tokens (40 chars)

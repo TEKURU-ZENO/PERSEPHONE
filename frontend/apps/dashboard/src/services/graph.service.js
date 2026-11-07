@@ -5,7 +5,6 @@
  */
 
 import { clinvar, drugbank, reactome, clinicalTrials } from '../data/compiled-knowledge.js';
-import { patients } from '../data/patients.js';
 
 const getMutationId = (name) => {
   const upperName = name.toUpperCase();
@@ -28,16 +27,6 @@ const getPathwayId = (name) => {
 
 // 1. Build Nodes dynamically
 const nodes = [];
-
-// A. Add Patient twins
-Object.values(patients).forEach(p => {
-  nodes.push({
-    id: p.id,
-    label: p.name,
-    type: 'Patient',
-    details: `${p.stage} ${p.diagnosis}`
-  });
-});
 
 // B. Add unique genes
 const uniqueGenes = new Set();
@@ -116,17 +105,6 @@ toxicities.forEach(tox => nodes.push(tox));
 // 2. Build Edges dynamically
 const edges = [];
 
-// A. Patients has_mutation edges
-Object.values(patients).forEach(p => {
-  p.genomics.variants.forEach(v => {
-    edges.push({
-      source: p.id,
-      target: getMutationId(v.gene + ' ' + v.variant),
-      type: 'has_mutation'
-    });
-  });
-});
-
 // B. Mutation associated_with Gene
 clinvar.forEach(m => {
   edges.push({
@@ -197,14 +175,14 @@ export const GraphService = {
   },
 
   // Traces path from mutation to drug to clinical trial
-  async findCausalPathForPatient(patientId) {
+  async findCausalPathForPatient(patientId, variants = []) {
     try {
       const response = await fetch('/api/v1/python/graph/path', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ patientId })
+        body: JSON.stringify({ patientId, variants })
       });
       if (response.ok) {
         const payload = await response.json();
@@ -213,15 +191,13 @@ export const GraphService = {
     } catch (err) {
       // Fallback below
     }
-    return this.findCausalPathForPatientJS(patientId);
+    return this.findCausalPathForPatientJS(patientId, variants);
   },
 
-  findCausalPathForPatientJS(patientId) {
-    const activeMutations = edges
-      .filter(e => e.source === patientId && e.type === 'has_mutation')
-      .map(e => e.target);
+  findCausalPathForPatientJS(patientId, variants = []) {
+    const activeMutations = [...new Set(variants.map(getMutationId))];
 
-    const activeNodes = new Set([patientId, ...activeMutations]);
+    const activeNodes = new Set(activeMutations);
     const activeEdges = [];
 
     // Find mutation-associated genes and pathways

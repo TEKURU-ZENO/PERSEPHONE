@@ -11,6 +11,17 @@
  * - Alert Stream
  */
 
+import { patientStore } from '../../state/patient.store.js';
+
+const NO_RECORD = '<span class="text-muted" style="font-size:0.72rem;">No timeline on this patient\'s record.</span>';
+
+const monitoringBody = () => {
+  const patient = patientStore.getActivePatient();
+  return JSON.stringify({ patientId: patient.id, timeline: patient.timeline || [] });
+};
+
+const patientEvents = () => patientStore.getActivePatient().timeline || [];
+
 export function renderClinicalMonitoring(container) {
   container.innerHTML = `
     <div style="display:flex; flex-direction:column; gap:1rem; padding:0.5rem;">
@@ -84,7 +95,7 @@ function renderTimelineView(c) {
       const res = await fetch('/api/v1/python/monitoring/timeline', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ patientId: 'patient-a' })
+        body: monitoringBody()
       });
       const data = await res.json();
       const events = data.result?.timeline || [];
@@ -149,7 +160,7 @@ function renderTrajectoryView(c) {
         <div style="border:1px solid rgba(0,255,255,0.1); border-radius:6px; padding:0.5rem; text-align:center;">
           <div style="font-size:0.65rem; color:var(--text-secondary);">Baseline Volume</div>
           <div style="font-size:1.2rem; font-weight:700; color:var(--cyan);" id="traj-base-vol">—</div>
-          <div style="font-size:0.65rem; color:var(--text-secondary);">Day 0 Staging</div>
+          <div style="font-size:0.65rem; color:var(--text-secondary);">First recorded</div>
         </div>
         <div style="border:1px solid rgba(74,222,128,0.2); border-radius:6px; padding:0.5rem; text-align:center;">
           <div style="font-size:0.65rem; color:var(--text-secondary);">Nadir Volume</div>
@@ -164,7 +175,7 @@ function renderTrajectoryView(c) {
         <div style="border:1px solid rgba(248,113,113,0.2); border-radius:6px; padding:0.5rem; text-align:center;">
           <div style="font-size:0.65rem; color:var(--text-secondary);">Current Velocity (dV/dt)</div>
           <div style="font-size:1.2rem; font-weight:700; color:#f87171;" id="traj-cur-vel">—</div>
-          <div style="font-size:0.65rem; color:#f87171;" id="traj-vel-sub">Progressing Trend</div>
+          <div style="font-size:0.65rem; color:#f87171;" id="traj-vel-sub">—</div>
         </div>
       </div>
 
@@ -198,11 +209,11 @@ function renderTrajectoryView(c) {
       const res = await fetch('/api/v1/python/monitoring/response', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ patientId: 'patient-a' })
+        body: monitoringBody()
       });
       const data = await res.json();
       const r = data.result || {};
-      const traj = r.trajectory || [];
+      const traj = Array.isArray(r.trajectory) ? r.trajectory : (r.trajectory?.points || []);
       const resp = r.response || {};
 
       if (resp.baselineVolume != null) {
@@ -210,11 +221,11 @@ function renderTrajectoryView(c) {
       }
       if (resp.nadirVolume != null) {
         c.querySelector('#traj-nadir-vol').innerHTML = `${resp.nadirVolume.toFixed(1)} <span style="font-size:0.7rem;">cm³</span>`;
-        c.querySelector('#traj-nadir-sub').textContent = `Day ${resp.nadirDay || 180}`;
+        c.querySelector('#traj-nadir-sub').textContent = resp.nadirDay != null ? `Day ${resp.nadirDay}` : '—';
       }
       if (resp.currentVolume != null) {
         c.querySelector('#traj-cur-vol').innerHTML = `${resp.currentVolume.toFixed(1)} <span style="font-size:0.7rem;">cm³</span>`;
-        c.querySelector('#traj-cur-sub').textContent = 'Rebound from Nadir';
+        c.querySelector('#traj-cur-sub').textContent = resp.currentStatus || '—';
       }
       if (resp.currentVelocity != null) {
         const velSign = resp.currentVelocity >= 0 ? '+' : '';
@@ -255,17 +266,9 @@ function renderTrajectoryView(c) {
 
 // ── 3. Treatment Cycles ────────────────────────────────────────────────────
 function renderCyclesView(c) {
-  const cycles = [
-    { cycle: 'Cycle 1 (Neoadjuvant)', day: 'Day 14', rdi: 100, delay: 0, status: 'On Schedule' },
-    { cycle: 'Cycle 2 (Neoadjuvant)', day: 'Day 42', rdi: 85, delay: 7, status: 'Dose reduced 15% due to ANC 1.1' },
-    { cycle: 'Cycle 3 (Neoadjuvant)', day: 'Day 63', rdi: 85, delay: 0, status: 'Completed' },
-    { cycle: 'Cycle 4 (Adjuvant)', day: 'Day 120', rdi: 90, delay: 0, status: 'Post-operative resumption' },
-    { cycle: 'Cycle 5 (Adjuvant)', day: 'Day 141', rdi: 90, delay: 0, status: 'Completed' },
-    { cycle: 'Cycle 6 (Adjuvant)', day: 'Day 162', rdi: 90, delay: 0, status: 'Frontline Chemotherapy Completed' },
-    { cycle: 'Maintenance (Olaparib)', day: 'Day 195+', rdi: 83, delay: 0, status: 'Active maintenance (dose reduced at Day 340)' }
-  ];
-  const avgRdi = (cycles.reduce((acc, x) => acc + x.rdi, 0) / cycles.length).toFixed(1);
-  const totalDelays = cycles.reduce((acc, x) => acc + x.delay, 0);
+  const cycles = patientEvents().filter(ev => ev.category === 'treatment');
+  const intensities = cycles.map(ev => ev.metrics?.doseIntensity).filter(v => v !== undefined && v !== null);
+  const avgRdi = intensities.length ? `${((intensities.reduce((a, b) => a + b, 0) / intensities.length) * 100).toFixed(1)}%` : '—';
 
   c.innerHTML = `
     <div class="panel-card" style="padding:0.75rem;">
@@ -273,32 +276,27 @@ function renderCyclesView(c) {
         <i data-lucide="repeat" style="width:14px; height:14px; color:var(--cyan);"></i>
         <span style="font-weight:600; font-size:0.85rem;">Systemic Treatment Cycle Tracking & Relative Dose Intensity (RDI)</span>
       </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.5rem; margin-bottom:0.75rem;">
+      ${cycles.length ? `
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:0.75rem;">
         <div style="border:1px solid rgba(0,255,255,0.1); border-radius:6px; padding:0.5rem; text-align:center;">
-          <div style="font-size:0.65rem; color:var(--text-secondary);">Total Delivered Cycles</div>
-          <div style="font-size:1.2rem; font-weight:700; color:var(--cyan);">${cycles.length - 1} Chemotherapy + Maint.</div>
+          <div style="font-size:0.65rem; color:var(--text-secondary);">Recorded Treatment Events</div>
+          <div style="font-size:1.2rem; font-weight:700; color:var(--cyan);">${cycles.length}</div>
         </div>
         <div style="border:1px solid rgba(74,222,128,0.2); border-radius:6px; padding:0.5rem; text-align:center;">
           <div style="font-size:0.65rem; color:var(--text-secondary);">Average RDI</div>
-          <div style="font-size:1.2rem; font-weight:700; color:#4ade80;">${avgRdi}%</div>
-        </div>
-        <div style="border:1px solid rgba(251,191,36,0.2); border-radius:6px; padding:0.5rem; text-align:center;">
-          <div style="font-size:0.65rem; color:var(--text-secondary);">Total Delay Days</div>
-          <div style="font-size:1.2rem; font-weight:700; color:var(--amber);">${totalDelays} Days (Neutropenia)</div>
+          <div style="font-size:1.2rem; font-weight:700; color:#4ade80;">${avgRdi}</div>
         </div>
       </div>
-
       <div style="display:flex; flex-direction:column; gap:0.35rem; font-size:0.72rem;">
-        ${cycles.map(cyc => `
+        ${cycles.map(ev => `
           <div style="display:flex; align-items:center; gap:0.5rem; padding:0.35rem 0.5rem; background:rgba(0,255,255,0.02); border:1px solid rgba(0,255,255,0.06); border-radius:4px;">
-            <strong style="color:var(--cyan); min-width:160px;">${cyc.cycle}</strong>
-            <span style="color:var(--text-secondary); min-width:60px;">${cyc.day}</span>
-            <span style="font-weight:700; min-width:50px; color:#4ade80;">${cyc.rdi}%</span>
-            <span style="color:var(--amber); min-width:70px;">${cyc.delay} days</span>
-            <span style="color:var(--text-secondary); flex:1;">${cyc.status}</span>
+            <strong style="color:var(--cyan); min-width:160px;">${ev.title || 'Treatment'}</strong>
+            <span style="color:var(--text-secondary); min-width:60px;">Day ${ev.day}</span>
+            <span style="font-weight:700; min-width:50px; color:#4ade80;">${ev.metrics?.doseIntensity != null ? `${(ev.metrics.doseIntensity * 100).toFixed(0)}%` : '—'}</span>
+            <span style="color:var(--text-secondary); flex:1;">${ev.details || ''}</span>
           </div>
         `).join('')}
-      </div>
+      </div>` : NO_RECORD}
     </div>
   `;
   if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -306,51 +304,36 @@ function renderCyclesView(c) {
 
 // ── 4. Toxicity Trajectory ─────────────────────────────────────────────────
 function renderToxicityView(c) {
+  const events = patientEvents().filter(ev => ev.category === 'toxicity' || ev.metrics?.ctcaeGrade != null);
+  const grades = events.map(ev => ev.metrics?.ctcaeGrade).filter(g => g !== undefined && g !== null);
+
   c.innerHTML = `
     <div class="panel-card" style="padding:0.75rem;">
       <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
         <i data-lucide="alert-triangle" style="width:14px; height:14px; color:var(--amber);"></i>
         <span style="font-weight:600; font-size:0.85rem;">Longitudinal CTCAE v5.0 Toxicity Burden</span>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:0.5rem; margin-bottom:0.75rem;">
+      ${events.length ? `
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:0.75rem;">
         <div style="border:1px solid rgba(0,255,255,0.1); border-radius:6px; padding:0.5rem; text-align:center;">
-          <div style="font-size:0.65rem; color:var(--text-secondary);">Max Observed Grade</div>
-          <div style="font-size:1.2rem; font-weight:700; color:var(--amber);">Grade 2</div>
-          <div style="font-size:0.65rem; color:var(--text-secondary);">Neutropenia (Day 35)</div>
-        </div>
-        <div style="border:1px solid rgba(0,255,255,0.1); border-radius:6px; padding:0.5rem; text-align:center;">
-          <div style="font-size:0.65rem; color:var(--text-secondary);">Cumulative Toxicity Index</div>
-          <div style="font-size:1.2rem; font-weight:700; color:var(--cyan);">4.5 / 10</div>
-          <div style="font-size:0.65rem; color:#4ade80;">Tolerable Burden</div>
+          <div style="font-size:0.65rem; color:var(--text-secondary);">Max Recorded Grade</div>
+          <div style="font-size:1.2rem; font-weight:700; color:var(--amber);">${grades.length ? `Grade ${Math.max(...grades)}` : '—'}</div>
         </div>
         <div style="border:1px solid rgba(0,255,255,0.1); border-radius:6px; padding:0.5rem; text-align:center;">
           <div style="font-size:0.65rem; color:var(--text-secondary);">Grade 3+ Events</div>
-          <div style="font-size:1.2rem; font-weight:700; color:#4ade80;">0 Events</div>
-          <div style="font-size:0.65rem; color:#4ade80;">No DLTs Met</div>
-        </div>
-        <div style="border:1px solid rgba(0,255,255,0.1); border-radius:6px; padding:0.5rem; text-align:center;">
-          <div style="font-size:0.65rem; color:var(--text-secondary);">Current Active Toxicity</div>
-          <div style="font-size:1.2rem; font-weight:700; color:var(--amber);">Grade 2 Fatigue</div>
-          <div style="font-size:0.65rem; color:var(--text-secondary);">Olaparib-associated</div>
+          <div style="font-size:1.2rem; font-weight:700;">${grades.filter(g => g >= 3).length}</div>
         </div>
       </div>
-
       <div style="display:flex; flex-direction:column; gap:0.35rem; font-size:0.72rem;">
-        ${[
-          { day: 'Day 35', title: 'Neutropenia', grade: 'Grade 2', organ: 'Hematologic', action: 'Cycle delayed 7d, G-CSF support' },
-          { day: 'Day 63', title: 'Peripheral Sensory Neuropathy', grade: 'Grade 1', organ: 'Neurologic', action: 'Monitored; no motor impairment' },
-          { day: 'Day 140', title: 'Nausea & Dyspepsia', grade: 'Grade 1', organ: 'Gastrointestinal', action: 'Ondansetron PRN' },
-          { day: 'Day 340', title: 'Secondary Anemia & Fatigue', grade: 'Grade 2', organ: 'Hematologic / Constitutional', action: 'Olaparib dose reduced to 250 mg BID' }
-        ].map(tox => `
+        ${events.map(ev => `
           <div style="display:flex; align-items:center; gap:0.5rem; padding:0.35rem 0.5rem; background:rgba(251,191,36,0.02); border:1px solid rgba(251,191,36,0.1); border-radius:4px;">
-            <strong style="color:var(--cyan); min-width:60px;">${tox.day}</strong>
-            <span style="font-weight:600; min-width:140px;">${tox.title}</span>
-            <span style="color:var(--amber); font-weight:700; min-width:60px;">${tox.grade}</span>
-            <span style="color:var(--text-secondary); min-width:110px;">${tox.organ}</span>
-            <span style="color:var(--text-secondary); flex:1;">${tox.action}</span>
+            <strong style="color:var(--cyan); min-width:60px;">Day ${ev.day}</strong>
+            <span style="font-weight:600; min-width:140px;">${ev.title || 'Toxicity'}</span>
+            <span style="color:var(--amber); font-weight:700; min-width:60px;">${ev.metrics?.ctcaeGrade != null ? `Grade ${ev.metrics.ctcaeGrade}` : '—'}</span>
+            <span style="color:var(--text-secondary); flex:1;">${ev.details || ''}</span>
           </div>
         `).join('')}
-      </div>
+      </div>` : '<span class="text-muted" style="font-size:0.72rem;">No toxicity events on this patient\'s record.</span>'}
     </div>
   `;
   if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -358,196 +341,86 @@ function renderToxicityView(c) {
 
 // ── 5. Biomarker Evolution ─────────────────────────────────────────────────
 function renderBiomarkersView(c) {
+  const series = (key) => patientEvents()
+    .filter(ev => ev.metrics?.[key] !== undefined && ev.metrics?.[key] !== null)
+    .map(ev => ({ day: ev.day, value: Number(ev.metrics[key]) }));
+
+  const card = (title, key, unit) => {
+    const points = series(key);
+    if (!points.length) {
+      return `<div style="border:1px solid rgba(0,255,255,0.15); border-radius:6px; padding:0.6rem;">
+        <strong style="font-size:0.75rem; color:var(--cyan);">${title}</strong>
+        <div style="font-size:0.68rem; color:var(--text-secondary); margin-top:0.3rem;">Not on this patient's record.</div>
+      </div>`;
+    }
+    const nadir = points.reduce((low, p) => (p.value < low.value ? p : low), points[0]);
+    const first = points[0];
+    const last = points[points.length - 1];
+    return `<div style="border:1px solid rgba(0,255,255,0.15); border-radius:6px; padding:0.6rem;">
+      <strong style="font-size:0.75rem; color:var(--cyan);">${title}</strong>
+      <div style="font-size:0.68rem; color:var(--text-secondary); margin-top:0.3rem;">
+        First: <strong>${first.value} ${unit}</strong> (Day ${first.day}) → Lowest: <strong>${nadir.value} ${unit}</strong> (Day ${nadir.day}) → Latest: <strong>${last.value} ${unit}</strong> (Day ${last.day})
+      </div>
+    </div>`;
+  };
+
   c.innerHTML = `
     <div class="panel-card" style="padding:0.75rem;">
       <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
         <i data-lucide="dna" style="width:14px; height:14px; color:var(--cyan);"></i>
-        <span style="font-weight:600; font-size:0.85rem;">Serum CA-125 & Liquid Biopsy ctDNA VAF Dynamics</span>
-        <span class="badge" style="background:rgba(56,189,248,0.15); color:var(--cyan); font-size:0.65rem; padding:2px 8px; border-radius:3px; margin-left:auto;">Scripted synthetic timeline</span>
+        <span style="font-weight:600; font-size:0.85rem;">Recorded Biomarker Series</span>
       </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:0.75rem;">
-        <div style="border:1px solid rgba(0,255,255,0.15); border-radius:6px; padding:0.6rem;">
-          <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
-            <strong style="font-size:0.75rem; color:var(--cyan);">Serum CA-125 Kinetics</strong>
-            <span id="bio-ca125-rate" style="font-size:0.65rem; color:#f87171; font-weight:700;">—</span>
-          </div>
-          <div style="font-size:0.68rem; color:var(--text-secondary); margin-bottom:0.3rem;">
-            Baseline: <strong id="bio-ca125-base">—</strong> → Nadir: <strong id="bio-ca125-nadir">—</strong> (<span id="bio-ca125-nadir-day">—</span>) → Current: <strong id="bio-ca125-cur" style="color:var(--amber);">—</strong>
-          </div>
-          <div style="height:6px; background:rgba(255,255,255,0.05); border-radius:3px; overflow:hidden;">
-            <div id="bio-ca125-bar" style="height:100%; width:0%; background:var(--amber); border-radius:3px; transition:width 0.3s;"></div>
-          </div>
-        </div>
-
-        <div style="border:1px solid rgba(168,85,247,0.25); border-radius:6px; padding:0.6rem;">
-          <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
-            <strong style="font-size:0.75rem; color:#c084fc;">ctDNA BRCA1 VAF Kinetics</strong>
-            <span style="font-size:0.65rem; color:#f87171; font-weight:700;">Molecular Inflexion</span>
-          </div>
-          <div style="font-size:0.68rem; color:var(--text-secondary); margin-bottom:0.3rem;">
-            Baseline: <strong id="bio-ctdna-base">—</strong> → Nadir: <strong id="bio-ctdna-nadir">—</strong> → Molecular Relapse: <strong id="bio-ctdna-relapse" style="color:#f87171;">—</strong>
-          </div>
-          <div style="height:6px; background:rgba(255,255,255,0.05); border-radius:3px; overflow:hidden;">
-            <div id="bio-ctdna-bar" style="height:100%; width:0%; background:#c084fc; border-radius:3px; transition:width 0.3s;"></div>
-          </div>
-        </div>
-      </div>
-
-      <div style="border:1px solid rgba(251,191,36,0.15); border-radius:6px; padding:0.6rem; background:rgba(251,191,36,0.02);">
-        <div style="display:flex; align-items:center; gap:0.4rem; font-size:0.75rem; font-weight:700; color:var(--amber); margin-bottom:0.25rem;">
-          <i data-lucide="bell" style="width:13px; height:13px;"></i>
-          Molecular Lead-Time Window: <span id="bio-lead-time-title">—</span>
-        </div>
-        <p id="bio-lead-time-desc" style="font-size:0.7rem; color:var(--text-secondary); margin:0;">
-          Synchronizing molecular lead-time window...
-        </p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+        ${card('Serum CA-125', 'ca125', 'U/mL')}
+        ${card('ctDNA VAF', 'ctdnaVaf', '%')}
       </div>
     </div>
   `;
-
-  const updateBiomarkers = async () => {
-    try {
-      const res = await fetch('/api/v1/python/monitoring/timeline', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ patientId: 'patient-a' })
-      });
-      const data = await res.json();
-      const events = data.result?.timeline || [];
-      if (!events.length) return;
-
-      const ev0 = events.find(e => e.day === 0) || events[0];
-      const evNadir = events.find(e => e.day === 240 || (e.category === 'lab' && e.metrics?.ca125 != null)) || events[0];
-      const evRelapse = events.find(e => e.metrics && e.metrics.molecularRelapse) || events.find(e => e.day === 300) || events[0];
-      const evProg = events[events.length - 1];
-
-      const ca125Base = ev0?.metrics?.ca125;
-      const ca125Nadir = evNadir?.metrics?.ca125;
-      const nadirDay = evNadir?.day;
-      const ca125Cur = evProg?.metrics?.ca125;
-      const progDay = evProg?.day;
-
-      const ctdnaBase = ev0?.metrics?.ctdnaVaf;
-      const ctdnaNadir = evNadir?.metrics?.ctdnaVaf;
-      const ctdnaRelapse = evRelapse?.metrics?.ctdnaVaf;
-      const relapseDay = evRelapse?.day;
-      const leadTimeDays = evRelapse?.metrics?.leadTimeDays;
-
-      if (ca125Cur != null && ca125Nadir != null && progDay != null && nadirDay != null && progDay > nadirDay) {
-        const rate = (ca125Cur - ca125Nadir) / (progDay - nadirDay);
-        const rateSign = rate >= 0 ? '+' : '';
-        const rateEl = c.querySelector('#bio-ca125-rate');
-        if (rateEl) rateEl.textContent = `${rateSign}${rate.toFixed(2)} U/mL/day`;
-      }
-      if (ca125Base != null) {
-        const el = c.querySelector('#bio-ca125-base');
-        if (el) el.textContent = `${Number(ca125Base).toFixed(1)} U/mL`;
-      }
-      if (ca125Nadir != null) {
-        const el = c.querySelector('#bio-ca125-nadir');
-        if (el) el.textContent = `${Number(ca125Nadir).toFixed(1)} U/mL`;
-      }
-      if (nadirDay != null) {
-        const el = c.querySelector('#bio-ca125-nadir-day');
-        if (el) el.textContent = `Day ${nadirDay}`;
-      }
-      if (ca125Cur != null) {
-        const el = c.querySelector('#bio-ca125-cur');
-        if (el) el.textContent = `${Number(ca125Cur).toFixed(1)} U/mL`;
-      }
-      const ca125Bar = c.querySelector('#bio-ca125-bar');
-      if (ca125Bar) ca125Bar.style.width = '65%';
-
-      if (ctdnaBase != null) {
-        const el = c.querySelector('#bio-ctdna-base');
-        if (el) el.textContent = `${Number(ctdnaBase).toFixed(1)}%`;
-      }
-      if (ctdnaNadir != null) {
-        const el = c.querySelector('#bio-ctdna-nadir');
-        if (el) el.textContent = `${Number(ctdnaNadir).toFixed(2)}%`;
-      }
-      if (ctdnaRelapse != null && relapseDay != null) {
-        const el = c.querySelector('#bio-ctdna-relapse');
-        if (el) el.textContent = `${Number(ctdnaRelapse).toFixed(1)}% (Day ${relapseDay})`;
-      }
-      const ctdnaBar = c.querySelector('#bio-ctdna-bar');
-      if (ctdnaBar) ctdnaBar.style.width = '42%';
-
-      if (leadTimeDays != null) {
-        const leadTitle = c.querySelector('#bio-lead-time-title');
-        if (leadTitle) leadTitle.textContent = `${leadTimeDays} Days`;
-      }
-      if (ctdnaRelapse != null && relapseDay != null && progDay != null && leadTimeDays != null) {
-        const descEl = c.querySelector('#bio-lead-time-desc');
-        if (descEl) {
-          descEl.innerHTML = `ctDNA VAF rose above detection threshold at Day ${relapseDay} (${Number(ctdnaRelapse).toFixed(1)}%), preceding radiographic CT progression at Day ${progDay} by <strong>${leadTimeDays} days</strong>. Liquid biopsy provides an actionable clinical intervention window before anatomic failure.`;
-        }
-      }
-    } catch (e) {
-      console.error('[BIOMARKERS FETCH ERROR]', e);
-    } finally {
-      if (typeof lucide !== 'undefined') lucide.createIcons();
-    }
-  };
-
-  updateBiomarkers();
   if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
 // ── 6. Response Classification ─────────────────────────────────────────────
 function renderResponseView(c) {
-  const milestones = {
-    bor: 'PR / CR',
-    maxShrinkage: '-90.2%',
-    currentStatus: 'PD',
-    currentLabel: 'Progressive Disease',
-    dorDays: 281,
-    pfsDays: 305,
-    neoadjuvantShrinkage: '-49.8%',
-    nadirVol: 8.0,
-    relapseDay: 300,
-    progressionDay: 365,
-    nadirIncreasePct: '+231%'
-  };
-
   c.innerHTML = `
     <div class="panel-card" style="padding:0.75rem;">
       <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
         <i data-lucide="check-circle" style="width:14px; height:14px; color:#4ade80;"></i>
-        <span style="font-weight:600; font-size:0.85rem;">RECIST 1.1 Response Status & Disease Milestones</span>
+        <span style="font-weight:600; font-size:0.85rem;">RECIST 1.1 Response Status</span>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:0.5rem; margin-bottom:0.75rem;">
-        <div style="border:1px solid rgba(74,222,128,0.2); border-radius:6px; padding:0.5rem; text-align:center;">
-          <div style="font-size:0.65rem; color:var(--text-secondary);">Best Overall Response</div>
-          <div style="font-size:1.3rem; font-weight:700; color:#4ade80;">${milestones.bor}</div>
-          <div style="font-size:0.65rem; color:#4ade80;">Max ${milestones.maxShrinkage} Shrinkage</div>
-        </div>
-        <div style="border:1px solid rgba(248,113,113,0.2); border-radius:6px; padding:0.5rem; text-align:center;">
-          <div style="font-size:0.65rem; color:var(--text-secondary);">Current RECIST Status</div>
-          <div style="font-size:1.3rem; font-weight:700; color:#f87171;">${milestones.currentStatus}</div>
-          <div style="font-size:0.65rem; color:#f87171;">${milestones.currentLabel}</div>
-        </div>
-        <div style="border:1px solid rgba(0,255,255,0.1); border-radius:6px; padding:0.5rem; text-align:center;">
-          <div style="font-size:0.65rem; color:var(--text-secondary);">Duration of Response</div>
-          <div style="font-size:1.3rem; font-weight:700; color:var(--cyan);">${milestones.dorDays} Days</div>
-          <div style="font-size:0.65rem; color:var(--text-secondary);">Day 84 to Day ${milestones.progressionDay}</div>
-        </div>
-        <div style="border:1px solid rgba(251,191,36,0.2); border-radius:6px; padding:0.5rem; text-align:center;">
-          <div style="font-size:0.65rem; color:var(--text-secondary);">Progression-Free Horizon</div>
-          <div style="font-size:1.3rem; font-weight:700; color:var(--amber);">${milestones.pfsDays} Days</div>
-          <div style="font-size:0.65rem; color:var(--text-secondary);">Until molecular signal</div>
-        </div>
-      </div>
-
-      <div style="border:1px solid rgba(0,255,255,0.08); border-radius:6px; padding:0.6rem;">
-        <div style="font-size:0.72rem; font-weight:600; color:var(--cyan); margin-bottom:0.3rem;">RECIST 1.1 Criteria Summary for Patient Elena Rostova</div>
-        <p style="font-size:0.7rem; color:var(--text-secondary); line-height:1.4; margin:0;">
-          Patient achieved deep Partial Response (PR) after 3 cycles of neoadjuvant carboplatin/paclitaxel (${milestones.neoadjuvantShrinkage}), followed by R0 surgical resection and post-chemotherapy nadir at ${milestones.nadirVol.toFixed(1)} cm³ (${milestones.maxShrinkage}). Maintenance Olaparib controlled disease until Day ${milestones.relapseDay} molecular relapse. Confirmed Progressive Disease (PD) at Day ${milestones.progressionDay} (${milestones.nadirIncreasePct} increase from nadir).
-        </p>
-      </div>
+      <div id="response-status-body"><span class="text-muted" style="font-size:0.72rem;">Loading...</span></div>
     </div>
   `;
   if (typeof lucide !== 'undefined') lucide.createIcons();
+
+  (async () => {
+    const out = c.querySelector('#response-status-body');
+    try {
+      const res = await fetch('/api/v1/python/monitoring/response', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: monitoringBody()
+      });
+      const data = await res.json();
+      const r = data.result || {};
+      if (r.status === 'NO_RECORD') {
+        out.innerHTML = NO_RECORD;
+        return;
+      }
+      const resp = r.response || {};
+      const tile = (label, value) => `
+        <div style="border:1px solid rgba(0,255,255,0.1); border-radius:6px; padding:0.5rem; text-align:center;">
+          <div style="font-size:0.65rem; color:var(--text-secondary);">${label}</div>
+          <div style="font-size:1.3rem; font-weight:700;">${value ?? '—'}</div>
+        </div>`;
+      out.innerHTML = `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:0.5rem;">
+        ${tile('Best Overall Response', resp.bestOverallResponse)}
+        ${tile('Current RECIST Status', resp.currentStatus)}
+      </div>`;
+    } catch (e) {
+      out.innerHTML = '<span class="text-muted" style="font-size:0.72rem;">Monitoring service could not be reached.</span>';
+      console.error('[RESPONSE FETCH ERROR]', e);
+    }
+  })();
 }
 
 // ── 7. Alert Stream ────────────────────────────────────────────────────────
@@ -572,7 +445,7 @@ function renderAlertsView(c) {
       const res = await fetch('/api/v1/python/monitoring/alerts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ patientId: 'patient-a' })
+        body: monitoringBody()
       });
       const data = await res.json();
       const alerts = data.result?.alerts || [];

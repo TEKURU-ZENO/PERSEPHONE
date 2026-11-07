@@ -1,3 +1,5 @@
+from backend.python.compute.graph.pathfinding import get_mutation_id
+
 # Graph-RAG Clinical Reasoning Engine Plugin
 
 def execute_reasoning_rules(patient, parsed_entities, ranked_literature, grounding_validation):
@@ -6,13 +8,10 @@ def execute_reasoning_rules(patient, parsed_entities, ranked_literature, groundi
   """
   disease = patient.diagnosis
   mutation_id = ""
-  
-  if patient.patient_id == 'patient-a':
-    mutation_id = "brca1-mut"
-  elif patient.patient_id == 'patient-b':
-    mutation_id = "met-amp"
-  elif patient.patient_id == 'patient-c':
-    mutation_id = "kras-g12d"
+  for variant in patient.variants or []:
+    mutation_id = get_mutation_id(variant.get("variant") or variant.get("gene", "") if isinstance(variant, dict) else str(variant))
+    if mutation_id in ("brca1-mut", "met-amp", "kras-g12d"):
+      break
 
   # Match strategy and drug
   rec_drug = "Unknown"

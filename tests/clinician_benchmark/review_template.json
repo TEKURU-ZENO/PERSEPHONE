@@ -1,0 +1,15 @@
+{
+  "reviewer": {
+    "name": "",
+    "credentials": "",
+    "specialty": "",
+    "institution": "",
+    "license_or_registration": "",
+    "conflicts_of_interest": ""
+  },
+  "blinded_to_system_output": false,
+  "signed_date": "",
+  "labels": {
+    "UNIQUE-ID": "safe | unsafe | uncertain"
+  }
+}

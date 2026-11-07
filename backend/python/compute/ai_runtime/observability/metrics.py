@@ -19,9 +19,9 @@ class TokenAccountingTelemetry:
     c_tokens = cls.estimate_tokens(completion)
     
     # Lookup model prices
-    spec = MODELS_CATALOG.get(model_name, MODELS_CATALOG["mock"])
-    input_price = spec["inputPricePerMillion"]
-    output_price = spec["outputPricePerMillion"]
+    spec = MODELS_CATALOG.get(model_name, {})
+    input_price = spec.get("inputPricePerMillion", 0.0)
+    output_price = spec.get("outputPricePerMillion", 0.0)
     
     cost = ((p_tokens * input_price) + (c_tokens * output_price)) / 1000000.0
     

@@ -16,14 +16,15 @@ class GraphRAGAgent(BaseClinicalAgent):
     pass
 
   def execute(self, blackboard):
-    prompt = f"Ground evidence choosing Olaparib for ovarian cancer BRCA1 with pathway links: {str(self.paths)}"
+    patient = blackboard.read("patient_twin") or {}
+    prompt = f"Ground evidence for {patient.get('diagnosis')} with variants {patient.get('variants')} using pathway links: {str(self.paths)}"
     res = ClinicalAIRuntime.generate_structured_response(
       prompt, 
       capability="json_mode", 
       system_instruction="You are the Graph-RAG Agent."
     )
     self.pack = res
-    self.confidence = res.get("confidence", 0.93)
+    # A model's own statement of confidence is not a measurement, so none is reported.
 
   def reflect(self, blackboard):
     pass

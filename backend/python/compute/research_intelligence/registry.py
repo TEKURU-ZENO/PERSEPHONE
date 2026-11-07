@@ -35,19 +35,26 @@ class ResearchIntelligenceRegistry:
         Patient -> Variants -> Pathways -> Drugs -> Trials -> Publications -> Guidelines -> Claims
         """
         start = time.perf_counter()
-        patient = patient_data or {"id": "patient-a", "diagnosis": "Ovarian Cancer", "stage": "Stage III", "variants": ["BRCA1"]}
-        patient_id = patient.get("id", "patient-a")
-        disease = patient.get("diagnosis", "Ovarian Cancer")
-        variants = patient.get("variants", ["BRCA1"])
-        drug = proposed_drug or ("Olaparib" if any("BRCA" in str(v).upper() for v in variants) else "Osimertinib")
+        patient = patient_data or {}
+        patient_id = patient.get("id")
+        disease = patient.get("diagnosis")
+        variants = patient.get("variants", [])
+        drug = proposed_drug
+
+        if not drug:
+            return {"evidence_graph": {}, "claims": [], "guidelines": [], "contradiction_report": {},
+                    "lineage_manifests": [], "evidence_snapshot": {}, "status": "NO_DRUG"}
 
         graph = ClinicalEvidenceGraph(f"graph-{patient_id}")
+
+        # The proposed drug is always in the graph, even with no matching hypothesis.
+        graph.add_node(f"drug-{drug.lower()}", "DRUG", drug, {})
 
         # 1. Patient Node
         graph.add_node(patient_id, "PATIENT", f"Patient Twin: {patient.get('name', patient_id)}", {
             "disease": disease,
-            "stage": patient.get("stage", "Stage III"),
-            "age": patient.get("age", 58)
+            "stage": patient.get("stage"),
+            "age": patient.get("age")
         })
 
         # 2. Variant Nodes
@@ -255,7 +262,7 @@ class ResearchIntelligenceRegistry:
     def evaluate_guidelines(cls, payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         start = time.perf_counter()
         data = payload or {}
-        patient = data.get("patient") or data.get("patient_data") or {"diagnosis": "Ovarian Cancer", "stage": "Stage III", "variants": ["BRCA1"]}
+        patient = data.get("patient") or data.get("patient_data") or {}
         drug = data.get("drug") or data.get("proposed_drug")
         recs = GuidelineRecommender.evaluate_patient_guidelines(patient, drug)
         elapsed = round((time.perf_counter() - start) * 1000, 2)
@@ -270,8 +277,8 @@ class ResearchIntelligenceRegistry:
     def detect_contradictions(cls, payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         start = time.perf_counter()
         data = payload or {}
-        patient = data.get("patient") or data.get("patient_data") or {"diagnosis": "Ovarian Cancer", "stage": "Stage III", "variants": ["BRCA1"]}
-        drug = data.get("drug") or data.get("proposed_drug", "Olaparib")
+        patient = data.get("patient") or data.get("patient_data") or {}
+        drug = data.get("drug") or data.get("proposed_drug")
         papers = LiteratureRetriever.query({"patient": patient, "drug": drug})
         guidelines = GuidelineRecommender.evaluate_patient_guidelines(patient, drug)
         res = ContradictionDetector.scan_contradictions(patient, drug, papers, guidelines)
@@ -283,7 +290,7 @@ class ResearchIntelligenceRegistry:
     def trace_provenance(cls, payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         start = time.perf_counter()
         data = payload or {}
-        patient_data = data.get("patient") or {"id": data.get("patientId", "patient-a"), "diagnosis": "Ovarian Cancer", "stage": "Stage III", "variants": ["BRCA1"]}
+        patient_data = data.get("patient") or {"id": data.get("patientId")}
         graph_res = cls.assemble_evidence_graph(patient_data, data.get("drug"))
         elapsed = round((time.perf_counter() - start) * 1000, 2)
         return {

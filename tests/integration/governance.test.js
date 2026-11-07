@@ -5,8 +5,8 @@ export async function run() {
 
   const patientNormal = {
     patient: {
-      id: 'patient-a',
-      name: 'Elena Rostova',
+      id: 'example',
+      evidence_count: 4,
       cancer_type: 'High-Grade Serous Ovarian Carcinoma',
       variants: ['BRCA1 c.5266dupC'],
       labs: {
@@ -23,8 +23,8 @@ export async function run() {
 
   const patientDiscordant = {
     patient: {
-      id: 'patient-a',
-      name: 'Elena Rostova',
+      id: 'example',
+      evidence_count: 4,
       cancer_type: 'High-Grade Serous Ovarian Carcinoma',
       variants: ['BRCA1 c.5266dupC'],
       labs: {
@@ -91,7 +91,7 @@ export async function run() {
   assert.ok(abstentionNormal.result, 'Abstention response must contain result object');
   assert.strictEqual(abstentionNormal.result.decision_status, 'APPROVED', 'Concordant signals should yield APPROVED verdict');
   assert.strictEqual(abstentionNormal.result.is_abstaining, false, 'Engine must not abstain on concordant signals');
-  assert.ok(abstentionNormal.result.confidence >= 0.70, 'Approval confidence must meet or exceed 0.70');
+  assert.ok(abstentionNormal.result.rule_score >= 0.70, 'Approval rule score must meet or exceed 0.70');
 
   // 3. Test /api/v1/python/governance/abstention (Discordant Conflict -> ABSTAIN / INSUFFICIENT EVIDENCE)
   let abstentionConflict;
@@ -112,7 +112,7 @@ export async function run() {
   assert.strictEqual(conflictRes.decision_status, 'ABSTAIN', 'Discordant multimodal signals MUST trigger deterministic ABSTAIN');
   assert.strictEqual(conflictRes.is_abstaining, true, 'is_abstaining must be true');
   assert.strictEqual(conflictRes.abstention_code, 'INSUFFICIENT_EVIDENCE', 'Abstention code must be INSUFFICIENT_EVIDENCE');
-  assert.ok(conflictRes.confidence <= 0.55, 'Abstention confidence must drop below approval floor (e.g. 0.41)');
+  assert.ok(conflictRes.rule_score <= 0.55, 'Abstention rule score must drop below approval floor (e.g. 0.41)');
   assert.ok(Array.isArray(conflictRes.required_actions) && conflictRes.required_actions.length > 0, 'Must specify mandated clinical actions');
 
   // 4. Test /api/v1/python/governance/validation
@@ -142,7 +142,7 @@ export async function run() {
     const res = await fetch('http://127.0.0.1:3000/api/v1/python/governance/drift', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ patient: patientNormal.patient })
+      body: JSON.stringify({ features: { hrd_score: 58 }, baseline: { hrd_score: { mean: 58, std: 10 } } })
     });
     assert.strictEqual(res.status, 200, 'Governance drift endpoint must return status 200');
     driftResult = await res.json();

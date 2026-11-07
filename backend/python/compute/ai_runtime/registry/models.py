@@ -34,16 +34,9 @@ MODELS_CATALOG = {
     "maxContextTokens": 8000,
     "inputPricePerMillion": 0.00,
     "outputPricePerMillion": 0.00
-  },
-  "mock": {
-    "provider": "mock",
-    "capabilities": ["json_mode", "embeddings"],
-    "maxContextTokens": 16000,
-    "inputPricePerMillion": 0.00,
-    "outputPricePerMillion": 0.00
   }
 }
 
 def check_model_capability(model_name, capability):
-  model = MODELS_CATALOG.get(model_name, MODELS_CATALOG["mock"])
-  return capability in model["capabilities"]
+  model = MODELS_CATALOG.get(model_name)
+  return bool(model) and capability in model["capabilities"]

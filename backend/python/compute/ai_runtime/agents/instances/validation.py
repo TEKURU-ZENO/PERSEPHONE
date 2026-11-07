@@ -18,21 +18,15 @@ class ValidationAgent(BaseClinicalAgent):
 
   def execute(self, blackboard):
     sim_timeline = self.sim_data.get("timeline", [])
-    sim_vols = [pt["totalVolume"] for pt in sim_timeline[:len(self.memory_data)]]
-    obs_vols = [pt["volume"] for pt in self.memory_data]
-    
-    # Fill defaults if length mismatch
-    if len(sim_vols) < len(obs_vols):
-      sim_vols += [50.0] * (len(obs_vols) - len(sim_vols))
-    elif len(obs_vols) < len(sim_vols):
-      sim_vols = sim_vols[:len(obs_vols)]
-      
-    self.metrics = ValidationScorecardSkill.compute_goodness_metrics(obs_vols, sim_vols)
-    self.confidence = 0.97
+    obs_vols = [pt["volume"] for pt in self.memory_data if "volume" in pt]
+    self.metrics = None
+    if obs_vols and len(sim_timeline) >= len(obs_vols):
+      sim_vols = [pt["totalVolume"] for pt in sim_timeline[:len(obs_vols)]]
+      self.metrics = ValidationScorecardSkill.compute_goodness_metrics(obs_vols, sim_vols)
 
   def reflect(self, blackboard):
     pass
 
   def publish(self, blackboard):
     blackboard.write("validation_scorecard", self.metrics)
-    blackboard.add_contribution(self.name, self.metrics)
+    blackboard.add_contribution(self.name, self.metrics or {"status": "not run", "reason": "No observed tumor measurements to compare."})

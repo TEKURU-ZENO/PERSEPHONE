@@ -40,7 +40,7 @@ class ResponseIntelligenceRegistry:
         }
 
     @classmethod
-    def predict_response(cls, patient_data=None, proposed_drug="Olaparib"):
+    def predict_response(cls, patient_data=None, proposed_drug=None):
         start = time.perf_counter()
         vector = MultimodalResponseFusion.fuse(patient_data)
         prediction = TreatmentResponsePredictor.predict_response(vector, proposed_drug=proposed_drug)
@@ -75,7 +75,7 @@ class ResponseIntelligenceRegistry:
     def run_full_response_intelligence(cls, patient_data=None):
         start = time.perf_counter()
         vector = MultimodalResponseFusion.fuse(patient_data)
-        drug = (patient_data or {}).get("proposed_drug", "Olaparib")
+        drug = (patient_data or {}).get("proposed_drug")
 
         biomarkers = {
             "digital": DigitalBiomarkerEngine.compute_digital_biomarker(vector),

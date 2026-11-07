@@ -8,8 +8,7 @@ import { patientStore } from '../state/patient.store.js';
 import { initMissionControl } from '../components/mission-control/MissionControl.js';
 import { renderFidelityScore } from '../components/digital-twin/FidelityScore.js';
 import { renderPatientCard } from '../components/patient-card/PatientCard.js';
-import { renderTelemetryPanel, startTelemetrySimulation } from '../components/telemetry-panel/TelemetryPanel.js';
-import { renderPathologyViewer } from '../components/pathology-viewer/PathologyViewer.js';
+import { openPatientEntry } from '../components/patient-entry/PatientEntry.js';
 import { initSimulationLab } from '../components/simulation-lab/SimulationLab.js';
 import { initGraphExplorer } from '../components/graph-explorer/GraphExplorer.js';
 import { initTumorBoard } from '../components/tumor-board/TumorBoard.js';
@@ -21,6 +20,20 @@ document.addEventListener("DOMContentLoaded", () => {
     initMissionControl(headerContainer);
   }
 
+  // Panels read the active patient as they start, so they wait for one.
+  let panelsStarted = false;
+  patientStore.subscribe((patient) => {
+    if (!patient) {
+      openPatientEntry({ dismissable: false });
+      return;
+    }
+    if (!panelsStarted) {
+      panelsStarted = true;
+      startPanels();
+    }
+  });
+
+  function startPanels() {
   // Bind Simulation Lab panel (Phase 2)
   const simulatorPanelBody = document.querySelector(".simulator-panel .panel-body");
   if (simulatorPanelBody) {
@@ -48,8 +61,6 @@ document.addEventListener("DOMContentLoaded", () => {
     twinPanelBody.innerHTML = `
       <div id="patient-card-slot"></div>
       <div id="fidelity-score-slot"></div>
-      <div id="pathology-viewer-slot"></div>
-      <div id="telemetry-panel-slot"></div>
       <div id="timeline-panel-slot">
         <h4><i data-lucide="calendar" style="width:12px; height:12px; vertical-align:middle; margin-right:4px;"></i> Disease Timeline & Milestones</h4>
         <div class="timeline-list" id="patient-timeline-sub"></div>
@@ -59,20 +70,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const patientCardSlot = document.getElementById("patient-card-slot");
   const fidelityScoreSlot = document.getElementById("fidelity-score-slot");
-  const pathologyViewerSlot = document.getElementById("pathology-viewer-slot");
-  const telemetryPanelSlot = document.getElementById("telemetry-panel-slot");
   const timelineSub = document.getElementById("patient-timeline-sub");
-
-  let telemetryCleanup = null;
 
   // React to patient state updates
   patientStore.subscribe((patient) => {
     if (!patient) return;
-
-    // 1. Clean up active telemetry intervals before rendering new patient
-    if (telemetryCleanup) {
-      telemetryCleanup();
-    }
 
     // 2. Render Demographics & Mutation Card
     if (patientCardSlot) {
@@ -84,27 +86,17 @@ document.addEventListener("DOMContentLoaded", () => {
       renderFidelityScore(fidelityScoreSlot, patient);
     }
 
-    // 4. Render Pathology Scan Panel
-    if (pathologyViewerSlot) {
-      renderPathologyViewer(pathologyViewerSlot, patient);
-    }
-
-    // 5. Render Wearable Telemetry & Launch Live Simulation
-    if (telemetryPanelSlot) {
-      renderTelemetryPanel(telemetryPanelSlot, patient.telemetry);
-      telemetryCleanup = startTelemetrySimulation(patient, telemetryPanelSlot);
-    }
 
     // 6. Render Timeline Nodes
     if (timelineSub) {
       timelineSub.innerHTML = "";
-      patient.timeline.forEach(node => {
+      (patient.timeline || []).forEach(node => {
         const timelineNode = document.createElement("div");
         timelineNode.className = "timeline-node";
         timelineNode.innerHTML = `
-          <div class="timeline-date">${node.date}</div>
-          <div class="timeline-title">${node.event}</div>
-          <div class="timeline-desc">${node.desc}</div>
+          <div class="timeline-date">${node.date || (node.day !== undefined ? `Day ${node.day}` : '')}</div>
+          <div class="timeline-title">${node.title || node.event || ''}</div>
+          <div class="timeline-desc">${node.details || node.desc || ''}</div>
         `;
         timelineSub.appendChild(timelineNode);
       });
@@ -115,4 +107,5 @@ document.addEventListener("DOMContentLoaded", () => {
       lucide.createIcons();
     }
   });
+  }
 });

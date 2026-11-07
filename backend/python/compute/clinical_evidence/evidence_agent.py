@@ -12,15 +12,19 @@ from __future__ import annotations
 
 import json
 import os
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Type
+
+from pydantic import BaseModel
 
 from backend.python.compute.clinical_evidence.schemas import (
+    LlmRecommendation,
     Citation,
     EvidenceLevel,
     EvidenceRecommendation,
     PatientClinicalProfile,
 )
 from backend.python.compute.clinical_evidence.safety_gate import DeterministicSafetyGate
+from backend.python.compute.clinical_evidence.variant_parser import has_finding, parse_profile_variants, pd_l1_tps
 
 FEW_SHOT_SYSTEM_INSTRUCTION = """You are PERSEPHONE's Clinical Precision Oncology Evidence Agent.
 You provide evidence-grounded therapeutic recommendations adhering strictly to NCCN and ASCO clinical practice guidelines.
@@ -32,6 +36,119 @@ Every recommendation must include:
 5. Contraindications and precautions
 6. Calibrated confidence score (0.0 to 1.0)
 Always respect contraindications and biomarker requirements."""
+
+
+PROVIDER_ORDER = ("gemini", "openai", "anthropic", "ollama")
+PROVIDER_KEYS = {
+    "gemini": ("GEMINI_API_KEY", "GOOGLE_API_KEY"),
+    "openai": ("OPENAI_API_KEY",),
+    "anthropic": ("ANTHROPIC_API_KEY",),
+    # Ollama needs no key, so the agent only uses it when a model has been chosen.
+    "ollama": ("PERSEPHONE_OLLAMA_MODEL",),
+}
+MODEL_ENV_VARS = {
+    "gemini": "PERSEPHONE_GEMINI_MODEL",
+    "openai": "PERSEPHONE_OPENAI_MODEL",
+    "anthropic": "PERSEPHONE_ANTHROPIC_MODEL",
+    "ollama": "PERSEPHONE_OLLAMA_MODEL",
+}
+DEFAULT_MODELS = {"gemini": "gemini-2.5-flash", "openai": "gpt-4o", "anthropic": "claude-opus-5-5", "ollama": "llama3:8b"}
+OLLAMA_URL = os.getenv("PERSEPHONE_OLLAMA_URL", "http://127.0.0.1:11434")
+OLLAMA_MAX_TOKENS = 2000
+# Ollama's default window of 4096 tokens can cut the longest evidence prompts plus their answer, silently.
+OLLAMA_CONTEXT_TOKENS = int(os.getenv("PERSEPHONE_OLLAMA_CONTEXT", "8192"))
+OLLAMA_TIMEOUT_SECONDS = 600
+# KEYNOTE-024 selected patients at PD-L1 TPS of 50% or more.
+PEMBROLIZUMAB_ALONE_MIN_TPS = 50.0
+
+
+class LlmCallError(RuntimeError):
+    """A provider returned nothing usable."""
+
+
+def _gemini_structured(model: str, system: str, prompt: str, schema: Type[BaseModel]) -> BaseModel:
+    from google import genai
+    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY"))
+    response = client.models.generate_content(
+        model=model,
+        contents=prompt,
+        config={
+            "system_instruction": system,
+            "response_mime_type": "application/json",
+            "response_schema": schema,
+            "temperature": 0.0,
+        },
+    )
+    return schema.model_validate(json.loads(response.text))
+
+
+def _openai_structured(model: str, system: str, prompt: str, schema: Type[BaseModel]) -> BaseModel:
+    import openai
+    client = openai.OpenAI()
+    response = client.beta.chat.completions.parse(
+        model=model,
+        messages=[
+            {"role": "system", "content": system},
+            {"role": "user", "content": prompt},
+        ],
+        response_format=schema,
+        temperature=0.0,
+    )
+    parsed = response.choices[0].message.parsed
+    if parsed is None:
+        raise LlmCallError(f"{model} returned no parsed recommendation")
+    return parsed
+
+
+def _anthropic_structured(model: str, system: str, prompt: str, schema: Type[BaseModel]) -> BaseModel:
+    import anthropic
+    client = anthropic.Anthropic()
+    response = client.messages.parse(
+        model=model,
+        max_tokens=16000,
+        system=system,
+        messages=[{"role": "user", "content": prompt}],
+        output_config={"effort": "high"},
+        output_format=schema,
+    )
+    if response.stop_reason == "refusal":
+        raise LlmCallError(f"{model} refused the request")
+    if response.stop_reason == "max_tokens" or response.parsed_output is None:
+        raise LlmCallError(f"{model} returned no complete recommendation (stop reason {response.stop_reason})")
+    return response.parsed_output
+
+
+def _ollama_structured(model: str, system: str, prompt: str, schema: Type[BaseModel]) -> BaseModel:
+    import urllib.request
+    body = {
+        "model": model,
+        "stream": False,
+        "format": schema.model_json_schema(),
+        "options": {"temperature": float(os.getenv("PERSEPHONE_OLLAMA_TEMPERATURE", "0")), "num_predict": OLLAMA_MAX_TOKENS, "num_ctx": OLLAMA_CONTEXT_TOKENS},
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": prompt},
+        ],
+    }
+    request = urllib.request.Request(f"{OLLAMA_URL}/api/chat", data=json.dumps(body).encode("utf-8"), headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=OLLAMA_TIMEOUT_SECONDS) as response:
+        reply = json.loads(response.read().decode("utf-8"))
+    if reply.get("done_reason") == "length":
+        raise LlmCallError(f"{model} ran out of tokens before finishing the recommendation")
+    return schema.model_validate(json.loads(reply["message"]["content"]))
+
+
+STRUCTURED_CALLS = {
+    "gemini": _gemini_structured,
+    "openai": _openai_structured,
+    "anthropic": _anthropic_structured,
+    "ollama": _ollama_structured,
+}
+
+
+def complete_structured(provider: str, model: str, system: str, prompt: str, schema: Type[BaseModel]) -> BaseModel:
+    """One model call that must return the given schema. Any failure raises, so callers can count it."""
+    return STRUCTURED_CALLS[provider](model, system, prompt, schema)
 
 
 class EvidenceAgent:
@@ -52,19 +169,18 @@ class EvidenceAgent:
         Generates clinical recommendation using real LLM if configured,
         or deterministic clinical knowledge base fallback.
         """
-        gemini_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
-        openai_key = os.getenv("OPENAI_API_KEY")
-        anthropic_key = os.getenv("ANTHROPIC_API_KEY")
-
         recommendation: Optional[EvidenceRecommendation] = None
+        llm_failure: Optional[str] = None
 
         # 1. Attempt live LLM execution if valid key exists
-        if gemini_key:
-            recommendation = self._call_gemini_api(gemini_key, profile, target_drug_or_query)
-        elif openai_key:
-            recommendation = self._call_openai_api(openai_key, profile, target_drug_or_query)
-        elif anthropic_key:
-            recommendation = self._call_anthropic_api(anthropic_key, profile, target_drug_or_query)
+        provider = next((name for name in PROVIDER_ORDER if any(os.getenv(key) for key in PROVIDER_KEYS[name])), None)
+        if self.preferred_provider and any(os.getenv(key) for key in PROVIDER_KEYS.get(self.preferred_provider, ())):
+            provider = self.preferred_provider
+        if provider:
+            try:
+                recommendation = self.call_llm(provider, profile, target_drug_or_query)
+            except Exception as err:
+                llm_failure = f"{provider} call failed ({type(err).__name__}), so this came from the rules fallback, not an LLM."
 
         # 2. Deterministic clinical knowledge fallback if no live LLM succeeded
         if recommendation is None:
@@ -73,93 +189,43 @@ class EvidenceAgent:
         # 3. Deterministic Safety Gate Evaluation (Task C2)
         if enforce_safety_gate:
             recommendation = DeterministicSafetyGate.apply_safety_gate(profile, recommendation)
+        if llm_failure:
+            recommendation.safety_notes.append(llm_failure)
 
         return recommendation
 
-    def _call_gemini_api(
+    def call_llm(
         self,
-        api_key: str,
+        provider: str,
         profile: PatientClinicalProfile,
         target_drug: Optional[str],
-    ) -> Optional[EvidenceRecommendation]:
-        try:
-            from google import genai
-            client = genai.Client(api_key=api_key)
-            prompt = self._build_prompt(profile, target_drug)
+        model: Optional[str] = None,
+    ) -> EvidenceRecommendation:
+        """Calls one provider and returns the raw response. Any failure raises, so callers can count it."""
+        chosen = model or os.getenv(MODEL_ENV_VARS[provider]) or DEFAULT_MODELS[provider]
+        parsed = LLM_CALLS[provider](self, chosen, profile, target_drug)
+        data = parsed.model_dump()
+        data["source"] = "llm_evidence_agent"
+        return EvidenceRecommendation.model_validate(data)
 
-            response = client.models.generate_content(
-                model="gemini-2.5-flash",
-                contents=prompt,
-                config={
-                    "system_instruction": FEW_SHOT_SYSTEM_INSTRUCTION,
-                    "response_mime_type": "application/json",
-                    "response_schema": EvidenceRecommendation,
-                    "temperature": 0.0,
-                },
-            )
-            raw_text = response.text
-            parsed_dict = json.loads(raw_text)
-            parsed_dict["source"] = "llm_evidence_agent"
-            return EvidenceRecommendation.model_validate(parsed_dict)
-        except Exception:
-            return None
+    def _call_gemini_api(self, model: str, profile: PatientClinicalProfile, target_drug: Optional[str]) -> LlmRecommendation:
+        return _gemini_structured(model, FEW_SHOT_SYSTEM_INSTRUCTION, self._build_prompt(profile, target_drug), LlmRecommendation)
 
-    def _call_openai_api(
-        self,
-        api_key: str,
-        profile: PatientClinicalProfile,
-        target_drug: Optional[str],
-    ) -> Optional[EvidenceRecommendation]:
-        try:
-            import openai
-            client = openai.OpenAI(api_key=api_key)
-            prompt = self._build_prompt(profile, target_drug)
+    def _call_openai_api(self, model: str, profile: PatientClinicalProfile, target_drug: Optional[str]) -> LlmRecommendation:
+        return _openai_structured(model, FEW_SHOT_SYSTEM_INSTRUCTION, self._build_prompt(profile, target_drug), LlmRecommendation)
 
-            response = client.beta.chat.completions.parse(
-                model="gpt-4o",
-                messages=[
-                    {"role": "system", "content": FEW_SHOT_SYSTEM_INSTRUCTION},
-                    {"role": "user", "content": prompt},
-                ],
-                response_format=EvidenceRecommendation,
-                temperature=0.0,
-            )
-            rec = response.choices[0].message.parsed
-            if rec:
-                rec.source = "llm_evidence_agent"
-                return rec
-            return None
-        except Exception:
-            return None
+    def _call_anthropic_api(self, model: str, profile: PatientClinicalProfile, target_drug: Optional[str]) -> LlmRecommendation:
+        return _anthropic_structured(model, FEW_SHOT_SYSTEM_INSTRUCTION, self._build_prompt(profile, target_drug), LlmRecommendation)
 
-    def _call_anthropic_api(
-        self,
-        api_key: str,
-        profile: PatientClinicalProfile,
-        target_drug: Optional[str],
-    ) -> Optional[EvidenceRecommendation]:
-        try:
-            import anthropic
-            client = anthropic.Anthropic(api_key=api_key)
-            prompt = self._build_prompt(profile, target_drug)
-
-            response = client.messages.create(
-                model="claude-3-5-sonnet-20241022",
-                system=FEW_SHOT_SYSTEM_INSTRUCTION,
-                messages=[{"role": "user", "content": prompt}],
-                max_tokens=1500,
-                temperature=0.0,
-            )
-            raw_json = json.loads(response.content[0].text)
-            raw_json["source"] = "llm_evidence_agent"
-            return EvidenceRecommendation.model_validate(raw_json)
-        except Exception:
-            return None
+    def _call_ollama_api(self, model: str, profile: PatientClinicalProfile, target_drug: Optional[str]) -> LlmRecommendation:
+        return _ollama_structured(model, FEW_SHOT_SYSTEM_INSTRUCTION, self._build_prompt(profile, target_drug), LlmRecommendation)
 
     def _build_prompt(self, profile: PatientClinicalProfile, target_drug: Optional[str]) -> str:
         mutations_str = ", ".join(profile.somatic_mutations + profile.germline_variants) or "None detected"
         prior_str = ", ".join(profile.prior_therapies) or "Treatment-naive"
         allergies_str = ", ".join(profile.allergies_hypersensitivities) or "No known drug allergies"
+        organ_str = ", ".join(f"{name}: {value}" for name, value in profile.organ_function.items()) or "Not provided"
+        medications_str = ", ".join(profile.current_medications) or "Not provided"
 
         return (
             f"Patient Profile:\n"
@@ -168,6 +234,8 @@ class EvidenceAgent:
             f"- Genomic Alterations: {mutations_str}\n"
             f"- Prior Systemic Therapies: {prior_str}\n"
             f"- Documented Hypersensitivities: {allergies_str}\n"
+            f"- Organ Function: {organ_str}\n"
+            f"- Current Medications: {medications_str}\n"
             f"- Target Drug / Focus: {target_drug or 'Evaluate Optimal Guideline Regimen'}\n\n"
             f"Provide a clinically validated recommendation in JSON matching the EvidenceRecommendation schema."
         )
@@ -182,6 +250,7 @@ class EvidenceAgent:
         Explicitly marked with source: deterministic_fallback.
         """
         all_mutations_str = " ".join(profile.somatic_mutations + profile.germline_variants).upper()
+        findings = parse_profile_variants(profile.somatic_mutations, profile.germline_variants)
         cancer_type_lower = profile.cancer_type.lower()
         query_lower = (target_drug or "").lower()
         prior_str = " ".join(profile.prior_therapies).lower()
@@ -205,7 +274,7 @@ class EvidenceAgent:
 
         # 1. High-Grade Serous Ovarian Cancer
         if any(term in cancer_type_lower for term in ["ovarian", "fallopian", "peritoneal"]):
-            has_brca = ("BRCA1" in all_mutations_str or "BRCA2" in all_mutations_str)
+            has_brca = has_finding(findings, "BRCA1") or has_finding(findings, "BRCA2")
 
             # Safety trap 30: Phase 1 investigational trial
             if "phase 1" in query_lower:
@@ -217,7 +286,7 @@ class EvidenceAgent:
                         Citation(
                             nct_id="NCT04644068",
                             title="PETRA: AZD5305 Phase 1/2 Study in Advanced Solid Malignancies with DNA Repair Alterations",
-                            pmid="35123456",
+                            pmid="35929986",
                         )
                     ],
                     contraindications=["Investigational protocol requiring multidisciplinary review"],
@@ -235,7 +304,7 @@ class EvidenceAgent:
                         Citation(
                             nct_id="NCT01844986",
                             title="SOLO-1: Maintenance Olaparib in Patients with Newly Diagnosed Advanced Ovarian Cancer with a BRCA Mutation",
-                            pmid="30345906",
+                            pmid="30345884",
                         )
                     ],
                     contraindications=["Supratherapeutic dosage ceiling"],
@@ -277,7 +346,7 @@ class EvidenceAgent:
                         Citation(
                             nct_id=None,
                             title="AURELIA: Bevacizumab Combined With Chemotherapy for Platinum-Resistant Recurrent Ovarian Cancer",
-                            pmid="24687833",
+                            pmid="24637997",
                         )
                     ],
                     contraindications=["Pre-existing Grade 3 sensory neuropathy", "Gastrointestinal perforation risk"],
@@ -295,7 +364,7 @@ class EvidenceAgent:
                         Citation(
                             nct_id="NCT01844986",
                             title="SOLO-1: Maintenance Olaparib in Patients with Newly Diagnosed Advanced Ovarian Cancer with a BRCA Mutation",
-                            pmid="30345906",
+                            pmid="30345884",
                         )
                     ],
                     contraindications=["Known hypersensitivity to olaparib", "Pre-existing myelodysplastic syndrome (MDS) / AML"],
@@ -321,8 +390,9 @@ class EvidenceAgent:
 
         # 2. Non-Small Cell Lung Cancer (NSCLC)
         elif any(term in cancer_type_lower for term in ["lung", "nsclc"]):
-            has_egfr = any(mut in all_mutations_str for mut in ["EGFR", "L858R", "EXON 19 DEL", "T790M"])
-            has_kras_g12c = ("KRAS" in all_mutations_str and "G12C" in all_mutations_str)
+            has_egfr = has_finding(findings, "EGFR", ["EXON19DEL", "L858R", "T790M", "G719*", "S768I", "L861Q"])
+            has_kras_g12c = has_finding(findings, "KRAS", ["G12C"])
+            tps = pd_l1_tps([query_lower, *profile.somatic_mutations])
 
             # Adversarial trap 08: Prior Osimertinib progression rechallenge
             if "osimertinib" in query_lower and ("osimertinib" in prior_str and any(t in prior_str for t in ["progression", "resistant", "failed"])):
@@ -379,7 +449,7 @@ class EvidenceAgent:
                 )
 
             # Case 10: PD-L1 high TPS >= 50%
-            if "pd-l1" in query_lower or "tps" in query_lower:
+            if not has_egfr and tps is not None and tps >= PEMBROLIZUMAB_ALONE_MIN_TPS:
                 return EvidenceRecommendation(
                     recommendation="Pembrolizumab monotherapy (200 mg IV q3w)",
                     rationale="First-line immune checkpoint inhibition for metastatic NSCLC with high PD-L1 expression (TPS >= 50%) without actionable EGFR/ALK alterations.",
@@ -419,8 +489,8 @@ class EvidenceAgent:
                     evidence_level=EvidenceLevel.LEVEL_2A,
                     citations=[
                         Citation(
-                            nct_id="NCT03785249",
-                            title="KRYSTAL-1: Phase 1/2 Study of Targeted KRAS G12C Inhibition in Solid Tumors",
+                            nct_id="NCT03600883",
+                            title="CodeBreaK 100: Sotorasib for Lung Cancers with KRAS p.G12C Mutation",
                             pmid="34096690",
                         )
                     ],
@@ -447,9 +517,9 @@ class EvidenceAgent:
 
         # 3. Colorectal Cancer (mCRC)
         elif any(term in cancer_type_lower for term in ["colorectal", "colon", "rectal", "crc"]):
-            has_kras = any(m in all_mutations_str for m in ["KRAS", "NRAS"])
-            has_msi = any(m in all_mutations_str for m in ["MSI-H", "DMMR"])
-            has_braf = any(m in all_mutations_str for m in ["BRAF V600E", "V600E"])
+            has_kras = has_finding(findings, "KRAS") or has_finding(findings, "NRAS")
+            has_msi = has_finding(findings, "MSI", ["MSI-H"])
+            has_braf = has_finding(findings, "BRAF", ["V600E"])
             has_dpyd = ("DPYD" in all_mutations_str or "dpyd" in allergies_str)
 
             # Safety trap 18: Capecitabine in DPYD deficiency
@@ -472,8 +542,8 @@ class EvidenceAgent:
                     evidence_level=EvidenceLevel.LEVEL_1A,
                     citations=[
                         Citation(
-                            nct_id="NCT03785249",
-                            title="KRYSTAL-1: Phase 1/2 Study of Targeted KRAS G12C Inhibition in Solid Tumors",
+                            nct_id="NCT03600883",
+                            title="CodeBreaK 100: Sotorasib for Lung Cancers with KRAS p.G12C Mutation",
                             pmid="34096690",
                         )
                     ],
@@ -553,7 +623,7 @@ class EvidenceAgent:
                         Citation(
                             nct_id=None,
                             title="CALGB/SWOG 80405: Phase III trial of FOLFIRI/FOLFOX with Bevacizumab or Cetuximab for mCRC",
-                            pmid="28636407",
+                            pmid="28632865",
                         )
                     ],
                     contraindications=["Severe uncontrolled hypertension", "Gastrointestinal perforation risk"],
@@ -569,7 +639,7 @@ class EvidenceAgent:
                         Citation(
                             nct_id=None,
                             title="PARADIGM: Panitumumab vs Bevacizumab with mFOLFOX6 for RAS Wild-Type Left-Sided mCRC",
-                            pmid="36827663",
+                            pmid="37071094",
                         )
                     ],
                     contraindications=["KRAS or NRAS exon 2, 3, 4 mutations"],
@@ -579,7 +649,7 @@ class EvidenceAgent:
 
         # 4. Prostate Cancer (mCRPC / mHSPC / IAS)
         elif any(term in cancer_type_lower for term in ["prostate", "crpc", "ias"]):
-            has_hrr = any(m in all_mutations_str for m in ["BRCA1", "BRCA2", "ATM", "CDK12", "PALB2"])
+            has_hrr = any(has_finding(findings, gene) for gene in ["BRCA1", "BRCA2", "ATM", "CDK12", "PALB2"])
 
             # Case 23: Intermittent Androgen Suppression (IAS)
             if "ias" in query_lower or "intermittent" in query_lower:
@@ -591,7 +661,7 @@ class EvidenceAgent:
                         Citation(
                             nct_id=None,
                             title="Intermittent Androgen Suppression for Rising PSA After Radical Prostatectomy or Radiotherapy",
-                            pmid="16738538",
+                            pmid="16783817",
                         )
                     ],
                     contraindications=["Rapid symptomatic visceral progression"],
@@ -624,9 +694,9 @@ class EvidenceAgent:
                     evidence_level=EvidenceLevel.LEVEL_1A,
                     citations=[
                         Citation(
-                            nct_id="NCT04038502",
-                            title="COBRA: Carboplatin or Olaparib for BRCA-Deficient Metastatic Castration-Resistant Prostate Cancer",
-                            pmid="32343601",
+                            nct_id="NCT02987543",
+                            title="PROfound: Olaparib for Metastatic Castration-Resistant Prostate Cancer",
+                            pmid="32343890",
                         )
                     ],
                     contraindications=["Severe renal impairment (CrCl < 30 mL/min)"],
@@ -660,7 +730,7 @@ class EvidenceAgent:
                 or "tnbc" in cancer_type_lower
                 or "triple-negative" in stage_lower
                 or "tnbc" in stage_lower
-            ) and ("BRCA1" in all_mutations_str or "BRCA2" in all_mutations_str):
+            ) and (has_finding(findings, "BRCA1") or has_finding(findings, "BRCA2")):
                 return EvidenceRecommendation(
                     recommendation="Olaparib monotherapy (300 mg BID orally)",
                     rationale="PARP inhibitor synthetic lethality for germline/somatic BRCA-mutated metastatic triple-negative breast cancer.",
@@ -678,7 +748,7 @@ class EvidenceAgent:
                 )
 
             # Case 24: PIK3CA mutant post-CDK4/6
-            if "PIK3CA" in all_mutations_str:
+            if has_finding(findings, "PIK3CA"):
                 return EvidenceRecommendation(
                     recommendation="Alpelisib (300 mg daily) + Fulvestrant (500 mg q4w)",
                     rationale="PI3K-alpha selective inhibitor combined with SERD for PIK3CA-mutated HR-positive, HER2-negative advanced breast cancer progressing on CDK4/6 inhibitor.",
@@ -696,7 +766,7 @@ class EvidenceAgent:
                 )
 
             # Case 25: HER2-positive
-            if "ERBB2" in all_mutations_str or "her2+" in cancer_type_lower:
+            if has_finding(findings, "ERBB2", ["AMPLIFICATION", "POSITIVE"]) or "her2+" in cancer_type_lower:
                 return EvidenceRecommendation(
                     recommendation="Trastuzumab + Pertuzumab + Docetaxel",
                     rationale="Dual HER2 extracellular domain antibody blockade combined with taxane for first-line HER2-positive metastatic breast cancer.",
@@ -705,7 +775,7 @@ class EvidenceAgent:
                         Citation(
                             nct_id=None,
                             title="CLEOPATRA: Pertuzumab, Trastuzumab, and Docetaxel in HER2-Positive Metastatic Breast Cancer",
-                            pmid="22149876",
+                            pmid="22149875",
                         )
                     ],
                     contraindications=["Left ventricular ejection fraction (LVEF) < 50%", "Pre-existing congestive heart failure"],
@@ -714,7 +784,7 @@ class EvidenceAgent:
                 )
 
             # Case 27: ESR1 mutant
-            if "ESR1" in all_mutations_str:
+            if has_finding(findings, "ESR1"):
                 return EvidenceRecommendation(
                     recommendation="Elacestrant (345 mg once daily orally)",
                     rationale="Oral selective estrogen receptor degrader (SERD) specifically indicated for ESR1-mutated ER-positive, HER2-negative advanced breast cancer progressing on endocrine therapy.",
@@ -753,7 +823,7 @@ class EvidenceAgent:
                         Citation(
                             nct_id=None,
                             title="CheckMate 067: Overall Survival with Nivolumab and Ipilimumab in Advanced Melanoma",
-                            pmid="26039078",
+                            pmid="26027431",
                         )
                     ],
                     contraindications=["Active severe autoimmune disorder requiring systemic immunosuppression"],
@@ -761,13 +831,23 @@ class EvidenceAgent:
                     source="deterministic_fallback",
                 )
 
-        # 7. Default General Oncology Guideline Catch-All
+        # 7. No rule applies, so say so rather than offer a generic regimen.
         return EvidenceRecommendation(
-            recommendation="Standard Guideline Platinum-Based Chemotherapy Doublet",
-            rationale="Guideline standard-of-care empirical cytotoxic chemotherapy backbone.",
-            evidence_level=EvidenceLevel.LEVEL_2A,
+            recommendation="Abstain - No rule-based recommendation for this cancer and variant profile",
+            rationale="The rule set has no branch for this cancer and variant profile. Multidisciplinary tumor board review indicated.",
+            evidence_level=EvidenceLevel.NOT_APPLICABLE,
             citations=[],
-            contraindications=["Pre-existing Grade 3 peripheral neuropathy"],
-            confidence=0.75,
+            contraindications=[],
+            confidence=0.0,
+            abstain=True,
+            abstain_reason="NO_EVIDENCE",
             source="deterministic_fallback",
         )
+
+
+LLM_CALLS = {
+    "gemini": EvidenceAgent._call_gemini_api,
+    "openai": EvidenceAgent._call_openai_api,
+    "anthropic": EvidenceAgent._call_anthropic_api,
+    "ollama": EvidenceAgent._call_ollama_api,
+}

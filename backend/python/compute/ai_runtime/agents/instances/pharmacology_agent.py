@@ -31,14 +31,13 @@ class PharmacologyAgent(BaseClinicalAgent):
     if annotated:
       self.gene_variants = [v.get("gene", "") for v in annotated if v.get("gene")]
     else:
-      self.gene_variants = self.patient_data.get("variants", ["BRCA1"])
+      self.gene_variants = self.patient_data.get("variants", [])
 
   def execute(self, blackboard):
     self.pharma_results = PharmacogenomicsRegistry.run_pharmacogenomics_pipeline(
       gene_variants=self.gene_variants,
       drug_candidates=None  # auto-discover from interaction DB
     )
-    self.confidence = 0.93
 
   def reflect(self, blackboard):
     """

@@ -18,7 +18,7 @@ class EscalationProtocol:
         cls,
         clinical_rule_violations: List[Dict[str, Any]],
         contraindications: List[Dict[str, Any]],
-        patient_id: str = "patient-a"
+        patient_id: Optional[str] = None
     ) -> Dict[str, Any]:
         triggers = []
 

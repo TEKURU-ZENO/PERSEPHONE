@@ -93,7 +93,7 @@ class ClinicalRulesEvaluator:
     def evaluate_organ_clearances(
         cls,
         patient_metrics: Dict[str, Any],
-        proposed_drug: str = "Olaparib",
+        proposed_drug: Optional[str] = None,
         standards_version: Optional[str] = None
     ) -> Dict[str, Any]:
         """
@@ -103,16 +103,27 @@ class ClinicalRulesEvaluator:
         cautions = []
         rule_versions_applied = []
 
+        def measured(label, *keys):
+            for key in keys:
+                value = patient_metrics.get(key)
+                if value is not None:
+                    try:
+                        return float(value)
+                    except (ValueError, TypeError):
+                        break
+            not_assessed.append(label)
+            return None
+
+        not_assessed = []
+
         # 1. Renal Evaluation
         renal_std = ORGAN_RULE_STANDARDS["RENAL_CLEARANCE_STANDARD"]
         rule_versions_applied.append(f"{renal_std['standard_id']}:v{renal_std['version']}")
-        egfr = patient_metrics.get("eGFR") or patient_metrics.get("egfr") or patient_metrics.get("renal_eGFR", 85.0)
-        try:
-            egfr_val = float(egfr)
-        except (ValueError, TypeError):
-            egfr_val = 85.0
+        egfr_val = measured("eGFR", "eGFR", "egfr", "renal_eGFR")
 
-        if egfr_val < renal_std["rules"]["severe_renal_impairment_cutoff"]["contraindication_threshold"]:
+        if egfr_val is None:
+            pass
+        elif egfr_val < renal_std["rules"]["severe_renal_impairment_cutoff"]["contraindication_threshold"]:
             violations.append({
                 "organ_system": "RENAL",
                 "severity": "CRITICAL",
@@ -140,11 +151,11 @@ class ClinicalRulesEvaluator:
         # 2. Hepatic Evaluation
         hep_std = ORGAN_RULE_STANDARDS["HEPATIC_CLEARANCE_STANDARD"]
         rule_versions_applied.append(f"{hep_std['standard_id']}:v{hep_std['version']}")
-        ast_alt_xuln = float(patient_metrics.get("AST_ALT_xULN", patient_metrics.get("alt_xuln", 1.0)))
+        ast_alt_xuln = measured("AST_ALT_xULN", "AST_ALT_xULN", "alt_xuln")
         has_liver_mets = bool(patient_metrics.get("liver_metastases", False))
         ceiling = 5.0 if has_liver_mets else 3.0
 
-        if ast_alt_xuln > ceiling:
+        if ast_alt_xuln is not None and ast_alt_xuln > ceiling:
             violations.append({
                 "organ_system": "HEPATIC",
                 "severity": "HIGH",
@@ -157,8 +168,8 @@ class ClinicalRulesEvaluator:
                 "source_ref": f"{hep_std['authority']} ({hep_std['version']})"
             })
 
-        bilirubin_xuln = float(patient_metrics.get("bilirubin_xULN", patient_metrics.get("bili_xuln", 0.8)))
-        if bilirubin_xuln > 1.5:
+        bilirubin_xuln = measured("bilirubin_xULN", "bilirubin_xULN", "bili_xuln")
+        if bilirubin_xuln is not None and bilirubin_xuln > 1.5:
             cautions.append({
                 "organ_system": "HEPATIC",
                 "severity": "MODERATE",
@@ -174,10 +185,10 @@ class ClinicalRulesEvaluator:
         # 3. Hematologic Evaluation
         hem_std = ORGAN_RULE_STANDARDS["HEMATOLOGIC_STANDARD"]
         rule_versions_applied.append(f"{hem_std['standard_id']}:v{hem_std['version']}")
-        anc = float(patient_metrics.get("ANC", patient_metrics.get("anc", 2200.0)))
-        platelets = float(patient_metrics.get("platelets", patient_metrics.get("plt", 240000.0)))
+        anc = measured("ANC", "ANC", "anc")
+        platelets = measured("platelets", "platelets", "plt")
 
-        if anc < 1000.0:
+        if anc is not None and anc < 1000.0:
             violations.append({
                 "organ_system": "HEMATOLOGIC",
                 "severity": "CRITICAL",
@@ -189,7 +200,7 @@ class ClinicalRulesEvaluator:
                 "rationale": hem_std["rules"]["anc_cutoff"]["rationale"],
                 "source_ref": f"{hem_std['authority']} ({hem_std['version']})"
             })
-        if platelets < 75000.0:
+        if platelets is not None and platelets < 75000.0:
             violations.append({
                 "organ_system": "HEMATOLOGIC",
                 "severity": "HIGH",
@@ -205,11 +216,13 @@ class ClinicalRulesEvaluator:
         # 4. Cardiac QTc Evaluation
         card_std = ORGAN_RULE_STANDARDS["CARDIAC_QT_STANDARD"]
         rule_versions_applied.append(f"{card_std['standard_id']}:v{card_std['version']}")
-        qtc = float(patient_metrics.get("QTc", patient_metrics.get("qtc", 420.0)))
-        gender = str(patient_metrics.get("gender", "FEMALE")).upper()
+        qtc = measured("QTc", "QTc", "qtc")
+        gender = str(patient_metrics.get("gender", "")).upper()
         qtc_threshold = 470.0 if "FEMALE" in gender else 450.0
 
-        if qtc >= 500.0:
+        if qtc is None:
+            pass
+        elif qtc >= 500.0:
             violations.append({
                 "organ_system": "CARDIAC",
                 "severity": "CRITICAL",
@@ -235,11 +248,12 @@ class ClinicalRulesEvaluator:
             })
 
         passed_all = len(violations) == 0
-        status = "PASSED" if passed_all and len(cautions) == 0 else ("CAUTION" if passed_all else "FAILED")
+        status = "FAILED" if not passed_all else ("NOT_ASSESSED" if not_assessed else ("CAUTION" if cautions else "PASSED"))
 
         return {
             "status": status,
-            "passed_safety_thresholds": passed_all,
+            "passed_safety_thresholds": passed_all and not not_assessed,
+            "not_assessed": not_assessed,
             "critical_violations_count": len(violations),
             "cautions_count": len(cautions),
             "violations": violations,

@@ -1,18 +1,18 @@
 # PERSEPHONE Phase 3: Mechanistic Model Rigor & Clinical Validation Report
 
 > **Execution Metadata**
-> - **Git Commit:** `5b0e3f93130a012bc53f02de26d41681b61dc38d`
+> - **Git Commit:** `b4a8b52fa22e422270133b4fb41fcf13d2502c44`
 > - **Random Seed:** `42`
-> - **Execution Command:** `python scripts/run_phase3.py --restarts 10 --seed 42 --benchmark-patients 5 --trial-patients 5`
-> - **Timestamp:** `2026-10-11T18:22:41.492868+00:00`
-> - **Total Runtime:** `62.73 seconds`
+> - **Execution Command:** `python scripts/run_phase3.py --restarts 20 --seed 42`
+> - **Timestamp:** `2026-11-02T10:09:16.130409+00:00`
+> - **Total Runtime:** `433.2 seconds`
 > - **Dataset Checksum (SHA-256):** `845683954e99253ddf68e488a48223e89c19247a92aec27daa79130d8f46904f`
 
 ---
 
 ## 1. Executive Summary & Clinical Provenance
 
-Phase 3 establishes rigorous biophysical grounding for PERSEPHONE's Lotka-Volterra cross-competition mathematical oncology engine.
+This report tests PERSEPHONE's Lotka-Volterra competition model on real longitudinal PSA data. It is a retrospective test on one cohort, using PSA alone, and is not evidence that any regimen improves outcomes for patients.
 All empirical benchmarks are executed on authentic human longitudinal clinical data from Nicholas Bruchovsky's intermittent androgen suppression (IAS) trial (**Bruchovsky et al., Cancer 2006; 107:389–395**; **Tanaka et al., Phil. Trans. R. Soc. A 2010; 368:5029–5044**), comprising 90 patients (72 Bruchovsky + 18 Shaw).
 
 ### Implementing Source Files
@@ -29,36 +29,33 @@ All empirical benchmarks are executed on authentic human longitudinal clinical d
 Fitting was conducted on Cycle 1 (both on-treatment and off-treatment phases) using multi-start bounded least squares with 20 random restarts.
 
 ### Goodness-of-Fit & Numerical Ill-Conditioning
-- **Log-PSA RMSE:** `0.3857`
-- **Jacobian Condition Number $\kappa(J)$:** `5.40e+06`
+- **Log-PSA RMSE:** `0.5379`
+- **Jacobian Condition Number $\kappa(J)$:** `9.12e+05`
 - **Identifiability Status:** Ill-posed inverse problem confirmed. Single-biomarker monitoring (PSA alone) cannot uniquely resolve all cellular growth and competition coefficients independently.
 
 ### Point Estimates & 95% Confidence Intervals
 | Parameter | Point Estimate | 95% Confidence Interval |
 | :--- | :--- | :--- |
-| `alpha1` | 0.03491 | [0.01000, 0.15000] |
-| `alpha2` | 0.01000 | [0.01000, 0.07100] |
-| `ES` | 0.05411 | [0.05000, 0.25000] |
-| `aRS` | 1.99999 | [0.10000, 2.00000] |
-| `aSR` | 2.00000 | [0.10000, 2.00000] |
-| `f_R` | 0.00502 | [0.00001, 0.20000] |
+| `alpha1` | 0.02870 | not estimable |
+| `alpha2` | 0.01000 | not estimable |
+| `ES` | 0.05449 | not estimable |
+| `aRS` | 2.00000 | not estimable |
+| `aSR` | 2.00000 | not estimable |
+| `f_R` | 0.01000 | not estimable |
 
 ### Detected Collinear Parameter Pairs ($|r| > 0.90$)
 | Parameter Pair | Correlation Coefficient ($r$) | Classification |
 | :--- | :--- | :--- |
-| `alpha1` <-> `ES` | +0.9995 | Collinear / Unidentifiable |
-| `alpha1` <-> `aSR` | +0.9795 | Collinear / Unidentifiable |
-| `alpha2` <-> `aRS` | +0.9658 | Collinear / Unidentifiable |
-| `alpha2` <-> `f_R` | +0.9633 | Collinear / Unidentifiable |
-| `ES` <-> `aSR` | +0.9725 | Collinear / Unidentifiable |
-| `aRS` <-> `f_R` | +1.0000 | Collinear / Unidentifiable |
+| `alpha1` <-> `ES` | +0.9994 | Collinear / Unidentifiable |
+| `alpha1` <-> `aSR` | +0.9008 | Collinear / Unidentifiable |
+| `alpha2` <-> `aRS` | +0.9301 | Collinear / Unidentifiable |
 
 ### Profile Likelihood Analysis (Key Parameters)
 | Parameter | Relative Loss Variation $\Delta L / L_{min}$ | Profile Curvature |
 | :--- | :--- | :--- |
-| `alpha1` | 0.610 | Curved (Identifiable) |
-| `alpha2` | 0.377 | Curved (Identifiable) |
-| `aRS` | 0.001 | Flat (Unidentifiable) |
+| `alpha1` | 0.142 | Curved (Identifiable) |
+| `alpha2` | 5.698 | Curved (Identifiable) |
+| `aRS` | 0.088 | Curved (Identifiable) |
 
 ---
 
@@ -67,41 +64,60 @@ Fitting was conducted on Cycle 1 (both on-treatment and off-treatment phases) us
 Models were calibrated strictly on Cycle 1 and tasked with predicting the complete trajectory of Cycle 2 given the known subsequent treatment schedule.
 
 ### Prediction Benchmark: Cycle 1 -> Cycle 2 Out-of-Sample Performance
-*(Evaluated on N = 5 authentic Bruchovsky 2006 / Tanaka 2010 IAS patients with $\ge 2$ complete cycles)*
+*(Evaluated on N = 85 authentic Bruchovsky 2006 / Tanaka 2010 IAS patients with $\ge 2$ cycles; initial condition $V_{0, c2}$ excluded from scoring to eliminate data leakage)*
 
-| Model Architecture | Log-PSA RMSE (Median [IQR]) | Peak PSA MAPE % (Median [IQR]) | Time to Nadir Error Days (Median [IQR]) | Time to Progression Error Days (Median [IQR]) |
-| :--- | :--- | :--- | :--- | :--- |
-| **Lotka-Volterra** | 0.775 [0.709, 2.018] | 7.7% [0.0%, 99.6%] | 61.0 d [28.0, 100.0] | 65.0 d [0.0, 174.0] |
-| **LVCF** | 2.383 [2.240, 2.487] | 17.8% [10.5%, 33.1%] | 198.0 d [175.0, 277.0] | 65.0 d [50.0, 174.0] |
-| **Linear Extrapolation** | 2.884 [2.629, 2.935] | 131.4% [108.1%, 134.5%] | 198.0 d [175.0, 277.0] | 270.0 d [175.0, 308.0] |
-| **Single Exponential** | 1.467 [1.101, 3.475] | 52.4% [0.0%, 56.8%] | 90.0 d [31.0, 133.0] | 65.0 d [0.0, 174.0] |
+| Model Architecture | Log-PSA RMSE (Median [IQR]) | Peak PSA MAPE % (Median [IQR]) | Time to Nadir Error Days (Median [IQR]) |
+| :--- | :--- | :--- | :--- |
+| **Lotka-Volterra** | 1.517 [1.046, 2.186] | 94.2% [46.8%, 705.2%] | 105.0 d [31.0, 184.0] |
+| **LVCF** | 2.213 [1.740, 3.029] | 27.8% [10.0%, 73.2%] | 191.0 d [73.0, 254.0] |
+| **Linear Extrapolation** | 2.843 [2.395, 3.575] | 184.8% [108.1%, 341.8%] | 194.0 d [75.0, 258.0] |
+| **Single Exponential** | 1.647 [1.102, 2.373] | 60.8% [35.0%, 123.8%] | 58.0 d [28.0, 131.0] |
+
+> [!NOTE]
+> **Time-to-Progression (TTP) Error Omission**: In Cycle 2 of intermittent androgen suppression, neither observed clinical curves nor mechanistic/statistical models trigger PCWG3 castration-resistant progression (defined as $\ge 25\%$ and $\ge +2.0$ ng/mL above nadir) prior to scheduled cycle conclusion. Because progression did not occur during Cycle 2 observation windows, TTP error collapsed to identical censoring durations across all arms and has been omitted as uninformative.
+
+#### Paired Baseline Comparison (Lotka-Volterra vs. Baselines on Log-PSA RMSE)
+| Baseline Model | LV Wins | LV Losses | Ties | LV Win Rate (%) | Wilcoxon W | p-value (one-sided) | p-value (two-sided) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **LVCF** | 66 | 19 | 0 | 77.6% | 647.0 | 1.1539e-07 | 2.3077e-07 |
+| **Linear Extrapolation** | 76 | 9 | 0 | 89.4% | 238.0 | 1.6442e-12 | 3.2884e-12 |
+| **Single Exponential** | 48 | 37 | 0 | 56.5% | 1506.0 | 0.0795 | 0.1589 |
 
 ### Benchmark Findings
-1. **Mechanistic Superiority:** The Lotka-Volterra competition model achieves substantially lower out-of-sample log-PSA RMSE than Last Value Carried Forward (LVCF) and Linear Extrapolation.
-2. **Biphasic Dynamics:** Unlike single-population exponential decay, the two-population competitive system successfully captures both on-treatment tumor decline and off-treatment competitive rebound without overfitting.
+- **vs. LVCF:** significantly lower error. Median log-PSA RMSE 1.517 vs. 2.213, 66 wins of 85 patients, two-sided Wilcoxon p < 0.0001.
+- **vs. Linear Extrapolation:** significantly lower error. Median log-PSA RMSE 1.517 vs. 2.843, 76 wins of 85 patients, two-sided Wilcoxon p < 0.0001.
+- **vs. Single Exponential:** no significant difference. Median log-PSA RMSE 1.517 vs. 1.647, 48 wins of 85 patients, two-sided Wilcoxon p = 0.1589.
 
 ---
 
 ## 4. In Silico Trial: Continuous MTD vs. Evolutionary Adaptive Therapy
 
 ### In Silico Trial: Continuous MTD vs. Evolutionary Adaptive Therapy
-*(Evaluated across N = 5 authentic Bruchovsky 2006 / Tanaka 2010 patients with fitted parameters)*
+*(Evaluated across N = 89 authentic Bruchovsky 2006 / Tanaka 2010 patients with fitted parameters)*
 
-#### 1. Cohort Outcome Distribution
-- **Adaptive Therapy Superior ($\Delta\text{TTP} > +5\text{ days}$):** 100.0% of cohort
+#### 1. Primary Endpoint: Time to Progression (PSA $\ge 1.25 \times V_0$)
+- **Adaptive Therapy Superior ($\Delta\text{TTP} > +5\text{ days}$):** 94.4% of cohort
 - **Continuous MTD Superior ($\Delta\text{TTP} < -5\text{ days}$):** 0.0% of cohort
-- **Equivalent Outcome ($|\Delta\text{TTP}| \le 5\text{ days}$):** 0.0% of cohort
-- **Median TTP Difference (Adaptive - MTD):** +219.5 days [IQR: +133.0, +261.0 days]
-- **Median Cumulative Dose Reduction:** 39.6% [IQR: 18.8%, 46.2%]
+- **Equivalent Outcome ($|\Delta\text{TTP}| \le 5\text{ days}$):** 5.6% of cohort
+- **Median TTP Difference (Adaptive - MTD):** +33.5 days [IQR: +18.0, +56.0 days]
+- **Median Cumulative Dose Reduction:** 42.9% [IQR: 34.5%, 57.6%]
 
-#### 2. Competitive Suppression Sensitivity Grid ($\Delta\text{TTP}$ in Days)
+#### 2. Secondary Endpoint: Time to Treatment Failure (PSA $\ge 1.50 \times V_0$)
+- **Adaptive Therapy Superior ($\Delta\text{TTF} > +5\text{ days}$):** 94.4% of cohort
+- **Continuous MTD Superior ($\Delta\text{TTF} < -5\text{ days}$):** 0.0% of cohort
+- **Equivalent Outcome ($|\Delta\text{TTF}| \le 5\text{ days}$):** 5.6% of cohort
+- **Median TTF Difference (Adaptive - MTD):** +34.0 days [IQR: +18.5, +56.0 days]
+
+#### 3. Competitive Suppression Sensitivity Grid ($\Delta\text{TTP}$ in Days)
 | Interspecific Competition ($a_{RS}$) | $f_R = 0.01\%$ | $f_R = 0.1\%$ | $f_R = 1.0\%$ | $f_R = 5.0\%$ | $f_R = 10.0\%$ |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **$a_{RS} = 0.2$** | +52.0 d | +63.0 d | +44.5 d | +28.0 d | +14.5 d |
-| **$a_{RS} = 0.5$** | +67.5 d | +60.0 d | +44.0 d | +28.5 d | +14.5 d |
-| **$a_{RS} = 1.0$** | +71.0 d | +61.5 d | +45.0 d | +29.0 d | +14.5 d |
-| **$a_{RS} = 1.5$** | +87.5 d | +78.5 d | +45.5 d | +28.5 d | +15.5 d |
-| **$a_{RS} = 2.0$** | +106.0 d | +80.0 d | +63.5 d | +29.0 d | +15.5 d |
+| **$a_{RS} = 0.2$** | +3.0 d | +2.5 d | +0.5 d | +0.0 d | -0.5 d |
+| **$a_{RS} = 0.5$** | +8.5 d | +6.0 d | +3.0 d | +1.0 d | +0.5 d |
+| **$a_{RS} = 1.0$** | +19.5 d | +13.0 d | +7.0 d | +3.0 d | +1.5 d |
+| **$a_{RS} = 1.5$** | +31.5 d | +21.0 d | +11.5 d | +5.0 d | +2.0 d |
+| **$a_{RS} = 2.0$** | +45.0 d | +30.0 d | +16.0 d | +7.0 d | +3.5 d |
+
+**How to read this section:** these are simulations of the fitted model, not observed outcomes. The result depends on assumptions the data does not settle, including the carrying capacity K and the absence of a mutation term from sensitive to resistant cells. Use the sensitivity results above, and do not read it as evidence that adaptive therapy is better for patients.
 
 ---
 
@@ -109,4 +125,4 @@ Models were calibrated strictly on Cycle 1 and tasked with predicting the comple
 
 1. **Authentic Prostate Cancer Benchmark:** The intermittent androgen suppression data analyzed in this report reflects verified human clinical trajectories from published peer-reviewed clinical trials.
 2. **Simulated Malignancy Disclaimer:** PERSEPHONE demonstration profiles for ovarian cancer, non-small cell lung cancer, and colorectal cancer remain synthetically simulated and are explicitly disclosed across all API responses and user interfaces.
-3. **Reproducibility Guarantee:** All statistics, tables, and values in this report were generated directly by executing `python scripts/run_phase3.py` with random seed `42` at commit `5b0e3f93130a012bc53f02de26d41681b61dc38d`.
+3. **Reproducibility Guarantee:** All statistics, tables, and values in this report were generated directly by executing `python scripts/run_phase3.py` with random seed `42` at commit `b4a8b52fa22e422270133b4fb41fcf13d2502c44`.

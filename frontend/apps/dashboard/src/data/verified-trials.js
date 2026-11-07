@@ -1,7 +1,7 @@
 /**
  * PERSEPHONE Verified Clinical Trials Knowledge
  * Generated directly from datasets/knowledge/verified_trials.json.
- * Sole authoritative registry of 16 verified ClinicalTrials.gov protocols.
+ * Sole authoritative registry of 32 verified ClinicalTrials.gov protocols.
  */
 
 export const verifiedTrials = {
@@ -195,6 +195,198 @@ export const verifiedTrials = {
       "condition": "BRCA1/2 Mutated or HRD+ Ovarian Cancer Following First Line Platinum Response",
       "url": "https://clinicaltrials.gov/study/NCT06580314",
       "status": "Recruiting",
+      "notes": null
+  },
+  "NCT02987543": {
+      "trialId": "NCT02987543",
+      "official_title": "A Phase III, Open Label, Randomised Study to Assess the Efficacy and Safety of Olaparib (AZD2281) Versus Enzalutamide or Abiraterone Acetate in Men With Metastatic Castration-Resistant Prostate Cancer",
+      "brief_title": "A Study of Olaparib (AZD2281) Versus Enzalutamide or Abiraterone Acetate in Men With Metastatic Castration-Resistant Prostate Cancer",
+      "title": "A Study of Olaparib (AZD2281) Versus Enzalutamide or Abiraterone Acetate in Men With Metastatic Castration-Resistant Prostate Cancer",
+      "acronym": "PROfound",
+      "phase": "Phase 3",
+      "condition": "Metastatic Castration-Resistant Prostate Cancer with HRR Mutation",
+      "url": "https://clinicaltrials.gov/study/NCT02987543",
+      "status": "Completed",
+      "notes": null
+  },
+  "NCT03600883": {
+      "trialId": "NCT03600883",
+      "official_title": "A Phase 1/2, Open-label Study Evaluating the Safety, Tolerability, Pharmacokinetics, and Efficacy of AMG 510 in Subjects With Advanced Solid Tumors With a Specific KRAS Mutation",
+      "brief_title": "A Phase 1/2 Study Evaluating the Safety, Tolerability, PK, and Efficacy of Sotorasib (AMG 510) in Advanced Solid Tumors",
+      "title": "A Phase 1/2 Study Evaluating the Safety, Tolerability, PK, and Efficacy of Sotorasib (AMG 510) in Advanced Solid Tumors",
+      "acronym": "CodeBreaK 100",
+      "phase": "Phase 1/Phase 2",
+      "condition": "Advanced Solid Tumors With KRAS p.G12C Mutation",
+      "url": "https://clinicaltrials.gov/study/NCT03600883",
+      "status": "Completed",
+      "notes": null
+  },
+  "NCT02000622": {
+      "trialId": "NCT02000622",
+      "official_title": "A Phase III, Open Label, Randomised, Controlled, Multi-centre Study to Assess the Efficacy and Safety of Olaparib Monotherapy Versus Physicians Choice Chemotherapy in the Treatment of Metastatic Breast Cancer Patients With Germline BRCA1/2 Mutations.",
+      "brief_title": "Assessment of the Efficacy and Safety of Olaparib Monotherapy Versus Physicians Choice Chemotherapy in the Treatment of Metastatic Breast Cancer Patients With Germline BRCA1/2 Mutations.",
+      "title": "Assessment of the Efficacy and Safety of Olaparib Monotherapy Versus Physicians Choice Chemotherapy in the Treatment of Metastatic Breast Cancer Patients With Germline BRCA1/2 Mutations.",
+      "acronym": "OlympiAD",
+      "phase": "Phase 3",
+      "condition": "Breast Cancer Metastatic, BRCA 1 Gene Mutation, BRCA 2 Gene Mutation",
+      "url": "https://clinicaltrials.gov/study/NCT02000622",
+      "status": "Completed",
+      "notes": null
+  },
+  "NCT00567190": {
+      "trialId": "NCT00567190",
+      "official_title": "A Phase III, Randomized, Double-Blind, Placebo-Controlled Clinical Trial to Evaluate the Efficacy and Safety of Pertuzumab + Trastuzumab + Docetaxel vs. Placebo + Trastuzumab + Docetaxel in Previously Untreated HER2-Positive Metastatic Breast Cancer",
+      "brief_title": "A Study to Evaluate Pertuzumab + Trastuzumab + Docetaxel vs. Placebo + Trastuzumab + Docetaxel in Previously Untreated HER2-Positive Metastatic Breast Cancer",
+      "title": "A Study to Evaluate Pertuzumab + Trastuzumab + Docetaxel vs. Placebo + Trastuzumab + Docetaxel in Previously Untreated HER2-Positive Metastatic Breast Cancer",
+      "acronym": "CLEOPATRA",
+      "phase": "Phase 3",
+      "condition": "Metastatic Breast Cancer",
+      "url": "https://clinicaltrials.gov/study/NCT00567190",
+      "status": "Completed",
+      "notes": null
+  },
+  "NCT01844505": {
+      "trialId": "NCT01844505",
+      "official_title": "A Phase 3, Randomized, Double-Blind Study of Nivolumab Monotherapy or Nivolumab Combined With Ipilimumab Versus Ipilimumab Monotherapy in Subjects With Previously Untreated Unresectable or Metastatic Melanoma",
+      "brief_title": "Phase 3 Study of Nivolumab or Nivolumab Plus Ipilimumab Versus Ipilimumab Alone in Previously Untreated Advanced Melanoma (CheckMate 067)",
+      "title": "Phase 3 Study of Nivolumab or Nivolumab Plus Ipilimumab Versus Ipilimumab Alone in Previously Untreated Advanced Melanoma (CheckMate 067)",
+      "acronym": "CheckMate 067",
+      "phase": "Phase 3",
+      "condition": "Unresectable or Metastatic Melanoma",
+      "url": "https://clinicaltrials.gov/study/NCT01844505",
+      "status": "Completed",
+      "notes": null
+  },
+  "NCT02142738": {
+      "trialId": "NCT02142738",
+      "official_title": "A Randomized Open-Label Phase III Trial of Pembrolizumab Versus Platinum Based Chemotherapy in 1L Subjects With PD-L1 Strong Metastatic Non-Small Cell Lung Cancer",
+      "brief_title": "Study of Pembrolizumab (MK-3475) Compared to Platinum-Based Chemotherapies in Participants With Metastatic Non-Small Cell Lung Cancer (MK-3475-024/KEYNOTE-024)",
+      "title": "Study of Pembrolizumab (MK-3475) Compared to Platinum-Based Chemotherapies in Participants With Metastatic Non-Small Cell Lung Cancer (MK-3475-024/KEYNOTE-024)",
+      "acronym": "KEYNOTE-024",
+      "phase": "Phase 3",
+      "condition": "Non-Small Cell Lung Carcinoma",
+      "url": "https://clinicaltrials.gov/study/NCT02142738",
+      "status": "Completed",
+      "notes": null
+  },
+  "NCT02578680": {
+      "trialId": "NCT02578680",
+      "official_title": "A Randomized, Double-Blind, Phase III Study of Platinum+Pemetrexed Chemotherapy With or Without Pembrolizumab (MK-3475) in First Line Metastatic Non-squamous Non-small Cell Lung Cancer Subjects (KEYNOTE-189)",
+      "brief_title": "Study of Pemetrexed+Platinum Chemotherapy With or Without Pembrolizumab (MK-3475) in Participants With First Line Metastatic Nonsquamous Non-small Cell Lung Cancer (MK-3475-189/KEYNOTE-189)",
+      "title": "Study of Pemetrexed+Platinum Chemotherapy With or Without Pembrolizumab (MK-3475) in Participants With First Line Metastatic Nonsquamous Non-small Cell Lung Cancer (MK-3475-189/KEYNOTE-189)",
+      "acronym": "KEYNOTE-189",
+      "phase": "Phase 3",
+      "condition": "Non-Small-Cell Lung Carcinoma",
+      "url": "https://clinicaltrials.gov/study/NCT02578680",
+      "status": "Completed",
+      "notes": null
+  },
+  "NCT02775435": {
+      "trialId": "NCT02775435",
+      "official_title": "A Randomized, Double-Blind, Phase III Study of Carboplatin-Paclitaxel/Nab-Paclitaxel Chemotherapy With or Without Pembrolizumab (MK-3475) in First Line Metastatic Squamous Non-small Cell Lung Cancer Subjects (KEYNOTE-407)",
+      "brief_title": "A Study of Carboplatin-Paclitaxel/Nab-Paclitaxel Chemotherapy With or Without Pembrolizumab (MK-3475) in Adults With First Line Metastatic Squamous Non-small Cell Lung Cancer (MK-3475-407/KEYNOTE-407)",
+      "title": "A Study of Carboplatin-Paclitaxel/Nab-Paclitaxel Chemotherapy With or Without Pembrolizumab (MK-3475) in Adults With First Line Metastatic Squamous Non-small Cell Lung Cancer (MK-3475-407/KEYNOTE-407)",
+      "acronym": "KEYNOTE-407",
+      "phase": "Phase 3",
+      "condition": "Non-small Cell Lung Cancer",
+      "url": "https://clinicaltrials.gov/study/NCT02775435",
+      "status": "Completed",
+      "notes": null
+  },
+  "NCT02928224": {
+      "trialId": "NCT02928224",
+      "official_title": "A Multicenter, Randomized, Open-label, 3-Arm Phase 3 Study of Encorafenib + Cetuximab Plus or Minus Binimetinib vs. Irinotecan/Cetuximab or Infusional 5-Fluorouracil (5-FU)/Folinic Acid (FA)/Irinotecan (FOLFIRI)/Cetuximab With a Safety Lead-in of Encorafenib + Binimetinib + Cetuximab in Patients With BRAF V600E-mutant Metastatic Colorectal Cancer",
+      "brief_title": "Study of Encorafenib + Cetuximab Plus or Minus Binimetinib vs. Irinotecan/Cetuximab or Infusional 5-Fluorouracil (5-FU)/Folinic Acid (FA)/Irinotecan (FOLFIRI)/Cetuximab With a Safety Lead-in of Encorafenib + Binimetinib + Cetuximab in Patients With BRAF V600E-mutant Metastatic Colorectal Cancer",
+      "title": "Study of Encorafenib + Cetuximab Plus or Minus Binimetinib vs. Irinotecan/Cetuximab or Infusional 5-Fluorouracil (5-FU)/Folinic Acid (FA)/Irinotecan (FOLFIRI)/Cetuximab With a Safety Lead-in of Encorafenib + Binimetinib + Cetuximab in Patients With BRAF V600E-mutant Metastatic Colorectal Cancer",
+      "acronym": "BEACON CRC",
+      "phase": "Phase 3",
+      "condition": "BRAF V600E-mutant Metastatic Colorectal Cancer",
+      "url": "https://clinicaltrials.gov/study/NCT02928224",
+      "status": "Completed",
+      "notes": null
+  },
+  "NCT03778931": {
+      "trialId": "NCT03778931",
+      "official_title": "Elacestrant Monotherapy vs. Standard of Care for the Treatment of Patients With ER+/HER2- Advanced Breast Cancer Following CDK4/6 Inhibitor Therapy: A Phase 3 Randomized, Open-label, Active-controlled, Multicenter Trial",
+      "brief_title": "Phase 3 Trial of Elacestrant Versus Standard of Care for the Treatment of ER+/HER2- Advanced Breast Cancer",
+      "title": "Phase 3 Trial of Elacestrant Versus Standard of Care for the Treatment of ER+/HER2- Advanced Breast Cancer",
+      "acronym": "EMERALD",
+      "phase": "Phase 3",
+      "condition": "Breast Cancer",
+      "url": "https://clinicaltrials.gov/study/NCT03778931",
+      "status": "Completed",
+      "notes": null
+  },
+  "NCT02394795": {
+      "trialId": "NCT02394795",
+      "official_title": "A Phase III, Randomized, Controlled Study of mFOLFOX6 + Bevacizumab Combination Therapy Versus mFOLFOX6 + Panitumumab Combination Therapy in Chemotherapy-naive Patients With KRAS/NRAS Wild-type, Incurable/Unresectable, Advanced/Recurrent Colorectal Cancer",
+      "brief_title": "Panitumumab and RAS, Diagnostically-useful Gene Mutation for mCRC",
+      "title": "Panitumumab and RAS, Diagnostically-useful Gene Mutation for mCRC",
+      "acronym": "PARADIGM",
+      "phase": "Phase 3",
+      "condition": "Colorectal Cancer",
+      "url": "https://clinicaltrials.gov/study/NCT02394795",
+      "status": "Completed",
+      "notes": null
+  },
+  "NCT02677896": {
+      "trialId": "NCT02677896",
+      "official_title": "A Multinational, Phase 3, Randomized, Double-blind, Placebo-controlled Efficacy and Safety Study of Enzalutamide Plus Androgen Deprivation Therapy (ADT) Versus Placebo Plus ADT in Patients With Metastatic Hormone Sensitive Prostate Cancer (mHSPC)",
+      "brief_title": "A Study of Enzalutamide Plus Androgen Deprivation Therapy (ADT) Versus Placebo Plus ADT in Patients With Metastatic Hormone Sensitive Prostate Cancer (mHSPC)",
+      "title": "A Study of Enzalutamide Plus Androgen Deprivation Therapy (ADT) Versus Placebo Plus ADT in Patients With Metastatic Hormone Sensitive Prostate Cancer (mHSPC)",
+      "acronym": "ARCHES",
+      "phase": "Phase 3",
+      "condition": "Metastatic Hormone Sensitive Prostate Cancer",
+      "url": "https://clinicaltrials.gov/study/NCT02677896",
+      "status": "Completed",
+      "notes": null
+  },
+  "NCT01212991": {
+      "trialId": "NCT01212991",
+      "official_title": "PREVAIL: A MULTINATIONAL PHASE 3, RANDOMIZED, DOUBLE-BLIND, PLACEBO-CONTROLLED EFFICACY AND SAFETY STUDY OF ORAL MDV3100 IN CHEMOTHERAPY-NAÏVE PATIENTS WITH PROGRESSIVE METASTATIC PROSTATE CANCER WHO HAVE FAILED ANDROGEN DEPRIVATION THERAPY",
+      "brief_title": "A Safety and Efficacy Study of Oral MDV3100 in Chemotherapy-Naive Patients With Progressive Metastatic Prostate Cancer",
+      "title": "A Safety and Efficacy Study of Oral MDV3100 in Chemotherapy-Naive Patients With Progressive Metastatic Prostate Cancer",
+      "acronym": "PREVAIL",
+      "phase": "Phase 3",
+      "condition": "Prostate Cancer",
+      "url": "https://clinicaltrials.gov/study/NCT01212991",
+      "status": "Completed",
+      "notes": null
+  },
+  "NCT00976911": {
+      "trialId": "NCT00976911",
+      "official_title": "AURELIA: A Multi-center, Open-label, Randomised, Two-arm Phase III Trial of the Effect on Progression Free Survival of Bevacizumab Plus Chemotherapy Versus Chemotherapy Alone in Patients With Platinum-resistant, Epithelial Ovarian, Fallopian Tube or Primary Peritoneal Cancer",
+      "brief_title": "AURELIA: A Study of Avastin (Bevacizumab) Added to Chemotherapy in Patients With Platinum-resistant Ovarian Cancer",
+      "title": "AURELIA: A Study of Avastin (Bevacizumab) Added to Chemotherapy in Patients With Platinum-resistant Ovarian Cancer",
+      "acronym": "AURELIA",
+      "phase": "Phase 3",
+      "condition": "Ovarian Cancer",
+      "url": "https://clinicaltrials.gov/study/NCT00976911",
+      "status": "Completed",
+      "notes": null
+  },
+  "NCT00262847": {
+      "trialId": "NCT00262847",
+      "official_title": "A Phase III Trial of Carboplatin and Paclitaxel Plus Placebo Versus Carboplatin and Paclitaxel Plus Concurrent Bevacizumab (NSC # 704865) Followed by Placebo, Versus Carboplatin and Paclitaxel Plus Concurrent and Extended Bevacizumab, in Women With Newly Diagnosed, Previously Untreated, Stage III or IV Epithelial Ovarian, Primary Peritoneal or Fallopian Tube Cancer",
+      "brief_title": "Carboplatin and Paclitaxel With or Without Bevacizumab in Treating Patients With Stage III or Stage IV Ovarian Epithelial, Primary Peritoneal, or Fallopian Tube Cancer",
+      "title": "Carboplatin and Paclitaxel With or Without Bevacizumab in Treating Patients With Stage III or Stage IV Ovarian Epithelial, Primary Peritoneal, or Fallopian Tube Cancer",
+      "acronym": "GOG-0218",
+      "phase": "Phase 3",
+      "condition": "Fallopian Tube Clear Cell Adenocarcinoma, Fallopian Tube Endometrioid Adenocarcinoma, Fallopian Tube Mucinous Adenocarcinoma, Fallopian Tube Serous Adenocarcinoma, Fallopian Tube Transitional Cell Carcinoma, Malignant Ovarian Mixed Epithelial Tumor, Ovarian Brenner Tumor, Ovarian Clear Cell Adenocarcinoma, Ovarian Endometrioid Adenocarcinoma, Ovarian Mucinous Adenocarcinoma, Ovarian Serous Adenocarcinoma, Ovarian Transitional Cell Carcinoma, Primary Peritoneal Serous Adenocarcinoma, Stage IIIA Fallopian Tube Cancer, Stage IIIA Ovarian Cancer, Stage IIIA Primary Peritoneal Cancer, Stage IIIB Fallopian Tube Cancer, Stage IIIB Ovarian Cancer, Stage IIIB Primary Peritoneal Cancer, Stage IIIC Fallopian Tube Cancer, Stage IIIC Ovarian Cancer, Stage IIIC Primary Peritoneal Cancer, Stage IV Fallopian Tube Cancer, Stage IV Ovarian Cancer, Stage IV Primary Peritoneal Cancer, Undifferentiated Fallopian Tube Carcinoma, Undifferentiated Ovarian Carcinoma",
+      "url": "https://clinicaltrials.gov/study/NCT00262847",
+      "status": "Completed",
+      "notes": null
+  },
+  "NCT00265850": {
+      "trialId": "NCT00265850",
+      "official_title": "A Phase III Trial of Irinotecan / 5-FU / Leucovorin or Oxaliplatin / 5-FU/ Leucovorin With Bevacizumab, or Cetuximab (C225), or With the Combination of Bevacizumab and Cetuximab for Patients With Untreated Metastatic Adenocarcinoma of the Colon or Rectum",
+      "brief_title": "Cetuximab and/or Bevacizumab Combined With Combination Chemotherapy in Treating Patients With Metastatic Colorectal Cancer",
+      "title": "Cetuximab and/or Bevacizumab Combined With Combination Chemotherapy in Treating Patients With Metastatic Colorectal Cancer",
+      "acronym": "CALGB/SWOG 80405",
+      "phase": "Phase 3",
+      "condition": "Colorectal Cancer",
+      "url": "https://clinicaltrials.gov/study/NCT00265850",
+      "status": "Completed",
       "notes": null
   },
 };

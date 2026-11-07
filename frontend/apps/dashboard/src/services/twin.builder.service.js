@@ -53,7 +53,7 @@ export const TwinBuilderService = {
     sources.push({
       dataset: "TCGA",
       version: tcgaVer,
-      cohort: patient.id === 'patient-a' ? 'TCGA-OV' : 'TCGA-LUAD'
+      cohort: patient.tcgaCohort || null
     });
 
     // 4. Merge parameters into the digital twin contract

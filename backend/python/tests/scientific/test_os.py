@@ -2,7 +2,7 @@
 Unit and Invariant tests for PERSEPHONE Phase 20: PERSEPHONE OS Runtime & Control Plane.
 
 Asserts the Six Core Platform Invariants:
-1. Agent Completeness Invariant (23 agents registered across 5 planes, 0 orphans, valid topological DAG)
+1. Agent Completeness Invariant (20 agents registered across 5 planes, 0 orphans, valid topological DAG)
 2. Blackboard Contract Invariant (BlackboardKeyContract type/schema checking and CaseSchemaValidator)
 3. Event & Provenance Chaining Invariant (OSEventBus reactive dispatch and ProvenanceLedger cryptographic chaining)
 4. Experiment Manifest Integrity Invariant (Schema v1.0 snapshot, SHA-256 seal verification and tamper detection)
@@ -64,9 +64,9 @@ class TestPersephoneOS(unittest.TestCase):
     # INVARIANT 1: Agent Completeness & 5-Plane Topology Invariant
     # =========================================================================
     def test_invariant_1_agent_completeness_and_plane_mapping(self):
-        """All 23 agents must be registered across the 5 planes with zero orphans."""
+        """All 20 agents must be registered across the 5 planes with zero orphans."""
         all_specs = PlaneRegistry.get_all_agent_specs()
-        self.assertEqual(len(all_specs), 23, "Council must contain exactly 23 registered agents")
+        self.assertEqual(len(all_specs), 20, "Council must contain exactly 20 registered agents")
 
         # Verify planes
         plane_counts = {
@@ -80,15 +80,15 @@ class TestPersephoneOS(unittest.TestCase):
             self.assertIn(spec.plane, plane_counts, f"Agent {name} mapped to invalid plane: {spec.plane}")
             plane_counts[spec.plane] += 1
 
-        self.assertEqual(plane_counts[PlaneType.PATIENT], 5, "Patient Intelligence Plane must have 5 agents")
-        self.assertEqual(plane_counts[PlaneType.SCIENTIFIC], 2, "Scientific Intelligence Plane must have 2 agents")
-        self.assertEqual(plane_counts[PlaneType.CLINICAL], 5, "Clinical Intelligence Plane must have 5 agents")
+        self.assertEqual(plane_counts[PlaneType.PATIENT], 4, "Patient Intelligence Plane must have 4 agents")
+        self.assertEqual(plane_counts[PlaneType.SCIENTIFIC], 1, "Scientific Intelligence Plane must have 1 agents")
+        self.assertEqual(plane_counts[PlaneType.CLINICAL], 4, "Clinical Intelligence Plane must have 4 agents")
         self.assertEqual(plane_counts[PlaneType.EVIDENCE], 5, "Evidence Intelligence Plane must have 5 agents")
         self.assertEqual(plane_counts[PlaneType.GOVERNANCE], 6, "Governance & Decision Support Plane must have 6 agents")
 
         # Verify topological execution order
         topo_order = PlaneRegistry.get_execution_topology()
-        self.assertEqual(len(topo_order), 23, "Topological order must include all 23 agents")
+        self.assertEqual(len(topo_order), 20, "Topological order must include all 20 agents")
         
         # Verify DAG prerequisites: an agent's dependencies must appear before it
         executed = set()
@@ -137,6 +137,9 @@ class TestPersephoneOS(unittest.TestCase):
         """OSEventBus and ProvenanceLedger must provide tamper-evident cryptographic parent-child links."""
         event_bus = OSEventBus()
         ledger = ProvenanceLedger()
+        # The ledger is a process-wide singleton; other tests write to it too.
+        ledger._entries.clear()
+        ledger._chains.clear()
 
         # Emit events
         e1 = event_bus.emit(
@@ -275,13 +278,13 @@ class TestPersephoneOS(unittest.TestCase):
         """OSRegistry must expose all endpoints cleanly with latency telemetry."""
         health = OSRegistry.get_health()
         self.assertEqual(health["status"], "HEALTHY")
-        self.assertEqual(health["council_agents"], 23)
+        self.assertEqual(health["council_agents"], 20)
         self.assertEqual(health["planes"], 5)
 
         planes = OSRegistry.get_planes()
         self.assertIn("planes", planes)
         self.assertIn("PATIENT", planes["planes"])
-        self.assertEqual(len(planes["planes"]["PATIENT"]["agents"]), 5)
+        self.assertEqual(len(planes["planes"]["PATIENT"]["agents"]), 4)
 
         pipeline_res = OSRegistry.run_pipeline({"case": self.patient_normal, "seed": 42})
         self.assertEqual(pipeline_res["status"], "COMPLETED")

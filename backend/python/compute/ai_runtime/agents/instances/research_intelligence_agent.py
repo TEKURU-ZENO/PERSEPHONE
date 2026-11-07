@@ -39,31 +39,31 @@ class ResearchIntelligenceAgent(BaseClinicalAgent):
         """
         Plans evidence retrieval and guideline evaluation based on patient variants and proposed therapy.
         """
-        patient_id = self.patient_data.get("id", "patient-a")
-        variants = self.patient_data.get("variants") or ["BRCA1"]
-        disease = self.patient_data.get("diagnosis", "Ovarian Cancer")
+        patient_id = self.patient_data.get("id")
+        variants = self.patient_data.get("variants") or []
+        disease = self.patient_data.get("diagnosis")
 
-        # Determine proposed drug from simulated best performing strategy or candidate
-        strat_arm = self.best_strat.get("arm_id", "adaptive")
-        proposed_drug = "Olaparib" if any("BRCA" in str(v).upper() for v in variants) else "Osimertinib"
+        top_drugs = blackboard.read("DRUG_SENSITIVITY_SCORES") or []
+        proposed_drug = top_drugs[0].get("drug") if top_drugs else None
 
         self.payload = {
             "patient": {
                 "id": patient_id,
                 "diagnosis": disease,
-                "stage": self.patient_data.get("stage", "Stage III"),
+                "stage": self.patient_data.get("stage"),
                 "variants": variants,
-                "hrd_score": self.patient_data.get("hrd_score", 52.0 if any("BRCA" in str(v).upper() for v in variants) else 20.0)
+                "hrd_score": self.patient_data.get("hrd_score")
             },
             "proposed_drug": proposed_drug
         }
 
     def execute(self, blackboard):
-        self.research_output = ResearchIntelligenceRegistry.assemble_evidence_graph(
+        self.research_output = None
+        if self.payload["proposed_drug"]:
+          self.research_output = ResearchIntelligenceRegistry.assemble_evidence_graph(
             self.payload["patient"],
             self.payload["proposed_drug"]
         )
-        self.confidence = 0.96
 
     def reflect(self, blackboard):
         """
@@ -105,8 +105,8 @@ class ResearchIntelligenceAgent(BaseClinicalAgent):
 
         blackboard.add_contribution(self.name, {
             "evidence_nodes_assembled": graph.get("node_count", 0),
-            "top_guideline_recommendation": f"{top_guideline.get('organization', 'NCCN')} {top_guideline.get('evidence_category', 'Category 1')} ({top_guideline.get('preference_tier', 'Preferred')})",
-            "grounding_status": top_claim.get("grounding_gate", {}).get("grounding_status", "VERIFIED"),
+            "top_guideline_recommendation": f"{top_guideline.get('organization')} {top_guideline.get('evidence_category')}" if top_guideline else None,
+            "grounding_status": top_claim.get("grounding_gate", {}).get("grounding_status"),
             "lineage_root_hash": lineage[0].get("lineage_root_hash") if lineage else None,
-            "scientific_concordance": contradictions.get("overall_concordance", "CONCORDANT")
+            "scientific_concordance": contradictions.get("overall_concordance")
         })

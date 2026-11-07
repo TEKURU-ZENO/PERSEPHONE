@@ -1,5 +1,6 @@
 def map_clinical_features(patient):
+  metrics = patient.clinical_metrics or {}
   return {
-    "age": 62 if patient.patient_id == 'patient-a' else 45,
-    "mutationBurden": 4 if patient.patient_id == 'patient-a' else 12
+    "age": metrics.get("age"),
+    "mutationBurden": metrics.get("tmb_score")
   }

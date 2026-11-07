@@ -1,15 +1,18 @@
-from backend.python.compute.ai_runtime.providers.mock import MockLLMProvider
 from backend.python.compute.ai_runtime.providers.gemini import GeminiLLMProvider
 from backend.python.compute.ai_runtime.providers.openai import OpenAILLMProvider
 from backend.python.compute.ai_runtime.providers.anthropic import AnthropicLLMProvider
 from backend.python.compute.ai_runtime.providers.deepseek import DeepSeekLLMProvider
 from backend.python.compute.ai_runtime.providers.ollama import OllamaLLMProvider
 
+class NoModelConfigured(RuntimeError):
+  """No language model is available, so no AI output can be produced."""
+
+
 class ProviderRegistry:
   """
   Registry mapping LLM names to concrete client implementations.
   """
-  _ACTIVE_PROVIDER = "mock"
+  _ACTIVE_PROVIDER = None
   _KEYS = {
     "gemini": None,
     "openai": None,
@@ -49,4 +52,4 @@ class ProviderRegistry:
     elif provider_name == "ollama":
       return OllamaLLMProvider()
     
-    return MockLLMProvider()
+    raise NoModelConfigured("No language model is configured. Choose a provider and add its API key, or run Ollama.")

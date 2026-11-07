@@ -39,8 +39,8 @@ class ModelDriftMonitor:
         if not cls._history:
             return {
                 "total_inferences_monitored": 0,
-                "rolling_avg_confidence": 0.85,
-                "rolling_avg_discordance": 0.12,
+                "rolling_avg_rule_score": None,
+                "rolling_avg_discordance": None,
                 "abstention_rate": 0.0,
                 "concept_drift_detected": False,
                 "status": "HEALTHY_STABLE"
@@ -56,7 +56,7 @@ class ModelDriftMonitor:
 
         return {
             "total_inferences_monitored": n,
-            "rolling_avg_confidence": round(avg_conf, 3),
+            "rolling_avg_rule_score": round(avg_conf, 3),
             "rolling_avg_discordance": round(avg_disc, 3),
             "abstention_rate": round(abstention_rate, 3),
             "concept_drift_detected": concept_drift,

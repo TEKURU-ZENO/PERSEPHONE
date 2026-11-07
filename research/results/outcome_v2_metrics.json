@@ -1,0 +1,168 @@
+{
+ "run_utc": "2026-11-05T17:38:49.420803+00:00",
+ "test_runs": 1,
+ "config": "log_200genes_penalty1000",
+ "selection_scores": {
+  "log_20genes_penalty10": 0.042799824760073706,
+  "log_20genes_penalty100": 0.0537554296177058,
+  "log_20genes_penalty1000": 0.05591074386168094,
+  "log_50genes_penalty10": 0.04082089077149119,
+  "log_50genes_penalty100": 0.05657402789663701,
+  "log_50genes_penalty1000": 0.061194977146529016,
+  "log_200genes_penalty10": 0.03580012793342273,
+  "log_200genes_penalty100": 0.06049479774775959,
+  "log_200genes_penalty1000": 0.0663258990361577,
+  "rank_20genes_penalty10": 0.04011403857952073,
+  "rank_20genes_penalty100": 0.05492521866801239,
+  "rank_20genes_penalty1000": 0.05676420059587274,
+  "rank_50genes_penalty10": 0.027558791052017896,
+  "rank_50genes_penalty100": 0.05419299999872843,
+  "rank_50genes_penalty1000": 0.061951798431220506,
+  "rank_200genes_penalty10": 0.02601421562333902,
+  "rank_200genes_penalty100": 0.05425900637748696,
+  "rank_200genes_penalty1000": 0.0654798788683755
+ },
+ "scored": [
+  {
+   "cancer": "PAAD",
+   "cohort": "PACA-AU",
+   "donors": 80,
+   "deaths": 53,
+   "age_c": 0.6001198887825012,
+   "signature_c": 0.6342925429344177,
+   "gain": 0.034172654151916504,
+   "gain_ci": [
+    -0.06106765568256378,
+    0.1218896225094795
+   ],
+   "replicated": false,
+   "current_gain": 0.01258993148803711,
+   "current_ci": [
+    -0.1103017970919609,
+    0.12185721844434734
+   ],
+   "current_replicated": false
+  },
+  {
+   "cancer": "OV",
+   "cohort": "OV-AU",
+   "donors": 72,
+   "deaths": 64,
+   "age_c": 0.5515666007995605,
+   "signature_c": 0.4508267939090729,
+   "gain": -0.10073980689048767,
+   "gain_ci": [
+    -0.20986886993050574,
+    0.007300644367933262
+   ],
+   "replicated": false,
+   "current_gain": -0.02328115701675415,
+   "current_ci": [
+    -0.10648129358887672,
+    0.04236141741275773
+   ],
+   "current_replicated": false
+  },
+  {
+   "cancer": "KIRC",
+   "cohort": "RECA-EU",
+   "donors": 64,
+   "deaths": 23,
+   "age_c": 0.4906832277774811,
+   "signature_c": 0.5474711656570435,
+   "gain": 0.05678793787956238,
+   "gain_ci": [
+    -0.0814717799425125,
+    0.20052446946501729
+   ],
+   "replicated": false,
+   "current_gain": 0.04436555504798889,
+   "current_ci": [
+    -0.09547944590449334,
+    0.19151059463620174
+   ],
+   "current_replicated": false
+  }
+ ],
+ "not_scored": [
+  {
+   "cohort": "LIRI-JP",
+   "reason": "18 deaths"
+  }
+ ],
+ "signature_mean_gain": {
+  "estimate": -0.0032597271104653678,
+  "low": -0.072793570477855,
+  "high": 0.06695600027839341
+ },
+ "current_mean_gain": {
+  "estimate": 0.011224795753757158,
+  "low": -0.05353096030497302,
+  "high": 0.07726590140955521
+ },
+ "relapse": {
+  "status": "exploratory, not a validation",
+  "patients": 84,
+  "relapses": 19,
+  "candidates": {
+   "nadir": {
+    "features": [
+     "log_nadir"
+    ],
+    "auroc": 0.5902834008097165,
+    "between_cohorts": {
+     "Bruchovsky_et_al to Shaw_et_al": 0.8142857142857143,
+     "Shaw_et_al to Bruchovsky_et_al": 0.6787878787878787
+    }
+   },
+   "nadir_time": {
+    "features": [
+     "log_nadir",
+     "time_to_nadir"
+    ],
+    "auroc": 0.577327935222672,
+    "difference_from_nadir": {
+     "estimate": -0.012955465587044523,
+     "low": -0.04692385190511333,
+     "high": 0.005702066999287214
+    },
+    "between_cohorts": {
+     "Bruchovsky_et_al to Shaw_et_al": 0.6714285714285714,
+     "Shaw_et_al to Bruchovsky_et_al": 0.6674242424242424
+    }
+   },
+   "nadir_decline": {
+    "features": [
+     "log_nadir",
+     "decline_rate"
+    ],
+    "auroc": 0.6137651821862348,
+    "difference_from_nadir": {
+     "estimate": 0.02348178137651824,
+     "low": -0.02029042119565213,
+     "high": 0.07186108395785801
+    },
+    "between_cohorts": {
+     "Bruchovsky_et_al to Shaw_et_al": 0.757142857142857,
+     "Shaw_et_al to Bruchovsky_et_al": 0.6045454545454546
+    }
+   },
+   "nadir_baseline": {
+    "features": [
+     "log_nadir",
+     "log_baseline"
+    ],
+    "auroc": 0.5991902834008097,
+    "difference_from_nadir": {
+     "estimate": 0.00890688259109318,
+     "low": -0.07997200263504606,
+     "high": 0.08472958754208754
+    },
+    "between_cohorts": {
+     "Bruchovsky_et_al to Shaw_et_al": 0.7714285714285714,
+     "Shaw_et_al to Bruchovsky_et_al": 0.6840909090909091
+    }
+   }
+  }
+ }
+}

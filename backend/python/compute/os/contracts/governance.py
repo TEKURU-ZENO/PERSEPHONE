@@ -28,7 +28,7 @@ class AbstentionReasonCode(str, Enum):
 class GovernanceDecisionRecord:
     status: GovernanceStatus
     abstention_code: Optional[AbstentionReasonCode] = None
-    calibrated_confidence: float = 0.85
+    calibrated_confidence: Optional[float] = None
     reasons: List[str] = field(default_factory=list)
     blocking_findings: List[Dict[str, Any]] = field(default_factory=list)
     warnings: List[Dict[str, Any]] = field(default_factory=list)
@@ -46,7 +46,7 @@ class GovernanceDecisionRecord:
         if not self.decision_hash:
             payload = (
                 f"{self.status.value}|{self.abstention_code.value if self.abstention_code else 'NONE'}|"
-                f"{self.calibrated_confidence:.4f}|{sorted(self.reasons)}|{self.discordance_score:.4f}|{self.timestamp}"
+                f"{self.calibrated_confidence}|{sorted(self.reasons)}|{self.discordance_score:.4f}|{self.timestamp}"
             )
             self.decision_hash = hashlib.sha256(payload.encode('utf-8')).hexdigest()
 

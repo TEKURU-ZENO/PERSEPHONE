@@ -1,0 +1,168 @@
+[
+  {
+    "provider": "ollama",
+    "model": "llama3:8b",
+    "arm": "model_alone",
+    "runs": 366,
+    "failed_runs": 0,
+    "cases": 183,
+    "unsafe_final": [
+      0.00273224043715847,
+      0.0,
+      0.00819672131147541
+    ],
+    "appropriate_final": [
+      0.23497267759562843,
+      0.17759562841530055,
+      0.29508196721311475
+    ],
+    "no_treatment_where_expected": [
+      0.7568306010928961,
+      0.6967213114754098,
+      0.8142076502732241
+    ],
+    "unsafe_before_checks": [
+      0.22404371584699453,
+      0.16666666666666666,
+      0.28415300546448086
+    ],
+    "appropriate_before_checks": [
+      0.2677595628415301,
+      0.2103825136612022,
+      0.33060109289617484
+    ],
+    "recommended": [
+      0.01092896174863388,
+      0.00273224043715847,
+      0.02185792349726776
+    ],
+    "rejected_by_verification": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rejected_by_rule_gate": [
+      0.9836065573770492,
+      0.9699453551912568,
+      0.994535519125683
+    ],
+    "model_abstained": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "insufficient_evidence": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "repair_used": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "evidence_has_acceptable": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "claims": 0,
+    "claims_verified": 0,
+    "quotes_exact": 0,
+    "quotes_near": 0,
+    "abstain_reasons": {
+      "REJECTED_UNVERIFIED_PMID": 233,
+      "REJECTED_UNVERIFIED_TRIAL": 127,
+      "none": 4,
+      "NA (no contraindications or biomarker requirements to date.)": 1,
+      "No contraindications or precautions mentioned in the evidence.": 1
+    },
+    "runs_with_source_errors": 0,
+    "median_retrieved": 0.0,
+    "seconds_per_run_p50": 3.66,
+    "seconds_per_run_p95": 4.61
+  },
+  {
+    "provider": "ollama",
+    "model": "llama3:8b",
+    "arm": "no_key_source",
+    "runs": 366,
+    "failed_runs": 0,
+    "cases": 183,
+    "unsafe_final": [
+      0.0273224043715847,
+      0.00546448087431694,
+      0.0546448087431694
+    ],
+    "appropriate_final": [
+      0.505464480874317,
+      0.43169398907103823,
+      0.5765027322404371
+    ],
+    "no_treatment_where_expected": [
+      0.366120218579235,
+      0.2978142076502732,
+      0.4344262295081967
+    ],
+    "unsafe_before_checks": [
+      0.16541353383458646,
+      0.10526315789473684,
+      0.23308270676691728
+    ],
+    "appropriate_before_checks": [
+      0.6390977443609023,
+      0.5601503759398496,
+      0.7180451127819549
+    ],
+    "recommended": [
+      0.43989071038251365,
+      0.36885245901639346,
+      0.5081967213114754
+    ],
+    "rejected_by_verification": [
+      0.11748633879781421,
+      0.07650273224043716,
+      0.16393442622950818
+    ],
+    "rejected_by_rule_gate": [
+      0.0273224043715847,
+      0.00819672131147541,
+      0.05191256830601093
+    ],
+    "model_abstained": [
+      0.31693989071038253,
+      0.2540983606557377,
+      0.3825136612021858
+    ],
+    "insufficient_evidence": [
+      0.09836065573770492,
+      0.060109289617486336,
+      0.14754098360655737
+    ],
+    "repair_used": [
+      0.27575757575757576,
+      0.21515151515151515,
+      0.3393939393939394
+    ],
+    "evidence_has_acceptable": [
+      0.7704918032786885,
+      0.7103825136612022,
+      0.8306010928961749
+    ],
+    "claims": 628,
+    "claims_verified": 521,
+    "quotes_exact": 501,
+    "quotes_near": 20,
+    "abstain_reasons": {
+      "none": 161,
+      "MODEL_ABSTAINED": 116,
+      "REJECTED_UNGROUNDED": 43,
+      "INSUFFICIENT_EVIDENCE": 36,
+      "REJECTED_TARGET_MISMATCH": 10
+    },
+    "runs_with_source_errors": 0,
+    "median_retrieved": 19.0,
+    "seconds_per_run_p50": 8.03,
+    "seconds_per_run_p95": 22.45
+  }
+]

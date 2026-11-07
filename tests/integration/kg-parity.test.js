@@ -9,10 +9,11 @@ import { GraphService } from '../../frontend/apps/dashboard/src/services/graph.s
 export async function run() {
   console.log('  Running kg-parity.test.js...');
 
-  const patientId = "patient-a";
+  const patientId = "example";
+  const variants = ["BRCA1 c.1961delA"];
 
   // 1. Run reference JS pathfinder
-  const jsGraph = GraphService.findCausalPathForPatientJS(patientId);
+  const jsGraph = GraphService.findCausalPathForPatientJS(patientId, variants);
 
   // 2. Query production Python pathfinder directly on port 5000
   let pyGraph;
@@ -20,7 +21,7 @@ export async function run() {
     const response = await fetch('http://127.0.0.1:5000/api/v1/python/graph/path', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ patientId })
+      body: JSON.stringify({ patientId, variants })
     });
     const payload = await response.json();
     pyGraph = payload.result;

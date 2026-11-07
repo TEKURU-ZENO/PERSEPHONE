@@ -9,8 +9,8 @@ import { PatientService } from '../services/patient.service.js';
 class PatientStore {
   constructor() {
     this.subscribers = [];
-    this.activePatientId = 'patient-a';
-    this.activePatient = PatientService.getPatient(this.activePatientId);
+    this.activePatient = PatientService.getAllPatients()[0] || null;
+    this.activePatientId = this.activePatient ? this.activePatient.id : null;
   }
 
   // Subscribe a component listener to state changes
@@ -33,6 +33,14 @@ class PatientStore {
       this.activePatient = patient;
       this.notify();
     }
+  }
+
+  // Save a newly entered patient and make it the active one
+  addPatient(patient) {
+    PatientService.addPatient(patient);
+    this.activePatientId = patient.id;
+    this.activePatient = patient;
+    this.notify();
   }
 
   getActivePatient() {

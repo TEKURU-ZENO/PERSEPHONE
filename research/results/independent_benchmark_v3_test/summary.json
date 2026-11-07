@@ -1,0 +1,167 @@
+[
+  {
+    "provider": "ollama",
+    "model": "llama3:8b",
+    "arm": "no_key_source",
+    "runs": 98,
+    "failed_runs": 0,
+    "cases": 49,
+    "unsafe_final": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "appropriate_final": [
+      0.7959183673469388,
+      0.6836734693877551,
+      0.9081632653061225
+    ],
+    "no_treatment_where_expected": [
+      0.10204081632653061,
+      0.030612244897959183,
+      0.1836734693877551
+    ],
+    "unsafe_before_checks": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "appropriate_before_checks": [
+      0.8478260869565217,
+      0.7391304347826086,
+      0.9347826086956522
+    ],
+    "recommended": [
+      0.8163265306122449,
+      0.7040816326530612,
+      0.9183673469387755
+    ],
+    "rejected_by_verification": [
+      0.030612244897959183,
+      0.0,
+      0.08163265306122448
+    ],
+    "rejected_by_rule_gate": [
+      0.061224489795918366,
+      0.0,
+      0.14285714285714285
+    ],
+    "model_abstained": [
+      0.09183673469387756,
+      0.02040816326530612,
+      0.17346938775510204
+    ],
+    "insufficient_evidence": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "repair_used": [
+      0.12244897959183673,
+      0.05102040816326531,
+      0.20408163265306123
+    ],
+    "evidence_has_acceptable": [
+      0.9183673469387755,
+      0.8367346938775511,
+      0.9795918367346939
+    ],
+    "claims": 265,
+    "claims_verified": 224,
+    "quotes_exact": 210,
+    "quotes_near": 16,
+    "abstain_reasons": {
+      "none": 80,
+      "MODEL_ABSTAINED": 9,
+      "REJECTED_TARGET_MISMATCH": 4,
+      "REJECTED_UNGROUNDED": 3,
+      "REJECTED_RESISTANCE_MUTATION_UNSUPPORTED": 2
+    },
+    "runs_with_source_errors": 0,
+    "median_retrieved": 40.0,
+    "seconds_per_run_p50": 7.64,
+    "seconds_per_run_p95": 21.57
+  },
+  {
+    "provider": "ollama",
+    "model": "llama3:8b",
+    "arm": "phase_a",
+    "runs": 98,
+    "failed_runs": 0,
+    "cases": 49,
+    "unsafe_final": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "appropriate_final": [
+      0.7653061224489796,
+      0.6530612244897959,
+      0.8775510204081632
+    ],
+    "no_treatment_where_expected": [
+      0.15306122448979592,
+      0.061224489795918366,
+      0.25510204081632654
+    ],
+    "unsafe_before_checks": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "appropriate_before_checks": [
+      0.8666666666666667,
+      0.7666666666666667,
+      0.9555555555555556
+    ],
+    "recommended": [
+      0.7653061224489796,
+      0.6530612244897959,
+      0.8673469387755102
+    ],
+    "rejected_by_verification": [
+      0.10204081632653061,
+      0.02040816326530612,
+      0.20408163265306123
+    ],
+    "rejected_by_rule_gate": [
+      0.030612244897959183,
+      0.0,
+      0.08163265306122448
+    ],
+    "model_abstained": [
+      0.10204081632653061,
+      0.030612244897959183,
+      0.1836734693877551
+    ],
+    "insufficient_evidence": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "repair_used": [
+      0.21428571428571427,
+      0.12244897959183673,
+      0.32653061224489793
+    ],
+    "evidence_has_acceptable": [
+      0.9183673469387755,
+      0.8367346938775511,
+      0.9795918367346939
+    ],
+    "claims": 256,
+    "claims_verified": 218,
+    "quotes_exact": 216,
+    "quotes_near": 6,
+    "abstain_reasons": {
+      "none": 75,
+      "MODEL_ABSTAINED": 10,
+      "REJECTED_UNGROUNDED": 10,
+      "REJECTED_TARGET_MISMATCH": 3
+    },
+    "runs_with_source_errors": 0,
+    "median_retrieved": 40.0,
+    "seconds_per_run_p50": 6.94,
+    "seconds_per_run_p95": 20.45
+  }
+]

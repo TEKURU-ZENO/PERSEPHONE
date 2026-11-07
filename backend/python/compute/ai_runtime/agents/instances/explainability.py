@@ -17,14 +17,16 @@ class ExplainabilityAgent(BaseClinicalAgent):
     pass
 
   def execute(self, blackboard):
-    prompt = f"Create explainability rationale path choosing Olaparib for patient {self.twin.get('name', 'Elena')} with pathways {str(self.paths)}"
+    top_drugs = blackboard.read("DRUG_SENSITIVITY_SCORES") or []
+    drug = top_drugs[0].get("drug") if top_drugs else None
+    prompt = f"Explain the evidence for and against {drug} for this patient, using only these pathways: {str(self.paths)}"
     res = ClinicalAIRuntime.generate_structured_response(
       prompt, 
       capability="json_mode", 
       system_instruction="You are the Explainability Agent."
     )
     self.rationale = res
-    self.confidence = res.get("confidence", 0.94)
+    # A model's own statement of confidence is not a measurement, so none is reported.
 
   def reflect(self, blackboard):
     pass

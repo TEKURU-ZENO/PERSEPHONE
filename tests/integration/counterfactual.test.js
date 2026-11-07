@@ -10,7 +10,7 @@ export async function run() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        patientId: 'patient-a',
+        patientId: 'example',
         tumor_volume: 82.0,
         resistant_fraction: 0.05,
         carrying_capacity: 200.0,
@@ -28,7 +28,7 @@ export async function run() {
   const cohort = cohortResult.result.cohort;
   assert.ok(cohort, 'Result must include cohort object');
   assert.strictEqual(cohort.size, 25, 'Cohort size must match requested size 25');
-  assert.strictEqual(cohort.anchor_patient_id, 'patient-a', 'Anchor patient ID must match');
+  assert.strictEqual(cohort.anchor_patient_id, 'example', 'Anchor patient ID must match');
   assert.ok(Array.isArray(cohort.sample_members), 'Sample members list must be an array');
   assert.ok(cohort.distribution_summary, 'Cohort must include distribution summary');
   assert.ok(cohort.distribution_summary.V0, 'Distributions must profile V0');
@@ -41,7 +41,7 @@ export async function run() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        patientId: 'patient-a',
+        patientId: 'example',
         cohort_size: 15,
         duration: 90,
         arms: ['mtd', 'adaptive'],
@@ -69,7 +69,7 @@ export async function run() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        patientId: 'patient-a',
+        patientId: 'example',
         cohort_size: 20,
         duration: 90,
         arms: ['mtd', 'monotherapy_alt', 'adaptive', 'metronomic', 'trial_protocol', 'combination'],
@@ -90,7 +90,7 @@ export async function run() {
   const repro = comp.reproducibility_manifest;
   assert.ok(repro, 'Comparison must include reproducibility_manifest');
   assert.ok(repro.experiment_id.startsWith('exp-cf-'), 'Experiment ID must follow deterministic exp-cf-* format');
-  assert.strictEqual(repro.anchor_patient_id, 'patient-a');
+  assert.strictEqual(repro.anchor_patient_id, 'example');
   assert.strictEqual(repro.cohort_seed, 42);
   assert.strictEqual(repro.simulation_seed, 42);
   assert.strictEqual(repro.reproducibility_status, 'deterministic');

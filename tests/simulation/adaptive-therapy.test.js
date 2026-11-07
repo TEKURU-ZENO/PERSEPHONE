@@ -6,8 +6,8 @@ export async function run() {
 
   // Mock patient to simulate
   const patient = {
-    id: 'patient-a',
-    name: 'Elena Rostova'
+    id: 'example-a',
+    modelParams: { alpha1: 0.08, alpha2: 0.045, K: 200.0, ES: 0.16, ER: 0.015, ke: 0.15, beta: 0.25, gamma: 0.10, aSR: 1.0, aRS: 1.0, SS_init: 80.0, SR_init: 2.0 }
   };
 
   // Run MTD and Adaptive simulations
@@ -33,7 +33,10 @@ export async function run() {
   }
 
   // Verify that Adaptive therapy successfully extends Time-to-Progression compared to MTD for resistant-heavy twins
-  const patientB = { id: 'patient-b', name: 'Arthur Pendelton' }; // Arthur has acquired bypass resistance (high-level MET amplification CN=12)
+  const patientB = {
+    id: 'example-b',
+    modelParams: { alpha1: 0.06, alpha2: 0.035, K: 150.0, ES: 0.12, ER: 0.01, ke: 0.15, beta: 0.25, gamma: 0.10, aSR: 1.0, aRS: 1.0, SS_init: 65.0, SR_init: 15.0 }
+  };
   // Pass ER = 0.0 to represent complete drug resistance of the resistant subpopulation
   const bMtd = await SimulatorService.simulateTrajectory(patientB, 'mtd', { duration: 180, ER: 0.0 });
   const bAdaptive = await SimulatorService.simulateTrajectory(patientB, 'adaptive', { duration: 180, ER: 0.0 });

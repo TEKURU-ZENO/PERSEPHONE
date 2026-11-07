@@ -12,13 +12,13 @@ from backend.python.compute.governance.safety.escalation import EscalationProtoc
 from backend.python.compute.governance.validation.factuality import FactualityVerifier
 from backend.python.compute.governance.validation.consistency import ConsistencyAuditor
 from backend.python.compute.governance.validation.calibration import CalibrationEngine
+from backend.python.compute.clinical_evidence.lab_units import require_valid_labs
 from backend.python.compute.governance.validation.drift import DriftDetector
 from backend.python.compute.governance.uncertainty.confidence import UncertaintyDecomposer
 from backend.python.compute.governance.uncertainty.abstention import ClinicalAbstentionEngine
 from backend.python.compute.governance.provenance.audit import GovernanceAuditLogger
 from backend.python.compute.governance.provenance.lineage import GovernanceLineageTracker
 from backend.python.compute.governance.monitoring.model_drift import ModelDriftMonitor
-from backend.python.compute.governance.monitoring.performance import GovernancePerformanceTracker
 from backend.python.compute.governance.decision import GovernanceDecision
 
 
@@ -32,22 +32,23 @@ class GovernanceRegistry:
     def evaluate_safety(
         cls,
         patient_data: Dict[str, Any],
-        proposed_drug: str = "Olaparib"
+        proposed_drug: Optional[str] = None
     ) -> Dict[str, Any]:
         start = time.perf_counter()
-        patient_metrics = patient_data.get("clinicalMetrics") or patient_data.get("labs") or patient_data
+        labs = require_valid_labs(patient_data.get("labs"))
+        patient_metrics = {**patient_data, **(patient_data.get("clinicalMetrics") or {}), **labs}
 
         rules_res = ClinicalRulesEvaluator.evaluate_organ_clearances(patient_metrics, proposed_drug)
         contra_res = ContraindicationsEvaluator.evaluate_contraindications(patient_data, proposed_drug)
         escalation_res = EscalationProtocol.synthesize_escalation(
             rules_res.get("violations", []),
             contra_res.get("contraindications", []),
-            patient_id=str(patient_data.get("id", "patient-a"))
+            patient_id=str(patient_data.get("id"))
         )
         elapsed = round((time.perf_counter() - start) * 1000, 2)
 
         return {
-            "patient_id": patient_data.get("id", "patient-a"),
+            "patient_id": patient_data.get("id"),
             "proposed_drug": proposed_drug,
             "clinical_rules": rules_res,
             "contraindications": contra_res,
@@ -63,7 +64,7 @@ class GovernanceRegistry:
         imaging_signals: Optional[Dict[str, Any]] = None,
         monitoring_signals: Optional[Dict[str, Any]] = None,
         claims: Optional[List[Dict[str, Any]]] = None,
-        proposed_drug: str = "Olaparib"
+        proposed_drug: Optional[str] = None
     ) -> Dict[str, Any]:
         start = time.perf_counter()
         imaging_signals = imaging_signals or {}
@@ -76,24 +77,25 @@ class GovernanceRegistry:
         factuality_res = FactualityVerifier.verify_factuality(claims)
         calib_res = CalibrationEngine.evaluate_calibration([], [])
 
-        # Feature drift check
-        features_to_check = {
-            "baseline_tumor_volume": float(imaging_signals.get("baseline_volume", 82.0)),
-            "carrying_capacity_K": float(patient_data.get("carrying_capacity", 205.0)),
-            "resistant_fraction": float(patient_data.get("resistant_fraction", 0.05)),
-            "tmb_score": float(patient_data.get("tmb_score", 7.0)),
-            "hrd_score": float(patient_data.get("hrd_score", 58.0))
+        # Feature drift check, on the features this patient actually has
+        supplied = {
+            "baseline_tumor_volume": imaging_signals.get("baseline_volume"),
+            "carrying_capacity_K": patient_data.get("carrying_capacity"),
+            "resistant_fraction": patient_data.get("resistant_fraction"),
+            "tmb_score": patient_data.get("tmb_score"),
+            "hrd_score": patient_data.get("hrd_score")
         }
+        features_to_check = {name: float(value) for name, value in supplied.items() if value is not None}
         drift_res = DriftDetector.evaluate_feature_drift(features_to_check)
         elapsed = round((time.perf_counter() - start) * 1000, 2)
 
         return {
-            "patient_id": patient_data.get("id", "patient-a"),
+            "patient_id": patient_data.get("id"),
             "consistency": consistency_res,
             "factuality": factuality_res,
             "calibration": calib_res,
             "drift": drift_res,
-            "is_valid": consistency_res["is_concordant"] and factuality_res["passed_factuality"] and drift_res["safe_for_inference"],
+            "is_valid": consistency_res["is_concordant"] and factuality_res["passed_factuality"] and drift_res["safe_for_inference"] is not False,
             "processingTimeMs": elapsed
         }
 
@@ -101,7 +103,7 @@ class GovernanceRegistry:
     def evaluate_abstention(
         cls,
         patient_data: Dict[str, Any],
-        proposed_drug: str = "Olaparib",
+        proposed_drug: Optional[str] = None,
         imaging_signals: Optional[Dict[str, Any]] = None,
         monitoring_signals: Optional[Dict[str, Any]] = None
     ) -> Dict[str, Any]:
@@ -109,9 +111,9 @@ class GovernanceRegistry:
         safety_eval = cls.evaluate_safety(patient_data, proposed_drug)
         consistency_eval = cls.validate_consistency(patient_data, imaging_signals, monitoring_signals, proposed_drug=proposed_drug)
 
-        evidence_count = int(patient_data.get("evidence_count", 3))
+        evidence_count = int(patient_data.get("evidence_count", 0))
         multimodal_disc = float(consistency_eval["consistency"]["discordance_index"])
-        drift_psi = float(max([f.get("psi", 0.0) for f in consistency_eval["drift"]["drifted_features"]] or [0.05]))
+        drift_psi = float(max([f.get("psi", 0.0) for f in consistency_eval["drift"]["drifted_features"]] or [0.0]))
 
         uncertainty_profile = UncertaintyDecomposer.decompose_uncertainty(
             evidence_count=evidence_count,
@@ -143,11 +145,11 @@ class GovernanceRegistry:
 
         cert = GovernanceAuditLogger.generate_audit_certificate(
             patient_id=patient_id,
-            decision_status=decision_verdict.get("decision_status", "APPROVED"),
-            safety_status=safety_findings.get("status", "PASSED"),
+            decision_status=decision_verdict.get("decision_status"),
+            safety_status=safety_findings.get("status"),
             abstention_code=decision_verdict.get("abstention_code"),
-            calibrated_confidence=decision_verdict.get("confidence", 0.85),
-            rule_versions=safety_findings.get("rule_versions_applied", ["STD-RENAL-2024.1", "STD-HEM-2024.1"])
+            calibrated_confidence=decision_verdict.get("rule_score"),
+            rule_versions=safety_findings.get("rule_versions_applied", [])
         )
 
         lineage = GovernanceLineageTracker.trace_governance_lineage(
@@ -174,14 +176,12 @@ class GovernanceRegistry:
         """
         start = time.perf_counter()
         data = payload or {}
-        patient_data = data.get("patient") or data.get("patient_data") or {
-            "id": data.get("patientId", "patient-a"),
-            "diagnosis": "High-Grade Serous Ovarian Cancer",
-            "stage": "Stage IIIc",
-            "variants": ["BRCA1 185delAG"],
-            "hrd_score": 62.0
-        }
-        proposed_drug = str(data.get("drug") or data.get("proposed_drug", "Olaparib"))
+        patient_data = data.get("patient") or data.get("patient_data")
+        if not patient_data:
+            if not data.get("patientId"):
+                raise ValueError("A patient is required.")
+            patient_data = {"id": data["patientId"]}
+        proposed_drug = data.get("drug") or data.get("proposed_drug")
         imaging_signals = data.get("imaging") or data.get("imaging_signals") or {}
         monitoring_signals = data.get("monitoring") or data.get("monitoring_signals") or {}
         claims = data.get("claims") or []
@@ -193,9 +193,9 @@ class GovernanceRegistry:
         validation_eval = cls.validate_consistency(patient_data, imaging_signals, monitoring_signals, claims, proposed_drug)
 
         # 3. Uncertainty & Abstention Gating
-        evidence_count = len(claims) if claims else int(patient_data.get("evidence_count", 3))
+        evidence_count = len(claims) if claims else int(patient_data.get("evidence_count", 0))
         multimodal_disc = float(validation_eval["consistency"]["discordance_index"])
-        drift_psi = float(max([f.get("psi", 0.0) for f in validation_eval["drift"]["drifted_features"]] or [0.04]))
+        drift_psi = float(max([f.get("psi", 0.0) for f in validation_eval["drift"]["drifted_features"]] or [0.0]))
 
         uncertainty_profile = UncertaintyDecomposer.decompose_uncertainty(
             evidence_count=evidence_count,
@@ -213,11 +213,11 @@ class GovernanceRegistry:
         # 4. Construct Immutable GovernanceDecision Object
         rule_versions = list(safety_eval["clinical_rules"].get("rule_versions_applied", [])) + [abstention_eval.get("policy_version", "POL-ABSTAIN-2026.1")]
         model_versions = ["governance-engine-v19", "calibration-v2", "consistency-v1"]
-        evidence_refs = [f"PMID:{c.get('pmid', '30345884')}" for c in claims if c.get("pmid")] or ["PMID:30345884 (SOLO-1)", "NCCN-OV-v1.2026"]
+        evidence_refs = [f"PMID:{c.get('pmid')}" for c in claims if c.get("pmid")]
 
         decision_obj = GovernanceDecision(
             decision_status=abstention_eval["decision_status"],
-            confidence=abstention_eval["confidence"],
+            confidence=abstention_eval["rule_score"],
             abstention_code=abstention_eval["abstention_code"],
             reason=abstention_eval["reason"],
             safety_findings=safety_eval["clinical_rules"].get("violations", []),
@@ -234,7 +234,7 @@ class GovernanceRegistry:
 
         # 5. Audit Certificate & Lineage
         audit_res = cls.audit_governance(
-            patient_id=str(patient_data.get("id", "patient-a")),
+            patient_id=str(patient_data.get("id")),
             decision_verdict=decision_obj.to_dict(),
             safety_findings=safety_eval["clinical_rules"],
             validation_findings=validation_eval["consistency"]
@@ -242,7 +242,7 @@ class GovernanceRegistry:
 
         # 6. Record in ModelDriftMonitor
         ModelDriftMonitor.record_inference(
-            patient_id=str(patient_data.get("id", "patient-a")),
+            patient_id=str(patient_data.get("id")),
             decision_status=decision_obj.decision_status,
             calibrated_confidence=decision_obj.confidence,
             discordance_index=multimodal_disc,
@@ -259,6 +259,5 @@ class GovernanceRegistry:
             "abstention": abstention_eval,
             "audit": audit_res,
             "telemetry": ModelDriftMonitor.get_drift_telemetry(),
-            "performance": GovernancePerformanceTracker.get_performance_metrics(),
             "processingTimeMs": elapsed
         }

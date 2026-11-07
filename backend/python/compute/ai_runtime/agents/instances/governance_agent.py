@@ -1,5 +1,5 @@
 """
-23rd Council Member: Governance & Clinical Abstention Agent.
+Council Member: Governance & Clinical Abstention Agent.
 Deliberates late in the council cycle (after safety and validation, before explainability and report).
 Synthesizes safety audits, validation scorecards, multimodal concordance, and epistemic uncertainty
 to issue the definitive, immutable GovernanceDecision.
@@ -11,7 +11,7 @@ from backend.python.compute.governance.registry import GovernanceRegistry
 
 class GovernanceAgent(BaseClinicalAgent):
     """
-    Council Member #23: Governance & Clinical Abstention Agent.
+    Council Member: Governance & Clinical Abstention Agent.
     Enforces deterministic safety boundaries, executes multimodal consistency checks,
     and triggers clinical abstention when evidence is insufficient or contradictory.
     """
@@ -27,21 +27,17 @@ class GovernanceAgent(BaseClinicalAgent):
         ]
 
     def initialize(self, blackboard):
-        self.patient = blackboard.read("patient_twin") or {"id": "patient-a"}
+        self.patient = blackboard.read("patient_twin") or {}
         self.safety_audits = blackboard.read("safety_audits") or []
         self.validation_scorecard = blackboard.read("validation_scorecard") or {}
         self.claims = blackboard.read("CLINICAL_CLAIMS") or []
         self.top_drugs = blackboard.read("DRUG_SENSITIVITY_SCORES") or []
-        self.proposed_drug = self.top_drugs[0].get("drug", "Olaparib") if self.top_drugs else "Olaparib"
+        self.proposed_drug = self.top_drugs[0].get("drug") if self.top_drugs else None
 
         # Read multimodal signals
-        self.imaging_signals = {
-            "recist_status": blackboard.read("RECIST_STATUS") or "PR",
-            "volume_delta_pct": blackboard.read("VOLUME_DELTA_PCT") or -25.0,
-            "necrotic_fraction": blackboard.read("NECROSIS") or 0.15
-        }
+        self.imaging_signals = {}
         self.monitoring_signals = {
-            "current_velocity": (blackboard.read("LONGITUDINAL_STATE") or {}).get("trajectory", {}).get("currentVelocity", 0.0)
+            "current_velocity": (blackboard.read("LONGITUDINAL_STATE") or {}).get("trajectory", {}).get("currentVelocity")
         }
 
     def plan(self, blackboard):
@@ -57,7 +53,7 @@ class GovernanceAgent(BaseClinicalAgent):
         }
         self.governance_result = GovernanceRegistry.run_full_governance_pipeline(payload)
         self.decision = self.governance_result["decision"]
-        self.confidence = float(self.decision.get("confidence", 0.85))
+        self.confidence = self.decision.get("confidence")
 
     def reflect(self, blackboard):
         pass

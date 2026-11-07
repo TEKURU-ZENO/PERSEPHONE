@@ -1,0 +1,1 @@
+{"utc": "2026-11-03T16:46:40.787754+00:00", "models": ["ollama:llama3:8b"], "arms": ["model_alone", "no_key_source"], "repeats": 2}

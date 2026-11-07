@@ -12,9 +12,9 @@ class ModelRouter:
       if check_model_capability(model_name, required_capability):
         # Verify if api-key exists for the provider
         provider_name = spec["provider"]
-        if provider_name == "mock" or provider_name == "ollama" or ProviderRegistry.get_api_key(provider_name):
+        if provider_name == "ollama" or ProviderRegistry.get_api_key(provider_name):
           return model_name, provider_name
           
     # Fallback to active registry settings
     active = ProviderRegistry.get_active_provider_name()
-    return "active-model", active
+    return ("active-model", active) if active else (None, None)

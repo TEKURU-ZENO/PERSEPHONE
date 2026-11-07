@@ -1,0 +1,17 @@
+{
+ "built_utc": "2026-11-07T17:00:25.870022+00:00",
+ "answer_key_source": "fda_label",
+ "source": "List of FDA-Authorized Companion Diagnostic Devices (In Vitro and Imaging Tools), content current as of 2026-11-03, U.S. Government work",
+ "cases": {
+  "test": {
+   "count": 49,
+   "treatment": 45,
+   "resistance_trap": 4,
+   "gene_and_disease_in_earlier_benchmark": 40,
+   "sha256": "bb48621d0ebb9b1c6679e41ec11fb2b8f5e1e97888841cb5458400bd7a594a20"
+  }
+ },
+ "snapshot_sha256": "583f706c7e27d94d3b6e439f646a701b1b1b33ca2e101f8ed375fdb9aac33acb",
+ "design": "research/preregistration/evidence_phase_b.md",
+ "design_sha256": "3f934cdaec7867655bb1c92a9e5356728ca7d159bf001bcc9b2ed5323ecb2266"
+}

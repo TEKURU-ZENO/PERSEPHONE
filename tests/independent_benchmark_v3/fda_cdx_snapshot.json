@@ -1,0 +1,1139 @@
+{
+ "source": "https://www.fda.gov/medical-devices/in-vitro-diagnostics/list-fda-authorized-companion-diagnostic-devices-in-vitro-and-imaging-tools",
+ "title": "List of FDA-Authorized Companion Diagnostic Devices (In Vitro and Imaging Tools)",
+ "content_current_as_of": "2026-11-03",
+ "retrieved": "2026-11-07",
+ "license": "U.S. Government work, public domain",
+ "columns": [
+  "indication",
+  "drug",
+  "biomarker",
+  "biomarker_details"
+ ],
+ "note": "Distinct rows of the FDA table after dropping a few non-cancer indications; device names and approval numbers are left out.",
+ "rows_sha256": "6152606b4b2eda268c197fbcc7e66506a8ec5ebfb1d7a2af83f52c11ac2de3a9",
+ "rows": [
+  [
+   "Acute Myeloid Leukemia",
+   "Tibsovo (ivosidenib) NDA 211192",
+   "IDH1",
+   "R132 mutations (R132C, R132H, R132G, R132S, and R132L)"
+  ],
+  [
+   "Myelodysplastic Syndromes (MDS)",
+   "Tibsovo (ivosidenib) NDA 211192",
+   "IDH1",
+   "R132 mutations (R132C, R132H, R132G, R132S, and R132L)"
+  ],
+  [
+   "Acute Myeloid Leukemia",
+   "Rezlidhia (olutasidenib) NDA 215814",
+   "IDH1",
+   "R132 mutations (R132C, R132H, R132G, R132S, and R132L)"
+  ],
+  [
+   "Acute Myeloid Leukemia",
+   "Idhifa (enasidenib) NDA 209606",
+   "IDH2",
+   "R140Q, R140L, R140G, R140W, R172K, R172M, R172G, R172S, and R172W"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Krazati (adagrasib) NDA 216340",
+   "KRAS",
+   "KRAS G12C"
+  ],
+  [
+   "Breast Cancer",
+   "Herceptin (trastuzumab) BLA 103792",
+   "ERBB2 (HER2)",
+   "HER-2 protein overexpression"
+  ],
+  [
+   "Ovarian Cancer",
+   "Lynparza (olaparib) NDA 208558",
+   "BRCA1 and BRCA2",
+   "Mutations"
+  ],
+  [
+   "Breast Cancer",
+   "Lynparza (olaparib) NDA 208558",
+   "BRCA1 and BRCA2",
+   "Mutations"
+  ],
+  [
+   "Breast Cancer",
+   "Talzenna (talazoparib) NDA 211651",
+   "BRCA1 and BRCA2",
+   "Mutations"
+  ],
+  [
+   "Ovarian Cancer",
+   "Rubraca (rucaparib) NDA 209115",
+   "BRCA1 and BRCA2",
+   "Mutations"
+  ],
+  [
+   "Pancreatic Cancer",
+   "Lynparza (olaparib) NDA 208558",
+   "BRCA1 and BRCA2",
+   "Mutations"
+  ],
+  [
+   "Metastatic Castrate Resistant Prostate Cancer (mCRPC)",
+   "Lynparza (olaparib) NDA 208558",
+   "BRCA1 and BRCA2",
+   "Mutations"
+  ],
+  [
+   "Melanoma",
+   "Zelboraf (vemurafenib) NDA 202429",
+   "BRAF",
+   "V600E"
+  ],
+  [
+   "Melanoma",
+   "Cotellic (cobimetinib) NDA 206192 in combination with Zelboraf (vemurafenib) NDA 202429",
+   "BRAF",
+   "V600E or V600K"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Tarceva (erlotinib) NDA 021743",
+   "EGFR (HER1)",
+   "Exon 19 deletion or exon 21 L858R substitution mutation"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Tagrisso (osimertinib) NDA 208065",
+   "EGFR (HER1)",
+   "T790M"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Tagrisso (osimertinib) NDA 208065",
+   "EGFR (HER1)",
+   "Exon 19 deletion or exon 21 L858R substitution mutation"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Iressa (gefitinib) NDA 206995",
+   "EGFR (HER1)",
+   "Exon 19 deletion or exon 21 L858R substitution mutation"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Gilotrif (afatinib) NDA 201292",
+   "EGFR (HER1)",
+   "Exon 19 deletion or exon 21 L858R substitution mutation"
+  ],
+  [
+   "Follicular Lymphoma Tumor",
+   "Tazverik (tazemetostat) NDA 213400",
+   "EZH2",
+   "Y646N, Y646F or Y646X (Y646H, Y646S, or Y646C), A682G, and A692V of the EZH2 gene"
+  ],
+  [
+   "Colorectal Cancer",
+   "Erbitux (cetuximab) BLA 125084",
+   "KRAS",
+   "Mutations in codons 12 and 13 of KRAS gene"
+  ],
+  [
+   "Colorectal Cancer",
+   "Vectibix (panitumumab) BLA 125147",
+   "KRAS",
+   "Mutations in codons 12 and 13 of KRAS gene"
+  ],
+  [
+   "Colorectal Cancer (CRC)",
+   "Vectibix (panitumumab) BLA 125147",
+   "KRAS and NRAS",
+   "KRAS wild-type biomarkers (the absence of mutations in exons 2, 3, or 4) and NRAS wild-type biomarkers (the absence of mutations in exons 2, 3, or 4)"
+  ],
+  [
+   "Colorectal Cancer",
+   "Erbitux (cetuximab) BLA 125084",
+   "EGFR (HER1)",
+   "EGFR (HER1) protein expression"
+  ],
+  [
+   "Colorectal Cancer",
+   "Vectibix (panitumumab) BLA 125147",
+   "EGFR (HER1)",
+   "EGFR (HER1) protein expression"
+  ],
+  [
+   "Colorectal Cancer",
+   "ERBITUX (cetuximab)BLA 125084VECTIBIX (panitumumab)BLA 125147",
+   "KRAS/NRAS",
+   "KRAS/NRAS wild-type (absence of mutations in exon 2 (codons 12 and 13), exon 3 (codons 59 and 61), and exon 4 (codons 117 and 146))"
+  ],
+  [
+   "Ovarian Cancer",
+   "Rubraca (rucaparib) NDA 209115",
+   "BRCA1 and BRCA2",
+   "BRCA1 and BRCA2 alterations"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Alunbrig (brigatinib) NDA 208772",
+   "ALK",
+   "ALK rearrangements"
+  ],
+  [
+   "Low-Grade Glioma",
+   "Ojemda (tovorafenib) – NDA 217700 and NDA 218033",
+   "BRAF",
+   "BRAF V600 mutations and BRAF fusions"
+  ],
+  [
+   "Metastatic Castrate Resistant Prostate cancer (mCRPC)-Tissue",
+   "TALZENNA (talazoparib) in combination with XTANDI (enzalutamide) NDA 211651/S010",
+   "Homologous recombination repair (HRR) genes",
+   "HRR gene (ATM, ATR, BRCA1, BRCA2, CDK12, CHEK2, FANCA, MLH1, MRE11A, NBN, PALB2, RAD51C) alterations"
+  ],
+  [
+   "Breast Cancer",
+   "ITOVEBI (inavolisib) NDA 219249 in combination with palbociclib and fulvestrant",
+   "PIK3CA",
+   "PIK3CA mutations"
+  ],
+  [
+   "Non-small cell lung cancer (NSCLC)",
+   "TEPMETKO® (tepotinib) NDA 214096",
+   "MET",
+   "MET single nucleotide variants and indels that lead to MET exon 14 skipping"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Alecensa (alectinib) NDA 208434",
+   "ALK",
+   "ALK rearrangements"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Xalkori (crizotinib) NDA 202570",
+   "ALK",
+   "ALK rearrangements"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Zykadia (ceritinib) NDA 211225",
+   "ALK",
+   "ALK rearrangements"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Tafinlar (dabrafenib) NDA 202806 in combination with Mekinist (trametinib) NDA 204114",
+   "BRAF",
+   "V600E"
+  ],
+  [
+   "Breast Cancer",
+   "Herceptin (trastuzumab) BLA 103792",
+   "ERBB2 (HER2)",
+   "ERBB2 (HER2) amplification"
+  ],
+  [
+   "Breast Cancer",
+   "Perjeta (pertuzumab) BLA 125409",
+   "ERBB2 (HER2)",
+   "ERBB2 (HER2) amplification"
+  ],
+  [
+   "Breast Cancer",
+   "Kadcyla (ado-trastuzumab emtansine) BLA 125427",
+   "ERBB2 (HER2)",
+   "ERBB2 (HER2) amplification"
+  ],
+  [
+   "Colorectal Cancer",
+   "Erbitux (cetuximab) BLA 125084",
+   "KRAS",
+   "KRAS wild-type (absence of mutations in codons 12 and 13)"
+  ],
+  [
+   "Colorectal Cancer",
+   "Vectibix (panitumumab) BLA 125147",
+   "KRAS and NRAS",
+   "KRAS wild-type (absence of mutations in exons 2, 3, and 4) and NRAS wild type (absence of mutations in exons 2, 3, and 4)"
+  ],
+  [
+   "Melanoma",
+   "Mekinist (trametinib) NDA 204114",
+   "BRAF",
+   "V600E and V600K"
+  ],
+  [
+   "Ovarian Cancer",
+   "Lynparza (olaparib) NDA 208558",
+   "BRCA1 and BRCA2",
+   "BRCA1 and BRCA2 alterations"
+  ],
+  [
+   "Breast Cancer",
+   "Piqray (alpelisib) NDA 212526",
+   "PIK3CA",
+   "C420R, E542K, E545A, E545D [1635G>T only], E545G, E545K, Q546E, Q546R, H1047L, H1047R, and H1047Y"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Tabrecta (capmatinib) NDA 213591",
+   "MET",
+   "MET single nucleotide variants and indels that lead to MET exon 14 skipping"
+  ],
+  [
+   "Cholangiocarcinoma",
+   "Pemazyre (pemigatinib) NDA 213736",
+   "FGFR2",
+   "FGFR2 fusions and select rearrangements"
+  ],
+  [
+   "Metastatic Castrate Resistant Prostate Cancer (mCRPC)",
+   "Lynparza (olaparib) NDA 208558",
+   "Homologous recombination repair (HRR) genes",
+   "BRCA1, BRCA2, ATM, BARD1, BRIP1, CDK12, CHEK1, CHEK2, FANCL, PALB2, RAD51B, RAD51C, RAD51D and RAD54L alterations"
+  ],
+  [
+   "Solid Tumors",
+   "Keytruda (pembrolizumab) BLA 125514",
+   "TMB",
+   "TMB ≥ 10 mutations per megabase"
+  ],
+  [
+   "Solid Tumors",
+   "Vitrakvi (larotrectinib) NDA 210861",
+   "NTRK1, NTRK2 and NTRK3",
+   "NTRK1, NTRK2 and NTRK3 fusions"
+  ],
+  [
+   "Solid Tumors",
+   "Keytruda (pembrolizumab) BLA 125514",
+   "MSI-High",
+   "Microsatellite instability-High (MSI-H)"
+  ],
+  [
+   "Melanoma",
+   "Tecentriq (atezolizumab) BLA 761034 in combination with Cotellic (cobimetinib) NDA 206192 and Zelboraf (vemurafenib) NDA 202429",
+   "BRAF",
+   "BRAF V600 mutations"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "BRAFTOVI (encorafenib) NDA210496 in combination with MEKTOVI (binimetinib) NDA210498",
+   "BRAF",
+   "V600E"
+  ],
+  [
+   "Solid Tumors",
+   "RETEVMO (selpercatinib) NDA214246",
+   "RET",
+   "RET fusions"
+  ],
+  [
+   "Breast Cancer",
+   "TRUQAP (capivasertib) NDA218197 in combination with FASLODEX (fulvestrant) NDA021344",
+   "PIK3CA, AKT1, and PTEN",
+   "PIK3CA/AKT1/PTEN alterations"
+  ],
+  [
+   "Metastatic Castrate Resistant Prostate Cancer (mCRPC)",
+   "Lynparza (olaparib) NDA 208558 in combination with abiraterone",
+   "BRCA1 and BRCA2",
+   "BRCA1 and BRCA2 alterations"
+  ],
+  [
+   "Solid Tumors",
+   "Rozlytrek (entrectinib) NDA 212725",
+   "NTRK1, NTRK2 and NTRK3",
+   "NTRK1, NTRK2 and NTRK3 fusions"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Rozlytrek (entrectinib) NDA 212725",
+   "ROS1",
+   "ROS1 fusions"
+  ],
+  [
+   "Prostate Cancer",
+   "AKEEGA (niraparib + abiraterone acetate) NDA 216793",
+   "BRCA1 and BRCA2",
+   "BRCA1 and BRCA2 alterations"
+  ],
+  [
+   "Metastatic Castrate Resistant Prostate cancer (mCRPC)-Plasma",
+   "TALZENNA (talazoparib) in combination with XTANDI (enzalutamide) NDA 211651/S010",
+   "Homologous recombination repair (HRR) genes",
+   "HRR gene (ATM, ATR, BRCA1, BRCA2, CDK12, CHEK2, FANCA, MLH1, MRE11A, NBN, PALB2, RAD51C) alterations"
+  ],
+  [
+   "Metastatic Castrate Resistant Prostate Cancer (mCRPC)",
+   "Rubraca (rucaparib) NDA 209115",
+   "BRCA1 and BRCA2",
+   "BRCA1 and BRCA2 alterations"
+  ],
+  [
+   "Solid Tumors",
+   "Rozlytrek (entrectinib) NDA 212725",
+   "NTRK1, NTRK2, and NTRK3 fusions",
+   "NTRK1/2/3 fusions"
+  ],
+  [
+   "Metastatic Colorectal Cancer (mCRC)",
+   "BRAFTOVI (encorafenib) NDA 210496 in combination with cetuximab BLA 125084",
+   "BRAF",
+   "BRAF V600E alteration"
+  ],
+  [
+   "Breast Cancer",
+   "ITOVEBI (inavolisib) NDA 219249 in combination with palbociclib and fulvestrant",
+   "PIK3CA",
+   "Mutations"
+  ],
+  [
+   "Metastatic Castrate Resistant Prostate Cancer (mCRPC)",
+   "Lynparza (Olaparib) NDA 208558",
+   "BRCA1, BRCA2 and ATM",
+   "BRCA1, BRCA2, and ATM alterations"
+  ],
+  [
+   "Metastatic Castrate Resistant Prostate Cancer (mCRPC)",
+   "AKEEGA (niraparib +abiraterone acetate) NDA 216793",
+   "BRCA1 and BRCA2",
+   "BRCA1 and BRCA2 alterations"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Tepmetko (tepotinib) – NDA 214096",
+   "MET",
+   "MET single nucleotide variants and indels that lead to MET exon 14 skipping"
+  ],
+  [
+   "Breast Cancer",
+   "ETCAMAH™ (camizestrant)NDA 220359",
+   "ESR1",
+   "ESR1 E380, V422del, S463, L536, Y537, and D538 mutations"
+  ],
+  [
+   "Colorectal Cancer (CRC)",
+   "BRAFTOVI (encorafenib) NDA 210496 in combination with ERBITUX (cetuximab) BLA 125084",
+   "BRAF",
+   "BRAF V600E mutations"
+  ],
+  [
+   "Breast Cancer",
+   "VEPANNU (vepdegestrant) NDA 219835",
+   "ESR1",
+   "ESR1 K303R, V422del, L549P, and missense mutations between codons 310 and 547"
+  ],
+  [
+   "Non-small cell lung cancer (NSCLC)",
+   "HERNEXEOS (zongertinib) NDA 219042",
+   "ERBB2/HER2",
+   "ERBB2/HER2 activating mutations (SNVs in exons 18-21 within the tyrosine kinase domain and exon 20 insertions)"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Tagrisso (osimertinib) NDA 208065",
+   "EGFR (HER1)",
+   "EGFR exon 19 deletions, EGFR exon 21 L858R, and T790M"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Rybrevant (amivantamb) BLA 761210",
+   "EGFR (HER1)",
+   "EGFR exon 20 insertions"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Lumakras (sotorasib) NDA 214665",
+   "KRAS",
+   "G12C"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "ENHERTU (fam-trastuzumab deruxtecan-nxki) BLA 761139",
+   "ERBB2",
+   "ERBB2 Activating Mutations (SNVs And Exon 20 Insertions)"
+  ],
+  [
+   "Breast Cancer",
+   "Orserdu (elacestrant) NDA 217639",
+   "ESR1",
+   "ESR1 missense mutations between codons 310 and 547"
+  ],
+  [
+   "Breast Cancer",
+   "Imlunestrant (Inluriyo) NDA 218881",
+   "ESR1",
+   "ESR1 E380, V422del, S463, L469, L536, Y537, and D538 mutations"
+  ],
+  [
+   "Breast cancer",
+   "ORSERDU™ (elacestrant) NDA 217639",
+   "ESR1",
+   "ESR1 missense mutations between codons 310 and 547"
+  ],
+  [
+   "Breast Cancer",
+   "INLURIYO™ (imlunestrant) NDA 218881",
+   "ESR1",
+   "ESR1 E380, V422del, S463, L469, L536, Y537, and D538 mutations"
+  ],
+  [
+   "Colorectal cancer",
+   "BRAFTOVI (encorafenib) NDA 210496 in combination with cetuximab BLA 125084",
+   "BRAF",
+   "BRAF V600E"
+  ],
+  [
+   "Non-small cell lung cancer (NSCLC)",
+   "TAGRISSO® (osimertinib) NDA 208065",
+   "EGFR",
+   "EGFR exon 19 deletions, L858R, and T790M*"
+  ],
+  [
+   "Non-small cell lung cancer (NSCLC)",
+   "RYBREVANT® (amivantamab-vmjw) BLA 761210",
+   "EGFR",
+   "EGFR exon 20 insertions"
+  ],
+  [
+   "Non-small cell lung cancer (NSCLC)",
+   "LUMAKRAS™ (sotorasib) NDA 214665",
+   "KRAS",
+   "KRAS G12C"
+  ],
+  [
+   "Non-small cell lung cancer (NSCLC)",
+   "ENHERTU® (fam-trastuzumab deruxtecan nxki) BLA 761139",
+   "ERBB2/HER2",
+   "ERBB2/HER2 activating mutations (SNVs and exon 20 insertions)"
+  ],
+  [
+   "Breast Cancer",
+   "Herceptin (trastuzumab) BLA 103792",
+   "ERBB2 (HER2)",
+   "HER-2/neu (ERBB2) gene amplification"
+  ],
+  [
+   "Gastric and Gastroesophageal Cancer",
+   "Herceptin (trastuzumab) BLA 103792",
+   "ERBB2 (HER2)",
+   "HER-2/neu (ERBB2) gene amplification"
+  ],
+  [
+   "Breast Cancer",
+   "Perjeta (pertuzumab) BLA 125409",
+   "ERBB2 (HER2)",
+   "HER-2/neu (ERBB2) gene amplification"
+  ],
+  [
+   "Breast Cancer",
+   "Kadcyla (ado-trastuzumab emtansine) BLA 125427",
+   "ERBB2 (HER2)",
+   "HER-2/neu (ERBB2) gene amplification"
+  ],
+  [
+   "Gastric and Gastroesophageal Cancer",
+   "Herceptin (trastuzumab) BLA 103792",
+   "ERBB2 (HER2)",
+   "HER-2 protein overexpression"
+  ],
+  [
+   "Breast Cancer",
+   "Perjeta (pertuzumab) BLA 125409",
+   "ERBB2 (HER2)",
+   "HER-2 protein overexpression"
+  ],
+  [
+   "Breast Cancer",
+   "Kadcyla (ado-trastuzumab emtansine) BLA 125427",
+   "ERBB2 (HER2)",
+   "HER-2 protein overexpression"
+  ],
+  [
+   "Colorectal Cancer (CRC)",
+   "OPDIVO (nivolumab) alone BLA 125554 or OPDIVO (nivolumab) in combination with YERVOY (ipilimumab) BLA 125377",
+   "ACVR2A, BTBD7, DIDO1, MRE11, RYR3, SEC31A and SULF2",
+   "Microsatellite instability-High (MSI-H)"
+  ],
+  [
+   "Breast Cancer",
+   "Herceptin (trastuzumab) BLA 103792",
+   "ERBB2 (HER2)",
+   "HER2protein overexpression"
+  ],
+  [
+   "Aggressive Systemic Mastocytosis",
+   "Gleevec (imatinib mesylate) NDA 021588",
+   "KIT",
+   "D816V"
+  ],
+  [
+   "Acute Leukemia – Bone Marrow",
+   "REVUFORJ (revumenib) NDA 218944",
+   "KMT2A",
+   "KMT2A rearrangements on chromosome 11 at location 11q23.3"
+  ],
+  [
+   "Acute Myelogenous Leukemia",
+   "Rydapt (midostaurin) NDA 207997",
+   "FLT3 (ITD/TDK)",
+   "ITD mutations and TKD mutations D835 and I836"
+  ],
+  [
+   "Acute Myelogenous Leukemia",
+   "Xospata (gilterinib) NDA 211349",
+   "FLT3 (ITD/TDK)",
+   "ITD mutations and TKD mutations D835 and I836"
+  ],
+  [
+   "Acute Myelogenous Leukemia (AML)",
+   "VANFLYTA (quizartinib) NDA 216993",
+   "FLT3 (ITD/TDK)",
+   "IDT mutations and TKD mutations D835 and I836"
+  ],
+  [
+   "Synovial sarcoma",
+   "Tecelra (afamitresgene autoleucel) – BLA 125789",
+   "Melanoma-associated antigen 4 (MAGE-A4)",
+   "MAGE-A4 protein overexpression"
+  ],
+  [
+   "Breast Cancer",
+   "Piqray (alpelisib) – NDA 212526",
+   "PIK3CA",
+   "C420R, E542K, E545A, E545D [1635G>T only], E545G, E545K, Q546E, Q546R, H1047L, H1047R, and H1047Y"
+  ],
+  [
+   "Colorectal Cancer",
+   "Vectibix (panitumumab) – BLA 125147",
+   "KRAS and NRAS",
+   "KRAS wild-type biomarkers (the absence of mutations in exons 2, 3, or 4) and NRAS wild-type biomarkers (the absence of mutations in exons 2, 3, or 4)"
+  ],
+  [
+   "Colorectal Cancer",
+   "BRAFTOVI (encorafenib) NDA 210496 in combination with ERBITUX (cetuximab) BLA 125084",
+   "BRAF",
+   "V600E"
+  ],
+  [
+   "Melanoma",
+   "Mekinist (trametinib) NDA 204114",
+   "BRAF",
+   "V600E or V600K"
+  ],
+  [
+   "Solid Tumors",
+   "Keytruda (pembrolizumab) BLA 125514",
+   "MSI-High",
+   "Microsatellite instability – High (MSI-H)"
+  ],
+  [
+   "Solid Tumors",
+   "Jemperli (dostarlimab-gxly) – BLA 761223",
+   "MSI-High",
+   "Microsatellite instability – High (MSI-H)"
+  ],
+  [
+   "Endometrial Carcinoma (EC)",
+   "Keytruda (pembrolizumab) BLA 125514 in combination with Lenvima (lenvatinib) NDA 206947",
+   "Not MSI-High",
+   "Not Microsatellite instability-high (Not MSI-H)"
+  ],
+  [
+   "Colorectal Cancer (CRC)",
+   "OPDIVO (nivolumab) alone BLA 125554 or OPDIVO (nivolumab) in combination with YERVOY (ipilimumab) BLA 125377",
+   "Deficient mismatch repair (dMMR) proteins",
+   "MLH1, PMS2, MSH2 and MSH6"
+  ],
+  [
+   "Chronic Myeloid Leukemia",
+   "Tasigna (nilotinib) NDA 022068",
+   "t(9;21) Philadelphia chromosome",
+   "BCR-ABL fusion"
+  ],
+  [
+   "Ovarian Cancer-Tissue",
+   "Zejula (niraparib) NDA 214876",
+   "Myriad HRD",
+   "Deleterious or suspected deleterious germline or somatic mutations in BRCA1 and BRCA2 genes and/or positive Genomic Instability Score"
+  ],
+  [
+   "Ovarian Cancer",
+   "Lynparza (olaparib) NDA 208558",
+   "Myriad HRD",
+   "Deleterious or suspected deleterious mutations in BRCA1 and BRCA2 genes and/or positive Genomic Instability Score)"
+  ],
+  [
+   "Colorectal Cancer",
+   "Vectibix (panitumumab) BLA 125147",
+   "KRAS",
+   "KRAS wild-type (absence of mutations in codons 12 and 13)"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "A tyrosine kinase inhibitor approved by FDA for that indication",
+   "EGFR (HER1)",
+   "Exon 19 deletion or exon 21 L858R substitution mutation"
+  ],
+  [
+   "Endometrial Carcinoma (EC) – Tissue",
+   "Keytruda (pembrolizumab) BLA 125514 in combination with Lenvima (lenvatinib) NDA 206947",
+   "Microsatellite stable/MSS (Not MSI-High)",
+   "MSS (Not Microsatellite instability high/not MSI-H)"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "HYRNUO (sevabertinib) NDA 219972",
+   "ERBB2 (HER2)",
+   "ERBB2/HER2 Activating mutations (SNVs in exons 18-21 within the tyrosine kinase domain and exon 20 insertions)"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Zegfrovy (sunvozertinib) NDA 219839",
+   "EGFR",
+   "Exon 20 insertion mutations"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Xalkori (crizotinib) NDA 202570",
+   "ROS1",
+   "ROS1 fusions"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Gavreto (pralsetinib) NDA 213721",
+   "RET",
+   "RET fusions"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Rybrevant (amivantamb) BLA 761210",
+   "EGFR (HER1)",
+   "Exon 20 insertion mutations"
+  ],
+  [
+   "Cholangiocarcinoma",
+   "Tibsovo (ivosidenib) NDA 211192",
+   "IDH1",
+   "Single nucleotide variants"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Retevmo (selpercatinib) NDA 213246",
+   "RET",
+   "RET fusions"
+  ],
+  [
+   "Medullary Thyroid Cancer (MTC)",
+   "Retevmo (selpercatinib) NDA 213246",
+   "RET",
+   "RET mutations (SNVs, MNVs, and deletions)"
+  ],
+  [
+   "Thyroid Cancer (TC)",
+   "Retevmo (selpercatinib) NDA 213246",
+   "RET",
+   "RET fusions"
+  ],
+  [
+   "Anaplastic Thyroid Cancer (ATC)",
+   "Tafinlar (dabrafenib) NDA 202806 in combination with Mekinist (trametinib) NDA 204114",
+   "BRAF",
+   "BRAF V600E mutations"
+  ],
+  [
+   "Astrocytoma and Oligodendroglioma",
+   "VORANIGO (vorasidenib) – NDA 218784",
+   "IDH1, IDH2",
+   "IDH1 R132C, IDH1 R132G, IDH1 R132H, IDH1 R132L, IDH1 R132S, IDH2 R172M, IDH2 R172K, IDH2 R172W, IDH2 R172S, and IDH2 R172G mutations"
+  ],
+  [
+   "Non-Small Cell Lung cancer (NSCLC)",
+   "HERNEXEOS (zongertinib) NDA 219042",
+   "ERBB2 (HER2)",
+   "Activating mutations in the tyrosine kinase domain (SNVs in exons 18-21 and exon 20 insertions)"
+  ],
+  [
+   "Non-Small Cell Lung cancer (NSCLC)",
+   "HYRNUO (sevabertinib) NDA 219972",
+   "ERBB2 (HER2)",
+   "ERBB2/HER2 Activating mutations in the tyrosine kinase domain (SNVs in exons 18-21 and exon 20 insertions)"
+  ],
+  [
+   "Breast Cancer- Tissue",
+   "ENHERTU® (fam-trastuzumab deruxtecan-nxki) BLA 761139",
+   "ERBB2 (HER2)",
+   "HER-2 protein overexpression (IHC3+)"
+  ],
+  [
+   "Gastroesophageal adenocarcinoma (GEA: gastric, gastroesophageal junction, and esophageal adenocarcinoma)",
+   "Ziihera (zanidatamab-hrii) – BLA 761416",
+   "ERBB2 (HER2)",
+   "HER-2 protein overexpression"
+  ],
+  [
+   "Breast Cancer",
+   "Enhertu (fam-trastuzumab deruxtecan-nxki) BLA 761139",
+   "ERBB2 (HER2)",
+   "HER2-low expression (IHC 1+ or IHC 2+/ISH non-amplified)"
+  ],
+  [
+   "Biliary Tract Cancer (gallbladder adenocarcinoma, intrahepatic cholangiocarcinoma, and extrahepatic cholangiocarcinoma)",
+   "Ziihera (zanidatamab-hrii) – BLA 761416",
+   "ERBB2 (HER2)",
+   "HER-2 protein overexpression"
+  ],
+  [
+   "Breast Cancer – Tissue",
+   "Enhertu (fam-trastuzumab deruxtecan-nxki) BLA 761139",
+   "ERBB2 (HER2)",
+   "HER2 ultralow expression (IHC 0 with membrane staining)"
+  ],
+  [
+   "Breast Cancer – Tissue",
+   "ENHERTU (fam-trastuzumab deruxtecan-nxki) + PERJETA (pertuzumab)BLA 761139",
+   "ERBB2 (HER2)",
+   "HER-2 protein overexpression (IHC3+)"
+  ],
+  [
+   "Esophageal or Gastroesophageal Junction (GEJ) Carcinoma",
+   "Keytruda (pembrolizumab) BLA 125514",
+   "PD-L1",
+   "PD-L1 protein expression [Combined Positive Score (CPS) ≥ 1]"
+  ],
+  [
+   "Epithelial Ovarian, Fallopian Tube Cancer, or Primary Peritoneal Carcinoma (EOC)- Tissue",
+   "Keytruda (pembrolizumab) BLA 125514",
+   "PD-L1",
+   "PD-L1 protein expression [Combined Positive Score (CPS) ≥ 1]"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Keytruda (pembrolizumab) BLA 125514",
+   "PD-L1",
+   "PD-L1 protein expression[Tumor Proportion Score (TPS) ≥ 1%]"
+  ],
+  [
+   "Cervical Cancer",
+   "Keytruda (pembrolizumab) BLA 125514",
+   "PD-L1",
+   "PD-L1 protein expression[Combined Positive Score (CPS) ≥ 1]"
+  ],
+  [
+   "Head and Neck Squamous Cell Carcinoma (HNSCC)",
+   "Keytruda (pembrolizumab) BLA 125514",
+   "PD-L1",
+   "PD-L1 protein expression[Combined Positive Score (CPS) ≥ 1]"
+  ],
+  [
+   "Esophageal Squamous Cell Carcinoma (ESCC)",
+   "Keytruda (pembrolizumab) BLA 125514",
+   "PD-L1",
+   "PD-L1 protein expression[Combined Positive Score (CPS) ≥ 10]"
+  ],
+  [
+   "Triple-Negative Breast Cancer (TNBC)",
+   "Keytruda (pembrolizumab) BLA 125514",
+   "PD-L1",
+   "PD-L1 protein expression[Combined Positive Score (CPS) ≥ 10]"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Libtayo (cemiplimab-rwlc) BLA 761097",
+   "PD-L1",
+   "PD-L1 protein expression [Tumor Proportion Score (TPS) ≥ 50%]"
+  ],
+  [
+   "Gastric or Gastroesophageal Junction (GEJ) Adenocarcinoma",
+   "Keytruda (pembrolizumab) BLA 125514",
+   "PD-L1",
+   "PD-L1 protein expression[Combined Positive Score (CPS) ≥ 1]"
+  ],
+  [
+   "Esophageal squamous cell carcinoma (ESCC), and gastric, gastroesophageal junction (GEJ), and esophageal adenocarcinoma -Tissues",
+   "OPDIVO (nivolumab) or OPDIVO QVANTIGTM (hyaluronidase-nvhy) BLA 125554",
+   "PD-L1",
+   "PD-L1 protein expression [Combined Positive Score (CPS) ≥ 1]"
+  ],
+  [
+   "Non-small cell lung cancer (NSCLC)",
+   "Opdivo (nivolumab) BLA 125554 in combination with Yervoy (ipilimumab) BLA 125377",
+   "PD-L1",
+   "PD-L1 protein expression (tumor cell staining ≥1%)"
+  ],
+  [
+   "Myelodysplastic Syndrome/Myeloproliferative Disease",
+   "Gleevec (imatinib mesylate) NDA 021588",
+   "PDGFRB",
+   "PDGFRB gene rearrangement at 5q31~33"
+  ],
+  [
+   "Obesity",
+   "Imcivree (setmelanotide acetate) NDA 213793",
+   "POMC, PCSK1 and LEPR",
+   "Variants (Pathogenic/Likely Pathogenic) and Variants of Uncertain Significance"
+  ],
+  [
+   "Uveal Melanoma – Whole Blood",
+   "Kimmtrak (tebentafusp-tebn) BLA 761228",
+   "HLA",
+   "HLA-A*02:01"
+  ],
+  [
+   "Synovial sarcoma – Whole blood",
+   "Tecelra (afamitresgene autoleucel) - BLA 125789",
+   "HLA",
+   "Eligible alleles: HLA-A*02:01, HLA-A*02:02, HLA-A*02:03 or HLA-A*02:06 and their P-group alleles.Exclusion alleles: HLA-A*02:05 and its P-group alleles."
+  ],
+  [
+   "Muscle Invasive Bladder Cancer (MIBC)",
+   "TECENTRIQ (atezolizumab), TECENTRIQ HYBREZA (atezolizumab and hyaluronidase-tqjs) BLA 761347",
+   "Circulating tumor DNA (ctDNA) molecular residual disease (MRD)",
+   "ctDNA MRD"
+  ],
+  [
+   "Colorectal Cancer",
+   "Braftovi (encorafenib) NDA 210496 in combination with Erbitux (cetuximab) BLA 125084",
+   "BRAF",
+   "V600E"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Gilotrif (afatinib) NDA 201292",
+   "EGFR (HER1)",
+   "L861Q, G719X and S7681"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Vizimpro (dacomitinib) NDA 211288",
+   "EGFR (HER1)",
+   "Exon 19 deletion or exon 21 L858R substitution mutation"
+  ],
+  [
+   "Urothelial Cancer",
+   "Balversa (erdafitinib) NDA 212018",
+   "FGFR3",
+   "Exon 7: R248C (c.742C>T), S249C (c.746C>G); exon 10: G370C (c.1108G>T) and Y373C (c.1118A>G); and fusions (FGFR3-TACC3v1 and FGFR3-TACC3v3)"
+  ],
+  [
+   "Colorectal Cancer",
+   "Vectibix (panitumumab) BLA 125147",
+   "KRAS",
+   "G12A, G12D, G12R, G12C, G12S, G12V, G13D"
+  ],
+  [
+   "Colorectal Cancer",
+   "Erbitux (cetuximab) BLA 125084",
+   "KRAS",
+   "G12A, G12D, G12R, G12C, G12S, G12V, G13D"
+  ],
+  [
+   "Colorectal Cancer",
+   "Krazati (adagrasib) in combination with Erbitux (cetuximab) – NDA 216340",
+   "KRAS",
+   "KRAS G12C"
+  ],
+  [
+   "Colorectal Cancer – Tissue",
+   "Lumakras (sotorasib) NDA 214665 in combination with Vectibix (panitumumab) – BLA 125147",
+   "KRAS",
+   "KRAS G12C"
+  ],
+  [
+   "Gastrointestinal Stromal Tumors (GIST)",
+   "AYVAKIT (Avapritinib) NDA 212608",
+   "PDGFRA",
+   "D842V mutation"
+  ],
+  [
+   "Melanoma",
+   "Tafinlar (dabrafenib) NDA 202806",
+   "BRAF",
+   "V600E"
+  ],
+  [
+   "Melanoma",
+   "Braftovi (encorafenib) NDA 210496 in combination with Mektovi (binimetinib) NDA 210498",
+   "BRAF",
+   "V600E or V600K"
+  ],
+  [
+   "Thyroid cancer (TC)",
+   "Retevmo (selpercatinib) NDA 213246",
+   "RET",
+   "RET fusions"
+  ],
+  [
+   "Medullary Thyroid Cancer (MTC)",
+   "Retevmo (selpercatinib) NDA 213246",
+   "RET",
+   "RET SNVs, MNVs, insertions and deletions"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC) – Tissue",
+   "Retevmo (selpercatinib) NDA 213246",
+   "RET",
+   "RET fusions"
+  ],
+  [
+   "Solid Tumors",
+   "Vitrakvi (larotrectinib) NDA 210861",
+   "NTRK1, NTRK2, and NTRK3 fusions",
+   "NTRK1/2/3 fusions"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Xalkori (crizotinib) NDA 202570",
+   "ALK",
+   "ALK protein expression"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Zykadia (ceritinib) NDA 211225",
+   "ALK",
+   "ALK protein expression"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Alecensa (alectinib) NDA 208434",
+   "ALK",
+   "ALK protein expression"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Lorbrena (lorlatinib) NDA 210868",
+   "ALK",
+   "ALK protein expression"
+  ],
+  [
+   "Gastric or Gastroesophageal Junction (GEJ) Adenocarcinoma",
+   "VYLOY (zolbetuximab) – BLA 761365",
+   "Claudin 18 (CLDN18)",
+   "Claudin 18 (CLDN18) protein expression (≥75% viable tumor cells (% TC) staining)"
+  ],
+  [
+   "Epithelial Ovarian Cancer, Fallopian Tube Cancer, or Primary Peritoneal Cancer",
+   "Elahere (mirvetuximab soravtansine-gynx) BLA 761310",
+   "FOLR1",
+   "FOLR1 protein expression"
+  ],
+  [
+   "Breast Cancer- Tissue",
+   "ENHERTU® (fam-trastuzumab deruxtecan-nxki) BLA 761139",
+   "ERBB2 (HER2)",
+   "HER-2/neu (ERBB2) gene amplification"
+  ],
+  [
+   "Breast Cancer – Tissue",
+   "ENHERTU (fam-trastuzumab deruxtecan-nxki) + PERJETA (pertuzumab)BLA 761139",
+   "ERBB2 (HER2)",
+   "HER-2/neu (ERBB2) gene amplification (ISH amplified)"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Emrelis (telisotuzumab vedotin-tllv) BLA 761384",
+   "MET",
+   "MET protein expression (>= 50% of tumor cells exhibiting strong membrane and/or cytoplasmic staining 3+)"
+  ],
+  [
+   "Endometrial Carcinoma (EC)",
+   "Jemperli (dostarlimag-gxly) BLA 761174",
+   "Deficient mismatch repair (dMMR) proteins",
+   "MLH1, PMS2, MSH2 and MSH6"
+  ],
+  [
+   "Solid Tumors",
+   "Keytruda (pembrolizumab) BLA 125514",
+   "deficient mismatch repair (dMMR) proteins",
+   "MLH1, PMS2, MSH2 and MSH6"
+  ],
+  [
+   "Endometrial Carcinoma (EC)",
+   "Keytruda (pembrolizumab) BLA 125514 in combination with Lenvima (lenvatinib) NDA 206947",
+   "proficient mismatch repair (pMMR) proteins",
+   "MLH1, PMS2, MSH2 and MSH6"
+  ],
+  [
+   "Solid Tumors",
+   "Jemperli (dostarlimag-gxly) BLA 761174",
+   "Deficient mismatch repair (dMMR) proteins",
+   "MLH1, PMS2, MSH2, and MSH6"
+  ],
+  [
+   "Endometrial Carcinoma (EC)",
+   "Imfinzi (durvalumab) BLA 761069",
+   "Deficient mismatch repair (dMMR) proteins",
+   "MLH1, PMS2, MSH2 and MSH6"
+  ],
+  [
+   "Urothelial Carcinoma",
+   "Tecentriq (atezolizumab) BLA 761034",
+   "PD-L1",
+   "PD-L1 protein expression (PD-L1 stained tumor-infiltrating immune cells [IC] covering ≥ 5% of the tumor area)"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Tecentriq (atezolizumab) BLA 761034",
+   "PD-L1",
+   "PD-L1 protein expression (PD-L1 stained ≥ 50% of tumor cells [TC ≥ 50%] or PD-L1 stained tumor-infiltrating immune cells [IC] covering ≥ 10% of the tumor area [IC ≥ 10%])"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC) – Tissue",
+   "Libtayo (cemiplimab-rwlc) – BLA 761097",
+   "PD-L1",
+   "PD-L1 protein expression (PD-L1 stained ≥ 50% of tumor cells [TC ≥ 50%])"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Tecentriq (atezolizumab) BLA 761034",
+   "PD-L1",
+   "PD-L1 protein expression(PD-L1 stained ≥ 1% of tumor cells [TC ≥ 1%])"
+  ],
+  [
+   "Metastatic hormone-sensitive prostate cancer (mHSPC)",
+   "TRUQAP (Capivasertib) NDA 218197",
+   "PTEN",
+   "PTEN protein Loss/Deficient"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Xalkori (crizotinib) NDA 202570",
+   "ALK",
+   "ALK gene rearrangements"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "Alunbrig (brigatinib) NDA 208772",
+   "ALK",
+   "ALK gene rearrangements"
+  ],
+  [
+   "Non-Small Cell Lung Cancer (NSCLC)",
+   "ENSACOVE (ensartinib) NDA 218171",
+   "ALK",
+   "ALK gene rearrangements"
+  ],
+  [
+   "B-cell Chronic Lymphocytic Leukemia",
+   "Venclexta (venetoclax) NDA 208573",
+   "TP53",
+   "Deletion chromosome 17p (17p-)"
+  ],
+  [
+   "Colorectal Cancer (CRC)",
+   "Erbitux (cetuximab) BLA 125084",
+   "KRAS",
+   "KRAS wild-type (absence of mutations in codons 12 or 13)"
+  ],
+  [
+   "Colorectal Cancer (CRC)",
+   "Vectibix (panitumumab) BLA 125147",
+   "KRAS and NRAS",
+   "KRAS wild-type (absence of mutations in exons 2, 3, or 4) and NRAS wild-type (absence of mutations in exons 2, 3, or 4)"
+  ]
+ ]
+}

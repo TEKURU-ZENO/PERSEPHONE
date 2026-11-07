@@ -52,7 +52,7 @@ class ExperimentManifestContract:
             "models": {
                 "cair_runtime": "cair-v1.0",
                 "calibration_model": "temperature-scaling-v2",
-                "rl_policy_checkpoint": "patient-a_dqn.pt-sha256"
+                "rl_policy_checkpoint": None
             },
             "runtime": {
                 "random_seed": self.runtime_seed,

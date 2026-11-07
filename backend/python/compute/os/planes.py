@@ -1,6 +1,6 @@
 """
 Five Planes Architecture Registry for PERSEPHONE OS.
-Maps all 23 Council agents and their backing compute modules to the 5 intelligence planes,
+Maps all 20 Council agents and their backing compute modules to the 5 intelligence planes,
 and formalizes cross-agent dependency metadata (requires / publishes) for the DAG scheduler.
 """
 from typing import Dict, List, Any, Optional
@@ -38,7 +38,7 @@ class PlaneRegistry:
     Central registry defining the 5 Planes, their member agents, and dependency graphs.
     """
 
-    # 23 Council Member Specifications mapped across the 5 Planes
+    # 20 Council Member Specifications mapped across the 5 Planes
     AGENT_SPECS = [
         # Conductor (Governance Plane)
         AgentSpec(
@@ -59,15 +59,6 @@ class PlaneRegistry:
             publishes=["PATIENT_TWIN_VALIDATED"],
             critical=True,
             description="Demographics, baseline burden, and variant harmonization"
-        ),
-        AgentSpec(
-            agent_id="imaging",
-            name="Imaging Agent",
-            plane=PlaneType.PATIENT,
-            requires=["patient_twin"],
-            publishes=["TUMOR_PURITY", "NECROSIS", "RECIST_STATUS", "VOLUME_DELTA_PCT"],
-            critical=False,
-            description="Histopathology WSI segmentation & CT RECIST 1.1 tracking"
         ),
         AgentSpec(
             agent_id="genomics",
@@ -99,19 +90,10 @@ class PlaneRegistry:
 
         # Plane 2: Scientific Intelligence (2 agents)
         AgentSpec(
-            agent_id="evolution",
-            name="Tumor Evolution Agent",
-            plane=PlaneType.SCIENTIFIC,
-            requires=["patient_twin"],
-            publishes=["CLONAL_FRACTIONS"],
-            critical=True,
-            description="Darwinian subclonal frequency estimation"
-        ),
-        AgentSpec(
             agent_id="simulation",
             name="Simulation Agent",
             plane=PlaneType.SCIENTIFIC,
-            requires=["patient_twin", "CLONAL_FRACTIONS"],
+            requires=["patient_twin"],
             publishes=["SIMULATION_RESULTS", "TTP_DAYS"],
             critical=True,
             description="RK4 numerical solver for coupled Lotka-Volterra ODEs"
@@ -119,19 +101,10 @@ class PlaneRegistry:
 
         # Plane 3: Clinical Intelligence (5 agents)
         AgentSpec(
-            agent_id="therapy",
-            name="Therapy Planning Agent",
-            plane=PlaneType.CLINICAL,
-            requires=["DRUG_SENSITIVITY_SCORES", "SIMULATION_RESULTS"],
-            publishes=["THERAPY_REGIMEN"],
-            critical=True,
-            description="Multimodal regimen synthesis and dosing schedules"
-        ),
-        AgentSpec(
             agent_id="optimization",
             name="Optimization Agent",
             plane=PlaneType.CLINICAL,
-            requires=["THERAPY_REGIMEN", "SIMULATION_RESULTS"],
+            requires=["SIMULATION_RESULTS"],
             publishes=["OPTIMIZED_POLICY"],
             critical=False,
             description="Reinforcement learning (Actor-Critic/DQN) adaptive dosing"
@@ -149,7 +122,7 @@ class PlaneRegistry:
             agent_id="response",
             name="Response Intelligence Agent",
             plane=PlaneType.CLINICAL,
-            requires=["TUMOR_PURITY", "DRUG_SENSITIVITY_SCORES"],
+            requires=["DRUG_SENSITIVITY_SCORES"],
             publishes=["PREDICTED_ORR", "PREDICTED_PFS_DAYS", "COMPOSITE_BIOMARKER_SCORE"],
             critical=True,
             description="Composite digital biomarker calibration and PFS projection"
@@ -158,7 +131,7 @@ class PlaneRegistry:
             agent_id="counterfactual",
             name="Counterfactual Reasoning Agent",
             plane=PlaneType.CLINICAL,
-            requires=["SIMULATION_RESULTS", "THERAPY_REGIMEN"],
+            requires=["SIMULATION_RESULTS"],
             publishes=["BEST_PERFORMING_SIMULATED_STRATEGY", "COUNTERFACTUAL_ARMS"],
             critical=False,
             description="Synthetic cohort simulation (N=50) under alternative arms"
@@ -216,7 +189,7 @@ class PlaneRegistry:
             agent_id="safety",
             name="Safety Agent",
             plane=PlaneType.GOVERNANCE,
-            requires=["patient_twin", "THERAPY_REGIMEN"],
+            requires=["patient_twin"],
             publishes=["safety_audits"],
             critical=True,
             description="Renal, hepatic, and toxicity limit clearance evaluation"
@@ -282,19 +255,16 @@ class PlaneRegistry:
     @classmethod
     def get_execution_topology(cls) -> List[str]:
         """
-        Returns the 23 agents in a verified topological execution order where
+        Returns the 20 agents in a verified topological execution order where
         every agent's prerequisites are published prior.
         """
         return [
             "orchestrator",
             "patient_twin",
-            "imaging",
             "genomics",
             "pharmacology",
             "longitudinal",
-            "evolution",
             "simulation",
-            "therapy",
             "optimization",
             "trials",
             "response",

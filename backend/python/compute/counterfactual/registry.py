@@ -37,7 +37,7 @@ class CounterfactualRegistry:
     def simulate_counterfactual_scenario(cls, payload=None):
         start = time.perf_counter()
         data = payload or {}
-        patient_data = data.get("patient") or data.get("patient_data") or {"id": "patient-a"}
+        patient_data = data.get("patient") or data.get("patient_data") or {}
         cohort_size = int(data.get("cohort_size", 50))
         seed = int(data.get("seed", 42))
         arms = data.get("arms") or TreatmentMatrix.list_arm_ids()
@@ -78,7 +78,7 @@ class CounterfactualRegistry:
     def run_full_counterfactual_comparison(cls, payload=None):
         start = time.perf_counter()
         data = payload or {}
-        patient_data = data.get("patient") or data.get("patient_data") or {"id": data.get("patientId", "patient-a")}
+        patient_data = data.get("patient") or data.get("patient_data") or {"id": data.get("patientId")}
         cohort_size = int(data.get("cohort_size", 50))
         seed = int(data.get("seed", 42))
         arms = data.get("arms") or TreatmentMatrix.list_arm_ids()

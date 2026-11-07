@@ -27,11 +27,10 @@ class ClinicalMonitoringAgent(BaseClinicalAgent):
     """
     Formulates longitudinal evaluation scope using patient identifier.
     """
-    self.patient_id = self.patient_data.get("id", "patient-a")
+    self.patient_id = self.patient_data.get("id")
 
   def execute(self, blackboard):
-    self.monitoring_results = ClinicalMonitor.evaluate_patient_state(self.patient_id)
-    self.confidence = 0.96
+    self.monitoring_results = ClinicalMonitor.evaluate_patient_state(self.patient_id, self.patient_data.get("timeline"))
 
   def reflect(self, blackboard):
     """
@@ -56,6 +55,9 @@ class ClinicalMonitoringAgent(BaseClinicalAgent):
     blackboard.write("MONITORING_ALERTS", res.get("alerts", []))
 
     summary = res.get("summaryMetrics", {})
+    if res.get("status") == "NO_RECORD":
+      blackboard.add_contribution(self.name, {"status": "NO_RECORD", "reason": "No timeline was recorded for this patient."})
+      return
     blackboard.add_contribution(self.name, {
       "currentVolume": summary.get("currentVolume", 0.0),
       "currentVelocity": summary.get("currentVelocity", 0.0),

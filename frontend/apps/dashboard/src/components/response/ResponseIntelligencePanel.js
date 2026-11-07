@@ -11,7 +11,7 @@
 import { patientStore } from '../../state/patient.store.js';
 
 export function renderResponseIntelligence(container) {
-  const patient = patientStore.getActivePatient() || { id: 'patient-a', name: 'Elena Rostova', variants: ['BRCA1'] };
+  const patient = patientStore.getActivePatient();
 
   container.innerHTML = `
     <div style="display:flex; flex-direction:column; gap:1rem; padding:0.5rem;">
@@ -74,7 +74,9 @@ function renderPredictionView(c, patient) {
           <div style="margin-left:auto; display:flex; align-items:center; gap:0.5rem;">
             <label style="font-size:0.7rem; color:var(--text-secondary);">Regimen:</label>
             <select id="select-candidate-drug" style="background:#0b1320; border:1px solid rgba(0,255,255,0.2); color:#fff; font-size:0.72rem; padding:2px 8px; border-radius:4px;">
-              <option value="Olaparib" selected>Olaparib (PARP Inhibitor)</option>
+              <option value="">No drug selected</option>
+              ${patient.proposedDrug ? `<option value="${patient.proposedDrug}" selected>${patient.proposedDrug}</option>` : ''}
+              <option value="Olaparib">Olaparib (PARP Inhibitor)</option>
               <option value="Niraparib">Niraparib (PARP Inhibitor)</option>
               <option value="Carboplatin + Paclitaxel">Carboplatin + Paclitaxel</option>
               <option value="Rucaparib">Rucaparib (PARP Inhibitor)</option>
@@ -213,12 +215,10 @@ function renderPredictionView(c, patient) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          patientId: patient.id || 'patient-a',
+          patientId: patient.id,
           proposed_drug: drug,
-          genomic: { primary_variant: 'BRCA1', hrd_score: 42.0 },
-          imaging: { til_density: 0.65 },
-          pharmacologic: { candidate_drug: drug, synergy_score: 0.75, predicted_ic50_um: 1.8 },
-          longitudinal: { volume_velocity: -0.05, ctdna_vaf_pct: 1.0 }
+          genomic: { primary_variant: patient.variants?.[0], hrd_score: patient.hrd_score },
+          pharmacologic: { candidate_drug: drug }
         })
       });
       const data = await res.json();
@@ -331,7 +331,7 @@ function renderBiomarkersView(c, patient) {
       const res = await fetch('/api/v1/python/response/biomarkers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ patientId: patient.id || 'patient-a' })
+        body: JSON.stringify({ patientId: patient.id, genomic: { primary_variant: patient.variants?.[0], hrd_score: patient.hrd_score } })
       });
       const data = await res.json();
       const r = data.result || {};
@@ -359,7 +359,7 @@ function renderBiomarkersView(c, patient) {
         c.querySelector('#bio-hetero').textContent = img.features.heterogeneity_index != null ? img.features.heterogeneity_index.toFixed(2) : '—';
       }
       if (gen.features) {
-        c.querySelector('#bio-hrd').textContent = gen.features.hrd_score != null ? `${gen.features.hrd_status || 'Positive'} (${gen.features.hrd_score.toFixed(1)})` : '—';
+        c.querySelector('#bio-hrd').textContent = gen.features.hrd_score != null ? `${gen.features.hrd_status || 'Status not given'} (${gen.features.hrd_score.toFixed(1)})` : '—';
         c.querySelector('#bio-tmb').textContent = gen.features.tmb_score != null ? `${gen.features.tmb_score.toFixed(1)} mut/Mb (${gen.features.tmb_status || 'Low'})` : '—';
         c.querySelector('#bio-msi').textContent = gen.features.msi_status || '—';
       }
@@ -442,14 +442,14 @@ function renderKineticsView(c, patient) {
       const res = await fetch('/api/v1/python/response/predict', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ patientId: patient.id || 'patient-a', drug: 'Olaparib' })
+        body: JSON.stringify({ patientId: patient.id, proposed_drug: patient.proposedDrug, genomic: { primary_variant: patient.variants?.[0], hrd_score: patient.hrd_score } })
       });
       const data = await res.json();
       const kin = data.result?.kinetics || {};
       const kc = kin.clearance_rate_constant;
       const tnadir = kin.projected_time_to_nadir_days;
       const vnadir = kin.projected_nadir_volume_cm3;
-      const initVol = kin.initial_volume_cm3 || 35.0;
+      const initVol = kin.initial_volume_cm3;
       const traj = kin.projected_trajectory || [];
 
       if (kc != null) {
@@ -459,17 +459,16 @@ function renderKineticsView(c, patient) {
         c.querySelector('#kin-tnadir').innerHTML = `${tnadir} <span style="font-size:0.7rem;">days</span>`;
         c.querySelector('#kin-tnadir-sub').textContent = `Cycle horizon (~${(tnadir / 30).toFixed(1)} mos)`;
       }
-      if (vnadir != null) {
+      if (vnadir != null && initVol) {
         c.querySelector('#kin-vnadir').innerHTML = `${vnadir.toFixed(1)} <span style="font-size:0.7rem;">cm³</span>`;
         const pctReg = (((vnadir - initVol) / initVol) * 100).toFixed(1);
         c.querySelector('#kin-vnadir-sub').textContent = `${pctReg}% regression from baseline`;
       }
-      c.querySelector('#kin-rebound').innerHTML = `+0.004 <span style="font-size:0.7rem;">/day</span>`;
 
       const tbody = c.querySelector('#table-kinetics-schedule tbody');
       if (tbody && traj.length) {
         tbody.innerHTML = traj.map((pt, idx) => {
-          const rel = (((pt.volume - initVol) / initVol) * 100).toFixed(1);
+          const rel = initVol ? (((pt.volume - initVol) / initVol) * 100).toFixed(1) : '—';
           const relStr = pt.day === 0 ? '0.0%' : `${rel}%`;
           let cp = `Day ${pt.day} Evaluation`;
           let state = 'Exponential Regression';
@@ -533,66 +532,7 @@ function renderResistanceView(c, patient) {
         <!-- Detected Resistance Mechanisms Table -->
         <div style="border:1px solid rgba(0,255,255,0.08); border-radius:6px; padding:0.6rem; margin-bottom:0.75rem;">
           <div style="font-size:0.72rem; font-weight:600; color:var(--cyan); margin-bottom:0.4rem;">Molecular Resistance Mechanism Scan</div>
-          <div id="detected-mechanisms-container">
-            <table style="width:100%; font-size:0.7rem; border-collapse:collapse;">
-              <tr style="color:var(--text-secondary); border-bottom:1px solid rgba(0,255,255,0.1);">
-                <th style="text-align:left; padding:4px;">Mechanism</th>
-                <th>Target / Gene</th>
-                <th>Clinical Description</th>
-                <th>Affected Therapies</th>
-                <th>Evidence Level</th>
-              </tr>
-              <tr style="border-bottom:1px solid rgba(255,255,255,0.03);">
-                <td style="padding:4px; font-weight:600; color:var(--cyan);">Secondary Reversion</td>
-                <td style="padding:4px; text-align:center;">BRCA1</td>
-                <td style="padding:4px;">Somatic in-frame deletion reversion restoring homologous recombination proficiency</td>
-                <td style="padding:4px; text-align:center; color:#f87171;">Olaparib, Carboplatin</td>
-                <td style="padding:4px; text-align:center;"><span class="badge" style="background:rgba(0,255,255,0.15); color:var(--cyan); font-size:0.65rem;">Tier I-B</span></td>
-              </tr>
-              <tr style="border-bottom:1px solid rgba(255,255,255,0.03);">
-                <td style="padding:4px; font-weight:600; color:var(--cyan);">Bypass Signaling</td>
-                <td style="padding:4px; text-align:center;">PI3K/AKT/mTOR</td>
-                <td style="padding:4px;">Compensatory upstream survival signaling under persistent PARP inhibition</td>
-                <td style="padding:4px; text-align:center; color:#f87171;">PARP Monotherapy</td>
-                <td style="padding:4px; text-align:center;"><span class="badge" style="background:rgba(251,191,36,0.15); color:var(--amber); font-size:0.65rem;">Tier II-C</span></td>
-              </tr>
-            </table>
-          </div>
-        </div>
-
-        <!-- Ranked Bypass Escape Pathways -->
-        <div style="border:1px solid rgba(0,255,255,0.08); border-radius:6px; padding:0.6rem;">
-          <div style="font-size:0.72rem; font-weight:600; color:var(--cyan); margin-bottom:0.4rem;">Ranked Actionable Escape Pathways</div>
-          <table style="width:100%; font-size:0.7rem; border-collapse:collapse;">
-            <tr style="color:var(--text-secondary); border-bottom:1px solid rgba(0,255,255,0.1);">
-              <th style="text-align:left; padding:4px;">Bypass Pathway</th>
-              <th>Overcoming Mechanism</th>
-              <th>Candidate Drugs</th>
-              <th>Evidence</th>
-              <th>Readiness</th>
-            </tr>
-            <tr style="border-bottom:1px solid rgba(255,255,255,0.03);">
-              <td style="padding:4px; font-weight:600; color:#4ade80;">ATR/CHK1 DNA Damage Checkpoint</td>
-              <td style="padding:4px;">Target replication fork arrest in BRCA-revertant clones</td>
-              <td style="padding:4px; font-weight:600;">Ceralasertib (AZD6738), Elimusertib</td>
-              <td style="padding:4px; text-align:center;">High</td>
-              <td style="padding:4px; text-align:center;"><span class="badge" style="background:rgba(74,222,128,0.15); color:#4ade80; font-size:0.65rem;">Phase II Trial Matching</span></td>
-            </tr>
-            <tr style="border-bottom:1px solid rgba(255,255,255,0.03);">
-              <td style="padding:4px; font-weight:600; color:#4ade80;">PI3K/AKT/mTOR Survival Cascade</td>
-              <td style="padding:4px;">Inhibits compensatory proliferative survival signals bypassing PARP</td>
-              <td style="padding:4px; font-weight:600;">Alpelisib, Capivasertib</td>
-              <td style="padding:4px; text-align:center;">Moderate</td>
-              <td style="padding:4px; text-align:center;"><span class="badge" style="background:rgba(251,191,36,0.15); color:var(--amber); font-size:0.65rem;">Preclinical / Early Clinical</span></td>
-            </tr>
-            <tr style="border-bottom:1px solid rgba(255,255,255,0.03);">
-              <td style="padding:4px; font-weight:600; color:#4ade80;">ADC Target Surface Rescue</td>
-              <td style="padding:4px;">Direct cytotoxic delivery independent of DNA repair gene mutational status</td>
-              <td style="padding:4px; font-weight:600;">Mirvetuximab Soravtansine, T-DXd</td>
-              <td style="padding:4px; text-align:center;">High</td>
-              <td style="padding:4px; text-align:center;"><span class="badge" style="background:rgba(0,255,255,0.15); color:var(--cyan); font-size:0.65rem;">Approved / Clinical Consideration</span></td>
-            </tr>
-          </table>
+          <div id="detected-mechanisms-container"><span class="text-muted" style="font-size:0.72rem;">Run the analysis to see mechanisms detected for this patient.</span>          </div>
         </div>
       </div>
     </div>
@@ -606,9 +546,8 @@ function renderResistanceView(c, patient) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          patientId: patient.id || 'patient-a',
-          genomic: { primary_variant: 'BRCA1' },
-          longitudinal: { ctdna_vaf_pct: 3.2, volume_velocity: 0.08 }
+          patientId: patient.id,
+          genomic: { primary_variant: patient.variants?.[0] }
         })
       });
       const data = await res.json();
@@ -616,9 +555,13 @@ function renderResistanceView(c, patient) {
       const det = r.detection || {};
       const esc = r.escape_prediction || {};
 
-      c.querySelector('#res-state').textContent = det.state || 'Emerging Subclonal Resistance';
-      c.querySelector('#res-risk').textContent = `Resistance Risk Score: ${(esc.risk_score || 0.65).toFixed(2)} / 1.00`;
-      c.querySelector('#res-ttar').innerHTML = `${(esc.time_to_acquired_resistance_days || 180).toFixed(1)} <span style="font-size:0.75rem;">days</span>`;
+      const mechanisms = det.mechanisms || det.detected_mechanisms || [];
+      c.querySelector('#detected-mechanisms-container').innerHTML = mechanisms.length
+        ? mechanisms.map(m => `<div style="font-size:0.72rem; padding:3px 0;">${typeof m === 'string' ? m : (m.name || m.mechanism || JSON.stringify(m))}</div>`).join('')
+        : '<span class="text-muted" style="font-size:0.72rem;">No mechanism detected from the data on file.</span>';
+      c.querySelector('#res-state').textContent = det.state || 'No result returned';
+      c.querySelector('#res-risk').textContent = `Resistance Risk Score: ${esc.risk_score != null ? esc.risk_score.toFixed(2) : '—'} / 1.00`;
+      c.querySelector('#res-ttar').innerHTML = `${esc.time_to_acquired_resistance_days != null ? esc.time_to_acquired_resistance_days.toFixed(1) : '—'} <span style="font-size:0.75rem;">days</span>`;
     } catch (e) {
       console.error('[RESISTANCE ANALYSIS ERROR]', e);
     } finally {

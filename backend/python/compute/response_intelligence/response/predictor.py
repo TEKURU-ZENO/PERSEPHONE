@@ -10,7 +10,7 @@ class TreatmentResponsePredictor:
     """
 
     @classmethod
-    def predict_response(cls, vector, proposed_drug="Olaparib"):
+    def predict_response(cls, vector, proposed_drug=None):
         """
         Computes response predictions with mandatory research calibration metadata.
         All probabilities are strictly bounded in [0, 1]; PFS is non-negative.

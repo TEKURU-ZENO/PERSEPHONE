@@ -40,7 +40,6 @@ export function renderClinicalAI(containerEl) {
               <div class="cair-form-group">
                 <label class="text-small">Active Orchestration Model</label>
                 <select id="select-active-provider" class="cair-select-input">
-                  <option value="mock">Mock Offline Provider</option>
                   <option value="gemini">Google Gemini Pro</option>
                   <option value="openai">OpenAI GPT-4o</option>
                   <option value="anthropic">Anthropic Claude Sonnet</option>
@@ -110,7 +109,12 @@ export function renderClinicalAI(containerEl) {
     const keysContainer = containerEl.querySelector('#cair-keys-inputs');
     if (!keysContainer) return;
 
-    if (provider === 'mock' || provider === 'ollama') {
+    if (!provider) {
+      keysContainer.innerHTML = `<p class="text-small text-muted">No language model is configured. Choose a provider above.</p>`;
+      return;
+    }
+
+    if (provider === 'ollama') {
       keysContainer.innerHTML = `<p class="text-small text-muted">This provider does not require cloud API credentials.</p>`;
       return;
     }
@@ -198,7 +202,7 @@ export function renderClinicalAI(containerEl) {
 
     const select = containerEl.querySelector('#select-active-provider');
     if (select) {
-      select.value = syncData.activeProvider;
+      select.value = syncData.activeProvider || '';
       renderKeysForm(syncData.activeProvider);
     }
 

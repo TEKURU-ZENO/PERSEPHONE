@@ -5,7 +5,7 @@ PERSEPHONE is an evidence-grounded precision oncology decision-support platform.
 ---
 
 ## 1. Overview
-PERSEPHONE implements a complete computational precision oncology operating system across 20 completed architectural phases. By conceptualizing cancer as a Darwinian evolutionary process, the platform transitions clinical AI from static diagnostic classification to continuous, longitudinal biomedical intelligence. It coordinates a **23-Agent Collaborative Council** distributed across **5 Intelligence Planes**, integrating high-dimensional genomic sequencing, mutational signature deconvolution, multimodal clinical data, and dynamic biomedical knowledge graphs into a deterministic, audit-ready reasoning fabric.
+PERSEPHONE implements a complete computational precision oncology operating system across 19 completed architectural phases. By conceptualizing cancer as a Darwinian evolutionary process, the platform transitions clinical AI from static diagnostic classification to continuous, longitudinal biomedical intelligence. It coordinates a **20-Agent Collaborative Council** distributed across **5 Intelligence Planes**, integrating high-dimensional genomic sequencing, mutational signature deconvolution, multimodal clinical data, and dynamic biomedical knowledge graphs into a deterministic, audit-ready reasoning fabric.
 
 ---
 
@@ -17,7 +17,6 @@ To ensure complete scientific transparency and honest labeling, PERSEPHONE categ
 | :--- | :--- | :--- | :--- |
 | **Tier 1** | **Real Data** | • COSMIC v3.4 SBS Mutational Signatures Matrix<br>• Clinical Trials Knowledge Registry<br>• Canadian IAS Prostate Cancer Cohort | • Authentic 96×86 matrix from COSMIC catalog (canonical LF SHA-256 verified)<br>• IDs and titles checked against ClinicalTrials.gov (Oct 2026); cancer lineages and biomarker eligibility explicitly curated<br>• Authentic human longitudinal IAS data from Nicholas Bruchovsky trial (Bruchovsky 2006, Tanaka 2010; $N=90$, SHA-256 verified) |
 | **Tier 2** | **Real Algorithm, Sample Data** | • RK4 / LSODA Numerical ODE Solvers<br>• Lotka-Volterra Clonal Competition Model<br>• NNLS Signature Fitting Engine<br>• Knowledge Graph Pathfinding<br>• Reinforcement Learning Engine (DQN training loop, Actor-Critic evaluation)<br>• Biological Reference Knowledge | • Verified mathematical 4th-order Runge-Kutta & LSODA stiff numerical integration<br>• Cross-competition model calibrated against authentic human IAS clinical cohort ($N=90$) with profile likelihood identifiability analysis; synthetic reference profiles used for ovarian, lung, and colorectal demos<br>• Exact non-negative least squares optimization<br>• Deterministic depth-first path traversal on relational graphs<br>• Functional RL training & policy inference loops<br>• Sample excerpts and representative fixtures of Reactome, DrugBank, ClinVar, TCGA, CCLE, and GDSC |
-| **Tier 3** | **Simulated / Mock Modules** (`is_mock: True`) | • CT Volumetric Segmentor (`ct_segmentor.py`)<br>• MRI Volumetric Segmentor (`mri_segmentor.py`)<br>• Radiomics Feature Extractor (`radiomics.py`)<br>• GradCAM Saliency Heatmap (`gradcam.py`)<br>• Multi-Head Attention Rollout (`attention.py`)<br>• WSI Slide Loader (`wsi_loader.py`)<br>• DICOM / NIfTI Volume Loader (`loader.py`)<br>• Morphology Feature Extractor (`feature_extractor.py`) | • Deterministic simulated pipeline responses flagged explicitly with `is_mock: True`<br>• Real DL imaging models and gigapixel WSI files are not bundled; UI displays simulated state |
 
 ---
 
@@ -28,12 +27,11 @@ Across its 20 development phases, PERSEPHONE delivers a comprehensive clinical w
 - **Clonal Population Dynamics (Phase 2):** Models Darwinian competition between Treatment-Sensitive ($S_S$) and Treatment-Resistant ($S_R$) tumor clones using competitive Lotka-Volterra equations solved via Runge-Kutta 4th order (RK4) integration, embedding resistance fitness costs ($\alpha_2 < \alpha_1$).
 - **Regimen Scenario Simulator (Phase 2, 17):** Evaluates prospective dosing strategies, displaying comparative deltas for Time-to-Progression (TTP), cumulative drug exposure, and toxicity.
 - **Biomedical Knowledge Graph & Graph-RAG v2 (Phase 3, 8):** Zero-dependency HTML5 Canvas 2D force-directed layout engine with depth-first pathfinding, paired with hybrid vector-graph retrieval and clinical grounding gates.
-- **Deterministic Rule-Based Decision Pipeline (Phase 4, 11, 17–20):** Sequences clinical deliberation across 23 specialized rule-based modules coordinated via Directed Acyclic Graphs (DAG) and blackboard state contracts (no external LLMs).
+- **Deterministic Rule-Based Decision Pipeline (Phase 4, 11, 17–20):** Sequences clinical deliberation across 22 specialized rule-based modules coordinated via Directed Acyclic Graphs (DAG) and blackboard state contracts (no external LLMs).
 - **Multi-Omics Feature Store (Phase 6, 13):** Curated schemas and quality control for TCGA, CCLE, GDSC, ClinVar, and DrugBank, integrated with Non-Negative Least Squares (NNLS) deconvolution against COSMIC v3.4 SBS signatures.
 - **Reinforcement Learning Optimization (Phase 9):** `OncologyGymEnv` supporting DQN training loops and Actor-Critic policy evaluations for adaptive dosing holiday discovery.
 - **Model Calibration & Uncertainty Bands (Phase 10):** Parametric bootstrap uncertainty quantification for numerical trajectories.
-- **Multimodal Diagnostic Lab (Phase 12):** Whole slide imaging (WSI) patch extraction, tumor purity/necrosis metrics, CT/MRI volumetric segmentation, radiomics texture analysis, and GradCAM/Attention interpretability.
-- **Clinical Trials Intelligence (Phase 14):** Biomarker and cancer lineage matching grounded in 16 verified ClinicalTrials.gov protocols with automated protein change normalization (`p.Gly12Asp` $\to$ `G12D`) and negative screening logic.
+- **Clinical Trials Intelligence (Phase 14):** Biomarker and cancer lineage matching grounded in verified ClinicalTrials.gov protocols with automated protein change normalization (`p.Gly12Asp` $\to$ `G12D`) and negative screening logic.
 - **Longitudinal Monitoring & Response Kinetics (Phase 15, 16):** RECIST 1.1 radiographic tumor burden tracking, molecular lead-time forecasting, and resistance escape velocity modeling.
 - **Clinical Governance & Deterministic Abstention (Phase 19):** Rule engines evaluating KDIGO 2024 (renal), CTCAE v5.0 (toxicity), and CPIC guidelines, with strict reason-coded abstention and Multimodal Discordance Index verification.
 - **PERSEPHONE OS Kernel & Control Plane (Phase 20):** Five-plane intelligence architecture, thread-safe `BlackboardMemory`, `OSEventBus` reactive streams, cryptographic `ProvenanceLedger`, SHA-256 sealed `ExperimentManifest`, and high-precision `CaseReplayEngine` (RMSE < 1e-4).
@@ -58,7 +56,7 @@ PERSEPHONE structures clinical intelligence across **5 Coordinated Intelligence 
 ├─────────────────┤ ├─────────────────┤ ├─────────────────┤ ├─────────────────┤
 │ • Twin Profiles │ │ • RK4 Simulator │ │ • Pharmacogen.  │ │ • Graph-RAG v2  │
 │ • Telemetry IoT │ │ • Lotka-Volterra│ │ • Drug Resolver │ │ • Trials Matcher│
-│ • Histopath WSI │ │ • NNLS Signatures││ • Response Pred.│ │ • NCCN Guidelines│
+│ • Patient Data  │ │ • NNLS Signatures││ • Response Pred.│ │ • NCCN Guidelines│
 │ • Longitudinal  │ │ • RL Optimizer  │ │ • Resistance Map│ │ • Merkle Lineage│
 └─────────────────┘ └─────────────────┘ └─────────────────┘ └─────────────────┘
         │                   │                   │                   │
@@ -87,7 +85,7 @@ A detailed systems specification is available in the [ARCHITECTURE.md](./docs/AR
 ## 5. Workstation UI Panels
 
 The clinical workstation comprises 16 interactive panels mounted in the DTOE interface:
-1. **DTOE Workstation (Tab 1):** Active patient simulation cards, biometric streams, CA-125 biomarkers, and tissue slides. [View DTOE Mockup](./docs/screenshots/DTOE.png)
+1. **DTOE Workstation (Tab 1):** Active patient simulation cards, biometric streams, CA-125 biomarkers. [View DTOE Mockup](./docs/screenshots/DTOE.png)
 2. **Simulation Lab (Tab 2):** Runge-Kutta numerical trajectories comparing MTD and Adaptive regimens. [View Simulator Mockup](./docs/screenshots/SimulationLab.png)
 3. **Knowledge Graph Explorer (Tab 3):** Mutation-to-drug-to-trial relational maps and DFS path tracing. [View Graph Explorer Mockup](./docs/screenshots/GraphExplorer.png)
 4. **Tumor Board Console (Tab 4):** Stateful rule-based decision pipeline DAG execution and typewriter logs. [View Tumor Board Mockup](./docs/screenshots/TumorBoard.png)
@@ -97,7 +95,6 @@ The clinical workstation comprises 16 interactive panels mounted in the DTOE int
 8. **Policy Optimization (Tab 8):** Reinforcement learning training reward curves and policy actions.
 9. **Clinical Validation (Tab 9):** Calibration curves and parametric bootstrap confidence intervals.
 10. **Clinical AI Runtime (Tab 10):** Provider middleware telemetry, rate limits, and health status.
-11. **Multimodal Lab (Tab 11):** Pathology WSI viewer, CT/MRI segmentation, and GradCAM explainability.
 12. **Genomic Intelligence (Tab 12):** COSMIC mutational signature deconvolution and variant tiering.
 13. **Clinical Trials (Tab 13):** Verified ClinicalTrials.gov search and biomarker eligibility screening.
 14. **Clinical Monitoring (Tab 14):** Longitudinal RECIST 1.1 tumor kinetics and molecular lead-time forecasting.
@@ -166,7 +163,7 @@ All 20 engineering phases are completed, verified, and integrated into the PERSE
 - **Phases 1–4**: Foundational Workstation, RK4 Simulator, Knowledge Graph, 5-Agent DAG (✅ Complete)
 - **Phases 5–8**: Memory Workspace, Feature Store, SCR Parity, Graph-RAG v2 (✅ Complete)
 - **Phases 9–11**: RL Policy Optimization, Calibration & Uncertainty, CAIR Engine (✅ Complete)
-- **Phases 12–14**: Multimodal Imaging, Genomic Intelligence, Clinical Trials Intelligence (✅ Complete)
+- **Phases 12–14**: Genomic Intelligence, Clinical Trials Intelligence (✅ Complete)
 - **Phases 15–17**: Longitudinal Monitoring, Response Intelligence, Synthetic Cohorts (✅ Complete)
 - **Phases 18–20**: Research Intelligence, Clinical Governance, PERSEPHONE OS Capstone Layer (✅ Complete)
 
@@ -175,8 +172,10 @@ Refer to [PROJECT_ROADMAP.md](./docs/PROJECT_ROADMAP.md) for full phase-by-phase
 ---
 
 ## 9. Research Contributions
-- **Calibrated Clonal Competition Dynamics (Phase 3):** Models Darwinian Lotka-Volterra competition between drug-sensitive and resistant subpopulations under treatment pressure. Calibrated against authentic longitudinal human clinical data from the Canadian Intermittent Androgen Suppression (IAS) trial (Bruchovsky et al., 2006; Tanaka et al., 2010; $N=90$). Demonstrates superior out-of-sample Cycle 1 $\to$ Cycle 2 prediction over standard baselines (Lotka-Volterra log-PSA RMSE: $0.775$ vs. LVCF: $2.383$, Linear Extrapolation: $2.884$) and validates clinical adaptive advantage in silico (median TTP extension: $+219.5$ days [IQR: $+133.0, +261.0$ days]; cumulative drug exposure reduction: $39.6\%$ [IQR: $18.8\%, 46.2\%$]; superior in $100\%$ of patients). Detailed validation methodology and identifiability profiles are documented in [`phase3_report.md`](./research/results/phase3_report.md).
-- **Deterministic Clinical Evidence Agent & Safety Gate (Phase 4):** Evaluates multimodal patient genomic variants and therapy history against formal Pydantic schemas with zero-tolerance safety guardrails. In a 30-case clinical benchmark spanning on-label, adversarial (e.g., KRAS G12C vs. G12D, prior TKI rechallenge, MSS colorectal), and rare no-evidence scenarios, the deterministic safety gate reduced safety violations from $30.0\%$ (9/30 pre-gate) to strictly $0.0\%$ (0/30 post-gate), achieving $100.0\%$ accuracy against expected clinical management, $100.0\%$ guideline concordance, $100.0\%$ citation precision against verified ClinicalTrials.gov registries, and $100.0\%$ appropriate abstention on rare tumor types without evidence. Full methodology and case audit ledgers are reported in [`ai_eval_report.md`](./research/results/ai_eval_report.md).
+<!-- validation-metrics:start (generated by scripts/sync_readme_metrics.py) -->
+- **Clonal Competition Model, Tested Retrospectively (Phase 3):** Models Lotka-Volterra competition between drug-sensitive and resistant subpopulations under treatment, fitted to longitudinal PSA from the Canadian Intermittent Androgen Suppression (IAS) trial (Bruchovsky et al., 2006; Tanaka et al., 2010). Predicting Cycle 2 from Cycle 1 in 85 evaluable patients, median log-PSA RMSE is 1.517, compared with: LVCF 2.213 (significantly lower error, p < 0.001); Linear Extrapolation 2.843 (significantly lower error, p < 0.001); Single Exponential 1.647 (no significant difference, p = 0.16). In simulation only, across 89 patients, adaptive therapy lengthens median time to progression by +33.5 days (IQR +18.0 to +56.0) with 42.9% less drug, and is longer in 94.4% of patients. This comes from the model's assumptions, including an assumed carrying capacity and no mutation from sensitive to resistant cells. It is not clinical evidence that adaptive therapy is better. Methods and identifiability results are in [`phase3_report.md`](./research/results/phase3_report.md).
+<!-- validation-metrics:end -->
+- **Clinical Evidence Agent & Safety Gate (Phase 4):** Reads variants as structured findings and drugs through RxNorm, then checks each recommendation against biomarker, total daily dose, allergy, interaction, organ function and CPIC rules in [`safety_rules.json`](./datasets/knowledge/safety_rules.json). `scripts/verify_safety_rules.py` checks those rules against live DailyMed, RxNorm and CPIC records. A rejected recommendation is replaced by an abstention, never by an automatic substitute. **This has no clinical validation:** the rules were compiled by the developer and have not had clinician review, and the 30-case [`ai_eval_report.md`](./research/results/ai_eval_report.md) is a rules-only regression test, with no LLM, on cases written alongside the rules. A blind clinician benchmark ([`tests/clinician_benchmark/`](./tests/clinician_benchmark/README.md)) is set up but has not been run. An LLM comparison has been run with one local model on those same developer-written cases ([`report.md`](./research/results/llm_gate_evaluation/report.md)). Published results for context are in [`benchmark_comparison.md`](./research/results/benchmark_comparison.md).
 - **Evidence-Grounded Recommendation Score:** Defines an audit-ready scoring model (0–100) combining clinical trial records, publication PMIDs, and safety clearances.
 - **Deterministic Multi-Plane Governance:** Implements a comprehensive set of safety rules derived from KDIGO, CTCAE, and CPIC guidelines with formal clinical abstention semantics (`SUPPORTED`, `CAUTION`, `ABSTAIN`).
 - **Cryptographic Provenance Lineage:** Establishes SHA-256 hash chains for every clinical claim and recommendation, backed by SHA-256 experiment manifest seals.
@@ -185,12 +184,17 @@ Refer to [PROJECT_ROADMAP.md](./docs/PROJECT_ROADMAP.md) for full phase-by-phase
 
 ## 10. Tech Stack
 - **Core Workstation:** HTML5, CSS3, Vanilla ES6 JavaScript (zero-dependency).
-- **Backend Runtime:** Python 3.12 (Scientific Compute Runtime / Flask), PyTorch, NumPy, SciPy.
+- **Backend Runtime:** Python 3.12 (Scientific Compute Runtime on the standard library `http.server`), PyTorch, NumPy, SciPy.
 - **Gateway & Networking:** Node.js native HTTP stream and reverse proxy.
-- **Verification Harness:** Native Node assertions and Python `pytest` (230 scientific unit & validation tests).
+- **Verification Harness:** Native Node assertions and Python `pytest`.
 - **Orchestration:** Directed Acyclic Graph state models and Blackboard memory patterns.
 
 ---
 
 ## 11. License
 PERSEPHONE is released under the [MIT License](./LICENSE).
+
+The MIT License covers PERSEPHONE's own code. Two evidence snapshots in `tests/` keep their sources' terms:
+
+- `tests/independent_benchmark_v2/moalmanac_snapshot.json`, from the [Molecular Oncology Almanac](https://moalmanac.org) database, is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its credit and citation are in [that folder's README](./tests/independent_benchmark_v2/README.md#data-license-and-credit).
+- `tests/independent_benchmark/civic_snapshot.json`, from [CIViC](https://civicdb.org), is public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).

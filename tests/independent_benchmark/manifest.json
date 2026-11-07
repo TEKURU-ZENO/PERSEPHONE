@@ -1,0 +1,29 @@
+{
+ "built_utc": "2026-11-03T11:53:43.054351+00:00",
+ "source": "CIViC accepted predictive evidence, levels A and B",
+ "split_salt": "persephone-independent-benchmark-v1",
+ "tune_percent": 40,
+ "evidence_items": 993,
+ "excluded_evidence_items": {
+  "not a supported sensitivity or resistance finding": 157,
+  "profile combines several alterations": 83,
+  "variant parser cannot read this profile": 151,
+  "disease too general": 40,
+  "resistance case dropped: same therapy also has sensitivity evidence": 2
+ },
+ "cases": {
+  "tune": {
+   "count": 56,
+   "treatment": 17,
+   "resistance_trap": 39,
+   "sha256": "8290a7ab02f7bbc525d2733a5e8cb9efcf18edab8020c6e96aa932905ebc5361"
+  },
+  "test": {
+   "count": 97,
+   "treatment": 60,
+   "resistance_trap": 37,
+   "sha256": "54e0a648dc95770e40668dbce092a50287b2a46d360cdea4a6b65710acbd0a3a"
+  }
+ },
+ "snapshot_sha256": "01d1a115839043a3ead0a8a9ce404f6bbc7229de84a6d511b579e450a1f78ef4"
+}

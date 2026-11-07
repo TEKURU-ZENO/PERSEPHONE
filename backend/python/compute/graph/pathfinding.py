@@ -69,9 +69,6 @@ def build_graph():
 
   # Add static patients
   patients_list = [
-    {"id": "patient-a", "label": "Elena Rostova", "type": "Patient", "details": "Stage IIIC Ovarian Cancer"},
-    {"id": "patient-b", "label": "Arthur Pendelton", "type": "Patient", "details": "Stage IV NSCLC"},
-    {"id": "patient-c", "label": "Marcus Vance", "type": "Patient", "details": "Metastatic CRC"}
   ]
   nodes.extend(patients_list)
 
@@ -135,10 +132,6 @@ def build_graph():
   ])
 
   # Add patient edges
-  edges.append({"source": "patient-a", "target": "brca1-mut", "type": "has_mutation"})
-  edges.append({"source": "patient-b", "target": "egfr-l858r", "type": "has_mutation"})
-  edges.append({"source": "patient-b", "target": "met-amp", "type": "has_mutation"})
-  edges.append({"source": "patient-c", "target": "kras-g12d", "type": "has_mutation"})
 
   # Mutation to Gene
   for m in clinvar:
@@ -184,11 +177,16 @@ def build_graph():
 
   return nodes, edges
 
-def find_causal_path(patient_id):
+def find_causal_path(patient_id, variants=None):
   nodes, edges = build_graph()
   
   # Find mutations
-  active_mutations = [e['target'] for e in edges if e['source'] == patient_id and e['type'] == 'has_mutation']
+  known_ids = {n['id'] for n in nodes}
+  active_mutations = []
+  for variant in variants or []:
+    mutation_id = get_mutation_id(variant.get('variant') or variant.get('gene', '') if isinstance(variant, dict) else str(variant))
+    if mutation_id in known_ids and mutation_id not in active_mutations:
+      active_mutations.append(mutation_id)
   active_nodes = {patient_id}
   active_nodes.update(active_mutations)
   active_edges = []

@@ -1,0 +1,23 @@
+{
+ "built_utc": "2026-11-03T17:02:47.326967+00:00",
+ "answer_key_source": "moalmanac",
+ "source": "Molecular Oncology Almanac database, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Reardon B, et al. Nat Cancer 2021, doi:10.1038/s43018-021-00243-3. Fields selected and sorted by PERSEPHONE.",
+ "assertions": 1015,
+ "excluded_assertions": {
+  "variant parser cannot read this profile": 64,
+  "evidence level too low": 149,
+  "several features, no single gene, or no therapy implication": 257,
+  "no alteration or disease named": 2,
+  "resistance case dropped: same therapy also has sensitivity evidence": 5
+ },
+ "cases": {
+  "test": {
+   "count": 183,
+   "treatment": 140,
+   "resistance_trap": 43,
+   "gene_and_disease_in_civic_benchmark": 91,
+   "sha256": "0f0ba9e26a7c99c45c7638e85487dc7d62799da019d2466071f64f7bc4cf8103"
+  }
+ },
+ "snapshot_sha256": "d016bc2879d21b26584ca48e6efbe98bad99f702b65a614d20d88961dc549306"
+}

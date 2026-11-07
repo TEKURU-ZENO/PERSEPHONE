@@ -16,9 +16,9 @@ class ClinicalHypothesisGenerator:
         Synthesizes causal biological hypotheses connecting patient alterations to therapeutic vulnerability.
         """
         variants = [str(v).upper() for v in (patient_data.get("variants") or [])]
-        hrd_score = float(patient_data.get("hrd_score", 52.0 if any("BRCA" in v for v in variants) else 20.0))
+        hrd_score = float(patient_data.get("hrd_score") or 0.0)
         disease = str(patient_data.get("diagnosis", "")).upper()
-        candidates = [d.upper() for d in (candidate_drugs or ["Olaparib", "Niraparib", "Osimertinib", "Adagrasib"])]
+        candidates = [d.upper() for d in ([d for d in candidate_drugs or [] if d] or ["Olaparib", "Niraparib", "Osimertinib", "Adagrasib"])]
 
         hypotheses = []
 

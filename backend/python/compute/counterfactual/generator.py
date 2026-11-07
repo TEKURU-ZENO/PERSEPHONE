@@ -18,8 +18,8 @@ class SyntheticCohortGenerator:
         Creates a SyntheticCohort anchored to the provided patient data.
         """
         data = patient_data or {}
-        patient_id = data.get("id") or data.get("patient_id") or "patient-a"
-        variants = data.get("variants") or ["BRCA1"]
+        patient_id = data.get("id") or data.get("patient_id") or data.get("patientId")
+        variants = data.get("variants") or []
         is_hrd = "BRCA" in str(variants).upper()
 
         rng = random.Random(seed)

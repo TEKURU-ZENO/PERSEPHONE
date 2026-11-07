@@ -17,7 +17,7 @@ class UncertaintyDecomposer:
         evidence_count: int,
         multimodal_discordance: float,
         drift_psi: float,
-        base_model_confidence: float = 0.85
+        base_score: float = 0.85
     ) -> Dict[str, Any]:
         """
         Decomposes total uncertainty:
@@ -35,11 +35,12 @@ class UncertaintyDecomposer:
         # Total uncertainty combines both
         total_uncertainty = round(min(1.0, (epistemic_uncertainty * 0.6) + (aleatoric_uncertainty * 0.4)), 3)
 
-        # Calibrated synthesized confidence
-        calibrated_confidence = round(max(0.05, min(0.99, base_model_confidence * (1.0 - total_uncertainty * 0.65))), 3)
+        # A rule-based score from a fixed starting value. It is not a probability and has not been calibrated.
+        rule_score = round(max(0.05, min(0.99, base_score * (1.0 - total_uncertainty * 0.65))), 3)
 
         return {
-            "calibrated_confidence": calibrated_confidence,
+            "rule_score": rule_score,
+            "rule_score_notice": "Rule-based score from evidence count, discordance and drift. Not a probability, not calibrated.",
             "total_uncertainty": total_uncertainty,
             "epistemic_uncertainty": epistemic_uncertainty,
             "aleatoric_uncertainty": aleatoric_uncertainty,

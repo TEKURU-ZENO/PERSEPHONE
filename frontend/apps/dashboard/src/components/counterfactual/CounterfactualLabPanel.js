@@ -15,7 +15,7 @@ let cachedComparisonResult = null;
 let cachedCohortResult = null;
 
 export function renderCounterfactualLab(container) {
-  const patient = patientStore.getActivePatient() || { id: 'patient-a', name: 'Elena Rostova', variants: ['BRCA1'] };
+  const patient = patientStore.getActivePatient();
 
   container.innerHTML = `
     <div style="display:flex; flex-direction:column; gap:1rem; padding:0.5rem;">
@@ -87,7 +87,7 @@ function renderCohortStudioView(c, patient) {
         </div>
 
         <div style="background:rgba(251,191,36,0.05); border-left:3px solid var(--amber); padding:0.4rem 0.6rem; font-size:0.7rem; color:var(--text-secondary); margin-bottom:0.75rem;">
-          <strong style="color:var(--amber);">Research Simulation Notice:</strong> Synthetic cohorts are anchored on patient ${patient.name || 'Elena'} (${patient.id || 'patient-a'}) and reflect bounded biophysical sampling across carrying capacity, resistant fraction, and kinetic growth parameters.
+          <strong style="color:var(--amber);">Research Simulation Notice:</strong> Synthetic cohorts are anchored on patient ${patient.name} (${patient.id}) and reflect bounded biophysical sampling across carrying capacity, resistant fraction, and kinetic growth parameters.
         </div>
 
         <!-- Cohort Distribution KPI Grid -->
@@ -209,7 +209,7 @@ function renderCohortStudioView(c, patient) {
       const res = await fetch('/api/v1/python/counterfactual/cohort', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ patientId: patient.id || 'patient-a', cohort_size: size, seed: 42 })
+        body: JSON.stringify({ patientId: patient.id, patient, cohort_size: size, seed: 42 })
       });
       const data = await res.json();
       cachedCohortResult = data.result || {};
@@ -489,7 +489,7 @@ function renderSurvivalView(c, patient) {
       const res = await fetch('/api/v1/python/counterfactual/compare', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ patientId: patient.id || 'patient-a', cohort_size: 50, seed: 42 })
+        body: JSON.stringify({ patientId: patient.id, patient, cohort_size: 50, seed: 42 })
       });
       const data = await res.json();
       cachedComparisonResult = data.result || {};
@@ -686,7 +686,7 @@ function renderTradeOffView(c, patient) {
       const res = await fetch('/api/v1/python/counterfactual/compare', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ patientId: patient.id || 'patient-a', cohort_size: 50, seed: 42 })
+        body: JSON.stringify({ patientId: patient.id, patient, cohort_size: 50, seed: 42 })
       });
       const data = await res.json();
       cachedComparisonResult = data.result || {};

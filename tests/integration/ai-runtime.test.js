@@ -18,7 +18,7 @@ export async function run() {
     throw new Error(`CAIR settings request failed: ${err.message}`);
   }
 
-  assert.strictEqual(settingsResult.activeProvider, 'mock', 'Default active provider should be mock');
+  assert.strictEqual(settingsResult.activeProvider, null, 'No provider should be active until one is chosen');
   assert.ok(settingsResult.health, 'Should return health status indicators');
   assert.ok(settingsResult.telemetry, 'Should return token metrics telemetry');
 
@@ -40,9 +40,8 @@ export async function run() {
     throw new Error(`CAIR generate request failed: ${err.message}`);
   }
 
-  assert.ok(generateResult.response, 'Generate should return response object');
-  assert.strictEqual(generateResult.response.status, 'success', 'Mock JSON generation should succeed');
-  assert.ok(generateResult.response.recommendation, 'Mock JSON should contain recommendation field');
+  assert.strictEqual(generateResult.response, null, 'Generate must not invent output without a model');
+  assert.ok(generateResult.error.includes('No language model'), 'Generate should say that no model is configured');
 
   console.log('  ✅ Clinical AI Runtime (CAIR) Integration tests passed.');
 }

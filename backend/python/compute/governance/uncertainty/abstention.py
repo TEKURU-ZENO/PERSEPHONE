@@ -8,14 +8,16 @@ or uncertainty is uncalibrated.
 from typing import Dict, List, Any, Optional
 import time
 
-# Configurable, versioned clinical abstention thresholds backed by governance policy
+# Thresholds set by the developer. No outcome data exists to calibrate the rule score against, so a low score
+# asks for clinician review and never decides on its own. Only explicit rules (contraindications, missing labs,
+# conflicting signals) make the engine abstain.
 ABSTENTION_POLICY = {
-    "policy_id": "POL-ABSTAIN-2026.1",
-    "authority": "PERSEPHONE Clinical AI Governance Board / ESMO Precision Medicine Framework",
-    "version": "2026.1",
+    "policy_id": "POL-ABSTAIN-2026.2",
+    "authority": "Developer-set thresholds. Not calibrated against outcomes and not endorsed by any clinical body.",
+    "version": "2026.2",
     "thresholds": {
-        "confidence_approval_floor": 0.70,       # Below this, cannot issue unqualified APPROVAL
-        "confidence_abstention_ceiling": 0.55,    # Below this, MUST abstain with INSUFFICIENT_EVIDENCE
+        "confidence_approval_floor": 0.70,       # Below this, the result asks for clinician review
+        "confidence_abstention_ceiling": 0.55,    # Below this, the result says the score is low; it does not abstain
         "discordance_abstention_threshold": 0.60, # Discordance Index > 0.60 forces abstention
         "min_evidence_sources_required": 1        # Zero empirical evidence forces abstention
     }
@@ -43,7 +45,7 @@ class ClinicalAbstentionEngine:
         conf_abstain = policy.get("confidence_abstention_ceiling", 0.55)
         disc_threshold = policy.get("discordance_abstention_threshold", 0.60)
 
-        calibrated_conf = float(uncertainty_profile.get("calibrated_confidence", 0.85))
+        calibrated_conf = float(uncertainty_profile["rule_score"])
         discordance_idx = float(consistency_audit.get("discordance_index", 0.0))
         critical_violations = safety_audit.get("violations", [])
         has_contraindications = safety_audit.get("has_contraindications", False)
@@ -67,12 +69,30 @@ class ClinicalAbstentionEngine:
                 "decision_status": "ABSTAIN",
                 "abstention_code": "UNACCEPTABLE_TOXICITY_RISK",
                 "is_abstaining": True,
-                "confidence": calibrated_conf,
-                "confidence_threshold": conf_approval,
+                "rule_score": calibrated_conf,
+                "confidence": None,
+                "rule_score_threshold": conf_approval,
                 "reason": f"SAFETY CONTRAINDICATION: {primary_reason}",
                 "contradictions_detected": contradictions_detected,
                 "required_actions": required_actions,
                 "clinician_guidance": "DO NOT INITIATE THERAPY. Clinical boundaries or absolute contraindications breached.",
+                "policy_version": ABSTENTION_POLICY["policy_id"]
+            }
+
+        # ── GATE 1b: Safety could not be assessed ──
+        not_assessed = safety_audit.get("not_assessed", [])
+        if not_assessed:
+            return {
+                "decision_status": "ABSTAIN",
+                "abstention_code": "INSUFFICIENT_EVIDENCE",
+                "is_abstaining": True,
+                "rule_score": calibrated_conf,
+                "confidence": None,
+                "rule_score_threshold": conf_approval,
+                "reason": "Safety could not be assessed. Missing: " + ", ".join(not_assessed) + ".",
+                "contradictions_detected": contradictions_detected,
+                "required_actions": ["Obtain the missing labs before any treatment decision."],
+                "clinician_guidance": "Do not treat a missing lab as normal.",
                 "policy_version": ABSTENTION_POLICY["policy_id"]
             }
 
@@ -81,7 +101,7 @@ class ClinicalAbstentionEngine:
             conflict_statements = [f.get("statement") for f in contradictions_detected if f.get("statement")]
             conflict_reason = conflict_statements[0] if conflict_statements else "Conflicting genomic and imaging signals."
 
-            # Calibrate confidence downwards due to direct conflict
+            # Lower the rule-based score because of a direct conflict
             calibrated_conf = min(calibrated_conf, 0.41)
 
             required_actions.append("Additional molecular testing / clinician review.")
@@ -93,8 +113,9 @@ class ClinicalAbstentionEngine:
                 "decision_status": "ABSTAIN",
                 "abstention_code": "INSUFFICIENT_EVIDENCE",
                 "is_abstaining": True,
-                "confidence": calibrated_conf,
-                "confidence_threshold": conf_approval,
+                "rule_score": calibrated_conf,
+                "confidence": None,
+                "rule_score_threshold": conf_approval,
                 "reason": conflict_reason,
                 "contradictions_detected": contradictions_detected,
                 "required_actions": required_actions,
@@ -102,22 +123,21 @@ class ClinicalAbstentionEngine:
                 "policy_version": ABSTENTION_POLICY["policy_id"]
             }
 
-        # ── GATE 3: Low Confidence / Sparse Evidence Floor ──
+        # ── GATE 3: Low rule score ──
+        # The score is not calibrated, so it cannot justify abstaining by itself. It asks for review instead.
         if calibrated_conf < conf_abstain:
-            required_actions.append("Additional clinical evidence acquisition required.")
-            required_actions.append("Expanded NGS comprehensive genomic profiling (CGP).")
-            required_actions.append("Consult registrational clinical trial matching team.")
-
+            required_actions.append("Clinician review of the evidence before any treatment decision.")
             return {
-                "decision_status": "ABSTAIN",
-                "abstention_code": "INSUFFICIENT_EVIDENCE",
-                "is_abstaining": True,
-                "confidence": calibrated_conf,
-                "confidence_threshold": conf_approval,
-                "reason": f"Calibrated model confidence ({calibrated_conf:.2f}) falls below minimum safety evidence threshold ({conf_abstain:.2f}).",
+                "decision_status": "CAUTION_OVERRIDE",
+                "abstention_code": None,
+                "is_abstaining": False,
+                "rule_score": calibrated_conf,
+                "confidence": None,
+                "rule_score_threshold": conf_approval,
+                "reason": f"The rule-based score ({calibrated_conf:.2f}, not a probability) is low. It is not calibrated, so it asks for review rather than deciding.",
                 "contradictions_detected": contradictions_detected,
                 "required_actions": required_actions,
-                "clinician_guidance": "Evidence base insufficient to support deterministic automated treatment recommendation.",
+                "clinician_guidance": "No rule stopped this, but the rule-based score is low. An oncologist should review the evidence.",
                 "policy_version": ABSTENTION_POLICY["policy_id"]
             }
 
@@ -130,9 +150,10 @@ class ClinicalAbstentionEngine:
                 "decision_status": "CAUTION_OVERRIDE",
                 "abstention_code": None,
                 "is_abstaining": False,
-                "confidence": calibrated_conf,
-                "confidence_threshold": conf_approval,
-                "reason": f"Moderate confidence ({calibrated_conf:.2f}) supported by guideline evidence; clinician discretion advised.",
+                "rule_score": calibrated_conf,
+                "confidence": None,
+                "rule_score_threshold": conf_approval,
+                "reason": f"The rule-based score ({calibrated_conf:.2f}, not a probability) is between the limits; clinician discretion advised.",
                 "contradictions_detected": contradictions_detected,
                 "required_actions": required_actions,
                 "clinician_guidance": "Recommendation cleared with caution. Oncology team review recommended before cycle initiation.",
@@ -144,11 +165,12 @@ class ClinicalAbstentionEngine:
             "decision_status": "APPROVED",
             "abstention_code": None,
             "is_abstaining": False,
-            "confidence": calibrated_conf,
-            "confidence_threshold": conf_approval,
-            "reason": "Fully concordant evidence across genomics, imaging, organ clearances, and registrational guidelines.",
+            "rule_score": calibrated_conf,
+                "confidence": None,
+            "rule_score_threshold": conf_approval,
+            "reason": "No safety rule or conflict check stopped this, and the rule-based score is above the limit. It checks only the data that was supplied, so missing imaging or genomics is not counted against it.",
             "contradictions_detected": [],
-            "required_actions": ["Proceed with standard tumor board protocol dosing."],
-            "clinician_guidance": "Therapy recommendation verified and cleared under Clinical AI Governance Board standards.",
+            "required_actions": ["Oncologist review before treatment, as for any research output."],
+            "clinician_guidance": "No safety rule or conflict check stopped this. It is not a clinical approval; the treating oncologist decides.",
             "policy_version": ABSTENTION_POLICY["policy_id"]
         }

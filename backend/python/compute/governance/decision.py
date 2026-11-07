@@ -131,7 +131,8 @@ class GovernanceDecision:
     def to_dict(self) -> Dict[str, Any]:
         return {
             "decision_status": self._decision_status,
-            "confidence": self._confidence,
+            "confidence": None,
+            "rule_score": self._confidence,
             "abstention_code": self._abstention_code,
             "reason": self._reason,
             "safety_findings": self._safety_findings,

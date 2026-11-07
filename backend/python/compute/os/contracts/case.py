@@ -44,50 +44,35 @@ class CaseSchemaValidator:
     @classmethod
     def validate_case_input(cls, payload: Dict[str, Any]) -> Dict[str, Any]:
         patient = payload.get("patient") or payload.get("patient_data") or {}
-        if not patient:
-            # Fallback to minimal patient structure
-            patient = {"id": payload.get("patientId", "patient-a")}
+        if not patient and payload.get("patientId"):
+            patient = {"id": payload["patientId"]}
 
         for req in cls.REQUIRED_PATIENT_FIELDS:
-            if req not in patient:
+            if patient.get(req) in (None, ""):
                 raise ValueError(f"Case Contract v1.0 violation: Missing required patient field '{req}'")
 
-        # Normalize patient structure
+        def number(field):
+            value = patient.get(field)
+            return float(value) if value is not None else None
+
+        # Normalize patient structure. Anything not supplied stays None or empty.
         normalized_patient = {
             "id": str(patient.get("id")),
-            "name": str(patient.get("name", "Elena Rostova")),
-            "age": int(patient.get("age", 58)),
-            "cancer_type": str(patient.get("cancer_type", patient.get("diagnosis", "High-Grade Serous Ovarian Carcinoma"))),
-            "stage": str(patient.get("stage", "Stage IIIc")),
-            "variants": list(patient.get("variants") or ["BRCA1 c.5266dupC (p.Gln1756Profs*74)"]),
-            "hrd_score": float(patient.get("hrd_score", 58.0)),
-            "tmb_score": float(patient.get("tmb_score", 7.0)),
-            "carrying_capacity": float(patient.get("carrying_capacity", 205.0)),
-            "resistant_fraction": float(patient.get("resistant_fraction", 0.05)),
-            "labs": dict(patient.get("labs") or {
-                "eGFR": 75.0,
-                "AST_ALT_xULN": 1.0,
-                "bilirubin_xULN": 0.8,
-                "ANC": 2400.0,
-                "platelets": 210000.0,
-                "QTc": 420.0
-            })
+            "name": patient.get("name"),
+            "age": int(patient["age"]) if patient.get("age") is not None else None,
+            "cancer_type": patient.get("cancer_type", patient.get("diagnosis")),
+            "stage": patient.get("stage"),
+            "variants": list(patient.get("variants") or []),
+            "hrd_score": number("hrd_score"),
+            "tmb_score": number("tmb_score"),
+            "carrying_capacity": number("carrying_capacity"),
+            "resistant_fraction": number("resistant_fraction"),
+            "labs": dict(patient.get("labs") or {})
         }
 
-        # Normalize imaging signals
-        imaging = payload.get("imaging") or payload.get("imaging_signals") or {
-            "recist_status": "PR",
-            "volume_delta_pct": -25.0,
-            "necrotic_fraction": 0.15,
-            "baseline_volume": 82.0
-        }
-
-        # Normalize monitoring signals
-        monitoring = payload.get("monitoring") or payload.get("monitoring_signals") or {
-            "current_velocity": -0.05
-        }
-
-        drug = payload.get("drug") or payload.get("proposed_drug", "Olaparib")
+        imaging = payload.get("imaging") or payload.get("imaging_signals") or {}
+        monitoring = payload.get("monitoring") or payload.get("monitoring_signals") or {}
+        drug = payload.get("drug") or payload.get("proposed_drug")
 
         return {
             "patient": normalized_patient,

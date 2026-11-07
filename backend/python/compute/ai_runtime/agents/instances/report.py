@@ -23,7 +23,7 @@ class ClinicalReportAgent(BaseClinicalAgent):
       system_instruction="You are the Clinical Report Agent."
     )
     self.report = res
-    self.confidence = res.get("confidence", 0.95)
+    # A model's own statement of confidence is not a measurement, so none is reported.
 
   def reflect(self, blackboard):
     pass

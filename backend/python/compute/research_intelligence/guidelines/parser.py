@@ -19,7 +19,7 @@ class GuidelineParser:
         patient_disease = str(patient_data.get("diagnosis", "")).upper()
         patient_stage = str(patient_data.get("stage", "")).upper()
         variants = [str(v).upper() for v in (patient_data.get("variants") or [])]
-        hrd_score = float(patient_data.get("hrd_score", 52.0 if any("BRCA" in v for v in variants) else 20.0))
+        hrd_score = float(patient_data.get("hrd_score") or 0.0)
 
         # 1. Disease check
         disease_match = (rule.disease.upper() in patient_disease) or (patient_disease in rule.disease.upper())

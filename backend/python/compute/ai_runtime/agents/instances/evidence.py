@@ -16,14 +16,15 @@ class EvidenceAgent(BaseClinicalAgent):
     pass
 
   def execute(self, blackboard):
-    prompt = "Summarize clinical trials for Olaparib choice in ovarian cancer."
+    patient = blackboard.read("patient_twin") or {}
+    prompt = f"Summarize clinical trial evidence for {patient.get('diagnosis')} with variants {patient.get('variants')}."
     res = ClinicalAIRuntime.generate_structured_response(
       prompt, 
       capability="json_mode", 
       system_instruction="You are the Evidence Agent."
     )
     self.evidence = res
-    self.confidence = res.get("confidence", 0.91)
+    # A model's own statement of confidence is not a measurement, so none is reported.
 
   def reflect(self, blackboard):
     pass

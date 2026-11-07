@@ -4,6 +4,10 @@
  * Sub-tabs: Variants · Pathways · Pharmacogenomics · Biomarkers · Signatures
  */
 
+import { patientStore } from '../../state/patient.store.js';
+
+const patientGenes = () => (patientStore.getActivePatient().genomics?.variants || []).map(v => v.gene);
+
 export function renderGenomicLab(container) {
   container.innerHTML = `
     <div style="display:flex; flex-direction:column; gap:1rem; padding:0.5rem;">
@@ -57,7 +61,7 @@ function renderVariants(c) {
   c.querySelector('#btn-run-genomics').addEventListener('click', async function() {
     this.disabled = true; this.textContent = 'Analyzing...';
     try {
-      const r = await fetch('/api/v1/python/genomics/analyze', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({genes:["BRCA1","EGFR","KRAS","TP53"]}) });
+      const r = await fetch('/api/v1/python/genomics/analyze', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({genes: patientGenes()}) });
       const d = await r.json();
       const vars = d.result?.annotated_variants || [];
       const tb = c.querySelector('#variant-table');
@@ -107,7 +111,7 @@ function renderPathways(c) {
       const r = await fetch('/api/v1/python/genomics/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ genes: ["BRCA1", "EGFR", "KRAS", "TP53"] })
+        body: JSON.stringify({ genes: patientGenes() })
       });
       const d = await r.json();
       const pathways = d.result?.pathway_enrichment?.enriched_pathways || [];
@@ -151,7 +155,7 @@ function renderPharma(c) {
   c.querySelector('#btn-run-pharma').addEventListener('click', async function() {
     this.disabled = true; this.textContent = 'Profiling...';
     try {
-      const r = await fetch('/api/v1/python/pharmacogenomics/profile', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({genes:["BRCA1","EGFR"]}) });
+      const r = await fetch('/api/v1/python/pharmacogenomics/profile', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({genes: patientGenes()}) });
       const d = await r.json();
       const res = d.result || {};
       const drugs = res.ranked_drugs || [];
@@ -198,27 +202,38 @@ function renderBiomarkers(c) {
         <span style="font-weight:600; font-size:0.85rem;">Ranked Actionable Biomarkers</span>
       </div>
       <p class="text-muted" style="font-size:0.72rem; margin-bottom:0.5rem;">
-        Biomarkers ranked by AMP/ASCO/CAP actionability tiers. Tier I variants have FDA-approved therapeutic implications.
+        Biomarkers ranked for the genes on this patient's record.
       </p>
       <div style="display:flex; flex-direction:column; gap:0.3rem;">
-        ${[
-          {gene:'BRCA1', tier:'Tier I-A', ev:'A', imp:'PARP inhibitor candidate (Olaparib)', color:'#4ade80'},
-          {gene:'EGFR', tier:'Tier I-A', ev:'A', imp:'TKI candidate (Osimertinib)', color:'#4ade80'},
-          {gene:'BRAF', tier:'Tier I-A', ev:'A', imp:'BRAF inhibitor (Vemurafenib/Dabrafenib)', color:'#4ade80'},
-          {gene:'KRAS G12C', tier:'Tier I-A', ev:'A', imp:'KRAS G12C covalent inhibitor (Adagrasib/Sotorasib)', color:'#4ade80'},
-          {gene:'MET', tier:'Tier I-B', ev:'B', imp:'MET inhibitor (Savolitinib) or bispecific (Amivantamab)', color:'#86efac'},
-          {gene:'PIK3CA', tier:'Tier I-B', ev:'B', imp:'PI3K inhibitor (Alpelisib)', color:'#86efac'},
-          {gene:'TP53', tier:'Tier II-C', ev:'C', imp:'Monitor; consider immunotherapy if TMB-H', color:'#fbbf24'},
-        ].map((b,i) => `<div style="display:flex; align-items:center; gap:0.5rem; padding:0.35rem 0.5rem; background:rgba(0,255,255,0.02); border:1px solid rgba(0,255,255,0.06); border-radius:4px; font-size:0.72rem;">
-          <span style="color:var(--cyan); font-weight:600; min-width:16px;">#${i+1}</span>
-          <span style="font-weight:600; min-width:55px;">${b.gene}</span>
-          <span style="color:${b.color}; font-weight:600; min-width:60px;">${b.tier}</span>
-          <span style="color:var(--amber); min-width:15px;">${b.ev}</span>
-          <span style="color:var(--text-secondary); flex:1;">${b.imp}</span>
-        </div>`).join('')}
+        <span id="ranked-biomarkers-list" class="text-muted" style="font-size:0.72rem;">Loading ranked biomarkers...</span>
       </div>
     </div>`;
   if (typeof lucide !== 'undefined') lucide.createIcons();
+
+  (async () => {
+    const out = c.querySelector('#ranked-biomarkers-list');
+    if (!patientGenes().length) {
+      out.textContent = 'No variants on this patient\'s record.';
+      return;
+    }
+    try {
+      const r = await fetch('/api/v1/python/genomics/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ genes: patientGenes() })
+      });
+      const d = await r.json();
+      const ranked = d.result?.ranked_biomarkers || [];
+      out.innerHTML = ranked.length ? ranked.map((b, i) => `<div style="display:flex; gap:0.5rem; padding:0.35rem 0.5rem; background:rgba(0,255,255,0.02); border:1px solid rgba(0,255,255,0.06); border-radius:4px; color:var(--text-primary);">
+        <span style="color:var(--cyan); font-weight:600;">#${i + 1}</span>
+        <span style="font-weight:600;">${b.variant_name || b.gene || ''}</span>
+        <span style="color:var(--amber);">${b.actionability_tier || ''}</span>
+        <span style="color:var(--text-secondary); flex:1;">${b.somatic_actionability?.therapeutic_implications || ''}</span>
+      </div>`).join('') : 'No biomarker was ranked for these genes.';
+    } catch (err) {
+      out.textContent = 'Genomics service could not be reached.';
+    }
+  })();
 }
 
 // ── Signatures ──────────────────────────────────────────────────────────────
@@ -262,7 +277,7 @@ function renderSignatures(c) {
       const r = await fetch('/api/v1/python/genomics/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ genes: ["BRCA1", "EGFR", "KRAS", "TP53"] })
+        body: JSON.stringify({ genes: patientGenes() })
       });
       const d = await r.json();
       const res = d.result || {};

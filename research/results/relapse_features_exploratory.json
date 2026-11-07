@@ -1,0 +1,65 @@
+{
+ "status": "exploratory, not a validation",
+ "patients": 84,
+ "relapses": 19,
+ "candidates": {
+  "nadir": {
+   "features": [
+    "log_nadir"
+   ],
+   "auroc": 0.5902834008097165,
+   "between_cohorts": {
+    "Bruchovsky_et_al to Shaw_et_al": 0.8142857142857143,
+    "Shaw_et_al to Bruchovsky_et_al": 0.6787878787878787
+   }
+  },
+  "nadir_time": {
+   "features": [
+    "log_nadir",
+    "time_to_nadir"
+   ],
+   "auroc": 0.577327935222672,
+   "difference_from_nadir": {
+    "estimate": -0.012955465587044523,
+    "low": -0.04692385190511333,
+    "high": 0.005702066999287214
+   },
+   "between_cohorts": {
+    "Bruchovsky_et_al to Shaw_et_al": 0.6714285714285714,
+    "Shaw_et_al to Bruchovsky_et_al": 0.6674242424242424
+   }
+  },
+  "nadir_decline": {
+   "features": [
+    "log_nadir",
+    "decline_rate"
+   ],
+   "auroc": 0.6137651821862348,
+   "difference_from_nadir": {
+    "estimate": 0.02348178137651824,
+    "low": -0.02029042119565213,
+    "high": 0.07186108395785801
+   },
+   "between_cohorts": {
+    "Bruchovsky_et_al to Shaw_et_al": 0.757142857142857,
+    "Shaw_et_al to Bruchovsky_et_al": 0.6045454545454546
+   }
+  },
+  "nadir_baseline": {
+   "features": [
+    "log_nadir",
+    "log_baseline"
+   ],
+   "auroc": 0.5991902834008097,
+   "difference_from_nadir": {
+    "estimate": 0.00890688259109318,
+    "low": -0.07997200263504606,
+    "high": 0.08472958754208754
+   },
+   "between_cohorts": {
+    "Bruchovsky_et_al to Shaw_et_al": 0.7714285714285714,
+    "Shaw_et_al to Bruchovsky_et_al": 0.6840909090909091
+   }
+  }
+ }
+}

@@ -1,5 +1,5 @@
 import time
-from backend.python.compute.ai_runtime.registry.providers import ProviderRegistry
+from backend.python.compute.ai_runtime.registry.providers import NoModelConfigured, ProviderRegistry
 from backend.python.compute.ai_runtime.router.router import ModelRouter
 from backend.python.compute.ai_runtime.context.budget import ContextBudgetManager
 from backend.python.compute.ai_runtime.middleware.retry import execute_with_retry
@@ -16,6 +16,8 @@ class ClinicalAIRuntime:
     
     # 1. Model routing
     model_name, provider_name = ModelRouter.route_by_capability(capability)
+    if provider_name is None:
+      raise NoModelConfigured("No language model is configured. Choose a provider and add its API key, or run Ollama.")
     
     # 2. Context budget management
     budget_manager = ContextBudgetManager(max_tokens=16000)

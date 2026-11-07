@@ -7,7 +7,7 @@ class BaseClinicalAgent:
   def __init__(self, name, classification):
     self.name = name
     self.classification = classification
-    self.confidence = 0.90
+    self.confidence = None
     self.execution_time_ms = 0.0
     self.data_sources = []
     self.errors = None

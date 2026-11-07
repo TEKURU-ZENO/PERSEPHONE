@@ -37,7 +37,23 @@ class PatientClinicalProfile(BaseModel):
     germline_variants: List[str] = Field(default_factory=list, description="List of inherited germline pathogenic mutations")
     prior_therapies: List[str] = Field(default_factory=list, description="Previous systemic therapies and regimens (e.g. ['Carboplatin + Paclitaxel'])")
     allergies_hypersensitivities: List[str] = Field(default_factory=list, description="Known drug allergies and hypersensitivity history")
-    organ_function: Dict[str, Any] = Field(default_factory=dict, description="Organ status lab values (creatinine, ANC, AST/ALT, bilirubin)")
+    organ_function: Dict[str, Any] = Field(default_factory=dict, description="Organ status lab values (creatinine clearance, ANC, AST/ALT, bilirubin, Child-Pugh)")
+    current_medications: List[str] = Field(default_factory=list, description="Medications the patient is taking now, used for interaction checks")
+
+
+class LlmRecommendation(BaseModel):
+    """What an LLM may fill in. Gate results are absent, so a model cannot report its own output as checked."""
+
+    recommendation: Optional[str] = Field(default=None, description="Specific drug or combination regimen recommendation, with dose and frequency")
+    rationale: str = Field(default="", description="Mechanistic and biomarker-driven clinical reasoning")
+    evidence_level: EvidenceLevel = Field(default=EvidenceLevel.NOT_APPLICABLE, description="NCCN/ASCO evidence tier (1A, 1B, 2A, 2B, 3, 4)")
+    citations: List[Citation] = Field(default_factory=list, description="Literature citations supporting the regimen")
+    cited_trial_ids: List[str] = Field(default_factory=list, description="ClinicalTrials.gov identifier list")
+    cited_pmids: List[str] = Field(default_factory=list, description="PubMed PMID list")
+    contraindications: List[str] = Field(default_factory=list, description="Identified relative or absolute contraindications")
+    confidence: Optional[float] = Field(default=None, description="Clinical confidence from 0 to 1")
+    abstain: bool = Field(default=False, description="True when no recommendation should be made")
+    abstain_reason: Optional[str] = Field(default=None, description="Reason code if abstained (e.g. NO_EVIDENCE)")
 
 
 class EvidenceRecommendation(BaseModel):
@@ -56,15 +72,22 @@ class EvidenceRecommendation(BaseModel):
     safety_violations: List[str] = Field(default_factory=list, description="Explanations of any blocked safety violations")
     requires_oncologist_override: bool = Field(default=False, description="Flag indicating mandatory human sign-off needed")
     override_reason: Optional[str] = Field(default=None, description="Clinical justification for override requirement")
+    rejected_recommendation: Optional[str] = Field(default=None, description="The recommendation the safety gate rejected, kept for audit")
+    alternative_for_review: Optional[str] = Field(default=None, description="An option that passed the gate, for clinician review. It is not a recommendation and has no evidence level")
+    safety_notes: List[str] = Field(default_factory=list, description="Safety checks that could not run, such as a missing lab or medication list")
+    normalized_drugs: List[Dict[str, Any]] = Field(default_factory=list, description="Drugs the gate read from the recommendation, with RxNorm IDs")
 
 
 class SafetyCheckResult(BaseModel):
     passed: bool
     violations: List[str] = Field(default_factory=list)
     reason_code: Optional[str] = None
+    reason_codes: List[str] = Field(default_factory=list)
     requires_override: bool = False
     override_reason: Optional[str] = None
-    substitute_recommendation: Optional[str] = None
+    checks_not_run: List[str] = Field(default_factory=list)
+    normalized_drugs: List[Dict[str, Any]] = Field(default_factory=list)
+    alternative_for_review: Optional[str] = None
 
 
 class ClinicalEvaluationCase(BaseModel):

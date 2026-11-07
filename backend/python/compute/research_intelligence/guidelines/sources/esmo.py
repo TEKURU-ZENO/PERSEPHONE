@@ -22,7 +22,9 @@ ESMO_DECISION_RULES = [
             evidence_category="Category 1", # ESMO MCBS Level 1A
             preference_tier="Preferred",
             source_url="https://www.annalsofoncology.org/article/S0923-7534(19)31174-8/fulltext",
-            effective_from="2025-09-01"
+            effective_from="2025-09-01",
+            verified=False,
+            verification_note="The version, date, section, evidence category and recommendation ID were written by the developer and have not been checked against the guideline itself."
         ),
         rationale="ESMO Clinical Practice Guidelines recommend maintenance Olaparib in BRCA1/2-mutated and HRD-positive advanced ovarian cancer patients responding to platinum, supported by ESMO-MCBS score 5."
     )

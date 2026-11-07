@@ -194,18 +194,18 @@ export function renderClinicalMemory(containerEl) {
           </div>
           <div class="rec-card-info" data-id="${rec.recommendationId}">
             <div class="rec-title-row">
-              <strong class="rec-therapy-title">${rec.strategy} ${rec.therapy.toUpperCase()}</strong>
+              <strong class="rec-therapy-title">${rec.strategy || ''} ${(rec.therapy || '').toUpperCase()}</strong>
               <span class="rec-score-badge text-green">${score}% Match</span>
             </div>
             <div class="rec-meta-row">
               <span>Twin: <strong>${rec.patientId}</strong></span>
               <span>Ver: <strong>${rec.version}</strong></span>
-              <span>Status: <strong class="badge-lifecycle-${rec.status.toLowerCase()}">${rec.status}</strong></span>
+              <span>Status: <strong class="badge-lifecycle-${(rec.status || 'none').toLowerCase()}">${rec.status || 'Not set'}</strong></span>
             </div>
           </div>
         </div>
         <div class="rec-card-bottom" data-id="${rec.recommendationId}">
-          <span>Confidence: <strong>${(conf * 100).toFixed(0)}%</strong></span>
+          <span>Confidence: <strong>${conf !== undefined && conf !== null ? `${(conf * 100).toFixed(0)}%` : '—'}</strong></span>
           <span>Evidence: <strong>${rec.evidenceScore}/100</strong></span>
           <span>TTP: <strong>${rec.expectedTTP.toFixed(0)}d</strong></span>
           <span>Tox: <strong>${rec.maxToxicity.toFixed(0)}%</strong></span>

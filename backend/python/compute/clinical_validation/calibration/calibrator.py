@@ -15,8 +15,8 @@ def evaluate_sim_mse(params, days, true_vols, patient):
   h = 0.5
   
   # Reset state [SS, SR, drug, toxicity]
-  SS_init = 80.0 if patient.patient_id == 'patient-a' else 70.0
-  SR_init = 2.0 if patient.patient_id == 'patient-a' else 10.0
+  SS_init = float(patient.model_params.get('SS_init', 80.0))
+  SR_init = float(patient.model_params.get('SR_init', 2.0))
   state = [SS_init, SR_init, 0.0, 0.0]
   
   # Standard MTD weekly dosing schedule

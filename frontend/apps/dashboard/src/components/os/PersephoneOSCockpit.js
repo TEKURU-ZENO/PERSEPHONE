@@ -2,7 +2,7 @@
  * PERSEPHONE OS Cockpit & Mission Control (Tab 17)
  *
  * Implements the pure OS state projection interface:
- * 1. 5-Plane Dynamic Architecture DAG and 23-Agent Council state.
+ * 1. 5-Plane Dynamic Architecture DAG and Agent Council state.
  * 2. Case Context Execution Pipeline with streaming PipelineState machine.
  * 3. Live OSEventBus Stream and Causal Provenance Ledger.
  * 4. Deterministic Case Replay Studio & ExperimentManifest Inspector (SHA-256 seal).
@@ -12,13 +12,7 @@
 import { patientStore } from '../../state/patient.store.js';
 
 export function renderPersephoneOSCockpit(container) {
-  const patient = patientStore.getActivePatient() || {
-    id: 'patient-a',
-    name: 'Elena Rostova',
-    cancer_type: 'High-Grade Serous Ovarian Carcinoma',
-    variants: ['BRCA1 c.5266dupC'],
-    labs: { eGFR: 75.0, AST_ALT_xULN: 1.0, bilirubin_xULN: 0.8, ANC: 2400, platelets: 210000, QTc: 420 }
-  };
+  const patient = patientStore.getActivePatient();
 
   container.innerHTML = `
     <div style="display:flex; flex-direction:column; gap:0.75rem; padding:0.5rem;">
@@ -42,25 +36,25 @@ export function renderPersephoneOSCockpit(container) {
           <!-- 5-Plane Health Pills -->
           <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; font-size:0.68rem; font-weight:600;">
             <span class="plane-pill" id="pill-patient" style="padding:3px 8px; border-radius:4px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); color:#38bdf8;">
-              PATIENT ● NOMINAL
+              PATIENT
             </span>
             <span class="plane-pill" id="pill-science" style="padding:3px 8px; border-radius:4px; background:rgba(168,85,247,0.12); border:1px solid rgba(168,85,247,0.3); color:#c084fc;">
-              SCIENCE ● NOMINAL
+              SCIENCE
             </span>
             <span class="plane-pill" id="pill-clinical" style="padding:3px 8px; border-radius:4px; background:rgba(251,191,36,0.12); border:1px solid rgba(251,191,36,0.3); color:var(--amber);">
-              CLINICAL ● NOMINAL
+              CLINICAL
             </span>
             <span class="plane-pill" id="pill-evidence" style="padding:3px 8px; border-radius:4px; background:rgba(74,222,128,0.12); border:1px solid rgba(74,222,128,0.3); color:#4ade80;">
-              EVIDENCE ● NOMINAL
+              EVIDENCE
             </span>
             <span class="plane-pill" id="pill-governance" style="padding:3px 8px; border-radius:4px; background:rgba(244,63,94,0.12); border:1px solid rgba(244,63,94,0.3); color:#f43f5e;">
-              GOVERNANCE ● ACTIVE
+              GOVERNANCE
             </span>
           </div>
 
           <div style="display:flex; gap:0.5rem; align-items:center;">
             <span id="os-system-status-badge" style="font-size:0.7rem; font-weight:700; color:#22c55e; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.3); padding:4px 10px; border-radius:4px;">
-              STATUS: NOMINAL
+              STATUS: NOT CHECKED
             </span>
           </div>
         </div>
@@ -114,7 +108,7 @@ async function renderDAGView(c, patient) {
             PersephoneKernel Dependency DAG Scheduler
           </div>
           <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">
-            Executes all 23 Council agents dynamically resolved across the 5 intelligence planes.
+            Runs the lab safety check, then each Council agent in order, and reports what each one actually did. The lab check sets the decision.
           </div>
         </div>
         <div style="display:flex; gap:0.5rem; align-items:center;">
@@ -127,18 +121,19 @@ async function renderDAGView(c, patient) {
         </div>
       </div>
 
+      <div class="panel-card" style="padding:0.6rem; font-size:0.72rem;" id="os-agent-runs"><span class="text-muted">Run the pipeline to see what each agent did.</span></div>
+
       <!-- 5-Plane Topology Visualizer Grid -->
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:0.6rem;" id="planes-topology-grid">
         <!-- Plane 1 -->
         <div class="panel-card plane-card" id="card-plane-patient" style="padding:0.75rem; border-top:3px solid #38bdf8;">
           <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:600; margin-bottom:6px;">
             <span style="color:#38bdf8;">1. Patient Intelligence</span>
-            <span class="text-muted">5 Agents</span>
+            <span class="text-muted">4 Agents</span>
           </div>
           <div style="font-size:0.68rem; color:var(--text-secondary); line-height:1.5;">
             • Patient Twin Agent (#2)<br>
             • Longitudinal Monitoring (#19)<br>
-            • Imaging Agent (#15)<br>
             • Genomics Agent (#16)<br>
             • Pharmacology Agent (#17)
           </div>
@@ -148,10 +143,9 @@ async function renderDAGView(c, patient) {
         <div class="panel-card plane-card" id="card-plane-science" style="padding:0.75rem; border-top:3px solid #c084fc;">
           <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:600; margin-bottom:6px;">
             <span style="color:#c084fc;">2. Scientific Intelligence</span>
-            <span class="text-muted">2 Agents</span>
+            <span class="text-muted">1 Agent</span>
           </div>
           <div style="font-size:0.68rem; color:var(--text-secondary); line-height:1.5;">
-            • Tumor Evolution Agent (#3)<br>
             • Simulation Agent (#4)<br>
             <span class="text-muted" style="font-size:0.62rem;">(RK4 Solver & Clonal Kinetics)</span>
           </div>
@@ -161,10 +155,9 @@ async function renderDAGView(c, patient) {
         <div class="panel-card plane-card" id="card-plane-clinical" style="padding:0.75rem; border-top:3px solid var(--amber);">
           <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:600; margin-bottom:6px;">
             <span style="color:var(--amber);">3. Clinical Intelligence</span>
-            <span class="text-muted">5 Agents</span>
+            <span class="text-muted">4 Agents</span>
           </div>
           <div style="font-size:0.68rem; color:var(--text-secondary); line-height:1.5;">
-            • Therapy Planning (#5)<br>
             • Optimization Agent (#6)<br>
             • Response Intelligence (#20)<br>
             • Clinical Trials (#18)<br>
@@ -212,20 +205,19 @@ async function renderDAGView(c, patient) {
             Authoritative OS Governance Record
           </div>
           <div id="os-verdict-title" style="font-size:1.3rem; font-weight:700; color:#22c55e; margin:4px 0;">
-            SUPPORTED (CLINICIAN REVIEW REQUIRED)
+            NOT RUN
           </div>
           <div id="os-verdict-reason" style="font-size:0.75rem; color:var(--text-secondary); line-height:1.4; margin-bottom:0.75rem;">
-            Multimodal evidence from all 5 intelligence planes is concordant. Cleared under KDIGO and CTCAE guidelines. Ready for multidisciplinary tumor board review.
-          </div>
+            Run the pipeline to see the result for this patient.</div>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap; font-size:0.7rem;">
             <span style="padding:2px 8px; border-radius:3px; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.06);">
               Rule-based confidence: <strong id="os-conf-val" style="color:#22c55e;">—</strong>
             </span>
             <span style="padding:2px 8px; border-radius:3px; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.06);">
-              Execution Latency: <strong id="os-total-time" style="color:var(--cyan);">0.0 ms</strong>
+              Execution Latency: <strong id="os-total-time" style="color:var(--cyan);">—</strong>
             </span>
             <span style="padding:2px 8px; border-radius:3px; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.06);">
-              Agents Executed: <strong id="os-agents-count" style="color:#fff;">23 / 23</strong>
+              Agents Executed: <strong id="os-agents-count" style="color:#fff;">—</strong>
             </span>
           </div>
         </div>
@@ -236,11 +228,10 @@ async function renderDAGView(c, patient) {
             Mandated Clinical Review Actions
           </div>
           <div id="os-actions-list" style="display:flex; flex-direction:column; gap:4px; font-size:0.72rem; color:var(--text-secondary); margin-bottom:0.75rem;">
-            <div>• Present recommendation to attending oncologist for clinical sign-off.</div>
-            <div>• Verify baseline CBC and renal profile prior to cycle initiation.</div>
+            <div style="color:var(--text-secondary);">None yet.</div>
           </div>
           <div style="border-top:1px solid rgba(255,255,255,0.06); padding-top:6px; font-size:0.65rem; color:var(--text-muted); font-family:monospace; word-break:break-all;">
-            Provenance Seal: <span id="os-prov-seal" style="color:#c084fc;">GENESIS_ROOT_INITIALIZED</span>
+            Provenance Seal: <span id="os-prov-seal" style="color:#c084fc;">—</span>
           </div>
         </div>
       </div>
@@ -262,24 +253,41 @@ async function renderDAGView(c, patient) {
         body: JSON.stringify({ patient: patient })
       });
       const data = await res.json();
+      if (!res.ok) {
+        stageInd.textContent = 'STAGE: REFUSED';
+        stageInd.style.color = '#f43f5e';
+        c.querySelector('#os-verdict-title').textContent = 'INPUT REFUSED';
+        c.querySelector('#os-verdict-reason').textContent = data.error || 'The pipeline refused this input.';
+        return;
+      }
       const result = data.result || {};
 
-      stageInd.textContent = `STAGE: ${result.pipeline_state?.toUpperCase() || 'COMPLETED'}`;
+      stageInd.textContent = `STAGE: ${result.pipeline_state?.toUpperCase() || 'NO STATE RETURNED'}`;
       stageInd.style.color = '#22c55e';
 
       // Update UI components
       const gov = result.governance_decision || {};
       const statusTitle = c.querySelector('#os-verdict-title');
-      statusTitle.textContent = `${gov.decision_status || 'SUPPORTED'} (${gov.clinician_review_required ? 'CLINICIAN REVIEW REQUIRED' : 'COMPLETED'})`;
+      statusTitle.textContent = `${gov.decision_status || 'NO DECISION RETURNED'} (${gov.clinician_review_required ? 'CLINICIAN REVIEW REQUIRED' : 'COMPLETED'})`;
       statusTitle.style.color = gov.decision_status === 'ABSTAIN' ? '#f43f5e' : (gov.decision_status === 'CAUTION' ? 'var(--amber)' : '#22c55e');
 
       c.querySelector('#os-verdict-reason').textContent = (gov.reasons && gov.reasons[0]) || 'Case execution completed.';
       c.querySelector('#os-conf-val').textContent = gov.confidence != null ? Number(gov.confidence).toFixed(2) : '—';
-      c.querySelector('#os-total-time').textContent = `${result.total_execution_time_ms || 0} ms`;
-      c.querySelector('#os-agents-count').textContent = `${result.agent_executions_count || 23} / 23`;
+      c.querySelector('#os-total-time').textContent = `${result.total_execution_time_ms ?? '—'} ms`;
+      c.querySelector('#os-agents-count').textContent = `${result.agent_executions_count ?? 0} of ${Object.keys(result.agents || {}).length || '—'}`;
 
       if (result.manifest && result.manifest.integrity) {
         c.querySelector('#os-prov-seal').textContent = result.manifest.integrity.sha256_seal;
+      }
+
+      const runs = c.querySelector('#os-agent-runs');
+      if (runs) {
+        const labels = { COMPLETED: 'Ran', NO_DATA: 'No data', NOT_RUN_NO_MODEL: 'Needs a model', FAILED: 'Failed', NOT_RUN_MISSING_DATA: 'Not run' };
+        const esc = (v) => { const d = document.createElement('div'); d.textContent = v == null ? '' : String(v); return d.innerHTML; };
+        runs.innerHTML = (result.council_note ? `<div style="color:var(--amber); margin-bottom:0.3rem;">${esc(result.council_note)}</div>` : '')
+          + (result.agents || []).map(a => `<div style="display:flex; gap:0.5rem; padding:2px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
+              <span style="min-width:190px;">${esc(a.name)}</span><span style="min-width:110px; color:${a.status === 'COMPLETED' ? '#4ade80' : a.status === 'FAILED' ? '#f87171' : 'var(--text-secondary)'};">${esc(labels[a.status] || a.status)}</span>
+              <span style="min-width:70px;">${esc(a.latency_ms)} ms</span><span style="color:var(--text-secondary);">${esc(a.error || '')}</span></div>`).join('');
       }
 
       if (gov.required_actions) {
@@ -384,17 +392,17 @@ async function renderReplayView(c, patient) {
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:0.6rem; margin-bottom:0.75rem;">
           <div class="panel-card" style="padding:0.65rem; background:#0b1324;">
             <div style="font-size:0.68rem; color:var(--text-muted); text-transform:uppercase;">Scientific Parity</div>
-            <div id="disp-sci-parity" style="font-size:1.15rem; font-weight:700; color:#22c55e; margin:3px 0;">RMSE &lt; 0.0001</div>
+            <div id="disp-sci-parity" style="font-size:1.15rem; font-weight:700; color:#22c55e; margin:3px 0;">—</div>
             <div style="font-size:0.65rem; color:#4ade80;">Deterministic RK4 Solver Parity Verified</div>
           </div>
           <div class="panel-card" style="padding:0.65rem; background:#0b1324;">
             <div style="font-size:0.68rem; color:var(--text-muted); text-transform:uppercase;">Provenance Equivalence</div>
-            <div id="disp-prov-equiv" style="font-size:1.15rem; font-weight:700; color:#38bdf8; margin:3px 0;">100% MATCH</div>
+            <div id="disp-prov-equiv" style="font-size:1.15rem; font-weight:700; color:#38bdf8; margin:3px 0;">—</div>
             <div style="font-size:0.65rem; color:var(--text-secondary);">Evidence Snapshots Anchored</div>
           </div>
           <div class="panel-card" style="padding:0.65rem; background:#0b1324;">
             <div style="font-size:0.68rem; color:var(--text-muted); text-transform:uppercase;">Decision Concordance</div>
-            <div id="disp-dec-concord" style="font-size:1.15rem; font-weight:700; color:#22c55e; margin:3px 0;">IDENTICAL</div>
+            <div id="disp-dec-concord" style="font-size:1.15rem; font-weight:700; color:#22c55e; margin:3px 0;">—</div>
             <div style="font-size:0.65rem; color:var(--text-secondary);">Original vs Replay Aligned</div>
           </div>
         </div>
@@ -403,7 +411,7 @@ async function renderReplayView(c, patient) {
         <div>
           <div style="font-size:0.72rem; font-weight:600; color:var(--cyan); margin-bottom:4px; display:flex; justify-content:space-between;">
             <span>Authoritative ExperimentManifest.json (Schema v1.0)</span>
-            <span id="manifest-seal-badge" style="color:#22c55e; font-family:monospace; font-size:0.65rem;">SHA-256 SEAL: VERIFIED</span>
+            <span id="manifest-seal-badge" style="color:#22c55e; font-family:monospace; font-size:0.65rem;">SHA-256 SEAL: NOT CHECKED</span>
           </div>
           <pre id="os-manifest-viewer" style="background:#070d18; border:1px solid rgba(0,255,255,0.15); border-radius:4px; padding:0.6rem; font-family:monospace; font-size:0.68rem; color:#a5b4fc; max-height:280px; overflow-y:auto; line-height:1.4;">
 Click 'Inspect Manifest' or 'Replay Case' to generate and verify manifest JSON.
@@ -443,7 +451,7 @@ Click 'Inspect Manifest' or 'Replay Case' to generate and verify manifest JSON.
       const data = await res.json();
       const replay = data.result || {};
 
-      c.querySelector('#disp-sci-parity').textContent = `RMSE ${replay.scientific_parity?.rmse || '0.0000'}`;
+      c.querySelector('#disp-sci-parity').textContent = `RMSE ${replay.scientific_parity?.rmse ?? '—'}`;
       c.querySelector('#disp-dec-concord').textContent = replay.decision_parity?.matched ? 'IDENTICAL' : 'DIVERGED';
       manifestViewer.textContent = JSON.stringify(replay, null, 2);
     } catch (err) {
@@ -469,19 +477,19 @@ async function renderDiagnosticsView(c, patient) {
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:0.6rem;" id="diagnostics-metrics-grid">
           <div class="panel-card" style="padding:0.65rem; background:#0b1324;">
             <span class="text-muted" style="font-size:0.68rem;">Kernel Uptime</span>
-            <div id="diag-uptime" style="font-size:1.15rem; font-weight:700; color:#fff; margin-top:2px;">Online</div>
+            <div id="diag-uptime" style="font-size:1.15rem; font-weight:700; color:#fff; margin-top:2px;">—</div>
           </div>
           <div class="panel-card" style="padding:0.65rem; background:#0b1324;">
             <span class="text-muted" style="font-size:0.68rem;">Total Runs Monitored</span>
-            <div id="diag-runs" style="font-size:1.15rem; font-weight:700; color:var(--cyan); margin-top:2px;">0</div>
+            <div id="diag-runs" style="font-size:1.15rem; font-weight:700; color:var(--cyan); margin-top:2px;">—</div>
           </div>
           <div class="panel-card" style="padding:0.65rem; background:#0b1324;">
             <span class="text-muted" style="font-size:0.68rem;">Abstention Rate</span>
-            <div id="diag-abstain-rate" style="font-size:1.15rem; font-weight:700; color:#4ade80; margin-top:2px;">0.0%</div>
+            <div id="diag-abstain-rate" style="font-size:1.15rem; font-weight:700; color:#4ade80; margin-top:2px;">—</div>
           </div>
           <div class="panel-card" style="padding:0.65rem; background:#0b1324;">
             <span class="text-muted" style="font-size:0.68rem;">System Faults</span>
-            <div id="diag-faults" style="font-size:1.15rem; font-weight:700; color:#22c55e; margin-top:2px;">0</div>
+            <div id="diag-faults" style="font-size:1.15rem; font-weight:700; color:#22c55e; margin-top:2px;">—</div>
           </div>
         </div>
       </div>

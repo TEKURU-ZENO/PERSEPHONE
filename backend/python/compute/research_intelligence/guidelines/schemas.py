@@ -24,7 +24,9 @@ class GuidelineReference:
         source_url: str = "",
         effective_from: str = "",
         effective_until: Optional[str] = None,
-        superseded_by: Optional[str] = None
+        superseded_by: Optional[str] = None,
+        verified: bool = False,
+        verification_note: str = ""
     ):
         self.reference_id = reference_id
         self.organization = organization
@@ -39,6 +41,9 @@ class GuidelineReference:
         self.effective_from = effective_from
         self.effective_until = effective_until
         self.superseded_by = superseded_by
+        # Only details checked against the source count as verified. Unchecked details are labelled, not hidden.
+        self.verified = verified
+        self.verification_note = verification_note
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -55,7 +60,9 @@ class GuidelineReference:
             "effective_from": self.effective_from,
             "effective_until": self.effective_until,
             "superseded_by": self.superseded_by,
-            "is_current": self.superseded_by is None
+            "is_current": self.superseded_by is None,
+            "verified": self.verified,
+            "verification_note": self.verification_note
         }
 
 

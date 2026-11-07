@@ -9,7 +9,7 @@
 import { patientStore } from '../../state/patient.store.js';
 
 export function renderResearchIntelligence(container) {
-  const patient = patientStore.getActivePatient() || { id: 'patient-a', name: 'Elena Rostova', variants: ['BRCA1'] };
+  const patient = patientStore.getActivePatient();
 
   container.innerHTML = `
     <div style="display:flex; flex-direction:column; gap:1rem; padding:0.5rem;">
@@ -18,7 +18,7 @@ export function renderResearchIntelligence(container) {
         <i data-lucide="network" style="width:18px; height:18px; color:var(--cyan);"></i>
         <span class="glow-cyan-text" style="font-weight:600; font-size:0.95rem;">Clinical Knowledge & Research Intelligence Platform</span>
         <span style="display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:4px; font-size:0.65rem; font-weight:600; background:rgba(0,255,255,0.08); border:1px solid rgba(0,255,255,0.25); color:var(--cyan);">
-          COUNCIL: AGENT #22 (RESEARCH INTELLIGENCE)
+          COUNCIL: (RESEARCH INTELLIGENCE)
         </span>
         <span style="display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:4px; font-size:0.65rem; font-weight:600; background:rgba(74,222,128,0.1); border:1px solid rgba(74,222,128,0.3); color:#4ade80;">
           <i data-lucide="shield-check" style="width:10px; height:10px;"></i> GROUNDING GATE: ENFORCED
@@ -28,6 +28,7 @@ export function renderResearchIntelligence(container) {
 
       <!-- Subtab Navigation -->
       <div class="research-subtabs" style="display:flex; gap:0.25rem; flex-wrap:wrap;">
+        <button class="rs-tab" data-tab="pipeline"><i data-lucide="git-merge" style="width:12px; height:12px;"></i> Evidence Pipeline</button>
         <button class="rs-tab active" data-tab="graph"><i data-lucide="share-2" style="width:12px; height:12px;"></i> Evidence Graph Explorer</button>
         <button class="rs-tab" data-tab="guidelines"><i data-lucide="book-open" style="width:12px; height:12px;"></i> Clinical Guidelines Matrix</button>
         <button class="rs-tab" data-tab="literature"><i data-lucide="file-text" style="width:12px; height:12px;"></i> Literature & Trial Linker</button>
@@ -59,6 +60,7 @@ function renderSub(c, tab, patient) {
   else if (tab === 'guidelines') renderGuidelinesView(c, patient);
   else if (tab === 'literature') renderLiteratureView(c, patient);
   else if (tab === 'contradictions') renderContradictionsView(c, patient);
+  else if (tab === 'pipeline') renderEvidencePipelineView(c, patient);
 }
 
 // ── 1. Evidence Graph Explorer View ──────────────────────────────────────────
@@ -122,7 +124,7 @@ async function renderEvidenceGraphView(c, patient) {
       const res = await fetch('/api/v1/python/research/evidence-graph', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ patient: patient, drug: 'Olaparib' })
+        body: JSON.stringify({ patient: patient, drug: patient.proposedDrug })
       });
       if (res.ok) {
         const json = await res.json();
@@ -133,7 +135,9 @@ async function renderEvidenceGraphView(c, patient) {
     }
 
     if (!graphData || !graphData.nodes) {
-      graphData = getFallbackEvidenceGraph(patient);
+      const box = c.querySelector('#graph-svg-container');
+      if (box) box.innerHTML = `<span class="text-muted" style="font-size:0.72rem;">${patient.proposedDrug ? 'No evidence graph returned.' : 'Enter a proposed drug to build an evidence graph.'}</span>`;
+      return;
     }
 
     renderSVGGraph(graphData, c);
@@ -306,7 +310,7 @@ async function renderGuidelinesView(c, patient) {
     const res = await fetch('/api/v1/python/research/guidelines', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ patient: patient })
+      body: JSON.stringify({ patient: patient, drug: patient.proposedDrug })
     });
     if (res.ok) {
       const data = await res.json();
@@ -317,7 +321,7 @@ async function renderGuidelinesView(c, patient) {
     console.warn('SCR offline, using local guideline catalog fallback:', e);
   }
 
-  renderGuidelinesList(c.querySelector('#guidelines-matrix-content'), getFallbackGuidelines());
+  c.querySelector('#guidelines-matrix-content').innerHTML = '<span class="text-muted" style="font-size:0.72rem;">Guideline rules could not be reached.</span>';
 }
 
 function renderGuidelinesList(c, data) {
@@ -354,13 +358,13 @@ function renderGuidelinesList(c, data) {
         </div>
 
         <div style="font-size:0.73rem; color:var(--text-secondary); line-height:1.4;">
-          <strong>Recommendation:</strong> ${r.recommendation_text || r.text || 'PARP inhibitor maintenance following platinum response in BRCA1/2-mutated advanced disease.'}
+          <strong>Recommendation:</strong> ${r.recommendation_text || r.text || ''}
         </div>
 
         <div style="display:flex; align-items:center; gap:0.8rem; font-size:0.67rem; color:var(--text-muted); border-top:1px solid rgba(255,255,255,0.06); padding-top:4px;">
-          <span>Target Drug: <strong style="color:#cbd5e1;">${r.drug || 'Olaparib'}</strong></span>
-          <span>Required Biomarkers: <strong style="color:#cbd5e1;">${(r.biomarkers || ['BRCA1', 'HRD']).join(', ')}</strong></span>
-          <span>Version: <strong style="color:#cbd5e1;">${r.version || 'v1.2026'}</strong></span>
+          <span>Target Drug: <strong style="color:#cbd5e1;">${r.drug || '—'}</strong></span>
+          <span>Required Biomarkers: <strong style="color:#cbd5e1;">${(r.biomarkers || []).join(', ') || '—'}</strong></span>
+          <span>Version: <strong style="color:#cbd5e1;">${r.version || '—'}</strong></span>
           ${r.pmid_citations ? `<span>Key PMIDs: <strong style="color:var(--cyan);">${r.pmid_citations.join(', ')}</strong></span>` : ''}
         </div>
       </div>
@@ -379,7 +383,7 @@ async function renderLiteratureView(c, patient) {
           <i data-lucide="file-text" style="width:14px; height:14px; color:var(--cyan);"></i>
           <span style="font-weight:600; font-size:0.85rem;">Bidirectional Literature & Registrational Trial Linker</span>
           <div style="margin-left:auto; display:flex; align-items:center; gap:0.5rem;">
-            <input type="text" id="input-lit-query" value="BRCA1 Olaparib maintenance" 
+            <input type="text" id="input-lit-query" value="${[patient.genomics?.variants?.[0]?.gene, patient.proposedDrug].filter(Boolean).join(' ')}" 
                    style="background:#070d18; border:1px solid rgba(0,255,255,0.2); color:#fff; font-size:0.72rem; padding:3px 8px; border-radius:4px; width:220px;" />
             <button id="btn-search-lit" class="btn-sm"><i data-lucide="search" style="width:11px; height:11px;"></i> Retrieve</button>
           </div>
@@ -418,7 +422,7 @@ async function renderLiteratureView(c, patient) {
       console.warn('SCR offline, using local trial evidence linker fallback:', e);
     }
 
-    renderLiteratureTable(c.querySelector('#literature-results-table'), getFallbackLiterature());
+    c.querySelector('#literature-results-table').innerHTML = '<span class="text-muted" style="font-size:0.72rem;">Literature search could not be reached.</span>';
   }
 
   c.querySelector('#btn-search-lit').addEventListener('click', fetchLit);
@@ -519,23 +523,23 @@ async function renderContradictionsView(c, patient) {
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:0.5rem; margin-bottom:0.75rem;">
           <div style="border:1px solid rgba(74,222,128,0.25); border-radius:5px; padding:0.4rem; text-align:center;">
             <div style="font-size:0.65rem; color:var(--text-secondary);">VERIFIED</div>
-            <div style="font-size:1.1rem; font-weight:700; color:#4ade80;" id="kpi-verified">4</div>
+            <div style="font-size:1.1rem; font-weight:700; color:#4ade80;" id="kpi-verified">—</div>
           </div>
           <div style="border:1px solid rgba(59,130,246,0.25); border-radius:5px; padding:0.4rem; text-align:center;">
             <div style="font-size:0.65rem; color:var(--text-secondary);">PARTIAL</div>
-            <div style="font-size:1.1rem; font-weight:700; color:#60a5fa;" id="kpi-partial">1</div>
+            <div style="font-size:1.1rem; font-weight:700; color:#60a5fa;" id="kpi-partial">—</div>
           </div>
           <div style="border:1px solid rgba(239,68,68,0.25); border-radius:5px; padding:0.4rem; text-align:center;">
             <div style="font-size:0.65rem; color:var(--text-secondary);">UNGROUNDED (BLOCKED)</div>
-            <div style="font-size:1.1rem; font-weight:700; color:#f87171;" id="kpi-ungrounded">0</div>
+            <div style="font-size:1.1rem; font-weight:700; color:#f87171;" id="kpi-ungrounded">—</div>
           </div>
           <div style="border:1px solid rgba(251,191,36,0.25); border-radius:5px; padding:0.4rem; text-align:center;">
             <div style="font-size:0.65rem; color:var(--text-secondary);">CONTRADICTED</div>
-            <div style="font-size:1.1rem; font-weight:700; color:var(--amber);" id="kpi-contradicted">1</div>
+            <div style="font-size:1.1rem; font-weight:700; color:var(--amber);" id="kpi-contradicted">—</div>
           </div>
           <div style="border:1px solid rgba(148,163,184,0.25); border-radius:5px; padding:0.4rem; text-align:center;">
             <div style="font-size:0.65rem; color:var(--text-secondary);">STALE</div>
-            <div style="font-size:1.1rem; font-weight:700; color:#94a3b8;" id="kpi-stale">0</div>
+            <div style="font-size:1.1rem; font-weight:700; color:#94a3b8;" id="kpi-stale">—</div>
           </div>
         </div>
 
@@ -584,17 +588,17 @@ async function renderContradictionsView(c, patient) {
         fetch('/api/v1/python/research/contradictions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ patient: patient })
+          body: JSON.stringify({ patient: patient, drug: patient.proposedDrug })
         }),
         fetch('/api/v1/python/research/provenance', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ patient: patient })
+          body: JSON.stringify({ patient: patient, drug: patient.proposedDrug })
         }),
         fetch('/api/v1/python/research/claims', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ patient: patient })
+          body: JSON.stringify({ patient: patient, drug: patient.proposedDrug })
         })
       ]);
 
@@ -605,15 +609,22 @@ async function renderContradictionsView(c, patient) {
       console.warn('SCR offline, using local contradiction/provenance fallback:', e);
     }
 
-    renderClaimsTable(c.querySelector('#grounding-claims-table'), claimsData || getFallbackClaims());
-    renderContradictionList(c.querySelector('#contradiction-matrix-items'), contraData || getFallbackContradictions());
-    renderMerkleProof(c.querySelector('#merkle-lineage-view'), provData || getFallbackProvenance());
+    renderClaimsTable(c.querySelector('#grounding-claims-table'), claimsData || { claims: [] });
+    renderContradictionList(c.querySelector('#contradiction-matrix-items'), contraData || { contradictions: [] });
+    renderMerkleProof(c.querySelector('#merkle-lineage-view'), provData || {});
   }
 
   loadData();
 }
 
 function renderClaimsTable(c, data) {
+  const allClaims = (data && (data.claims || data)) || [];
+  const claimCount = (status) => (Array.isArray(allClaims) ? allClaims.filter(cl => cl.grounding_status === status).length : 0);
+  const claimsRoot = c?.closest('.panel-card') || document;
+  [['verified', 'VERIFIED'], ['partial', 'PARTIAL'], ['ungrounded', 'UNGROUNDED'], ['contradicted', 'CONTRADICTED'], ['stale', 'STALE']].forEach(([id, status]) => {
+    const el = claimsRoot.querySelector(`#kpi-${id}`);
+    if (el) el.textContent = claimCount(status);
+  });
   const claims = data.claims || [];
   if (!claims.length) {
     c.innerHTML = `<div style="font-size:0.75rem; color:var(--text-muted); padding:1rem; text-align:center;">No claims available for grounding inspection.</div>`;
@@ -622,7 +633,7 @@ function renderClaimsTable(c, data) {
 
   let rows = '';
   claims.forEach(cl => {
-    const status = cl.grounding_status || 'VERIFIED';
+    const status = cl.grounding_status || 'NOT CHECKED';
     let statusColor = '#4ade80';
     if (status === 'UNGROUNDED') statusColor = '#f87171';
     else if (status === 'CONTRADICTED') statusColor = 'var(--amber)';
@@ -630,8 +641,8 @@ function renderClaimsTable(c, data) {
 
     rows += `
       <tr style="border-bottom:1px solid rgba(255,255,255,0.06); font-size:0.72rem;">
-        <td style="padding:5px 8px; font-family:monospace; color:var(--cyan);">${cl.claim_id || 'CLM-001'}</td>
-        <td style="padding:5px 8px; color:var(--text-primary); max-width:320px;">${cl.assertion || cl.claim_text || 'BRCA1 germline loss confers marked PARP inhibitor sensitivity.'}</td>
+        <td style="padding:5px 8px; font-family:monospace; color:var(--cyan);">${cl.claim_id || '—'}</td>
+        <td style="padding:5px 8px; color:var(--text-primary); max-width:320px;">${cl.assertion || cl.claim_text || ''}</td>
         <td style="padding:5px 8px;">
           <span style="padding:2px 6px; border-radius:3px; font-weight:600; font-size:0.65rem; background:rgba(0,0,0,0.4); border:1px solid ${statusColor}; color:${statusColor};">
             ${status}
@@ -682,10 +693,10 @@ function renderContradictionList(c, data) {
           <span style="margin-left:auto; font-size:0.65rem; color:var(--text-muted); font-family:monospace;">ΔHR: ${it.delta_hr ? it.delta_hr.toFixed(2) : '0.24'}</span>
         </div>
         <div style="color:var(--text-secondary); margin-top:2px; font-size:0.7rem; line-height:1.3;">
-          ${it.rationale || it.description || 'SOLO-1 evaluated germline BRCA1/2, whereas PAOLA-1 added bevacizumab in HRD+ regardless of germline status.'}
+          ${it.rationale || it.description || ''}
         </div>
         <div style="font-size:0.65rem; color:var(--text-muted); margin-top:4px; font-family:monospace;">
-          Compared: [${it.item_a_id || 'PMID:30345884'}] vs [${it.item_b_id || 'PMID:31851799'}]
+          Compared: [${it.item_a_id || '—'}] vs [${it.item_b_id || '—'}]
         </div>
       </div>
     `;
@@ -719,200 +730,82 @@ function renderMerkleProof(c, data) {
   `;
 }
 
-// ── Fallback Data Generators ──────────────────────────────────────────────────
-function getFallbackEvidenceGraph(patient) {
-  return {
-    nodes: [
-      { id: 'pat_01', label: patient.name || 'Elena Rostova', type: 'PATIENT', hash: 'e817bf4089a818c...' },
-      { id: 'var_brca1', label: 'BRCA1 185delAG', type: 'VARIANT', hash: 'c94f107384218a...' },
-      { id: 'bio_hrd', label: 'HRD Positive (Score 62)', type: 'BIOMARKER', hash: 'b1983021948ba...' },
-      { id: 'path_hrr', label: 'Homologous Recombination Repair', type: 'PATHWAY', hash: '38194a0293fae...' },
-      { id: 'drug_olaparib', label: 'Olaparib (PARPi)', type: 'DRUG', hash: 'd91839ba0281c...' },
-      { id: 'trial_solo1', label: 'SOLO-1 (NCT01844986)', type: 'TRIAL', hash: '72183910baef1...' },
-      { id: 'pub_nejm2018', label: 'NEJM 2018 (PMID:30345884)', type: 'PUBLICATION', hash: '48192837bc901...' },
-      { id: 'guid_nccn_ov', label: 'NCCN Ovarian v1.2026', type: 'GUIDELINE', hash: 'fa01928301824...' },
-      { id: 'clm_synth_leth', label: 'Synthetic Lethality Response', type: 'CLAIM', hash: 'a4e931b2680df...' },
-      { id: 'agent_res_intel', label: 'Agent 22: Research Intelligence', type: 'AGENT', hash: '109283740182a...' }
-    ],
-    edges: [
-      { source: 'pat_01', target: 'var_brca1', type: 'HAS_VARIANT', weight: 1.0 },
-      { source: 'var_brca1', target: 'bio_hrd', type: 'ACTIVATES', weight: 1.0 },
-      { source: 'bio_hrd', target: 'path_hrr', type: 'ACTIVATES', weight: 1.0 },
-      { source: 'drug_olaparib', target: 'path_hrr', type: 'TARGETS', weight: 1.0 },
-      { source: 'drug_olaparib', target: 'trial_solo1', type: 'STUDIED_IN', weight: 1.0 },
-      { source: 'pub_nejm2018', target: 'trial_solo1', type: 'DERIVED_FROM', weight: 1.0 },
-      { source: 'clm_synth_leth', target: 'pub_nejm2018', type: 'SUPPORTED_BY', weight: 1.0 },
-      { source: 'clm_synth_leth', target: 'guid_nccn_ov', type: 'RECOMMENDED_BY', weight: 1.0 },
-      { source: 'agent_res_intel', target: 'clm_synth_leth', type: 'GENERATED_BY', weight: 1.0 }
-    ]
-  };
+// ── Evidence Pipeline View ──────────────────────────────────────────
+const SOURCE_NAMES = { civic: 'CIViC', moalmanac: 'MOAlmanac', fda_label: 'FDA label', pubmed: 'PubMed', clinicaltrials: 'ClinicalTrials.gov' };
+
+function escapeText(value) {
+  const box = document.createElement('div');
+  box.textContent = value === null || value === undefined ? '' : String(value);
+  return box.innerHTML;
 }
 
-function getFallbackGuidelines() {
-  return {
-    recommendations: [
-      {
-        provider: 'NCCN',
-        version: 'v1.2026',
-        guideline_title: 'Ovarian Cancer Guidelines for Detection and Treatment',
-        evidence_category: 'Category 1',
-        preference: 'Preferred First-Line Maintenance',
-        temporal_status: 'CURRENT',
-        effective_from: '2025-01-01',
-        effective_until: '2026-12-31',
-        drug: 'Olaparib',
-        biomarkers: ['BRCA1', 'BRCA2', 'HRD+'],
-        recommendation_text: 'Maintenance therapy with Olaparib is recommended for patients with Stage III-IV high-grade serous or endometrioid ovarian cancer with deleterious germline or somatic BRCA1/2 mutation following complete or partial response to platinum-based chemotherapy.',
-        pmid_citations: ['30345884', '33068940']
-      },
-      {
-        provider: 'ASCO',
-        version: 'v2025',
-        guideline_title: 'PARP Inhibitors in the Management of Ovarian Cancer',
-        evidence_category: 'Category 1',
-        preference: 'Standard of Care',
-        temporal_status: 'CURRENT',
-        effective_from: '2024-06-01',
-        effective_until: '2026-06-01',
-        drug: 'Olaparib or Niraparib',
-        biomarkers: ['BRCA1', 'BRCA2'],
-        recommendation_text: 'Offer maintenance PARP inhibitor monotherapy to all individuals with newly diagnosed stage III-IV ovarian cancer harboring germline or somatic pathogenic BRCA variants in partial/complete remission.',
-        pmid_citations: ['32726176']
-      },
-      {
-        provider: 'ESMO',
-        version: 'v2025',
-        guideline_title: 'Newly Diagnosed and Recurrent Epithelial Ovarian Cancer Clinical Practice Guidelines',
-        evidence_category: 'Category 1 / MCBS 5',
-        preference: 'Preferred Option',
-        temporal_status: 'CURRENT',
-        effective_from: '2024-09-01',
-        effective_until: '2027-09-01',
-        drug: 'Olaparib',
-        biomarkers: ['BRCA1/2 mutated'],
-        recommendation_text: 'Olaparib maintenance for 2 years provides substantial overall survival benefit and is recommended as standard in BRCA-mutated advanced ovarian cancer.',
-        pmid_citations: ['30345884']
+function renderEvidencePipelineView(c, patient) {
+  c.innerHTML = `
+    <div class="panel-card" style="padding:0.75rem; display:flex; flex-direction:column; gap:0.6rem;">
+      <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <i data-lucide="git-merge" style="width:14px; height:14px; color:var(--cyan);"></i>
+        <span style="font-weight:600; font-size:0.85rem;">Evidence Pipeline</span>
+        <button id="btn-run-evidence-dag" class="btn-sm" style="margin-left:auto;"><i data-lucide="play" style="width:11px; height:11px;"></i> Run for this patient</button>
+      </div>
+      <p class="text-muted" style="font-size:0.72rem; margin:0;">
+        Searches CIViC, MOAlmanac, FDA labels, PubMed and ClinicalTrials.gov using gene, drug and disease terms only. A language model answers only from what was found, each claim is checked against the source text, known resistance is looked up, and the rule gate has the last word. Research use only.
+      </p>
+      <div id="evidence-dag-output"><span class="text-muted" style="font-size:0.72rem;">Not run yet.</span></div>
+    </div>
+  `;
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+
+  const btn = c.querySelector('#btn-run-evidence-dag');
+  const out = c.querySelector('#evidence-dag-output');
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    out.innerHTML = '<span class="text-muted" style="font-size:0.72rem;">Running. Live searches and a local model can take a minute or more.</span>';
+    try {
+      const res = await fetch('/api/v1/python/evidence/recommend', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'evidence_dag', patient, target_drug_or_query: patient.proposedDrug })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.evidence_dag) {
+        out.innerHTML = `<span style="font-size:0.75rem; color:#f87171;">${escapeText(data.error || 'The pipeline returned no result.')}</span>`;
+        return;
       }
-    ]
-  };
+      out.innerHTML = renderEvidenceDagResult(data.evidence_dag);
+    } catch (err) {
+      out.innerHTML = '<span style="font-size:0.75rem; color:#f87171;">The pipeline could not be reached.</span>';
+    } finally {
+      btn.disabled = false;
+    }
+  });
 }
 
-function getFallbackLiterature() {
-  return {
-    citations: [
-      {
-        trial_name: 'SOLO-1',
-        nct_id: 'NCT01844986',
-        pmid: '30345884',
-        doi: '10.1056/NEJMoa1810858',
-        title: 'Maintenance Olaparib in Patients with Newly Diagnosed Advanced Ovarian Cancer and a BRCA Mutation',
-        cebm_level: '1b',
-        grade: 'High',
-        hazard_ratio: 0.30,
-        hr_ci_low: 0.23,
-        hr_ci_high: 0.41,
-        p_value: '< 0.001',
-        delta_pfs_months: 13.8
-      },
-      {
-        trial_name: 'PAOLA-1 / ENGOT-ov25',
-        nct_id: 'NCT02477644',
-        pmid: '31851799',
-        doi: '10.1056/NEJMoa1909707',
-        title: 'Olaparib plus Bevacizumab as First-Line Maintenance in Ovarian Cancer',
-        cebm_level: '1b',
-        grade: 'High',
-        hazard_ratio: 0.33,
-        hr_ci_low: 0.25,
-        hr_ci_high: 0.45,
-        p_value: '< 0.001',
-        delta_pfs_months: 19.5
-      },
-      {
-        trial_name: 'PRIMA / ENGOT-ov26',
-        nct_id: 'NCT02655016',
-        pmid: '31562799',
-        doi: '10.1056/NEJMoa1910962',
-        title: 'Niraparib in Patients with Newly Diagnosed Advanced Ovarian Cancer',
-        cebm_level: '1b',
-        grade: 'High',
-        hazard_ratio: 0.43,
-        hr_ci_low: 0.31,
-        hr_ci_high: 0.59,
-        p_value: '< 0.001',
-        delta_pfs_months: 11.9
-      }
-    ]
-  };
-}
+function renderEvidenceDagResult(dag) {
+  const rec = dag.recommendation || {};
+  const claims = dag.verification?.claims || [];
+  const heading = (text) => `<div style="font-size:0.75rem; font-weight:600; color:var(--cyan); margin-top:0.5rem;">${text}</div>`;
+  const row = (html) => `<div style="font-size:0.72rem; color:var(--text-secondary); padding:0.25rem 0; border-bottom:1px solid rgba(255,255,255,0.05);">${html}</div>`;
+  const errors = Object.entries(dag.source_errors || {});
 
-function getFallbackClaims() {
-  return {
-    claims: [
-      {
-        claim_id: 'CLM-RES-001',
-        assertion: 'BRCA1 deleterious mutation confers synthetic lethality sensitivity to PARP inhibitor Olaparib in first-line maintenance.',
-        grounding_status: 'VERIFIED',
-        provenance_hash: 'a4e931b2680df4e67272719a9307b223c6f882a17724a06511a3b1d33190ab7a',
-        evidence_count: 3
-      },
-      {
-        claim_id: 'CLM-RES-002',
-        assertion: 'Maintenance Olaparib demonstrates significant progression-free survival benefit (HR 0.30, 95% CI 0.23-0.41) in Phase III SOLO-1 trial.',
-        grounding_status: 'VERIFIED',
-        provenance_hash: 'f72b918a38bc19028a3841b92019483018247ba839108a73910839a8374901ba',
-        evidence_count: 2
-      },
-      {
-        claim_id: 'CLM-RES-003',
-        assertion: 'NCCN Ovarian Cancer Guidelines v1.2026 designate Olaparib maintenance as Category 1 Preferred recommendation.',
-        grounding_status: 'VERIFIED',
-        provenance_hash: '38194a0293faec89104819472910481947291048194729104819472910481947',
-        evidence_count: 1
-      },
-      {
-        claim_id: 'CLM-RES-004',
-        assertion: 'PAOLA-1 demonstrates enhanced efficacy with addition of Bevacizumab in HRD-positive subgroup.',
-        grounding_status: 'PARTIAL',
-        provenance_hash: '9182374918204918203918204918203918204918203918204918203918204918',
-        evidence_count: 1
-      }
-    ]
-  };
-}
-
-function getFallbackContradictions() {
-  return {
-    contradictions: [
-      {
-        classification: 'POPULATION_CONFLICT',
-        item_a_id: 'PMID:30345884 (SOLO-1)',
-        item_b_id: 'PMID:31851799 (PAOLA-1)',
-        delta_hr: 0.03,
-        rationale: 'SOLO-1 evaluated germline/somatic BRCA1/2 mutation without anti-angiogenic backbone, whereas PAOLA-1 tested Olaparib added to Bevacizumab in broader HRD+ population.'
-      },
-      {
-        classification: 'TEMPORAL_CONFLICT',
-        item_a_id: 'NCCN v1.2024',
-        item_b_id: 'NCCN v1.2026',
-        delta_hr: 0.0,
-        rationale: 'Earlier guidance restricted PARP inhibitor maintenance duration to 24 months, whereas current 2026 update incorporates long-term 7-year overall survival follow-up.'
-      }
-    ]
-  };
-}
-
-function getFallbackProvenance() {
-  return {
-    lineage_root_hash: '3f7a1c88469d80d21a2c842b100994f7d24a0d9238f4be2b810d738fce5b1e90',
-    claim_hash: 'a4e931b2680df4e67272719a9307b223c6f882a17724a06511a3b1d33190ab7a',
-    evidence_hashes: [
-      'e384f8841a02798fbc1938491028394819283918293819283918293819283918',
-      'f824192bca191828391829381928391829381928391829381928391829381928'
-    ],
-    source_hashes: [
-      '8f12b07e84128839182938192839182938192839182938192839182938192839',
-      '5294ea1082cba938192839182938192839182938192839182938192839182938'
-    ]
-  };
+  return `
+    <div style="font-size:0.8rem; font-weight:700;">${escapeText(dag.status)}</div>
+    <div style="font-size:0.8rem; margin-top:0.25rem;">${escapeText(rec.recommendation)}</div>
+    ${rec.rejected_recommendation ? `<div style="font-size:0.72rem; color:var(--amber); margin-top:0.25rem;">Rejected proposal: ${escapeText(rec.rejected_recommendation)}</div>` : ''}
+    ${rec.rationale ? `<div style="font-size:0.72rem; color:var(--text-secondary); margin-top:0.25rem;">${escapeText(rec.rationale)}</div>` : ''}
+    ${errors.length ? heading('Sources that could not be reached') + errors.map(([name, why]) => row(`${escapeText(SOURCE_NAMES[name] || name)}: ${escapeText(why)}`)).join('') : ''}
+    ${(rec.safety_notes || []).length ? heading('Not checked') + rec.safety_notes.map(n => row(escapeText(n))).join('') : ''}
+    ${(dag.conflicts || []).length ? heading('Conflicting evidence') + dag.conflicts.map(n => row(escapeText(n))).join('') : ''}
+    ${claims.length ? heading(`Claims (${claims.filter(cl => cl.verified).length} of ${claims.length} verified)`) + claims.map(cl => row(`
+      <strong style="color:${cl.verified ? '#4ade80' : '#f87171'};">${cl.verified ? 'Verified' : 'Rejected'}</strong>
+      ${escapeText(cl.statement)} <span style="font-family:monospace;">[${escapeText((cl.evidence_ids || []).join(', '))}]</span>
+      ${(cl.problems || []).length ? `<br>${escapeText(cl.problems.join('; '))}` : ''}
+    `)).join('') : ''}
+    ${heading(`Evidence selected (${(dag.evidence || []).length} of ${dag.evidence_retrieved_count} retrieved)`)}
+    ${(dag.evidence || []).map(p => row(`
+      <a href="${escapeText(p.url)}" target="_blank" rel="noopener" style="color:var(--cyan); font-family:monospace;">${escapeText(p.evidence_id)}</a>
+      · ${escapeText(SOURCE_NAMES[p.source] || p.source)} · ${escapeText(p.stance)}<br>${escapeText(p.title)}
+    `)).join('') || row('None.')}
+    ${heading(`Steps (${dag.follow_up_searches} follow-up searches)`)}
+    ${(dag.trace || []).map(t => row(`<strong>${escapeText(t.node)}</strong> ${escapeText(t.status)} ${t.elapsed_ms ? `${t.elapsed_ms} ms` : ''} ${escapeText(t.detail)}`)).join('')}
+  `;
 }

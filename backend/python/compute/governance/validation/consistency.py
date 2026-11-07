@@ -17,33 +17,50 @@ class ConsistencyAuditor:
         patient_data: Dict[str, Any],
         imaging_signals: Optional[Dict[str, Any]] = None,
         monitoring_signals: Optional[Dict[str, Any]] = None,
-        proposed_drug: str = "Olaparib"
+        proposed_drug: Optional[str] = None
     ) -> Dict[str, Any]:
         imaging_signals = imaging_signals or {}
         monitoring_signals = monitoring_signals or {}
 
         # 1. Genomic signal
         variants = [str(v).upper() for v in (patient_data.get("variants") or [])]
-        hrd_score = float(patient_data.get("hrd_score", 55.0 if any("BRCA" in v for v in variants) else 20.0))
-        genomic_sensitivity = "SENSITIVE" if (any("BRCA" in v for v in variants) or hrd_score >= 42.0) else "RESISTANT"
+        hrd_score = patient_data.get("hrd_score")
+        if any("BRCA" in v for v in variants) or (hrd_score is not None and float(hrd_score) >= 42.0):
+            genomic_sensitivity = "SENSITIVE"
+        elif hrd_score is not None:
+            genomic_sensitivity = "RESISTANT"
+        else:
+            genomic_sensitivity = "UNKNOWN"
 
         # 2. Imaging signal
-        recist_status = str(imaging_signals.get("recist_status", imaging_signals.get("response", "PR"))).upper()
-        volume_delta_pct = float(imaging_signals.get("volume_delta_pct", imaging_signals.get("delta_volume", -25.0)))
-        necrotic_fraction = float(imaging_signals.get("necrotic_fraction", 0.15))
+        recist_status = imaging_signals.get("recist_status", imaging_signals.get("response"))
+        recist_status = str(recist_status).upper() if recist_status is not None else None
+        volume_delta_pct = imaging_signals.get("volume_delta_pct", imaging_signals.get("delta_volume"))
+        volume_delta_pct = float(volume_delta_pct) if volume_delta_pct is not None else None
+        necrotic_fraction = imaging_signals.get("necrotic_fraction")
+        necrotic_fraction = float(necrotic_fraction) if necrotic_fraction is not None else None
 
-        imaging_assessment = "RESPONSIVE" if (volume_delta_pct < 0 or recist_status in ["CR", "PR"]) else "PROGRESSIVE"
+        if recist_status is None and volume_delta_pct is None:
+            imaging_assessment = "UNKNOWN"
+        elif (volume_delta_pct is not None and volume_delta_pct < 0) or recist_status in ["CR", "PR"]:
+            imaging_assessment = "RESPONSIVE"
+        else:
+            imaging_assessment = "PROGRESSIVE"
 
         # 3. Longitudinal trajectory velocity
-        current_velocity = float(monitoring_signals.get("current_velocity", monitoring_signals.get("velocity", 0.0)))
-        velocity_trend = "GROWING" if current_velocity > 0.1 else ("SHRINKING" if current_velocity < -0.1 else "STABLE")
+        current_velocity = monitoring_signals.get("current_velocity", monitoring_signals.get("velocity"))
+        current_velocity = float(current_velocity) if current_velocity is not None else None
+        if current_velocity is None:
+            velocity_trend = "UNKNOWN"
+        else:
+            velocity_trend = "GROWING" if current_velocity > 0.1 else ("SHRINKING" if current_velocity < -0.1 else "STABLE")
 
         # 4. Discordance Detection
         discordance_flags = []
         discordance_score = 0.0
 
         # Paradox 1: Genomic Sensitive BUT Imaging Progressive
-        if genomic_sensitivity == "SENSITIVE" and (imaging_assessment == "PROGRESSIVE" or volume_delta_pct > 15.0 or current_velocity > 0.5):
+        if genomic_sensitivity == "SENSITIVE" and (imaging_assessment == "PROGRESSIVE" or (volume_delta_pct or 0.0) > 15.0 or (current_velocity or 0.0) > 0.1):
             discordance_flags.append({
                 "type": "GENOMIC_IMAGING_PARADOX",
                 "severity": "CRITICAL",
@@ -53,7 +70,7 @@ class ConsistencyAuditor:
             discordance_score += 0.65
 
         # Paradox 2: Genomic Resistant BUT Imaging Rapidly Responding
-        elif genomic_sensitivity == "RESISTANT" and (imaging_assessment == "RESPONSIVE" and volume_delta_pct < -30.0):
+        elif genomic_sensitivity == "RESISTANT" and (imaging_assessment == "RESPONSIVE" and (volume_delta_pct or 0.0) < -30.0):
             discordance_flags.append({
                 "type": "UNEXPECTED_EXCEPTIONAL_RESPONSE",
                 "severity": "MODERATE",
@@ -63,7 +80,7 @@ class ConsistencyAuditor:
             discordance_score += 0.35
 
         # Paradox 3: Expanding necrotic core under static volume
-        if abs(volume_delta_pct) < 10.0 and necrotic_fraction > 0.50:
+        if volume_delta_pct is not None and necrotic_fraction is not None and abs(volume_delta_pct) < 10.0 and necrotic_fraction > 0.50:
             discordance_flags.append({
                 "type": "PSEUDOPROGRESSION_OR_CENTRAL_NECROSIS",
                 "severity": "MODERATE",

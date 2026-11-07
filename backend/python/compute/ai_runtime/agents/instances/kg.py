@@ -10,14 +10,13 @@ class KnowledgeGraphAgent(BaseClinicalAgent):
     self.data_sources = ["GraphPathfinderSkill", "Biomedical KG Database"]
 
   def initialize(self, blackboard):
-    self.patient_data = blackboard.read("patient_twin") or {"id": "patient-a"}
+    self.patient_data = blackboard.read("patient_twin") or {}
 
   def plan(self, blackboard):
     pass
 
   def execute(self, blackboard):
-    self.paths = GraphPathfinderSkill.find_path(self.patient_data.get("id"), "Olaparib")
-    self.confidence = 0.97
+    self.paths = GraphPathfinderSkill.find_path(self.patient_data.get("id"), self.patient_data.get("variants"))
 
   def reflect(self, blackboard):
     pass
@@ -25,6 +24,5 @@ class KnowledgeGraphAgent(BaseClinicalAgent):
   def publish(self, blackboard):
     blackboard.write("kg_pathways", self.paths)
     blackboard.add_contribution(self.name, {
-      "pathwaysResolved": len(self.paths),
-      "targetGeneMatched": "BRCA1"
+      "nodesFound": len(self.paths)
     })

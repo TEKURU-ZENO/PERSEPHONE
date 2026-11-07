@@ -16,10 +16,10 @@ tests/
 ├── memory/                      # Phase 5: Concept parser, ranking, retrieval, persistence
 ├── datasets/                    # Phase 6: Ingestion schemas, data quality, normalization
 ├── integration/                 # Phases 7–20: Python SCR parity, latency, Graph-RAG, RL, CAIR,
-│                                #              Multimodal, Genomics, Trials, Monitoring, Response,
+│                                #              Genomics, Trials, Monitoring, Response,
 │                                #              Counterfactual, Research, Governance, OS Control Plane
 ├── performance/                 # Subgraph filtering, RK4 speed, Tumor Board latency
-└── run-tests.js                 # Central zero-dependency test runner (37 suites)
+└── run-tests.js                 # Central zero-dependency test runner (36 suites)
 ```
 
 ---

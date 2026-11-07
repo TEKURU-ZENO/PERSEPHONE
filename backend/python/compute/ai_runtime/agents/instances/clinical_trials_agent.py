@@ -50,7 +50,6 @@ class ClinicalTrialsAgent(BaseClinicalAgent):
 
   def execute(self, blackboard):
     self.trial_results = ClinicalTrialsRegistry.run_trial_matching_pipeline(self.profile)
-    self.confidence = 0.94
 
   def reflect(self, blackboard):
     """

@@ -23,7 +23,9 @@ NCCN_DECISION_RULES = [
             evidence_category="Category 1",
             preference_tier="Preferred",
             source_url="https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1453",
-            effective_from="2026-01-15"
+            effective_from="2026-01-15",
+            verified=False,
+            verification_note="The version, date, section, evidence category and recommendation ID were written by the developer and have not been checked against the guideline itself."
         ),
         rationale="Category 1 recommendation for Olaparib monotherapy maintenance in patients with deleterious germline or somatic BRCA1/2 mutations following partial or complete response to first-line platinum-based chemotherapy based on SOLO-1 trial."
     ),
@@ -45,7 +47,9 @@ NCCN_DECISION_RULES = [
             evidence_category="Category 1",
             preference_tier="Preferred",
             source_url="https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1453",
-            effective_from="2026-01-15"
+            effective_from="2026-01-15",
+            verified=False,
+            verification_note="The version, date, section, evidence category and recommendation ID were written by the developer and have not been checked against the guideline itself."
         ),
         rationale="Category 1 recommendation for Niraparib monotherapy maintenance in patients with newly diagnosed advanced ovarian cancer who responded to platinum chemotherapy, irrespective of BRCA mutation status (PRIMA trial)."
     ),
@@ -67,7 +71,9 @@ NCCN_DECISION_RULES = [
             evidence_category="Category 1",
             preference_tier="Preferred",
             source_url="https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1449",
-            effective_from="2026-02-01"
+            effective_from="2026-02-01",
+            verified=False,
+            verification_note="The version, date, section, evidence category and recommendation ID were written by the developer and have not been checked against the guideline itself."
         ),
         rationale="Category 1 preferred first-line therapy for sensitizing EGFR mutations (exon 19 deletion, exon 21 L858R) based on superior overall survival in the FLAURA trial."
     ),
@@ -89,7 +95,9 @@ NCCN_DECISION_RULES = [
             evidence_category=None,
             preference_tier=None,
             source_url="https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1428",
-            effective_from="2024-01-22"
+            effective_from="2024-01-22",
+            verified=False,
+            verification_note="The version, date, section, evidence category and recommendation ID were written by the developer and have not been checked against the guideline itself."
         ),
         rationale="In metastatic colorectal cancer harboring RAS mutations (KRAS/NRAS codon 12, 13, 61, 117, 146), anti-EGFR therapies (cetuximab, panitumumab) are ineffective and contraindicated due to constitutive downstream signaling. Standard systemic therapy consists of fluoropyrimidine doublet chemotherapy (FOLFOX, FOLFIRI, or CAPEOX) plus bevacizumab. For KRAS G12D, there are currently no FDA-approved direct inhibitors; continuation of standard systemic chemotherapy with active monitoring or enrollment in investigational clinical trials is recommended."
     )

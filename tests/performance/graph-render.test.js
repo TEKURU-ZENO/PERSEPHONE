@@ -10,9 +10,9 @@ export async function run() {
 
   for (let i = 0; i < iterations; i++) {
     // Run path finding for all patients
-    await GraphService.findCausalPathForPatient('patient-a');
-    await GraphService.findCausalPathForPatient('patient-b');
-    await GraphService.findCausalPathForPatient('patient-c');
+    await GraphService.findCausalPathForPatient('example-a', ['BRCA1 c.1961delA']);
+    await GraphService.findCausalPathForPatient('example-b', ['EGFR L858R', 'MET Amplification']);
+    await GraphService.findCausalPathForPatient('example-c', ['KRAS G12D']);
   }
 
   const end = performance.now();

@@ -1,8 +1,6 @@
 from backend.python.compute.ai_runtime.agents.instances.orchestrator import ChiefOrchestratorAgent
 from backend.python.compute.ai_runtime.agents.instances.patient_twin import PatientTwinAgent
-from backend.python.compute.ai_runtime.agents.instances.evolution import TumorEvolutionAgent
 from backend.python.compute.ai_runtime.agents.instances.simulation import SimulationAgent
-from backend.python.compute.ai_runtime.agents.instances.therapy import TherapyPlanningAgent
 from backend.python.compute.ai_runtime.agents.instances.optimization import OptimizationAgent
 from backend.python.compute.ai_runtime.agents.instances.safety import SafetyAgent
 from backend.python.compute.ai_runtime.agents.instances.kg import KnowledgeGraphAgent
@@ -12,7 +10,6 @@ from backend.python.compute.ai_runtime.agents.instances.memory import ClinicalMe
 from backend.python.compute.ai_runtime.agents.instances.validation import ValidationAgent
 from backend.python.compute.ai_runtime.agents.instances.explainability import ExplainabilityAgent
 from backend.python.compute.ai_runtime.agents.instances.report import ClinicalReportAgent
-from backend.python.compute.ai_runtime.agents.instances.imaging import ImagingAgent
 from backend.python.compute.ai_runtime.agents.instances.genomics_agent import GenomicsAgent
 from backend.python.compute.ai_runtime.agents.instances.pharmacology_agent import PharmacologyAgent
 from backend.python.compute.ai_runtime.agents.instances.clinical_trials_agent import ClinicalTrialsAgent
@@ -24,14 +21,12 @@ from backend.python.compute.ai_runtime.agents.instances.governance_agent import 
 
 class AgentRegistry:
   """
-  Registry managing instances of the 23 specialist agents.
+  Registry managing instances of the specialist agents.
   """
   _REGISTRY = {
     "orchestrator": ChiefOrchestratorAgent,
     "patient_twin": PatientTwinAgent,
-    "evolution": TumorEvolutionAgent,
     "simulation": SimulationAgent,
-    "therapy": TherapyPlanningAgent,
     "optimization": OptimizationAgent,
     "safety": SafetyAgent,
     "kg": KnowledgeGraphAgent,
@@ -41,7 +36,6 @@ class AgentRegistry:
     "validation": ValidationAgent,
     "explainability": ExplainabilityAgent,
     "report": ClinicalReportAgent,
-    "imaging": ImagingAgent,
     "genomics": GenomicsAgent,
     "pharmacology": PharmacologyAgent,
     "clinical_trials": ClinicalTrialsAgent,

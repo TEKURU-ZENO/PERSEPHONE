@@ -45,7 +45,7 @@ class OSRegistry:
         metrics = profile_compute(start, algorithm="OS_Health_Check")
         return {
             "status": "HEALTHY" if health.get("overall_status") == "NOMINAL" else health.get("overall_status", "HEALTHY"),
-            "council_agents": 23,
+            "council_agents": len(PlaneRegistry.get_all_agents()),
             "planes": 5,
             "result": health,
             "metadata": metrics
@@ -87,7 +87,7 @@ class OSRegistry:
         start = time.perf_counter()
         patient = data.get("patient") or data.get("case") or data
         context = ClinicalCaseContext(
-            case_id=str(patient.get("id", "patient-normal")),
+            case_id=str(patient.get("id")),
             patient_twin=patient,
             inputs=data
         )
@@ -108,7 +108,7 @@ class OSRegistry:
             # Generate a baseline manifest if not explicitly provided
             patient = data.get("patient") or data.get("case") or data
             context = ClinicalCaseContext(
-                case_id=str(patient.get("id", "patient-normal")),
+                case_id=str(patient.get("id")),
                 patient_twin=patient,
                 inputs=data
             )

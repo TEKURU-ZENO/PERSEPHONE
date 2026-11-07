@@ -15,19 +15,11 @@ class PatientTwinAgent(BaseClinicalAgent):
     pass
 
   def execute(self, blackboard):
-    # Simply load patient info
-    self.confidence = 0.99
+    pass
 
   def reflect(self, blackboard):
     pass
 
   def publish(self, blackboard):
-    patient_data = blackboard.read("patient_twin") or {
-      "id": "patient-a",
-      "name": "Elena Rostova",
-      "diagnosis": "Ovarian Cancer",
-      "stage": "Stage III",
-      "variants": ["BRCA1"]
-    }
-    blackboard.write("patient_twin", patient_data)
+    patient_data = blackboard.read("patient_twin") or {}
     blackboard.add_contribution(self.name, {"patient_profile": patient_data})

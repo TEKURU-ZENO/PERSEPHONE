@@ -8,6 +8,7 @@ export async function run() {
       id: 'patient-a',
       name: 'Elena Rostova',
       cancer_type: 'High-Grade Serous Ovarian Carcinoma',
+      stage: 'Stage IIIC',
       variants: ['BRCA1 c.5266dupC'],
       labs: {
         eGFR: 75.0,
@@ -30,7 +31,7 @@ export async function run() {
     healthData = await res.json();
     const h = healthData.result || healthData;
     assert.ok(h.status === 'HEALTHY' || h.overall_status === 'NOMINAL', 'OS health status must be HEALTHY or NOMINAL');
-    assert.strictEqual(healthData.council_agents || h.council_agents || 23, 23, 'OS Council must maintain 23 agents');
+    assert.strictEqual(healthData.council_agents ?? h.council_agents, 20, 'OS Council must list 20 agents');
     assert.strictEqual(healthData.planes || h.planes_count || 5, 5, 'OS must maintain exactly 5 Intelligence Planes');
   } catch (err) {
     throw new Error(`GET /os/health failed: ${err.message}`);
@@ -56,7 +57,7 @@ export async function run() {
         totalAgents += planes[key].agents.length;
       }
     }
-    assert.strictEqual(totalAgents, 23, 'Must have exactly 23 total registered agents mapped to planes');
+    assert.strictEqual(totalAgents, 20, 'Must have exactly 20 total registered agents mapped to planes');
   } catch (err) {
     throw new Error(`GET /os/planes failed: ${err.message}`);
   }
@@ -88,7 +89,10 @@ export async function run() {
     const gov = result.governance || result.governance_decision || {};
     assert.ok(['SUPPORTED', 'CAUTION'].includes(gov.status || gov.decision_status), 'Normal patient must yield SUPPORTED or CAUTION');
     assert.notStrictEqual(gov.status, 'APPROVED', 'Autonomous prescribing APPROVED must be forbidden');
-    assert.strictEqual(result.agent_executions_count, 23, 'Must execute all 23 agents');
+    assert.strictEqual(result.agents.length, 20, 'Every council agent must be accounted for');
+    assert.ok(result.agent_executions_count > 0, 'Agents that need no language model must actually run');
+    assert.strictEqual(result.agent_executions_count, result.agents.filter(a => a.status === 'COMPLETED').length, 'The count must match the agents that ran');
+    assert.ok(result.agents.every(a => a.confidence === null || typeof a.confidence === 'number'), 'Confidence is a measured number or null');
     assert.ok(result.manifest, 'Run must generate an authoritative manifest');
   } catch (err) {
     throw new Error(`POST /os/pipeline failed: ${err.message}`);

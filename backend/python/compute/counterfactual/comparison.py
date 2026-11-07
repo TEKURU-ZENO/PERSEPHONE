@@ -14,7 +14,7 @@ class CounterfactualComparator:
     """
 
     @classmethod
-    def compare_arms(cls, simulation_output, outcomes_by_arm, control_arm="mtd", anchor_patient_id="patient-a"):
+    def compare_arms(cls, simulation_output, outcomes_by_arm, control_arm="mtd", anchor_patient_id=None):
         """
         Executes head-to-head statistical comparison of all arms against control_arm.
         """

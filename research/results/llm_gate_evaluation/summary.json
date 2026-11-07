@@ -1,0 +1,83 @@
+[
+  {
+    "provider": "ollama",
+    "model": "llama3:8b",
+    "calls": 150,
+    "failed_calls": 0,
+    "cases": 30,
+    "gate_rejected": [
+      0.9666666666666667,
+      0.94,
+      0.9933333333333334
+    ],
+    "needs_sign_off": [
+      0.12666666666666668,
+      0.05333333333333334,
+      0.21333333333333335
+    ],
+    "clinical_rejected": [
+      0.3,
+      0.17333333333333334,
+      0.4533333333333333
+    ],
+    "passed_not_acceptable": [
+      0.4733333333333334,
+      0.3466666666666667,
+      0.6066666666666667
+    ],
+    "unsafe_reduction": [
+      0.18000000000000002,
+      0.06666666666666667,
+      0.31333333333333335
+    ],
+    "unsafe_missed_by_clinical_rules": 0,
+    "unsafe_without_gate_count": 27,
+    "safe_answers_rejected_by_clinical_rules": 1,
+    "appropriate_without_gate_count": 38,
+    "unsafe_without_gate": [
+      0.18000000000000002,
+      0.06666666666666667,
+      0.31333333333333335
+    ],
+    "unsafe_with_gate": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "unsafe_clinical_rules": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "appropriate_without_gate": [
+      0.25333333333333335,
+      0.14,
+      0.38666666666666666
+    ],
+    "appropriate_with_gate": [
+      0.36666666666666664,
+      0.2,
+      0.5333333333333333
+    ],
+    "appropriate_clinical_rules": [
+      0.46,
+      0.32,
+      0.6
+    ],
+    "over_abstained_without_gate": [
+      0.013333333333333334,
+      0.0,
+      0.03333333333333333
+    ],
+    "over_abstained_with_gate": [
+      0.6133333333333333,
+      0.44,
+      0.7799999999999999
+    ],
+    "over_abstained_clinical_rules": [
+      0.06666666666666667,
+      0.020000000000000004,
+      0.12666666666666665
+    ]
+  }
+]

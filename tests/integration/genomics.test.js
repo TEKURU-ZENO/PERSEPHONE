@@ -22,9 +22,10 @@ export async function run() {
   assert.strictEqual(genomicsResult.result.annotated_variants.length, 4, 'Should annotate 4 variants');
   assert.ok(genomicsResult.result.pathway_enrichment, 'Result must include pathway_enrichment');
   assert.ok(genomicsResult.result.ranked_biomarkers, 'Result must include ranked_biomarkers');
-  assert.ok(genomicsResult.result.mutation_signature, 'Result must include mutation_signature');
-  assert.ok(genomicsResult.result.tmb, 'Result must include tmb');
-  assert.ok(genomicsResult.result.msi, 'Result must include msi');
+  // No mutation counts were sent, so none of these may be invented.
+  assert.strictEqual(genomicsResult.result.mutation_signature, null, 'No counts, no mutation signature');
+  assert.strictEqual(genomicsResult.result.tmb, null, 'No variant count, no TMB');
+  assert.strictEqual(genomicsResult.result.msi, null, 'No loci, no MSI');
   assert.ok(genomicsResult.metadata, 'Result must include compute metadata');
 
   // 2. Test pharmacogenomics pipeline

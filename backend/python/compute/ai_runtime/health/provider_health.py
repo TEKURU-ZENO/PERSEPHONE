@@ -38,12 +38,12 @@ class ProviderHealthMonitor:
   def get_health_report(cls):
     # Check all active credentials
     report = {}
-    for name in ["gemini", "openai", "anthropic", "deepseek", "ollama", "mock"]:
+    for name in ["gemini", "openai", "anthropic", "deepseek", "ollama"]:
       if name in cls._STATUS_CACHE:
         report[name] = cls._STATUS_CACHE[name]
       else:
         # Default fallback
-        has_key = ProviderRegistry.get_api_key(name) is not None or name in ["mock", "ollama"]
+        has_key = ProviderRegistry.get_api_key(name) is not None or name == "ollama"
         report[name] = {
           "status": "online" if has_key else "offline",
           "latencyMs": 0.0,

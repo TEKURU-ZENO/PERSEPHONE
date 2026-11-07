@@ -22,7 +22,7 @@ PERSEPHONE structures precision oncology intelligence across **5 Coordinated Int
 ├─────────────────────────┤ ├─────────────────────────┤ ├─────────────────────────┤
 │ • Patient Profiles      │ │ • RK4 Lotka-Volterra ODE│ │ • Pharmacogenomics (CPIC│
 │ • Stochastic IoT Stream │ │ • Scenario Simulator    │ │ • Drug-Gene Resolvers   │
-│ • Pathology WSI Viewer  │ │ • NNLS COSMIC SBS Engine│ │ • Resistance Escape     │
+│ • Patient Timeline      │ │ • NNLS COSMIC SBS Engine│ │ • Resistance Escape     │
 │ • Longitudinal Kinetics │ │ • RL (DQN + Actor-Critic│ │ • Multimodal Fusion     │
 └─────────────────────────┘ └─────────────────────────┘ └─────────────────────────┘
         │                           │                           │
@@ -104,34 +104,31 @@ Ingests structured biological databases under `datasets/`:
 
 ---
 
-## 6. The 23-Agent Collaborative Council
+## 6. The Agent Collaborative Council
 
-PERSEPHONE orchestrates a 23-module rule-based decision pipeline using deterministic algorithms (no non-deterministic external LLMs):
+The Council has 20 agents. Each reports what it computed from the record it was given, or that it did not run.
 
 ```
-1.  EvolutionAgent             - Clonal population kinetics and TTP projection
-2.  TherapyPlannerAgent        - Regimen scheduling and dosing holiday protocols
-3.  EvidenceAgent              - PubMed literature grounding and trial linkage
-4.  SafetyAgent                - Toxicity thresholds and organ clearance evaluation
-5.  ConsensusAgent             - 0-100 Evidence Strength Score and synthesis
-6.  GenomicsAgent              - Somatic variant pathogenicity and Tier classification
-7.  PharmacologyAgent          - PK clearance and pharmacodynamic interactions
-8.  ImagingAgent               - Volumetric CT/MRI and pathology morphology scoring
-9.  TrialsAgent                - ClinicalTrials.gov eligibility and negative screening
-10. MonitoringAgent            - Longitudinal RECIST 1.1 tracking and escalation rules
-11. PathologyAgent             - WSI tumor purity and necrosis estimations
-12. RadiologyAgent             - RECIST lesion diameter and radiomics profiling
-13. MolecularAgent             - ctDNA variant allele fraction lead-time analysis
-14. BiomarkerAgent             - Composite score synthesis and immune signatures
-15. MultiOmicsAgent            - Multi-platform data integration
-16. ResistanceAgent            - Secondary resistance mechanism forecasting
-17. ToxicityAgent              - Organ-specific CTCAE v5.0 grading
-18. GuidelineAgent             - NCCN/ASCO/ESMO guideline conformance checking
-19. EpistemicAgent             - Uncertainty calibration (ECE / Brier metrics)
-20. ProtocolAgent              - Clinical trial protocol feasibility assessment
-21. CounterfactualResearchAgent- Multi-arm synthetic twin cohort simulation (Phase 17)
-22. ResearchIntelligenceAgent - Guideline contradictions & Merkle lineage (Phase 18)
-23. GovernanceAgent            - Deterministic clinical abstention & KDIGO rules (Phase 19)
+ 1. Chief Orchestrator Agent     GOVERNANCE
+ 2. Patient Twin Agent           PATIENT
+ 3. Genomics Agent               PATIENT
+ 4. Pharmacology Agent           PATIENT
+ 5. Longitudinal Clinical Monitoring Agent PATIENT
+ 6. Simulation Agent             SCIENTIFIC
+ 7. Optimization Agent           CLINICAL
+ 8. Clinical Trials Agent        CLINICAL
+ 9. Response Intelligence Agent  CLINICAL
+10. Counterfactual Reasoning Agent CLINICAL
+11. Knowledge Graph Agent        EVIDENCE
+12. Graph-RAG Agent              EVIDENCE
+13. Evidence Agent               EVIDENCE
+14. Clinical Memory Agent        EVIDENCE
+15. Research Intelligence Agent  EVIDENCE
+16. Safety Agent                 GOVERNANCE
+17. Validation Agent             GOVERNANCE
+18. Governance & Clinical Abstention Agent GOVERNANCE
+19. Explainability Agent         GOVERNANCE
+20. Clinical Report Agent        GOVERNANCE
 ```
 
 ---

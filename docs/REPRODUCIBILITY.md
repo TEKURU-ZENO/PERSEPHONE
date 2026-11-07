@@ -1,6 +1,6 @@
 # Reproducibility Protocol & Environment Matrix
 
-This protocol details the technical specifications, versions, verification procedures, and mathematical tolerances required to replicate the simulations, pathfinding algorithms, 23-agent council debates, and PERSEPHONE OS kernel operations across all 20 implemented phases.
+This protocol details the technical specifications, versions, verification procedures, and mathematical tolerances required to replicate the simulations, pathfinding algorithms, 20-agent council debates, and PERSEPHONE OS kernel operations across all 20 implemented phases.
 
 ---
 

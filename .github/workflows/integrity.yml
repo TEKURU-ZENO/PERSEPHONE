@@ -1,0 +1,74 @@
+name: PERSEPHONE Integrity Checks
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+  push:
+    branches: [ main ]
+    paths:
+      - "backend/python/compute/clinical_validation/**"
+      - "datasets/knowledge/verified_*.json"
+      - "datasets/knowledge/safety_rules.json"
+      - "datasets/knowledge/published_benchmarks.json"
+      - "research/results/**"
+      - "scripts/run_phase3.py"
+      - "research/results/ias_benchmark_summary.json"
+
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check PMIDs and trials against PubMed and ClinicalTrials.gov
+        run: python scripts/verify_registry.py
+
+  safety-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check safety rules against DailyMed, RxNorm and CPIC
+        run: python scripts/verify_safety_rules.py --civic
+
+  benchmark-record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the record matches the result files
+        run: python scripts/build_benchmark_comparison.py --check
+      - name: Recheck published numbers at their sources
+        run: python scripts/build_benchmark_comparison.py --verify
+
+  validation-numbers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r backend/python/requirements.txt
+      - name: Rerun the full validation
+        run: python scripts/run_phase3.py
+      - name: Fail if the README no longer matches the rerun
+        run: python scripts/sync_readme_metrics.py --check
+      - name: Keep the rerun's report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase3-report
+          path: |
+            research/results/phase3_report.md
+            research/results/ias_benchmark_summary.json

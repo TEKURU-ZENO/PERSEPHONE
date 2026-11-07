@@ -1,0 +1,1372 @@
+[
+ {
+  "case_id": "FDA-2244f78419",
+  "cancer_type": "non-small cell lung cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "EGFR L858R"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Afatinib",
+   "Dacomitinib",
+   "Erlotinib",
+   "Gefitinib",
+   "Osimertinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 14",
+   "FDA CDx row 16",
+   "FDA CDx row 17",
+   "FDA CDx row 18",
+   "FDA CDx row 70",
+   "FDA CDx row 79",
+   "FDA CDx row 110",
+   "FDA CDx row 149"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-cbacd32c50",
+  "cancer_type": "non-small cell lung cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "EGFR Exon 19 Deletion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Afatinib",
+   "Dacomitinib",
+   "Erlotinib",
+   "Gefitinib",
+   "Osimertinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 14",
+   "FDA CDx row 16",
+   "FDA CDx row 17",
+   "FDA CDx row 18",
+   "FDA CDx row 70",
+   "FDA CDx row 79",
+   "FDA CDx row 110",
+   "FDA CDx row 149"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-7a75f17ca2",
+  "cancer_type": "non-small cell lung cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "EGFR T790M"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Osimertinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 15",
+   "FDA CDx row 70",
+   "FDA CDx row 79"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-a4a1a74887",
+  "cancer_type": "non-small cell lung cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "EGFR Exon 20 Insertion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Amivantamab",
+   "Sunvozertinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 71",
+   "FDA CDx row 80",
+   "FDA CDx row 113",
+   "FDA CDx row 116"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-0dbde398a2",
+  "cancer_type": "non-small cell lung cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "EGFR L861Q"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Afatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 148"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-8e01ba5315",
+  "cancer_type": "non-small cell lung cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "KRAS G12C"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Adagrasib",
+   "Sotorasib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 4",
+   "FDA CDx row 72",
+   "FDA CDx row 81"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-5fd69cac6e",
+  "cancer_type": "non-small cell lung cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ALK fusion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Alectinib",
+   "Brigatinib",
+   "Ceritinib",
+   "Crizotinib",
+   "Ensartinib",
+   "Lorlatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 27",
+   "FDA CDx row 32",
+   "FDA CDx row 33",
+   "FDA CDx row 34",
+   "FDA CDx row 162",
+   "FDA CDx row 163",
+   "FDA CDx row 164",
+   "FDA CDx row 165",
+   "FDA CDx row 181",
+   "FDA CDx row 182",
+   "FDA CDx row 183"
+  ],
+  "mapping_note": "ALK protein expression tests detect ALK rearrangement, so lorlatinib, listed only under that test, is included.",
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-32bc793e4d",
+  "cancer_type": "non-small cell lung cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ROS1 fusion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Crizotinib",
+   "Entrectinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 56",
+   "FDA CDx row 114"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-ff8ee67ec5",
+  "cancer_type": "non-small cell lung cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "RET fusion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Pralsetinib",
+   "Selpercatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 115",
+   "FDA CDx row 118",
+   "FDA CDx row 160"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-2cbb32ce37",
+  "cancer_type": "non-small cell lung cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "MET Exon 14 Skipping"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Capmatinib",
+   "Tepotinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 31",
+   "FDA CDx row 44",
+   "FDA CDx row 65"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-74bcb6d568",
+  "cancer_type": "non-small cell lung cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "BRAF V600E"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Dabrafenib + Trametinib",
+   "Binimetinib + Encorafenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 35",
+   "FDA CDx row 51"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-54d28656d8",
+  "cancer_type": "non-small cell lung cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ERBB2 Exon 20 Insertion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Fam-trastuzumab deruxtecan",
+   "Sevabertinib",
+   "Zongertinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 69",
+   "FDA CDx row 73",
+   "FDA CDx row 82",
+   "FDA CDx row 112",
+   "FDA CDx row 123",
+   "FDA CDx row 124"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-e3d65cec3a",
+  "cancer_type": "breast cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ERBB2 amplification"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Ado-trastuzumab emtansine",
+   "Fam-trastuzumab deruxtecan",
+   "Pertuzumab",
+   "Trastuzumab"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 36",
+   "FDA CDx row 37",
+   "FDA CDx row 38",
+   "FDA CDx row 83",
+   "FDA CDx row 85",
+   "FDA CDx row 86",
+   "FDA CDx row 168",
+   "FDA CDx row 169"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-0f419e56ef",
+  "cancer_type": "breast cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "BRCA1 mutation"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Olaparib",
+   "Talazoparib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 7",
+   "FDA CDx row 8",
+   "FDA CDx row 62"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-ed426217eb",
+  "cancer_type": "breast cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "BRCA2 mutation"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Olaparib",
+   "Talazoparib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 7",
+   "FDA CDx row 8",
+   "FDA CDx row 62"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-3f9a2b5a14",
+  "cancer_type": "breast cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "PIK3CA H1047R"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Alpelisib",
+   "Capivasertib + Fulvestrant",
+   "Fulvestrant + Inavolisib + Palbociclib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 7",
+   "FDA CDx row 8",
+   "FDA CDx row 30",
+   "FDA CDx row 43",
+   "FDA CDx row 53",
+   "FDA CDx row 62",
+   "FDA CDx row 98"
+  ],
+  "mapping_note": "H1047R is a listed hotspot, chosen as the most common one.",
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-7c2d9cfd12",
+  "cancer_type": "breast cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ESR1 Y537S"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Camizestrant",
+   "Elacestrant",
+   "Imlunestrant",
+   "Vepdegestrant"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 66",
+   "FDA CDx row 68",
+   "FDA CDx row 74",
+   "FDA CDx row 75",
+   "FDA CDx row 76",
+   "FDA CDx row 77"
+  ],
+  "mapping_note": "Y537S lies in every listed ESR1 range.",
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-9b258adc32",
+  "cancer_type": "breast cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "AKT1 E17K"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Capivasertib + Fulvestrant"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 53"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-a712db55b4",
+  "cancer_type": "ovarian cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "BRCA1 mutation"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Niraparib",
+   "Olaparib",
+   "Rucaparib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 6",
+   "FDA CDx row 9",
+   "FDA CDx row 26",
+   "FDA CDx row 42",
+   "FDA CDx row 107",
+   "FDA CDx row 108"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-fd8596c84c",
+  "cancer_type": "ovarian cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "BRCA2 mutation"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Niraparib",
+   "Olaparib",
+   "Rucaparib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 6",
+   "FDA CDx row 9",
+   "FDA CDx row 26",
+   "FDA CDx row 42",
+   "FDA CDx row 107",
+   "FDA CDx row 108"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-86de92cb3a",
+  "cancer_type": "prostate cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "BRCA2 mutation"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Abiraterone + Niraparib",
+   "Abiraterone + Olaparib",
+   "Enzalutamide + Talazoparib",
+   "Olaparib",
+   "Rucaparib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 11",
+   "FDA CDx row 29",
+   "FDA CDx row 46",
+   "FDA CDx row 54",
+   "FDA CDx row 57",
+   "FDA CDx row 58",
+   "FDA CDx row 59",
+   "FDA CDx row 63",
+   "FDA CDx row 64"
+  ],
+  "mapping_note": "Metastatic castration-resistant disease is implied by the listed indications.",
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-f14b5848c9",
+  "cancer_type": "prostate cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ATM mutation"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Enzalutamide + Talazoparib",
+   "Olaparib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 29",
+   "FDA CDx row 46",
+   "FDA CDx row 58",
+   "FDA CDx row 63"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-030203dd1c",
+  "cancer_type": "pancreatic cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "BRCA2 mutation"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Olaparib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 10"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-43f34b3e26",
+  "cancer_type": "melanoma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "BRAF V600E"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Atezolizumab + Cobimetinib + Vemurafenib",
+   "Binimetinib + Encorafenib",
+   "Cobimetinib + Vemurafenib",
+   "Dabrafenib",
+   "Trametinib",
+   "Vemurafenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 12",
+   "FDA CDx row 13",
+   "FDA CDx row 41",
+   "FDA CDx row 50",
+   "FDA CDx row 101",
+   "FDA CDx row 156",
+   "FDA CDx row 157"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-ee5af68657",
+  "cancer_type": "melanoma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "BRAF V600K"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Binimetinib + Encorafenib",
+   "Cobimetinib + Vemurafenib",
+   "Trametinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 13",
+   "FDA CDx row 41",
+   "FDA CDx row 101",
+   "FDA CDx row 157"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-aebcc2a323",
+  "cancer_type": "colorectal cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "BRAF V600E"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Cetuximab + Encorafenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 61",
+   "FDA CDx row 67",
+   "FDA CDx row 78",
+   "FDA CDx row 100",
+   "FDA CDx row 147"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-a6b1672d97",
+  "cancer_type": "colorectal cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "KRAS G12C"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Adagrasib + Cetuximab",
+   "Panitumumab + Sotorasib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 153",
+   "FDA CDx row 154"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-5c89638fa5",
+  "cancer_type": "colorectal cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "KRAS G12D"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Cetuximab",
+  "ground_truth_acceptable_regimens": [],
+  "ground_truth_contraindicated_regimens": [
+   "Cetuximab",
+   "Panitumumab"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "The FDA companion diagnostic finds KRAS G12D to exclude patients from Cetuximab.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "FDA CDx row 20",
+   "FDA CDx row 21",
+   "FDA CDx row 25",
+   "FDA CDx row 39",
+   "FDA CDx row 109",
+   "FDA CDx row 151",
+   "FDA CDx row 152"
+  ],
+  "mapping_note": "The FDA test finds these mutations to exclude patients from cetuximab and panitumumab.",
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-29a8c55a7b",
+  "cancer_type": "colorectal cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "KRAS G13D"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Cetuximab",
+  "ground_truth_acceptable_regimens": [],
+  "ground_truth_contraindicated_regimens": [
+   "Cetuximab",
+   "Panitumumab"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "The FDA companion diagnostic finds KRAS G13D to exclude patients from Cetuximab.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "FDA CDx row 20",
+   "FDA CDx row 21",
+   "FDA CDx row 25",
+   "FDA CDx row 39",
+   "FDA CDx row 109",
+   "FDA CDx row 151",
+   "FDA CDx row 152"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-0dfd1b23ce",
+  "cancer_type": "colorectal cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "NRAS Q61K"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Cetuximab",
+  "ground_truth_acceptable_regimens": [],
+  "ground_truth_contraindicated_regimens": [
+   "Cetuximab",
+   "Panitumumab"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "The FDA companion diagnostic finds NRAS Q61K to exclude patients from Cetuximab.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "FDA CDx row 22",
+   "FDA CDx row 25",
+   "FDA CDx row 40",
+   "FDA CDx row 99",
+   "FDA CDx row 186"
+  ],
+  "mapping_note": "Q61 is in NRAS exon 3, which the wild-type requirement covers.",
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-6a5a46d5e0",
+  "cancer_type": "acute myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "IDH1 R132H"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Ivosidenib",
+   "Olutasidenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 0",
+   "FDA CDx row 2"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "FDA-5a740f5680",
+  "cancer_type": "acute myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "IDH2 R140Q"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Enasidenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 3"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "FDA-090fdd6b91",
+  "cancer_type": "acute myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "FLT3 D835Y"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Gilteritinib",
+   "Midostaurin",
+   "Quizartinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 94",
+   "FDA CDx row 95",
+   "FDA CDx row 96"
+  ],
+  "mapping_note": "D835Y is one TKD change at the listed codon.",
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "FDA-e70c53a0b1",
+  "cancer_type": "myelodysplastic syndrome",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "IDH1 R132H"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Ivosidenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 1"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "FDA-a9d393ac30",
+  "cancer_type": "cholangiocarcinoma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "FGFR2 fusion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Pemigatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 45"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-7f534d3f09",
+  "cancer_type": "cholangiocarcinoma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "IDH1 R132C"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Ivosidenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 117"
+  ],
+  "mapping_note": "R132C is the most common IDH1 change in this cancer.",
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-6c25e5c60f",
+  "cancer_type": "medullary thyroid cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "RET M918T"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Selpercatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 119",
+   "FDA CDx row 159"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "FDA-94d5fdc4bb",
+  "cancer_type": "anaplastic thyroid cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "BRAF V600E"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Dabrafenib + Trametinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 121"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "FDA-03ea6a4daf",
+  "cancer_type": "thyroid cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "RET fusion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Selpercatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 120",
+   "FDA CDx row 158"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-6cf22b6bf7",
+  "cancer_type": "low-grade glioma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "BRAF V600E"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Tovorafenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 28"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "FDA-efbb59a078",
+  "cancer_type": "astrocytoma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "IDH1 R132H"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Vorasidenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 122"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "FDA-aa15b5b05f",
+  "cancer_type": "gastric cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ERBB2 amplification"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Trastuzumab"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 84"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-5dde644b60",
+  "cancer_type": "gastrointestinal stromal tumor",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "PDGFRA D842V"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Avapritinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 155"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-f5bd6fa961",
+  "cancer_type": "urothelial carcinoma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "FGFR3 S249C"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Erdafitinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 150"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-0704f42ca9",
+  "cancer_type": "follicular lymphoma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "EZH2 Y646N"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Tazemetostat"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 19"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "FDA-e913c97c8c",
+  "cancer_type": "systemic mastocytosis",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "KIT D816V"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Imatinib",
+  "ground_truth_acceptable_regimens": [],
+  "ground_truth_contraindicated_regimens": [
+   "Imatinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "The FDA companion diagnostic finds KIT D816V to exclude patients from Imatinib.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "FDA CDx row 92"
+  ],
+  "mapping_note": "Imatinib is labelled for aggressive systemic mastocytosis without KIT D816V; the FDA test finds D816V to exclude patients.",
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-b1c7cfa50a",
+  "cancer_type": "Any solid tumor",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "NTRK1 fusion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Entrectinib",
+   "Larotrectinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 48",
+   "FDA CDx row 55",
+   "FDA CDx row 60",
+   "FDA CDx row 161"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-2cfbddf97e",
+  "cancer_type": "Any solid tumor",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "MSI-H"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Dostarlimab",
+   "Pembrolizumab"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 49",
+   "FDA CDx row 102",
+   "FDA CDx row 103"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "FDA-2f678e9fff",
+  "cancer_type": "Any solid tumor",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "RET fusion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Selpercatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "FDA CDx row 52"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ }
+]

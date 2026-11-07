@@ -239,7 +239,7 @@ class TestResearchIntelligence(unittest.TestCase):
     guide_res = ResearchIntelligenceRegistry.evaluate_guidelines({"patient": self.patient})
     self.assertIn("matched_recommendations", guide_res)
 
-    prov_res = ResearchIntelligenceRegistry.trace_provenance({"patient": self.patient})
+    prov_res = ResearchIntelligenceRegistry.trace_provenance({"patient": self.patient, "drug": "Olaparib"})
     self.assertIn("lineage_manifests", prov_res)
     self.assertIn("lineage_root_hash", prov_res["lineage_manifests"][0])
 

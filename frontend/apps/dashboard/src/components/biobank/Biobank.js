@@ -218,26 +218,14 @@ export function renderBiobank(containerEl) {
           <tr>
             <th>Timepoint</th>
             <th>KM Survival Rate</th>
-            <th>Digital Twin Projection</th>
           </tr>
         </thead>
         <tbody>
           ${tcgaCohort.survivalCurve.map(pt => {
-            // Projected value mapping based on active patient twin estimates
-            let twinProjected = 'Alive';
-            if (activePatient.id === 'patient-a') {
-              if (pt.timeDays > 450) twinProjected = 'Progressed';
-            } else if (activePatient.id === 'patient-b') {
-              if (pt.timeDays > 180) twinProjected = 'Progressed';
-            } else {
-              if (pt.timeDays > 360) twinProjected = 'Progressed';
-            }
-
             return `
               <tr>
                 <td>${pt.timeDays.toFixed(0)} Days</td>
                 <td class="text-amber">${(pt.survivalRate * 100).toFixed(1)}%</td>
-                <td class="${twinProjected === 'Alive' ? 'text-green' : 'text-red'}">${twinProjected}</td>
               </tr>
             `;
           }).join('')}

@@ -12,12 +12,7 @@ export function renderGraphRAG(containerEl) {
 
   function renderLayout() {
     // Generate default query based on patient
-    let defaultQuery = "Recommend targeted Olaparib therapy under carrying capacity constraints for Elena's BRCA1 ovarian cancer";
-    if (activePatient.id === 'patient-b') {
-      defaultQuery = "Evaluate Osimertinib combination with Savolitinib to target acquired MET amplification bypass in Arthur's lung cancer";
-    } else if (activePatient.id === 'patient-c') {
-      defaultQuery = "Evaluate FOLFIRI + Bevacizumab continuation and trial options in Marcus's KRAS G12D colorectal cancer";
-    }
+    const defaultQuery = [activePatient.variants?.[0], activePatient.diagnosis, activePatient.proposedDrug].filter(Boolean).join(', ');
 
     containerEl.innerHTML = `
       <div class="graph-rag-container">

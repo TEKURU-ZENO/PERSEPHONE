@@ -24,7 +24,7 @@ class CaseReplayEngine:
         start = time.perf_counter()
         exp_id = manifest_data.get("experiment_id", "EXP-UNKNOWN")
         case_info = manifest_data.get("case", {})
-        case_id = case_info.get("case_id", "patient-a")
+        case_id = case_info.get("case_id")
 
         # 1. Re-validate case input
         validated_input = CaseSchemaValidator.validate_case_input(raw_inputs or {"patientId": case_id})
@@ -34,9 +34,9 @@ class CaseReplayEngine:
 
         # 2. Replay deterministic scientific simulation (RK4 Solver)
         p_twin = PatientTwin(
-            patient_id=str(patient.get("id", "patient-a")),
-            name=str(patient.get("name", "Elena")),
-            stage=str(patient.get("stage", "Stage III")),
+            patient_id=str(patient.get("id")),
+            name=patient.get("name"),
+            stage=str(patient.get("stage") or ""),
             diagnosis=str(patient.get("cancer_type", "Ovarian")),
             variants=patient.get("variants", []),
             clinical_metrics=patient.get("labs", {})

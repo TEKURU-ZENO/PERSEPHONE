@@ -5,10 +5,9 @@
 
 import { patientStore } from '../../state/patient.store.js';
 import { PatientService } from '../../services/patient.service.js';
+import { openPatientEntry } from '../patient-entry/PatientEntry.js';
 
 export function initMissionControl(containerEl) {
-  const patients = PatientService.getAllPatients();
-  
   // HTML layout
   containerEl.innerHTML = `
     <div class="branding">
@@ -22,8 +21,8 @@ export function initMissionControl(containerEl) {
     <!-- MISSION STATS BOARD -->
     <div class="mission-stats-board">
       <div class="stat-widget">
-        <span class="widget-label">Active Twins</span>
-        <span class="widget-value text-cyan">${patients.length}</span>
+        <span class="widget-label">Patients</span>
+        <span class="widget-value text-cyan" id="patient-count-val">0</span>
       </div>
       <div class="stat-divider"></div>
       <div class="stat-widget">
@@ -35,46 +34,39 @@ export function initMissionControl(containerEl) {
         <span class="widget-label">Agent Board</span>
         <span class="widget-value text-muted" id="agent-status-val">STANDBY</span>
       </div>
-      <div class="stat-divider"></div>
-      <div class="stat-widget">
-        <span class="widget-label">Graph Nodes</span>
-        <span class="widget-value text-green">124,580</span>
-      </div>
-      <div class="stat-divider"></div>
-      <div class="stat-widget">
-        <span class="widget-label">System Health</span>
-        <span class="widget-value text-green glow-green-text">100%</span>
-      </div>
-      <div class="stat-divider"></div>
-      <div class="stat-widget" style="display:flex; flex-direction:column; gap:2px; font-size:0.6rem;">
-        <span class="widget-label" style="font-size:0.58rem; color:var(--text-muted);">OS PLANES</span>
-        <div style="display:flex; gap:4px; font-size:0.62rem; font-weight:600;">
-          <span style="color:#38bdf8;" title="Patient Intelligence Plane">PAT ●</span>
-          <span style="color:#a855f7;" title="Scientific Intelligence Plane">SCI ●</span>
-          <span style="color:#fbbf24;" title="Clinical Intelligence Plane">CLN ●</span>
-          <span style="color:#4ade80;" title="Evidence Intelligence Plane">EVD ●</span>
-          <span style="color:#f43f5e;" title="Governance Plane">GOV ●</span>
-        </div>
-      </div>
     </div>
 
     <div class="control-actions">
       <div class="patient-selector-container">
-        <label for="patient-select">Twin Matrix:</label>
-        <select id="patient-select" class="patient-dropdown">
-          ${patients.map(p => `
-            <option value="${p.id}" ${patientStore.getActivePatientId() === p.id ? 'selected' : ''}>
-              ${p.name} (${p.diagnosis.includes('Ovarian') ? 'Ovarian' : p.diagnosis.includes('Lung') ? 'Lung' : 'Colon'})
-            </option>
-          `).join('')}
-        </select>
+        <label for="patient-select">Patient:</label>
+        <select id="patient-select" class="patient-dropdown"></select>
+        <button id="btn-new-patient" class="btn-sm" type="button">New patient</button>
+        <button id="btn-remove-patient" class="btn-sm" type="button">Remove</button>
       </div>
     </div>
   `;
 
-  // Register change event
   const dropdown = containerEl.querySelector('#patient-select');
+  const removeBtn = containerEl.querySelector('#btn-remove-patient');
+
+  const refresh = () => {
+    const patients = PatientService.getAllPatients();
+    const activeId = patientStore.getActivePatientId();
+    containerEl.querySelector('#patient-count-val').textContent = patients.length;
+    dropdown.innerHTML = patients.map(p => `
+      <option value="${p.id}" ${activeId === p.id ? 'selected' : ''}>${p.name}${p.diagnosis ? ` (${p.diagnosis})` : ''}</option>
+    `).join('');
+    dropdown.disabled = !patients.length;
+    removeBtn.disabled = !patients.length;
+  };
+  patientStore.subscribe(refresh);
+
   dropdown.addEventListener('change', (e) => {
     patientStore.setActivePatient(e.target.value);
+  });
+  containerEl.querySelector('#btn-new-patient').addEventListener('click', () => openPatientEntry());
+  removeBtn.addEventListener('click', () => {
+    PatientService.removePatient(patientStore.getActivePatientId());
+    window.location.reload();
   });
 }

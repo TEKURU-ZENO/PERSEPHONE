@@ -13,7 +13,6 @@ class GeminiLLMProvider(BaseLLMProvider):
 
   def generate_completion(self, prompt, system_instruction=None, options=None):
     if not self.api_key:
-      # Fallback to mock behavior if key is missing
       return json.dumps({"error": "Missing Gemini API key"})
 
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={self.api_key}"

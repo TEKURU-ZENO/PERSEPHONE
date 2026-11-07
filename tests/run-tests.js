@@ -9,11 +9,8 @@ import { run as toxicityTest } from './simulation/toxicity.test.js';
 import { run as adaptiveTest } from './simulation/adaptive-therapy.test.js';
 import { run as pathfindingTest } from './graph/pathfinding.test.js';
 import { run as mutationDrugTest } from './graph/mutation-drug.test.js';
-import { run as dagOrderTest } from './tumor-board/dag-order.test.js';
-import { run as recommendationTest } from './tumor-board/recommendation.test.js';
 import { run as graphPerfTest } from './performance/graph-render.test.js';
 import { run as simPerfTest } from './performance/simulator-performance.test.js';
-import { run as boardPerfTest } from './performance/tumor-board-latency.test.js';
 
 // Phase 5 Memory Tests
 import { run as parserTest } from './memory/parser.test.js';
@@ -38,7 +35,6 @@ import { run as rlOptimizationTest } from './integration/rl-optimization.test.js
 import { run as calibrationTest } from './integration/calibration.test.js';
 import { run as cairTest } from './integration/ai-runtime.test.js';
 import { run as multiAgentsTest } from './integration/multi-agents.test.js';
-import { run as multimodalTest } from './integration/multimodal.test.js';
 import { run as genomicsTest } from './integration/genomics.test.js';
 import { run as trialsTest } from './integration/trials.test.js';
 import { run as monitoringTest } from './integration/monitoring.test.js';
@@ -62,8 +58,6 @@ const suites = [
   { name: 'Adaptive Therapy Dosing Rules & Fitness Cost', fn: adaptiveTest },
   { name: 'Knowledge Graph Pathway Pathfinding Traces', fn: pathfindingTest },
   { name: 'Mutation to Targeted Drug and Trial Mappings', fn: mutationDrugTest },
-  { name: 'Tumor Board DAG Execution Sequence Order', fn: dagOrderTest },
-  { name: 'Clinical Recommendation Schema & Safety Override', fn: recommendationTest },
   
   // Phase 5 Memory suites
   { name: 'Ontology Keyword Concept Resolution Parser', fn: parserTest },
@@ -87,8 +81,7 @@ const suites = [
   { name: 'Integration: RL Dosing Policy Optimization', fn: rlOptimizationTest },
   { name: 'Integration: Model Calibration & Uncertainty Bands', fn: calibrationTest },
   { name: 'Integration: Clinical AI Runtime (CAIR) Engine', fn: cairTest },
-  { name: 'Integration: 23-Agent Collaborative Council', fn: multiAgentsTest },
-  { name: 'Integration: Multimodal Imaging Intelligence Platform', fn: multimodalTest },
+  { name: 'Integration: Agent Collaborative Council', fn: multiAgentsTest },
   { name: 'Integration: Genomic Intelligence & Pharmacogenomics', fn: genomicsTest },
   { name: 'Integration: Clinical Trials Intelligence Platform', fn: trialsTest },
   { name: 'Integration: Clinical Monitoring & Longitudinal Intelligence', fn: monitoringTest },
@@ -100,7 +93,6 @@ const suites = [
 
   { name: 'Performance: Graph Traversal Latency', fn: graphPerfTest },
   { name: 'Performance: RK4 Simulation Projection Speed', fn: simPerfTest },
-  { name: 'Performance: Tumor Board Multi-Agent latency', fn: boardPerfTest }
 ];
 
 async function main() {

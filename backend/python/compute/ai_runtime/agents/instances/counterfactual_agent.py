@@ -36,15 +36,16 @@ class CounterfactualReasoningAgent(BaseClinicalAgent):
         """
         Builds scenario execution payload for multi-arm synthetic cohort counterfactual simulation.
         """
-        patient_id = self.patient_data.get("id") or "patient-a"
-        variants = self.patient_data.get("variants") or ["BRCA1"]
+        patient_id = self.patient_data.get("id")
+        variants = self.patient_data.get("variants") or []
 
         self.payload = {
             "patientId": patient_id,
             "patient": {
                 "id": patient_id,
                 "variants": variants,
-                "tumor_volume": self.patient_data.get("tumor_volume", 82.0)
+                "tumor_volume": self.patient_data.get("tumor_volume"),
+                "modelParams": self.patient_data.get("modelParams")
             },
             "cohort_size": 50,
             "seed": 42,
@@ -53,8 +54,11 @@ class CounterfactualReasoningAgent(BaseClinicalAgent):
         }
 
     def execute(self, blackboard):
-        self.cf_results = CounterfactualRegistry.run_full_counterfactual_comparison(self.payload)
-        self.confidence = 0.94
+        # The cohort is anchored on this patient, so it needs a measured baseline.
+        patient = self.payload["patient"]
+        self.cf_results = None
+        if patient["tumor_volume"] is not None or patient["modelParams"]:
+            self.cf_results = CounterfactualRegistry.run_full_counterfactual_comparison(self.payload)
 
     def reflect(self, blackboard):
         """
@@ -80,15 +84,16 @@ class CounterfactualReasoningAgent(BaseClinicalAgent):
         blackboard.write("SYNTHETIC_COHORT_SUMMARY", res.get("cohort_summary", {}))
         blackboard.write("REPRODUCIBILITY_MANIFEST", reproducibility)
 
-        top_arm = best_strat.get("arm_id", "adaptive")
-        ate_val = (comp_top.get("delta_ttp") or comp_top.get("average_treatment_effect") or {}).get("value", 0.0)
-        hr_val = comp_top.get("hazard_ratio", {}).get("value", 1.0)
+        top_arm = best_strat.get("arm_id")
+        comp_top = comparisons.get(top_arm, {})
+        ate_val = (comp_top.get("delta_ttp") or comp_top.get("average_treatment_effect") or {}).get("value")
+        hr_val = comp_top.get("hazard_ratio", {}).get("value")
 
         blackboard.add_contribution(self.name, {
             "best_performing_simulated_strategy": top_arm,
             "simulated_ate_ttp_days": ate_val,
             "simulated_hazard_ratio": hr_val,
-            "synthetic_cohort_size": res.get("cohort_summary", {}).get("cohort_size", 50),
-            "reproducibility_id": reproducibility.get("experiment_id", "exp-cf-001"),
+            "synthetic_cohort_size": res.get("cohort_summary", {}).get("cohort_size"),
+            "reproducibility_id": reproducibility.get("experiment_id"),
             "qualification": "Research simulation projection; not a clinical directive"
         })

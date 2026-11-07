@@ -1,0 +1,283 @@
+{
+ "run_utc": "2026-11-05T16:22:48.334858+00:00",
+ "test_runs": 1,
+ "transform": "rank",
+ "rate": 0.9,
+ "selection_scores": {
+  "log_0.99": 0.8793411718255013,
+  "log_0.95": 0.9029813066943179,
+  "log_0.9": 0.9107763684249877,
+  "rank_0.99": 0.9000814517222124,
+  "rank_0.95": 0.955889725736274,
+  "rank_0.9": 0.9624939754416092
+ },
+ "difference": {
+  "estimate": 0.2361111111111111,
+  "low": 0.2152777777777778,
+  "high": 0.25
+ },
+ "fresh": {
+  "KIRC (PCAWG RECA-EU)": {
+   "new": {
+    "n_tumor": 64,
+    "n_normal": 36,
+    "auroc": 1.0,
+    "tumors_called_tumor": 1.0,
+    "normals_called_normal": 0.9444444444444444,
+    "balanced": 0.9722222222222222,
+    "tumors_called_normal": 0.0,
+    "normals_called_tumor": 0.05555555555555555,
+    "meets_criteria": true
+   },
+   "current": {
+    "n_tumor": 64,
+    "n_normal": 36,
+    "auroc": 1.0,
+    "tumors_called_tumor": 1.0,
+    "normals_called_normal": 0.0,
+    "balanced": 0.5,
+    "tumors_called_normal": 0.0,
+    "normals_called_tumor": 0.1111111111111111,
+    "meets_criteria": false
+   }
+  },
+  "LIHC (PCAWG LIRI-JP)": {
+   "new": {
+    "n_tumor": 68,
+    "n_normal": 62,
+    "auroc": 0.9862428842504745,
+    "tumors_called_tumor": 0.9558823529411765,
+    "normals_called_normal": 0.9516129032258065,
+    "balanced": 0.9537476280834916,
+    "tumors_called_normal": 0.04411764705882353,
+    "normals_called_tumor": 0.04838709677419355,
+    "meets_criteria": true
+   },
+   "current": {
+    "n_tumor": 68,
+    "n_normal": 62,
+    "auroc": 0.9817362428842504,
+    "tumors_called_tumor": 0.9558823529411765,
+    "normals_called_normal": 0.9516129032258065,
+    "balanced": 0.9537476280834916,
+    "tumors_called_normal": 0.04411764705882353,
+    "normals_called_tumor": 0.04838709677419355,
+    "meets_criteria": true
+   }
+  }
+ },
+ "held_out": {
+  "HNSC": {
+   "new": {
+    "n_tumor": 111,
+    "n_normal": 37,
+    "auroc": 0.9790601412223033,
+    "tumors_called_tumor": 0.972972972972973,
+    "normals_called_normal": 0.972972972972973,
+    "balanced": 0.972972972972973,
+    "tumors_called_normal": 0.02702702702702703,
+    "normals_called_tumor": 0.02702702702702703,
+    "meets_criteria": true
+   },
+   "current": {
+    "n_tumor": 111,
+    "n_normal": 37,
+    "auroc": 0.9841733625517409,
+    "tumors_called_tumor": 0.963963963963964,
+    "normals_called_normal": 0.918918918918919,
+    "balanced": 0.9414414414414415,
+    "tumors_called_normal": 0.009009009009009009,
+    "normals_called_tumor": 0.02702702702702703,
+    "meets_criteria": true
+   }
+  },
+  "KIRC": {
+   "new": {
+    "n_tumor": 161,
+    "n_normal": 71,
+    "auroc": 1.0,
+    "tumors_called_tumor": 0.9937888198757764,
+    "normals_called_normal": 1.0,
+    "balanced": 0.9968944099378882,
+    "tumors_called_normal": 0.006211180124223602,
+    "normals_called_tumor": 0.0,
+    "meets_criteria": true
+   },
+   "current": {
+    "n_tumor": 161,
+    "n_normal": 71,
+    "auroc": 1.0,
+    "tumors_called_tumor": 0.5652173913043478,
+    "normals_called_normal": 1.0,
+    "balanced": 0.7826086956521738,
+    "tumors_called_normal": 0.006211180124223602,
+    "normals_called_tumor": 0.0,
+    "meets_criteria": false
+   }
+  },
+  "LUAD": {
+   "new": {
+    "n_tumor": 148,
+    "n_normal": 125,
+    "auroc": 0.9994594594594594,
+    "tumors_called_tumor": 1.0,
+    "normals_called_normal": 0.952,
+    "balanced": 0.976,
+    "tumors_called_normal": 0.0,
+    "normals_called_tumor": 0.048,
+    "meets_criteria": true
+   },
+   "current": {
+    "n_tumor": 148,
+    "n_normal": 125,
+    "auroc": 0.9993513513513514,
+    "tumors_called_tumor": 1.0,
+    "normals_called_normal": 0.68,
+    "balanced": 0.8400000000000001,
+    "tumors_called_normal": 0.0,
+    "normals_called_tumor": 0.32,
+    "meets_criteria": false
+   }
+  },
+  "LUSC": {
+   "new": {
+    "n_tumor": 57,
+    "n_normal": 45,
+    "auroc": 1.0,
+    "tumors_called_tumor": 1.0,
+    "normals_called_normal": 1.0,
+    "balanced": 1.0,
+    "tumors_called_normal": 0.0,
+    "normals_called_tumor": 0.0,
+    "meets_criteria": true
+   },
+   "current": {
+    "n_tumor": 57,
+    "n_normal": 45,
+    "auroc": 1.0,
+    "tumors_called_tumor": 1.0,
+    "normals_called_normal": 1.0,
+    "balanced": 1.0,
+    "tumors_called_normal": 0.0,
+    "normals_called_tumor": 0.0,
+    "meets_criteria": true
+   }
+  },
+  "UCEC": {
+   "new": {
+    "n_tumor": 245,
+    "n_normal": 27,
+    "auroc": 0.9715797430083144,
+    "tumors_called_tumor": 0.9510204081632653,
+    "normals_called_normal": 0.8888888888888888,
+    "balanced": 0.919954648526077,
+    "tumors_called_normal": 0.04897959183673469,
+    "normals_called_tumor": 0.1111111111111111,
+    "meets_criteria": false
+   },
+   "current": {
+    "n_tumor": 245,
+    "n_normal": 27,
+    "auroc": 0.9681027966742253,
+    "tumors_called_tumor": 0.9918367346938776,
+    "normals_called_normal": 0.7407407407407407,
+    "balanced": 0.8662887377173092,
+    "tumors_called_normal": 0.004081632653061225,
+    "normals_called_tumor": 0.14814814814814814,
+    "meets_criteria": false
+   }
+  }
+ },
+ "tumor_only": {
+  "BRCA (CMI-MBC)": {
+   "new": {
+    "n_tumor": 136,
+    "n_normal": 0,
+    "auroc": null,
+    "tumors_called_tumor": 0.6029411764705882,
+    "normals_called_normal": null,
+    "balanced": null,
+    "tumors_called_normal": 0.39705882352941174,
+    "normals_called_tumor": null,
+    "meets_criteria": null
+   },
+   "current": {
+    "n_tumor": 136,
+    "n_normal": 0,
+    "auroc": null,
+    "tumors_called_tumor": 0.5441176470588235,
+    "normals_called_normal": null,
+    "balanced": null,
+    "tumors_called_normal": 0.45588235294117646,
+    "normals_called_tumor": null,
+    "meets_criteria": null
+   }
+  },
+  "PRAD (CMI-MPC)": {
+   "new": {
+    "n_tumor": 38,
+    "n_normal": 0,
+    "auroc": null,
+    "tumors_called_tumor": 0.9473684210526315,
+    "normals_called_normal": null,
+    "balanced": null,
+    "tumors_called_normal": 0.05263157894736842,
+    "normals_called_tumor": null,
+    "meets_criteria": null
+   },
+   "current": {
+    "n_tumor": 38,
+    "n_normal": 0,
+    "auroc": null,
+    "tumors_called_tumor": 0.6578947368421053,
+    "normals_called_normal": null,
+    "balanced": null,
+    "tumors_called_normal": 0.0,
+    "normals_called_tumor": null,
+    "meets_criteria": null
+   }
+  },
+  "LUAD (CDDP_EAGLE-1)": {
+   "new": {
+    "n_tumor": 48,
+    "n_normal": 0,
+    "auroc": null,
+    "tumors_called_tumor": 1.0,
+    "normals_called_normal": null,
+    "balanced": null,
+    "tumors_called_normal": 0.0,
+    "normals_called_tumor": null,
+    "meets_criteria": null
+   },
+   "current": {
+    "n_tumor": 48,
+    "n_normal": 0,
+    "auroc": null,
+    "tumors_called_tumor": 1.0,
+    "normals_called_normal": null,
+    "balanced": null,
+    "tumors_called_normal": 0.0,
+    "normals_called_tumor": null,
+    "meets_criteria": null
+   }
+  }
+ },
+ "threshold_sources": {
+  "BLCA": "TCGA, within training",
+  "BRCA": "TCGA, within training",
+  "COAD": "TCGA, within training",
+  "ESCA": "TCGA, within training",
+  "HNSC": "CPTAC-3 calibration half",
+  "KICH": "TCGA, within training",
+  "KIRC": "CPTAC-3 calibration half",
+  "KIRP": "TCGA, within training",
+  "LIHC": "TCGA, within training",
+  "LUAD": "CPTAC-3 calibration half",
+  "LUSC": "CPTAC-3 calibration half",
+  "PRAD": "TCGA, within training",
+  "READ": "TCGA, within training",
+  "STAD": "TCGA, within training",
+  "THCA": "TCGA, within training",
+  "UCEC": "CPTAC-3 calibration half"
+ }
+}

@@ -170,7 +170,9 @@ class TestClinicalGovernancePlatform(unittest.TestCase):
             "tmb_score": 7.0,
             "hrd_score": 58.0
         }
-        drift = DriftDetector.evaluate_feature_drift(features_stable)
+        self.assertEqual(DriftDetector.evaluate_feature_drift(features_stable)["drift_status"], "NOT_EVALUATED")
+        baseline = {name: {"mean": value, "std": max(abs(value) * 0.3, 0.01)} for name, value in features_stable.items()}
+        drift = DriftDetector.evaluate_feature_drift(features_stable, baseline)
         self.assertEqual(drift["drift_status"], "IN_DISTRIBUTION")
         self.assertTrue(drift["safe_for_inference"])
         self.assertFalse(drift["has_drift"])
@@ -179,9 +181,11 @@ class TestClinicalGovernancePlatform(unittest.TestCase):
     def test_abstention_engine_approves_concordant_patient(self):
         imaging = {"recist_status": "PR", "volume_delta_pct": -25.0}
         monitoring = {"current_velocity": -0.05}
-        dec = GovernanceRegistry.evaluate_abstention(self.patient_normal, "Olaparib", imaging, monitoring)
+        patient = {**self.patient_normal, "evidence_count": 4}
+        dec = GovernanceRegistry.evaluate_abstention(patient, "Olaparib", imaging, monitoring)
         self.assertEqual(dec["decision_status"], "APPROVED")
-        self.assertGreaterEqual(dec["confidence"], 0.70)
+        self.assertGreaterEqual(dec["rule_score"], 0.70)
+        self.assertIsNone(dec["confidence"])
         self.assertFalse(dec["is_abstaining"])
 
     def test_abstention_engine_abstains_on_discordant_signals(self):
@@ -191,7 +195,7 @@ class TestClinicalGovernancePlatform(unittest.TestCase):
         self.assertEqual(dec["decision_status"], "ABSTAIN")
         self.assertTrue(dec["is_abstaining"])
         self.assertEqual(dec["abstention_code"], "INSUFFICIENT_EVIDENCE")
-        self.assertLess(dec["confidence"], 0.70)
+        self.assertLess(dec["rule_score"], 0.70)
         self.assertGreater(len(dec["required_actions"]), 0)
 
     def test_abstention_engine_abstains_on_severe_organ_breach(self):
@@ -212,7 +216,7 @@ class TestClinicalGovernancePlatform(unittest.TestCase):
             safety_findings=[],
             validation_findings=[],
             contradiction_findings=[],
-            uncertainty={"calibrated_confidence": 0.88},
+            uncertainty={"rule_score": 0.88},
             drift_status="IN_DISTRIBUTION",
             evidence_refs=["PMID:30345884"],
             rule_versions=["STD-RENAL-2024.1:v2024.1"],
@@ -252,7 +256,7 @@ class TestClinicalGovernancePlatform(unittest.TestCase):
     # 11. Full End-to-End Governance Registry Pipeline
     def test_governance_registry_pipeline(self):
         payload = {
-            "patient": self.patient_normal,
+            "patient": {**self.patient_normal, "evidence_count": 4},
             "drug": "Olaparib",
             "imaging": {"recist_status": "PR", "volume_delta_pct": -20.0},
             "monitoring": {"current_velocity": -0.04}
@@ -269,3 +273,18 @@ class TestClinicalGovernancePlatform(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+
+def test_a_low_rule_score_asks_for_review_and_does_not_abstain():
+    from backend.python.compute.governance.uncertainty.abstention import ClinicalAbstentionEngine
+    decision = ClinicalAbstentionEngine.evaluate_decision(
+        {}, {"violations": [], "has_contraindications": False}, {"discordance_index": 0.0, "discordance_flags": []}, {"rule_score": 0.3})
+    assert decision["decision_status"] == "CAUTION_OVERRIDE"
+    assert not decision["is_abstaining"]
+    assert "not calibrated" in decision["reason"]
+
+
+def test_the_policy_claims_no_outside_endorsement():
+    from backend.python.compute.governance.uncertainty.abstention import ABSTENTION_POLICY
+    assert "not endorsed" in ABSTENTION_POLICY["authority"]

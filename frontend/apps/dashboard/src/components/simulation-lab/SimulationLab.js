@@ -9,6 +9,9 @@ import { renderSimulationChart } from './SimulationChart.js';
 import { patientStore } from '../../state/patient.store.js';
 import { parameterRegistry } from '../../data/parameters.js';
 
+// A slider starting point for the simulation, not a measurement of the patient.
+const DEFAULT_RESISTANCE_RATIO = 5.0;
+
 export function initSimulationLab(containerEl) {
   let activePatient = patientStore.getActivePatient();
   let factualStrategy = 'mtd';
@@ -17,13 +20,13 @@ export function initSimulationLab(containerEl) {
   // Default control bounds
   let mtdDose = 10;
   let dosingInterval = 7;
-  let resistanceRatio = activePatient.id === 'patient-a' ? 2.4 : activePatient.id === 'patient-b' ? 18.7 : 12.5;
+  let resistanceRatio = activePatient.modelParams?.resistanceRatio ?? DEFAULT_RESISTANCE_RATIO;
   let calibratedOverrides = null;
 
   // Subscribe to store updates (swapping patient resets defaults)
   patientStore.subscribe((patient) => {
     activePatient = patient;
-    resistanceRatio = patient.id === 'patient-a' ? 2.4 : patient.id === 'patient-b' ? 18.7 : 12.5;
+    resistanceRatio = patient.modelParams?.resistanceRatio ?? DEFAULT_RESISTANCE_RATIO;
     
     // Re-run simulation under new patient baseline
     runSimulation();
@@ -144,7 +147,7 @@ export function initSimulationLab(containerEl) {
         if (calibratedOverrides && calibratedOverrides.benchmarkLabel) {
           // Reset to defaults
           calibratedOverrides = null;
-          resistanceRatio = activePatient.id === 'patient-a' ? 2.4 : activePatient.id === 'patient-b' ? 18.7 : 12.5;
+          resistanceRatio = activePatient.modelParams?.resistanceRatio ?? DEFAULT_RESISTANCE_RATIO;
           resSlider.value = resistanceRatio;
           containerEl.querySelector('#resistance-ratio-val').textContent = resistanceRatio.toFixed(1);
           btnBenchmark.innerHTML = '<i data-lucide="database"></i> <span>Load Benchmark Parameters (Bruchovsky Patient #1)</span>';
@@ -202,7 +205,7 @@ export function initSimulationLab(containerEl) {
         controlParams.aSR = calibratedOverrides.aSR;
         controlParams.K = calibratedOverrides.K;
       }
-      const activeDrug = activePatient.id === 'patient-a' ? 'olaparib' : activePatient.id === 'patient-b' ? 'osimertinib' : 'folfiri';
+      const activeDrug = (activePatient.proposedDrug || '').toLowerCase();
       if (calibratedOverrides[activeDrug]) {
         controlParams.ES = calibratedOverrides[activeDrug].ES;
         controlParams.ER = calibratedOverrides[activeDrug].ER;
