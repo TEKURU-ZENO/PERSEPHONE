@@ -1,1 +1,3 @@
 {"utc": "2026-11-07T17:39:06.093355+00:00", "models": ["ollama:llama3:8b"], "arms": ["no_key_source", "phase_a"], "repeats": 2}
+{"utc": "2026-11-10T10:23:40.119739+00:00", "models": ["ollama:llama3:8b", "ollama:qwen2.5:7b"], "arms": ["no_key_source"], "repeats": 2, "aborted": true, "note": "Aborted model comparison (research/preregistration/model_comparison.md): the process stopped with exit code 1 and no saved output after llama3:8b finished all 49 cases and qwen2.5:7b reached case 32. No scores were written or seen. Rerun once under the same design."}
+{"utc": "2026-11-10T11:21:41.018216+00:00", "models": ["ollama:llama3:8b", "ollama:qwen2.5:7b"], "arms": ["no_key_source"], "repeats": 2}

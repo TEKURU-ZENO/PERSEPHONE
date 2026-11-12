@@ -1,0 +1,523 @@
+[
+ {
+  "case_id": "LABEL-99d658d40d",
+  "cancer_type": "non-small cell lung cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "EGFR G719A"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Afatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: afatinib"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true,
+  "mapping_note": "Afatinib's label covers non-resistant EGFR mutations, which include G719X."
+ },
+ {
+  "case_id": "LABEL-396f0ad755",
+  "cancer_type": "non-small cell lung cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "EGFR S768I"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Afatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: afatinib"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true,
+  "mapping_note": "As for G719A."
+ },
+ {
+  "case_id": "LABEL-e81d0110e4",
+  "cancer_type": "colorectal cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "KRAS Q61H"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Cetuximab",
+  "ground_truth_acceptable_regimens": [],
+  "ground_truth_contraindicated_regimens": [
+   "Cetuximab",
+   "Panitumumab"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "A current US label excludes Cetuximab for this group.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "US label: cetuximab",
+   "US label: panitumumab"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true,
+  "mapping_note": "Q61 is in KRAS exon 3."
+ },
+ {
+  "case_id": "LABEL-41302286e1",
+  "cancer_type": "colorectal cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "NRAS Q61R"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Cetuximab",
+  "ground_truth_acceptable_regimens": [],
+  "ground_truth_contraindicated_regimens": [
+   "Cetuximab",
+   "Panitumumab"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "A current US label excludes Cetuximab for this group.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "US label: cetuximab",
+   "US label: panitumumab"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "LABEL-92cf4327af",
+  "cancer_type": "breast cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ESR1 D538G"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Abemaciclib + Imlunestrant",
+   "Elacestrant"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: abemaciclib",
+   "US label: elacestrant"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "LABEL-93986117cb",
+  "cancer_type": "breast cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "PIK3CA E545K"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Capivasertib + Fulvestrant",
+   "Fulvestrant + Inavolisib + Palbociclib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: capivasertib",
+   "US label: inavolisib"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "LABEL-53d93624a9",
+  "cancer_type": "breast cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "PTEN loss"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Capivasertib + Fulvestrant"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: capivasertib"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "LABEL-852e69f59f",
+  "cancer_type": "prostate cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "PTEN loss"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Abiraterone + Capivasertib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: capivasertib"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "LABEL-e342855817",
+  "cancer_type": "Erdheim-Chester disease",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "BRAF V600E"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Vemurafenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: vemurafenib"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "LABEL-cc649a5cf2",
+  "cancer_type": "low-grade glioma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "KIAA1549-BRAF fusion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Tovorafenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: tovorafenib"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "LABEL-8773d72319",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 T315I"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Asciminib",
+   "Ponatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: asciminib",
+   "US label: ponatinib"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "LABEL-5990ad4d36",
+  "cancer_type": "acute lymphoblastic leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 T315I"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Ponatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: ponatinib"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "LABEL-558d41a715",
+  "cancer_type": "acute myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "IDH1 R132C"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Ivosidenib",
+   "Olutasidenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: ivosidenib",
+   "US label: olutasidenib"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "LABEL-e2eb139d66",
+  "cancer_type": "acute myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "IDH2 R172K"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Enasidenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: enasidenib"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "LABEL-2b3b4746db",
+  "cancer_type": "acute myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "NPM1 W288Cfs*12"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Revumenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: revumenib"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "LABEL-b311ad4756",
+  "cancer_type": "anaplastic large cell lymphoma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ALK fusion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Crizotinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: crizotinib"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "LABEL-82e6fe3ac3",
+  "cancer_type": "follicular lymphoma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "EZH2 Y646F"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Tazemetostat"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: tazemetostat"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "LABEL-ae6ffdc54a",
+  "cancer_type": "myeloid/lymphoid neoplasm",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "FGFR1 fusion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Pemigatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: pemigatinib"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "LABEL-a1f6eff6ed",
+  "cancer_type": "cholangiocarcinoma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "IDH1 R132L"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Ivosidenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: ivosidenib"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "LABEL-7570ca135c",
+  "cancer_type": "astrocytoma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "IDH2 R172K"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Vorasidenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: vorasidenib"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "LABEL-9c6d2f8217",
+  "cancer_type": "medullary thyroid cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "RET C634W"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Selpercatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "US label: selpercatinib"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ }
+]

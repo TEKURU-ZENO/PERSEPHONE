@@ -124,3 +124,38 @@ def check_unrecorded(drugs: Iterable[str], exact_found: Dict[str, bool], evidenc
 def check_drugs(drugs: Iterable[str], records: Sequence[Record], plan: SearchPlan) -> List[ResistanceFinding]:
     findings = [check_drug(drug, records, plan) for drug in dict.fromkeys(drugs)]
     return [finding for finding in findings if finding.against]
+
+
+# Genes whose targeted drugs are approved for rearrangements, not point mutations. A report of only "a mutation"
+# in one of them does not say which: a rearrangement is what the drugs treat, while point mutations in the kinase
+# domain are a known cause of resistance to them (ALK L1196M and G1202R to crizotinib, for example).
+FUSION_DRIVER_GENES = frozenset({"ALK", "ROS1", "NTRK1", "NTRK2", "NTRK3", "NRG1", "RET"})
+# RET point mutations are themselves a treatment target in medullary thyroid cancer.
+POINT_MUTATION_TARGET = {"RET": ("thyroid",)}
+UNSPECIFIED_ALTERATIONS = frozenset({None, "", "MUTATION", "MUTATIONS", "MUTANT", "VARIANT", "ALTERATION", "ALTERED"})
+
+
+@dataclass
+class UnclearTypeFinding:
+    drug: str
+    gene: str
+
+
+def check_unclear_variant_type(drugs: Iterable[str], plan: SearchPlan, evidence: Sequence[Passage]) -> List[UnclearTypeFinding]:
+    """
+    A drug aimed at a fusion-driver gene is not offered when the record says only that the gene is mutated, because
+    evidence for the rearrangement does not apply to a point mutation, which may even cause resistance.
+    "Aimed at" means the retrieved evidence names the drug together with that gene.
+    """
+    findings = []
+    for variant in plan.variants:
+        gene = variant.gene
+        if gene not in FUSION_DRIVER_GENES or (variant.alteration or "").upper() not in UNSPECIFIED_ALTERATIONS:
+            continue
+        if any(term in plan.disease.lower() for term in POINT_MUTATION_TARGET.get(gene, ())):
+            continue
+        for drug in dict.fromkeys(drugs):
+            about_drug = [p for p in evidence if _names_drug(p, drug) or drug in f"{p.title} {p.text}".lower()]
+            if any(re.search(rf"(?<![A-Za-z0-9]){re.escape(gene)}(?![A-Za-z0-9])", f"{p.title} {p.text}") for p in about_drug):
+                findings.append(UnclearTypeFinding(drug=drug, gene=gene))
+    return findings

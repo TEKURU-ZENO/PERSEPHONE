@@ -1,194 +1,212 @@
+"""
+The response module reports only what the record supports. Missing inputs stay missing, nothing is imputed,
+no confidence is attached that was not measured, and outputs without an outcome-validated model come back as not
+available with a reason, instead of numbers produced by hand-set rules.
+"""
+import json
 import unittest
-from backend.python.compute.response_intelligence.fusion import MultimodalResponseFusion, MultimodalResponseVector
-from backend.python.compute.response_intelligence.biomarkers.digital import DigitalBiomarkerEngine
-from backend.python.compute.response_intelligence.biomarkers.imaging import ImagingBiomarkerExtractor
-from backend.python.compute.response_intelligence.biomarkers.genomic import GenomicBiomarkerExtractor
+
+from backend.python.compute.response_intelligence.availability import NOT_AVAILABLE, number
 from backend.python.compute.response_intelligence.biomarkers.composite import CompositeBiomarkerSynthesizer
-from backend.python.compute.response_intelligence.response.classifier import MultimodalResponseClassifier
-from backend.python.compute.response_intelligence.response.predictor import TreatmentResponsePredictor
-from backend.python.compute.response_intelligence.response.kinetics import ResponseKineticsModeler
+from backend.python.compute.response_intelligence.biomarkers.digital import DigitalBiomarkerEngine
+from backend.python.compute.response_intelligence.biomarkers.genomic import GenomicBiomarkerExtractor, brca_findings
+from backend.python.compute.response_intelligence.biomarkers.imaging import ImagingBiomarkerExtractor
+from backend.python.compute.response_intelligence.fusion import MultimodalResponseFusion, MultimodalResponseVector
+from backend.python.compute.response_intelligence.registry import ResponseIntelligenceRegistry
 from backend.python.compute.response_intelligence.resistance.detector import ResistanceMechanismDetector
 from backend.python.compute.response_intelligence.resistance.predictor import ResistanceEscapePredictor
-from backend.python.compute.response_intelligence.registry import ResponseIntelligenceRegistry
+from backend.python.compute.response_intelligence.response.classifier import MultimodalResponseClassifier
+from backend.python.compute.response_intelligence.response.kinetics import ResponseKineticsModeler
+from backend.python.compute.response_intelligence.response.predictor import TreatmentResponsePredictor
 
-class TestMultimodalResponseFusion(unittest.TestCase):
-    def test_fusion_with_complete_data(self):
-        payload = {
-            "patientId": "patient-a",
-            "genomics": {"primary_variant": "BRCA1", "hrd_score": 45.0, "tmb": 8.5},
-            "imaging": {"til_density": 0.70, "tumor_volume_cm3": 80.0},
-            "pharmacogenomics": {"candidate_drug": "Olaparib", "synergy_score": 0.80, "predicted_ic50_um": 1.5},
-            "monitoring": {"volume_velocity": -0.05, "ctdna_vaf_pct": 0.8}
-        }
-        vec = MultimodalResponseFusion.fuse(payload)
-        self.assertIsInstance(vec, MultimodalResponseVector)
-        self.assertEqual(vec.get_feature("genomic", "primary_variant"), "BRCA1")
-        self.assertEqual(vec.get_feature("imaging", "til_density"), 0.70)
-        self.assertEqual(vec.provenance["total_features"], len(vec.features))
-        self.assertLessEqual(vec.provenance["missingness_ratio"], 0.20)
+# Values the old code filled in when the record had none. None may appear for a record that did not provide it.
+OLD_DEFAULTS = {"BRCA1", "Olaparib", "Carboplatin", 58.0, 22.0, 1.8, 3.5, 0.45, 65.0, 72.5, 35.0}
 
-    def test_fusion_with_empty_payload_robustness(self):
-        # Missing modalities must never crash the fusion engine
-        vec = MultimodalResponseFusion.fuse({})
-        self.assertIsInstance(vec, MultimodalResponseVector)
-        self.assertGreaterEqual(vec.provenance["missingness_ratio"], 0.5)
-        # Fallbacks work as expected and are marked as missing
-        val = vec.get_feature("genomic", "hrd_score")
-        self.assertIn(val, [58.0, 22.0])
-        self.assertTrue(vec.genomic["hrd_score"].missingness)
 
-class TestDigitalBiomarkers(unittest.TestCase):
-    def setUp(self):
-        self.vec = MultimodalResponseFusion.fuse({
-            "genomics": {"primary_variant": "BRCA1", "hrd_score": 44.0, "tmb": 6.2},
-            "imaging": {"tumor_purity": 80.0, "necrosis_ratio": 4.0, "til_density": 0.65},
-            "pharmacogenomics": {"synergy_score": 0.78, "predicted_ic50_um": 1.6}
-        })
+def walk(value):
+    if isinstance(value, dict):
+        for k, v in value.items():
+            yield k, v
+            yield from walk(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield None, v
+            yield from walk(v)
 
-    def test_digital_biomarker_engine(self):
-        res = DigitalBiomarkerEngine.compute_digital_biomarker(self.vec)
-        self.assertIn("value", res)
-        self.assertTrue(0.0 <= res["value"] <= 1.0)
-        self.assertEqual(res["calibration_status"], "research")
-        self.assertEqual(res["model_version"], "digital-bm-v1")
-        self.assertIn("uncertainty", res)
 
-    def test_imaging_biomarker_extractor(self):
-        res = ImagingBiomarkerExtractor.extract_imaging_biomarkers(self.vec)
-        self.assertIn("value", res)
-        self.assertTrue(0.0 <= res["value"] <= 1.0)
-        self.assertIn("metrics", res)
-        self.assertIn("viable_cellularity_ratio", res["metrics"])
-        self.assertEqual(res["calibration_status"], "research")
-
-    def test_genomic_biomarker_extractor(self):
-        res = GenomicBiomarkerExtractor.extract_genomic_biomarkers(self.vec)
-        self.assertIn("metrics", res)
-        self.assertTrue(res["metrics"]["is_hrd_positive"])
-        self.assertEqual(res["metrics"]["msi_status"], "MSS")
-        self.assertEqual(res["calibration_status"], "research")
-
-    def test_composite_biomarker_synthesizer(self):
-        res = CompositeBiomarkerSynthesizer.synthesize_composite(self.vec)
-        self.assertIn("value", res)
-        self.assertTrue(0.0 <= res["value"] <= 1.0)
-        self.assertIn(res["response_likelihood_tier"], ["Highly Favorable", "Favorable", "Intermediate", "Unfavorable"])
-        self.assertIn("sub_scores", res)
-        self.assertEqual(res["calibration_status"], "research")
-
-class TestTreatmentResponsePredictor(unittest.TestCase):
-    def setUp(self):
-        self.vec = MultimodalResponseFusion.fuse({
-            "genomics": {"primary_variant": "BRCA1", "hrd_score": 44.0},
+class TestFusion(unittest.TestCase):
+    def test_provided_values_are_kept(self):
+        vec = MultimodalResponseFusion.fuse({
+            "genomics": {"primary_variant": "BRCA1 c.68_69delAG pathogenic", "hrd_score": 45.0, "tmb": 8.5},
             "imaging": {"til_density": 0.70},
-            "pharmacogenomics": {"candidate_drug": "Olaparib", "synergy_score": 0.80, "predicted_ic50_um": 1.5},
-            "monitoring": {"volume_velocity": -0.05, "ctdna_vaf_pct": 0.8}
+            "pharmacogenomics": {"candidate_drug": "Olaparib"},
+            "monitoring": {"volume_velocity": -0.05, "ctdna_vaf_pct": 0.8},
         })
+        self.assertIsInstance(vec, MultimodalResponseVector)
+        self.assertEqual(vec.get_feature("genomic", "hrd_score"), 45.0)
+        self.assertEqual(vec.get_feature("imaging", "til_density"), 0.70)
+        self.assertEqual(vec.get_feature("pharmacologic", "candidate_drug"), "Olaparib")
+        self.assertFalse(vec.genomic["hrd_score"].missingness)
+        self.assertTrue(vec.imaging["tumor_purity"].missingness)
 
-    def test_prediction_output_and_governance_metadata(self):
-        pred = TreatmentResponsePredictor.predict_response(self.vec, proposed_drug="Olaparib")
-        
-        # Verify predicted_orr
-        orr = pred["predicted_orr"]
-        self.assertTrue(0.0 <= orr["value"] <= 1.0)
-        self.assertEqual(orr["model_version"], "response-v1")
-        self.assertEqual(orr["calibration_status"], "research")
-        self.assertIn("uncertainty", orr)
-        self.assertTrue(orr["uncertainty"]["lower_bound"] <= orr["value"] <= orr["uncertainty"]["upper_bound"])
-        self.assertIn("evidence_basis", orr)
+    def test_an_empty_record_stays_empty(self):
+        vec = MultimodalResponseFusion.fuse({})
+        for stream in ("imaging", "genomic", "pharmacologic", "trial", "longitudinal"):
+            for name, feature in getattr(vec, stream).items():
+                self.assertIsNone(feature.value, f"{stream}.{name} was filled in")
+                self.assertTrue(feature.missingness)
+                self.assertIsNone(feature.confidence)
+        self.assertEqual(vec.provenance["imputed_features"], 0)
+        self.assertEqual(vec.provenance["missingness_ratio"], 1.0)
 
-        # Verify predicted_pfs_days
-        pfs = pred["predicted_pfs_days"]
-        self.assertGreater(pfs["value"], 0.0) # Strictly non-negative
-        self.assertEqual(pfs["model_version"], "response-v1")
-        self.assertEqual(pfs["calibration_status"], "research")
-        self.assertIn("uncertainty", pfs)
-        self.assertGreaterEqual(pfs["uncertainty"]["lower_bound"], 0.0)
+    def test_a_partial_modality_does_not_fill_its_other_fields(self):
+        # The old code reported a purity of 72.5 "from WSI segmentation" whenever any imaging value was sent.
+        vec = MultimodalResponseFusion.fuse({"imaging": {"til_density": 0.3}})
+        self.assertIsNone(vec.get_feature("imaging", "tumor_purity"))
+        self.assertIsNone(vec.get_feature("imaging", "necrosis_ratio"))
 
-        # Verify predicted_depth_of_response
-        depth = pred["predicted_depth_of_response"]
-        self.assertLessEqual(depth["value"], 0.0) # Depth of response is negative shrinkage
+    def test_blank_or_unreadable_numbers_count_as_missing(self):
+        for raw in (None, "", "  ", "n/a", float("nan")):
+            self.assertIsNone(number(raw), repr(raw))
+        self.assertEqual(number("55"), 55.0)
+        vec = MultimodalResponseFusion.fuse({"genomic": {"primary_variant": "EGFR L858R", "hrd_score": None}})
+        self.assertIsNone(vec.get_feature("genomic", "hrd_score"))
 
-class TestResponseClassifierAndKinetics(unittest.TestCase):
-    def setUp(self):
-        self.vec = MultimodalResponseFusion.fuse({
-            "imaging": {"til_density": 0.65},
-            "monitoring": {"volume_velocity": -0.06, "ctdna_vaf_pct": 0.5, "current_volume_cm3": 82.0},
-            "pharmacogenomics": {"predicted_ic50_um": 1.8}
-        })
 
-    def test_multimodal_response_classifier(self):
-        cls_res = MultimodalResponseClassifier.classify_response(self.vec)
-        self.assertIn("category", cls_res)
-        self.assertEqual(cls_res["category"], "Concordant Response")
-        self.assertTrue(0.0 <= cls_res["concordance_score"] <= 1.0)
-        self.assertEqual(cls_res["calibration_status"], "research")
+class TestGenomicStatus(unittest.TestCase):
+    def status(self, genomics):
+        return GenomicBiomarkerExtractor.extract_genomic_biomarkers(MultimodalResponseFusion.fuse({"genomics": genomics}))["metrics"]
 
-    def test_response_kinetics_modeler(self):
-        kin = ResponseKineticsModeler.model_kinetics(self.vec)
-        self.assertGreater(kin["clearance_rate_constant"], 0.0)
-        self.assertGreater(kin["projected_nadir_volume_cm3"], 0.0)
-        self.assertTrue(60 <= kin["projected_time_to_nadir_days"] <= 240)
-        self.assertEqual(len(kin["projected_trajectory"]), 7)
-        self.assertEqual(kin["calibration_status"], "research")
+    def test_hrd_from_score_uses_the_42_cut_off(self):
+        self.assertEqual(self.status({"hrd_score": 42})["hrd_status"], "positive")
+        self.assertEqual(self.status({"hrd_score": 41.9})["hrd_status"], "negative")
 
-class TestResistanceAndEscape(unittest.TestCase):
-    def test_detect_resistance_mechanisms(self):
-        # Scenario: BRCA1 patient with elevated ctDNA VAF indicates emerging secondary reversion
-        vec = MultimodalResponseFusion.fuse({
-            "genomics": {"primary_variant": "BRCA1"},
-            "monitoring": {"ctdna_vaf_pct": 3.5, "volume_velocity": 0.06},
-            "imaging": {"necrosis_ratio": 7.0}
-        })
-        res = ResistanceMechanismDetector.detect_mechanisms(vec)
-        self.assertIn("state", res)
-        self.assertIn(res["state"], ["Emerging Subclonal Resistance", "Acquired Resistance"])
-        self.assertGreaterEqual(len(res["mechanisms"]), 1)
-        genes = [m["gene"] for m in res["mechanisms"]]
-        self.assertIn("BRCA1", genes)
+    def test_hrd_from_a_pathogenic_brca_variant(self):
+        self.assertEqual(self.status({"variants": ["BRCA2 pathogenic frameshift"]})["hrd_status"], "positive")
 
-    def test_predict_resistance_escape(self):
-        vec = MultimodalResponseFusion.fuse({
-            "genomics": {"primary_variant": "BRCA1"},
-            "monitoring": {"ctdna_vaf_pct": 3.5, "volume_velocity": 0.06}
-        })
-        esc = ResistanceEscapePredictor.predict_escape(vec)
-        risk = esc["resistance_risk"]["value"]
-        ttar = esc["time_to_acquired_resistance_days"]["value"]
-        self.assertTrue(0.0 <= risk <= 1.0)
-        self.assertGreater(ttar, 0.0)
-        self.assertEqual(esc["resistance_risk"]["calibration_status"], "research")
-        self.assertGreaterEqual(len(esc["predicted_escape_pathways"]), 1)
-        self.assertIn("candidate_drugs", esc["predicted_escape_pathways"][0])
+    def test_uncertain_or_unclassified_brca_does_not_decide_hrd(self):
+        for variant in ("BRCA2 VUS", "BRCA1 benign", "BRCA1", "BRCA1 wild-type"):
+            self.assertEqual(self.status({"variants": [variant]})["hrd_status"], "not assessed", variant)
+        self.assertEqual(brca_findings(["BRCA1"])[0]["classification"], "classification not stated")
 
-class TestResponseIntelligenceRegistry(unittest.TestCase):
-    def test_registry_extract_biomarkers(self):
-        out = ResponseIntelligenceRegistry.extract_biomarkers({"genomics": {"primary_variant": "BRCA1"}})
-        self.assertIn("digital", out)
-        self.assertIn("imaging", out)
-        self.assertIn("genomic", out)
-        self.assertIn("composite", out)
-        self.assertIn("processingTimeMs", out)
+    def test_tmb_and_msi(self):
+        metrics = self.status({"tmb": 10, "msi_status": "MSI-H"})
+        self.assertEqual(metrics["tmb_status"], "high")
+        self.assertTrue(metrics["is_msi_high"])
+        self.assertEqual(self.status({"tmb": 9.9})["tmb_status"], "not high")
 
-    def test_registry_predict_response(self):
-        out = ResponseIntelligenceRegistry.predict_response({"genomics": {"primary_variant": "BRCA1"}}, proposed_drug="Olaparib")
-        self.assertIn("prediction", out)
-        self.assertIn("classification", out)
-        self.assertIn("kinetics", out)
-        self.assertIn("processingTimeMs", out)
+    def test_nothing_recorded_is_not_assessed(self):
+        result = GenomicBiomarkerExtractor.extract_genomic_biomarkers(MultimodalResponseFusion.fuse({}))
+        self.assertEqual(result["metrics"]["hrd_status"], "not assessed")
+        self.assertEqual(result["metrics"]["tmb_status"], "not assessed")
+        self.assertEqual(result["metrics"]["msi_status"], "not assessed")
+        self.assertEqual(sorted(result["missing_inputs"]), ["hrd_score", "msi_status", "tmb_mut_per_mb"])
+        self.assertIsNone(result["confidence"])
 
-    def test_registry_analyze_resistance(self):
-        out = ResponseIntelligenceRegistry.analyze_resistance({"genomics": {"primary_variant": "BRCA1"}})
-        self.assertIn("detection", out)
-        self.assertIn("escape_prediction", out)
-        self.assertIn("processingTimeMs", out)
 
-    def test_registry_full_pipeline(self):
-        out = ResponseIntelligenceRegistry.run_full_response_intelligence({"patientId": "patient-a"})
-        self.assertIn("multimodal_vector", out)
-        self.assertIn("biomarkers", out)
-        self.assertIn("response", out)
-        self.assertIn("resistance", out)
+class TestNoUnvalidatedEstimates(unittest.TestCase):
+    """Every output that would need an outcome model is not available, whatever the inputs."""
 
-if __name__ == '__main__':
+    FULL = {
+        "genomics": {"primary_variant": "BRCA1 pathogenic", "hrd_score": 60, "tmb": 12},
+        "imaging": {"tumor_purity": 80, "necrosis_ratio": 4, "til_density": 0.65, "heterogeneity_index": 0.2},
+        "pharmacogenomics": {"candidate_drug": "Olaparib", "synergy_score": 0.78, "predicted_ic50_um": 1.6},
+        "monitoring": {"current_volume_cm3": 30, "volume_velocity": -0.1, "ctdna_vaf_pct": 0.5},
+    }
+
+    def check(self, result):
+        self.assertEqual(result["status"], NOT_AVAILABLE)
+        self.assertIsNone(result["value"])
+        self.assertIsNone(result["confidence"])
+        self.assertIsNone(result["uncertainty"])
+        self.assertTrue(result["reason"])
+
+    def test_each_estimate_is_not_available_even_with_full_inputs(self):
+        for payload in ({}, self.FULL):
+            vec = MultimodalResponseFusion.fuse(payload)
+            pred = TreatmentResponsePredictor.predict_response(vec, proposed_drug="Olaparib")
+            for key in ("predicted_orr", "predicted_dcr", "predicted_pfs_days", "predicted_depth_of_response"):
+                self.check(pred[key])
+            self.check(DigitalBiomarkerEngine.compute_digital_biomarker(vec))
+            self.check(CompositeBiomarkerSynthesizer.synthesize_composite(vec))
+            self.check(MultimodalResponseClassifier.classify_response(vec))
+            kinetics = ResponseKineticsModeler.model_kinetics(vec)
+            self.check(kinetics)
+            self.assertEqual(kinetics["projected_trajectory"], [])
+            escape = ResistanceEscapePredictor.predict_escape(vec)
+            self.check(escape["resistance_risk"])
+            self.check(escape["time_to_acquired_resistance_days"])
+            self.assertEqual(escape["predicted_escape_pathways"], [])
+
+    def test_resistance_is_not_guessed_from_ctdna_levels(self):
+        # The old code "detected" a BRCA reversion from VAF >= 3% and an EGFR gatekeeper from VAF >= 2%.
+        for variant in ("BRCA1 pathogenic", "EGFR L858R"):
+            vec = MultimodalResponseFusion.fuse({"genomics": {"primary_variant": variant}, "monitoring": {"ctdna_vaf_pct": 9.0, "volume_velocity": 0.3}})
+            result = ResistanceMechanismDetector.detect_mechanisms(vec)
+            self.assertEqual(result["mechanisms"], [])
+            self.assertIsNone(result["has_active_resistance"])
+
+    def test_imaging_values_are_reported_as_given(self):
+        result = ImagingBiomarkerExtractor.extract_imaging_biomarkers(MultimodalResponseFusion.fuse({"imaging": {"til_density": 0.3}}))
+        self.assertEqual(result["metrics"]["til_density"], 0.3)
+        self.assertIsNone(result["metrics"]["tumor_purity"])
+        self.assertIsNone(result["value"])
+
+
+class TestRegistry(unittest.TestCase):
+    def test_an_empty_request_gets_no_drug_and_no_invented_values(self):
+        result = ResponseIntelligenceRegistry.run_full_response_intelligence({})
+        self.assertIsNone(result["response"]["prediction"]["drug_evaluated"])
+        for key, value in walk(result):
+            if key in ("extraction_timestamp", "timestamp", "processingTimeMs", "total_features"):
+                continue
+            if isinstance(value, (str, float, int)) and not isinstance(value, bool):
+                self.assertNotIn(value, OLD_DEFAULTS, f"{key} = {value!r} looks like an old default")
+
+    def test_blank_hrd_from_the_dashboard_does_not_crash(self):
+        result = ResponseIntelligenceRegistry.predict_response(
+            {"patientId": "x", "proposed_drug": "Osimertinib", "genomic": {"primary_variant": "EGFR L858R", "hrd_score": None}},
+            proposed_drug="Osimertinib")
+        self.assertEqual(result["prediction"]["drug_evaluated"], "Osimertinib")
+        self.assertEqual(result["prediction"]["predicted_orr"]["status"], NOT_AVAILABLE)
+
+    def test_results_are_json(self):
+        for call in (ResponseIntelligenceRegistry.extract_biomarkers, ResponseIntelligenceRegistry.analyze_resistance,
+                     ResponseIntelligenceRegistry.run_full_response_intelligence):
+            json.dumps(call(TestNoUnvalidatedEstimates.FULL))
+
+    def test_agent_publishes_statuses_not_numbers(self):
+        from backend.python.compute.ai_runtime.agents.instances.response_intelligence_agent import ResponseIntelligenceAgent
+
+        class Board:
+            def __init__(self):
+                self.data = {"patient_twin": {"id": "p", "variants": ["BRCA1 pathogenic"], "hrd_score": None},
+                             "DRUG_SENSITIVITY_SCORES": [{"drug": "Olaparib"}]}
+                self.contributions = {}
+
+            def read(self, key):
+                return self.data.get(key)
+
+            def write(self, key, value):
+                self.data[key] = value
+
+            def add_contribution(self, name, value):
+                self.contributions[name] = value
+
+        board = Board()
+        agent = ResponseIntelligenceAgent()
+        agent.initialize(board)
+        agent.plan(board)
+        agent.execute(board)
+        agent.reflect(board)
+        agent.publish(board)
+        contribution = board.contributions[agent.name]
+        self.assertIsNone(contribution["predicted_orr"])
+        self.assertIsNone(contribution["resistance_risk"])
+        self.assertEqual(contribution["hrd_status"], "positive")
+        self.assertIsNone(board.data["PREDICTED_ORR"]["value"])
+        self.assertEqual(board.data["PREDICTED_ESCAPE_PATHWAYS"], [])
+
+
+if __name__ == "__main__":
     unittest.main()

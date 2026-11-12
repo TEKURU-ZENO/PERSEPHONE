@@ -9,6 +9,7 @@
  * - Causal Assumption Manifest & Reproducibility Hashes
  */
 
+import { escapeHtml } from '../../utils/escape.js';
 import { patientStore } from '../../state/patient.store.js';
 
 let cachedComparisonResult = null;
@@ -87,7 +88,7 @@ function renderCohortStudioView(c, patient) {
         </div>
 
         <div style="background:rgba(251,191,36,0.05); border-left:3px solid var(--amber); padding:0.4rem 0.6rem; font-size:0.7rem; color:var(--text-secondary); margin-bottom:0.75rem;">
-          <strong style="color:var(--amber);">Research Simulation Notice:</strong> Synthetic cohorts are anchored on patient ${patient.name} (${patient.id}) and reflect bounded biophysical sampling across carrying capacity, resistant fraction, and kinetic growth parameters.
+          <strong style="color:var(--amber);">Research Simulation Notice:</strong> Synthetic cohorts are anchored on patient ${escapeHtml(patient.name)} (${escapeHtml(patient.id)}) and reflect bounded biophysical sampling across carrying capacity, resistant fraction, and kinetic growth parameters.
         </div>
 
         <!-- Cohort Distribution KPI Grid -->
@@ -150,11 +151,11 @@ function renderCohortStudioView(c, patient) {
     const dist = cohort.distribution_summary || {};
 
     if (dist.V0) {
-      c.querySelector('#stat-v0').innerHTML = `${dist.V0.mean} ± ${dist.V0.std} <span style="font-size:0.65rem;">cm³</span>`;
+      c.querySelector('#stat-v0').innerHTML = `${escapeHtml(dist.V0.mean)} ± ${escapeHtml(dist.V0.std)} <span style="font-size:0.65rem;">cm³</span>`;
       c.querySelector('#stat-v0-range').textContent = `Range: [${dist.V0.min} - ${dist.V0.max}]`;
     }
     if (dist.K) {
-      c.querySelector('#stat-k').innerHTML = `${dist.K.mean} ± ${dist.K.std} <span style="font-size:0.65rem;">cm³</span>`;
+      c.querySelector('#stat-k').innerHTML = `${escapeHtml(dist.K.mean)} ± ${escapeHtml(dist.K.std)} <span style="font-size:0.65rem;">cm³</span>`;
       c.querySelector('#stat-k-range').textContent = `Range: [${dist.K.min} - ${dist.K.max}]`;
     }
     if (dist.resistant_ratio) {
@@ -162,7 +163,7 @@ function renderCohortStudioView(c, patient) {
       c.querySelector('#stat-fr-range').textContent = `Range: [${(dist.resistant_ratio.min * 100).toFixed(1)}% - ${(dist.resistant_ratio.max * 100).toFixed(1)}%]`;
     }
     if (dist.alpha1) {
-      c.querySelector('#stat-alpha').innerHTML = `${dist.alpha1.mean} ± ${dist.alpha1.std} <span style="font-size:0.65rem;">/day</span>`;
+      c.querySelector('#stat-alpha').innerHTML = `${escapeHtml(dist.alpha1.mean)} ± ${escapeHtml(dist.alpha1.std)} <span style="font-size:0.65rem;">/day</span>`;
     }
     if (dist.alpha2) {
       const costEl = c.querySelector('#stat-alpha-cost');
@@ -188,14 +189,14 @@ function renderCohortStudioView(c, patient) {
         </tr>
         ${sampleList.slice(0, 8).map(m => `
           <tr style="border-bottom:1px solid rgba(255,255,255,0.03);">
-            <td style="padding:4px; font-weight:600; color:var(--cyan);">${m.member_id}</td>
-            <td style="text-align:center;">${(m.biophysical_params?.V0 || 80).toFixed(1)}</td>
-            <td style="text-align:center;">${((m.biophysical_params?.resistant_ratio || 0.05) * 100).toFixed(1)}%</td>
-            <td style="text-align:center;">${(m.biophysical_params?.alpha1 || 0.08).toFixed(4)}</td>
-            <td style="text-align:center;">${(m.biophysical_params?.K || 200).toFixed(1)}</td>
-            <td style="text-align:center;">${(m.biophysical_params?.ES || 0.18).toFixed(4)}</td>
-            <td style="text-align:center; color:#4ade80;">${(m.molecular_profile?.hrd_score || 52).toFixed(1)}</td>
-            <td style="text-align:center;">${(m.imaging_profile?.tumor_purity || 78).toFixed(1)}%</td>
+            <td style="padding:4px; font-weight:600; color:var(--cyan);">${escapeHtml(m.member_id)}</td>
+            <td style="text-align:center;">${escapeHtml((m.biophysical_params?.V0 || 80).toFixed(1))}</td>
+            <td style="text-align:center;">${escapeHtml(((m.biophysical_params?.resistant_ratio || 0.05) * 100).toFixed(1))}%</td>
+            <td style="text-align:center;">${escapeHtml((m.biophysical_params?.alpha1 || 0.08).toFixed(4))}</td>
+            <td style="text-align:center;">${escapeHtml((m.biophysical_params?.K || 200).toFixed(1))}</td>
+            <td style="text-align:center;">${escapeHtml((m.biophysical_params?.ES || 0.18).toFixed(4))}</td>
+            <td style="text-align:center; color:#4ade80;">${escapeHtml((m.molecular_profile?.hrd_score || 52).toFixed(1))}</td>
+            <td style="text-align:center;">${escapeHtml((m.imaging_profile?.tumor_purity || 78).toFixed(1))}%</td>
           </tr>
         `).join('')}
       `;
@@ -298,19 +299,19 @@ function renderRegimenMatrixView(c, patient) {
 
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:0.6rem;">
           ${regimens.map(r => `
-            <div style="border:1px solid ${r.id === 'mtd' ? 'rgba(0,255,255,0.25)' : (r.id === 'adaptive' ? 'rgba(74,222,128,0.25)' : 'rgba(255,255,255,0.08)')}; border-radius:6px; padding:0.6rem; background:rgba(0,0,0,0.2);">
+            <div style="border:1px solid ${escapeHtml(r.id === 'mtd' ? 'rgba(0,255,255,0.25)' : (r.id === 'adaptive' ? 'rgba(74,222,128,0.25)' : 'rgba(255,255,255,0.08)'))}; border-radius:6px; padding:0.6rem; background:rgba(0,0,0,0.2);">
               <div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.3rem;">
-                <span style="font-size:0.8rem; font-weight:700; color:${r.id === 'adaptive' ? '#4ade80' : 'var(--cyan)'};">${r.name}</span>
-                <span class="badge" style="font-size:0.65rem; margin-left:auto; background:rgba(255,255,255,0.05); color:var(--text-secondary);">${r.category}</span>
+                <span style="font-size:0.8rem; font-weight:700; color:${escapeHtml(r.id === 'adaptive' ? '#4ade80' : 'var(--cyan)')};">${escapeHtml(r.name)}</span>
+                <span class="badge" style="font-size:0.65rem; margin-left:auto; background:rgba(255,255,255,0.05); color:var(--text-secondary);">${escapeHtml(r.category)}</span>
               </div>
               <div style="font-size:0.7rem; color:var(--text-secondary); margin-bottom:0.3rem;">
-                <strong>Dose & Interval:</strong> ${r.dose} (${r.schedule})
+                <strong>Dose & Interval:</strong> ${escapeHtml(r.dose)} (${escapeHtml(r.schedule)})
               </div>
               <p style="font-size:0.68rem; color:var(--text-muted); line-height:1.4; margin-bottom:0.4rem;">
-                ${r.mechanism}
+                ${escapeHtml(r.mechanism)}
               </p>
-              <div style="font-size:0.65rem; font-weight:600; color:${r.id === 'adaptive' ? '#4ade80' : 'var(--amber)'};">
-                Key Characteristic: ${r.highlight}
+              <div style="font-size:0.65rem; font-weight:600; color:${escapeHtml(r.id === 'adaptive' ? '#4ade80' : 'var(--amber)')};">
+                Key Characteristic: ${escapeHtml(r.highlight)}
               </div>
             </div>
           `).join('')}
@@ -416,7 +417,7 @@ function renderSurvivalView(c, patient) {
             if (hr.status === 'not estimable (0 progression events)' || hr.value === null) {
               hrText = 'not estimable (0 events)';
             } else if (hr.value !== undefined && hr.value !== null) {
-              hrText = `${hr.value} [${hr.uncertainty?.lower_bound} - ${hr.uncertainty?.upper_bound}]`;
+              hrText = `${escapeHtml(hr.value)} [${escapeHtml(hr.uncertainty?.lower_bound)} - ${escapeHtml(hr.uncertainty?.upper_bound)}]`;
             } else {
               hrText = '—';
             }
@@ -427,7 +428,7 @@ function renderSurvivalView(c, patient) {
             if (lr.status === 'not estimable (0 progression events)' || lr.p_value === null) {
               lrText = 'not estimable (0 events)';
             } else if (lr.p_value !== undefined && lr.p_value !== null) {
-              lrText = `p = ${lr.p_value}`;
+              lrText = `p = ${escapeHtml(lr.p_value)}`;
             }
           }
 
@@ -437,13 +438,13 @@ function renderSurvivalView(c, patient) {
 
           return `
             <tr style="border-bottom:1px solid rgba(255,255,255,0.03);">
-              <td style="padding:4px; font-weight:600; color:${isBest ? '#4ade80' : 'var(--cyan)'};">${armLabels[aid] || aid}</td>
-              <td style="text-align:center; font-weight:700; color:${isBest ? '#4ade80' : 'inherit'};">${out.median_pfs_days !== undefined ? out.median_pfs_days : '—'}</td>
-              <td style="text-align:center;">${hrText}</td>
-              <td style="text-align:center;">${lrText}</td>
-              <td style="text-align:center;">${out.objective_response_rate !== undefined ? `${(out.objective_response_rate * 100).toFixed(0)}%` : '—'}</td>
-              <td style="text-align:center;">${out.disease_control_rate !== undefined ? `${(out.disease_control_rate * 100).toFixed(0)}%` : '—'}</td>
-              <td style="text-align:center;"><span class="badge" style="background:${badgeBg}; color:${badgeColor}; font-size:0.65rem;">${statusText}</span></td>
+              <td style="padding:4px; font-weight:600; color:${escapeHtml(isBest ? '#4ade80' : 'var(--cyan)')};">${escapeHtml(armLabels[aid] || aid)}</td>
+              <td style="text-align:center; font-weight:700; color:${escapeHtml(isBest ? '#4ade80' : 'inherit')};">${escapeHtml(out.median_pfs_days !== undefined ? out.median_pfs_days : '—')}</td>
+              <td style="text-align:center;">${escapeHtml(hrText)}</td>
+              <td style="text-align:center;">${escapeHtml(lrText)}</td>
+              <td style="text-align:center;">${out.objective_response_rate !== undefined ? `${escapeHtml((out.objective_response_rate * 100).toFixed(0))}%` : '—'}</td>
+              <td style="text-align:center;">${out.disease_control_rate !== undefined ? `${escapeHtml((out.disease_control_rate * 100).toFixed(0))}%` : '—'}</td>
+              <td style="text-align:center;"><span class="badge" style="background:${escapeHtml(badgeBg)}; color:${escapeHtml(badgeColor)}; font-size:0.65rem;">${escapeHtml(statusText)}</span></td>
             </tr>
           `;
         }).join('')}
@@ -469,12 +470,12 @@ function renderSurvivalView(c, patient) {
           const days = [0, 30, 60, 90, 120, 150, 180];
           const cells = days.map(d => {
             const pt = kmCurve.find(step => step.day === d);
-            const val = pt ? `${(pt.survival_probability * 100).toFixed(0)}%` : '—';
-            return `<td style="text-align:center;">${val}</td>`;
+            const val = pt ? `${escapeHtml((pt.survival_probability * 100).toFixed(0))}%` : '—';
+            return `<td style="text-align:center;">${escapeHtml(val)}</td>`;
           }).join('');
           return `
             <tr style="border-bottom:1px solid rgba(255,255,255,0.03);">
-              <td style="padding:4px; font-weight:600; color:${isBest ? '#4ade80' : (aid === 'mtd' ? 'var(--cyan)' : 'inherit')};">${armLabels[aid] || aid}</td>
+              <td style="padding:4px; font-weight:600; color:${escapeHtml(isBest ? '#4ade80' : (aid === 'mtd' ? 'var(--cyan)' : 'inherit'))};">${escapeHtml(armLabels[aid] || aid)}</td>
               ${cells}
             </tr>
           `;
@@ -604,14 +605,14 @@ function renderTradeOffView(c, patient) {
       banner.innerHTML = `
         <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.3rem;">
           <i data-lucide="check-circle" style="width:14px; height:14px; color:#4ade80;"></i>
-          <span style="font-weight:700; font-size:0.85rem; color:#4ade80;">Best-Performing Simulated Strategy: ${best.name || best.arm_id} (${best.arm_id})</span>
+          <span style="font-weight:700; font-size:0.85rem; color:#4ade80;">Best-Performing Simulated Strategy: ${escapeHtml(best.name || best.arm_id)} (${escapeHtml(best.arm_id)})</span>
           <span class="badge" style="background:rgba(251,191,36,0.15); color:var(--amber); font-size:0.65rem; margin-left:auto;">SIMULATION-QUALIFIED</span>
         </div>
         <p style="font-size:0.7rem; color:var(--text-secondary); line-height:1.4; margin:0 0 0.4rem 0;">
-          ${best.rationale || '—'}
+          ${escapeHtml(best.rationale || '—')}
         </p>
         <div style="font-size:0.65rem; color:var(--text-muted); font-style:italic;">
-          Research Qualification: ${best.qualification || '—'}
+          Research Qualification: ${escapeHtml(best.qualification || '—')}
         </div>
       `;
     }
@@ -637,20 +638,20 @@ function renderTradeOffView(c, patient) {
           const tei = comp.therapeutic_efficiency_index || {};
           const resDelta = comp.resistance_emergence_delta_days || {};
 
-          const ttpStr = `+${deltaTtp.value ?? 0} [${deltaTtp.uncertainty?.lower_bound ?? 0} to ${deltaTtp.uncertainty?.upper_bound ?? 0}] d`;
-          const toxStr = `${dtox.value ?? 0} [${dtox.uncertainty?.lower_bound ?? 0} to ${dtox.uncertainty?.upper_bound ?? 0}]`;
-          const redStr = `${dred.value ?? 0}% [${dred.uncertainty?.lower_bound ?? 0}% to ${dred.uncertainty?.upper_bound ?? 0}%]`;
-          const teiStr = `${tei.value ?? 0} [${tei.uncertainty?.lower_bound ?? 0} to ${tei.uncertainty?.upper_bound ?? 0}]`;
-          const resStr = `${resDelta.value ?? 0} [${resDelta.uncertainty?.lower_bound ?? 0} to ${resDelta.uncertainty?.upper_bound ?? 0}] d`;
+          const ttpStr = `+${escapeHtml(deltaTtp.value ?? 0)} [${escapeHtml(deltaTtp.uncertainty?.lower_bound ?? 0)} to ${escapeHtml(deltaTtp.uncertainty?.upper_bound ?? 0)}] d`;
+          const toxStr = `${escapeHtml(dtox.value ?? 0)} [${escapeHtml(dtox.uncertainty?.lower_bound ?? 0)} to ${escapeHtml(dtox.uncertainty?.upper_bound ?? 0)}]`;
+          const redStr = `${escapeHtml(dred.value ?? 0)}% [${escapeHtml(dred.uncertainty?.lower_bound ?? 0)}% to ${escapeHtml(dred.uncertainty?.upper_bound ?? 0)}%]`;
+          const teiStr = `${escapeHtml(tei.value ?? 0)} [${escapeHtml(tei.uncertainty?.lower_bound ?? 0)} to ${escapeHtml(tei.uncertainty?.upper_bound ?? 0)}]`;
+          const resStr = `${escapeHtml(resDelta.value ?? 0)} [${escapeHtml(resDelta.uncertainty?.lower_bound ?? 0)} to ${escapeHtml(resDelta.uncertainty?.upper_bound ?? 0)}] d`;
 
           return `
             <tr style="border-bottom:1px solid rgba(255,255,255,0.03);">
-              <td style="padding:4px; font-weight:600; color:${isBest ? '#4ade80' : 'inherit'};">${armLabels[aid] || aid}</td>
-              <td style="text-align:center; font-weight:700; color:${isBest ? '#4ade80' : 'inherit'};">${ttpStr}</td>
-              <td style="text-align:center; color:${(dtox.value ?? 0) < 0 ? '#4ade80' : ((dtox.value ?? 0) > 0 ? '#f87171' : 'inherit')};">${toxStr}</td>
-              <td style="text-align:center; color:${(dred.value ?? 0) > 0 ? '#4ade80' : 'inherit'};">${redStr}</td>
-              <td style="text-align:center;">${teiStr}</td>
-              <td style="text-align:center; color:${(resDelta.value ?? 0) > 0 ? '#4ade80' : 'inherit'};">${resStr}</td>
+              <td style="padding:4px; font-weight:600; color:${escapeHtml(isBest ? '#4ade80' : 'inherit')};">${escapeHtml(armLabels[aid] || aid)}</td>
+              <td style="text-align:center; font-weight:700; color:${escapeHtml(isBest ? '#4ade80' : 'inherit')};">${escapeHtml(ttpStr)}</td>
+              <td style="text-align:center; color:${escapeHtml((dtox.value ?? 0) < 0 ? '#4ade80' : ((dtox.value ?? 0) > 0 ? '#f87171' : 'inherit'))};">${escapeHtml(toxStr)}</td>
+              <td style="text-align:center; color:${escapeHtml((dred.value ?? 0) > 0 ? '#4ade80' : 'inherit')};">${escapeHtml(redStr)}</td>
+              <td style="text-align:center;">${escapeHtml(teiStr)}</td>
+              <td style="text-align:center; color:${escapeHtml((resDelta.value ?? 0) > 0 ? '#4ade80' : 'inherit')};">${escapeHtml(resStr)}</td>
             </tr>
           `;
         }).join('')}

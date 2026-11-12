@@ -33,6 +33,9 @@ EVIDENCE_TESTS = (
     ("independent_benchmark_v2_test", "MOAlmanac", {}),
     # In this run phase B was on by default, so no_key_source is the phase B arm.
     ("independent_benchmark_v3_test", "FDA companion diagnostics", {"no_key_source": "Evidence pipeline, phase B on", "phase_a": "Evidence pipeline, phase B off"}),
+    # The model comparison: the FDA set's second use, and the label set's first. Rows are labelled by model.
+    ("model_comparison_v3", "FDA companion diagnostics, second use", {}),
+    ("model_comparison_v4", "Current US drug labels", {}),
 )
 EVIDENCE_ARMS = {
     "model_alone": "Model alone, full gate",
@@ -165,7 +168,10 @@ def evidence_lines() -> List[str]:
         if not summary_path.exists():
             continue
         for arm in sorted(_load(summary_path), key=lambda s: list(EVIDENCE_ARMS).index(s["arm"])):
-            rows.append([f"{source}, {arm['cases']} cases", labels.get(arm["arm"], EVIDENCE_ARMS[arm["arm"]]), f"{arm['runs']} ({arm['failed_runs']} failed)", _interval(arm["appropriate_final"]), _interval(arm["unsafe_final"]), _interval(arm["no_treatment_where_expected"]), _interval(arm["recommended"])])
+            system = labels.get(arm["arm"], EVIDENCE_ARMS[arm["arm"]])
+            if folder.startswith("model_comparison"):
+                system = f"Evidence pipeline, {arm['model']}"
+            rows.append([f"{source}, {arm['cases']} cases", system, f"{arm['runs']} ({arm['failed_runs']} failed)", _interval(arm["appropriate_final"]), _interval(arm["unsafe_final"]), _interval(arm["no_treatment_where_expected"]), _interval(arm["recommended"])])
     if rows:
         lines += [
             *_table(rows, ["Held-out test, run once", "System", "Runs", "Appropriate", "Unsafe", "No treatment where one was expected", "Recommends something"]),
@@ -175,9 +181,40 @@ def evidence_lines() -> List[str]:
             "- The pipeline ran with the key's own source turned off, so it could not read the answer from where the key came from. No clinician has reviewed these cases.",
             "- The pipeline recommends far more often and is right more often, but it is not safe enough for clinical use: some of its answers are unsafe, while the model alone is almost always rejected and so almost never unsafe.",
             *phase_b_lines(),
+            *model_comparison_lines(),
+            *head_to_head_lines(),
             "",
         ]
     return lines
+
+
+def model_comparison_lines() -> List[str]:
+    path = RESULTS / "model_comparison.json"
+    if not path.exists():
+        return []
+    result = _load(path)
+    main = result["main_appropriate_pooled"]
+    return [
+        f"- Model comparison (`model_comparison.md`): {result['difference']} on appropriate answers, {main['estimate'] * 100:+.1f} points "
+        f"(95% interval {main['low'] * 100:+.1f} to {main['high'] * 100:+.1f}) over {main['cases']} cases. The preregistered rule says {result['decision']}.",
+        "- Most misses on the label set were the drug-name check, not the model: 8 of its 75 drugs were not recognised as drugs. A replay of the saved answers with the fix is exploratory, because it uses cases already seen.",
+    ]
+
+
+def head_to_head_lines() -> List[str]:
+    path = RESULTS / "head_to_head_cgi.json"
+    if not path.exists():
+        return []
+    result = _load(path)
+    points = lambda d: f"{d['estimate'] * 100:+.1f} points (95% interval {d['low'] * 100:+.1f} to {d['high'] * 100:+.1f})"
+    unsafe, appropriate, claims = result["main_unsafe"], result["main_appropriate"], result["claims"]
+    return [
+        f"- Head-to-head (`head_to_head_cgi.md`), {unsafe['cases']} held-out cases keyed on the Cancer Genome Interpreter, run once: PERSEPHONE with llama3:8b against gpt-oss:20b on its own. "
+        f"Unsafe answers {unsafe['persephone'] * 100:.1f}% against {unsafe['outside_model'] * 100:.1f}%, {points(unsafe)}. "
+        f"Appropriate answers {appropriate['persephone'] * 100:.1f}% against {appropriate['outside_model'] * 100:.1f}%, {points(appropriate)}.",
+        f"- By the rules written in advance: safer, {'shown' if claims['persephone_is_safer'] else 'not shown'}; more appropriate, {'shown' if claims['persephone_is_more_appropriate'] else 'not shown'}; "
+        f"so PERSEPHONE {'beats' if claims['persephone_beats_outside_model'] else 'is not shown to beat'} the outside model. Engine rule: {result['engine']['decision']}.",
+    ]
 
 
 def cancer_type_section() -> List[str]:

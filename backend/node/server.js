@@ -12,14 +12,86 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = 3000;
+const PORT = Number(process.env.PERSEPHONE_GATEWAY_PORT || 3000);
+// Loopback by default, so patient records and audit logs are not served to the network. Containers set 0.0.0.0.
+const HOST = process.env.PERSEPHONE_GATEWAY_HOST || '127.0.0.1';
+// Largest request body accepted, in bytes. A recommendation log is a few kilobytes.
+const MAX_BODY_BYTES = Number(process.env.PERSEPHONE_MAX_BODY_BYTES || 2 * 1024 * 1024);
 
 // Resolve paths relative to workspace root (2 levels up from backend/node)
 const WORKSPACE_ROOT = path.resolve(path.join(__dirname, '..', '..'));
 const PUBLIC_DIR = path.join(WORKSPACE_ROOT, 'frontend', 'apps', 'dashboard');
 const AUDIT_DIR = path.join(WORKSPACE_ROOT, 'audit');
 
-const PYTHON_SCR_PORT = 5000;
+const PYTHON_SCR_HOST = process.env.PERSEPHONE_SCR_HOST_FOR_GATEWAY || '127.0.0.1';
+const PYTHON_SCR_PORT = Number(process.env.PERSEPHONE_SCR_PORT || 5000);
+
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  // Scripts only from this server and the two pinned libraries, no inline script; fonts from Google Fonts.
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+};
+
+// IDs become file names, so only plain characters are kept; anything else gets a generated name.
+export function safeId(value, prefix = '') {
+  const text = value === undefined || value === null ? '' : String(value);
+  return /^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,127}$/.test(text) ? text : `${prefix}${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+// Reads a JSON body no larger than MAX_BODY_BYTES. Calls back with (error, data).
+function readJsonBody(req, done) {
+  let size = 0;
+  const chunks = [];
+  let finished = false;
+  req.on('data', (chunk) => {
+    if (finished) return;
+    size += chunk.length;
+    if (size > MAX_BODY_BYTES) {
+      finished = true;
+      done({ status: 413, message: `Request body is larger than ${MAX_BODY_BYTES} bytes.` });
+      req.destroy();
+      return;
+    }
+    chunks.push(chunk);
+  });
+  req.on('end', () => {
+    if (finished) return;
+    finished = true;
+    try {
+      done(null, JSON.parse(Buffer.concat(chunks).toString('utf8')));
+    } catch (err) {
+      done({ status: 400, message: 'Body is not valid JSON.' });
+    }
+  });
+}
+
+// Saves one audit log entry under audit/<kind>/<date>/, with a file name that cannot leave that folder.
+function saveAuditLog(req, res, kind, idField, prefix, invalidMessage) {
+  readJsonBody(req, (error, data) => {
+    if (error || data === null || typeof data !== 'object' || Array.isArray(data)) {
+      res.writeHead(error ? error.status : 400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: error ? error.message : invalidMessage }));
+      return;
+    }
+    const dateStr = new Date().toISOString().split('T')[0];
+    const dir = path.join(AUDIT_DIR, kind, dateStr);
+    fs.mkdirSync(dir, { recursive: true });
+    const filePath = path.join(dir, `${prefix}${safeId(data[idField])}.json`);
+    // An audit trail is append-only, so an existing entry is never overwritten.
+    fs.writeFile(filePath, JSON.stringify(data, null, 2), { flag: 'wx' }, (err) => {
+      if (err) {
+        const exists = err.code === 'EEXIST';
+        res.writeHead(exists ? 409 : 500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: exists ? 'An entry with this ID already exists.' : 'The log entry could not be saved.' }));
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, path: path.relative(WORKSPACE_ROOT, filePath) }));
+    });
+  });
+}
 
 const MIME_TYPES = {
   '.html': 'text/html',
@@ -50,11 +122,13 @@ function findJsonFiles(dir, fileList = []) {
 // Zero-dependency HTTP proxy client
 function proxyRequestToSCR(req, res, path) {
   const options = {
-    hostname: '127.0.0.1',
+    hostname: PYTHON_SCR_HOST,
     port: PYTHON_SCR_PORT,
     path: path,
     method: req.method,
-    headers: req.headers
+    headers: { ...req.headers, host: `${PYTHON_SCR_HOST}:${PYTHON_SCR_PORT}` },
+    // Evidence runs with a local model can take minutes; anything longer is reported as an error.
+    timeout: Number(process.env.PERSEPHONE_SCR_TIMEOUT_MS || 15 * 60 * 1000)
   };
 
   const proxyReq = http.request(options, (proxyRes) => {
@@ -62,7 +136,15 @@ function proxyRequestToSCR(req, res, path) {
     proxyRes.pipe(res);
   });
 
+  proxyReq.on('timeout', () => {
+    proxyReq.destroy(new Error('The Scientific Compute Runtime took too long to answer.'));
+  });
+
   proxyReq.on('error', (err) => {
+    if (res.headersSent) {
+      res.end();
+      return;
+    }
     console.error(`[GATEWAY ERROR] SCR connection refused on port ${PYTHON_SCR_PORT}:`, err.message);
     res.writeHead(502, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
@@ -75,14 +157,22 @@ function proxyRequestToSCR(req, res, path) {
 }
 
 const server = http.createServer((req, res) => {
-  const parsedUrl = new URL(req.url, `http://${req.headers.host}`);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(req.url, 'http://gateway.local');
+  } catch (err) {
+    res.writeHead(400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Malformed URL.' }));
+    return;
+  }
   const pathname = parsedUrl.pathname;
 
   console.log(`[GATEWAY] ${req.method} ${pathname}`);
 
   // Proxy SCR routes
   if (pathname.startsWith('/api/v1/python/')) {
-    proxyRequestToSCR(req, res, pathname);
+    proxyRequestToSCR(req, res, pathname + parsedUrl.search);
     return;
   }
 
@@ -197,86 +287,57 @@ const server = http.createServer((req, res) => {
 
   // POST /api/recommendations (save log)
   if (pathname === '/api/recommendations' && req.method === 'POST') {
-    let body = '';
-    req.on('data', chunk => { body += chunk; });
-    req.on('end', () => {
-      try {
-        const data = JSON.parse(body);
-        const dateStr = new Date().toISOString().split('T')[0];
-        const dir = path.join(AUDIT_DIR, 'recommendations', dateStr);
-        fs.mkdirSync(dir, { recursive: true });
-        const filePath = path.join(dir, `rec_${data.recommendationId || Date.now()}.json`);
-        fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
-
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: true, path: filePath }));
-      } catch (err) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Invalid recommendation log payload' }));
-      }
-    });
+    saveAuditLog(req, res, 'recommendations', 'recommendationId', 'rec_', 'Invalid recommendation log payload');
     return;
   }
 
   // POST /api/sessions (save log)
   if (pathname === '/api/sessions' && req.method === 'POST') {
-    let body = '';
-    req.on('data', chunk => { body += chunk; });
-    req.on('end', () => {
-      try {
-        const data = JSON.parse(body);
-        const dateStr = new Date().toISOString().split('T')[0];
-        const dir = path.join(AUDIT_DIR, 'sessions', dateStr);
-        fs.mkdirSync(dir, { recursive: true });
-        const filePath = path.join(dir, `session_${data.sessionId || Date.now()}.json`);
-        fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
-
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: true, path: filePath }));
-      } catch (err) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Invalid session log payload' }));
-      }
-    });
+    saveAuditLog(req, res, 'sessions', 'sessionId', 'session_', 'Invalid session log payload');
     return;
   }
 
   // POST /api/events (save log)
   if (pathname === '/api/events' && req.method === 'POST') {
-    let body = '';
-    req.on('data', chunk => { body += chunk; });
-    req.on('end', () => {
-      try {
-        const data = JSON.parse(body);
-        const dateStr = new Date().toISOString().split('T')[0];
-        const dir = path.join(AUDIT_DIR, 'events', dateStr);
-        fs.mkdirSync(dir, { recursive: true });
-        const filePath = path.join(dir, `event_${data.eventId || Date.now()}.json`);
-        fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
-
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: true, path: filePath }));
-      } catch (err) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Invalid event log payload' }));
-      }
-    });
+    saveAuditLog(req, res, 'events', 'eventId', 'event_', 'Invalid event log payload');
     return;
   }
 
-  // Default: static file server
-  let filePath = path.join(PUBLIC_DIR, pathname === '/' ? 'index.html' : pathname);
+  // Default: static files, only from inside the dashboard folder.
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, { 'Content-Type': 'application/json', Allow: 'GET, HEAD' });
+    res.end(JSON.stringify({ error: 'Method not allowed.' }));
+    return;
+  }
+  let requested;
+  try {
+    requested = decodeURIComponent(pathname === '/' ? '/index.html' : pathname);
+  } catch (err) {
+    res.writeHead(400, { 'Content-Type': 'text/plain' });
+    res.end('Bad request');
+    return;
+  }
+  const filePath = path.resolve(PUBLIC_DIR, '.' + requested);
+  const hidden = new Set(['server.js', 'Dockerfile']);
+  if (!filePath.startsWith(PUBLIC_DIR + path.sep) || requested.includes('\0') || hidden.has(path.basename(filePath))) {
+    res.writeHead(404, { 'Content-Type': 'text/html' });
+    res.end('<h1>404 Not Found</h1>', 'utf-8');
+    return;
+  }
   const extname = path.extname(filePath);
-  let contentType = MIME_TYPES[extname] || 'application/octet-stream';
+  const contentType = MIME_TYPES[extname] || 'application/octet-stream';
 
   fs.readFile(filePath, (error, content) => {
     if (error) {
       if (error.code === 'ENOENT') {
         res.writeHead(404, { 'Content-Type': 'text/html' });
         res.end('<h1>404 Not Found</h1>', 'utf-8');
+      } else if (error.code === 'EISDIR') {
+        res.writeHead(404, { 'Content-Type': 'text/html' });
+        res.end('<h1>404 Not Found</h1>', 'utf-8');
       } else {
-        res.writeHead(500);
-        res.end(`Server Error: ${error.code}`);
+        res.writeHead(500, { 'Content-Type': 'text/plain' });
+        res.end('Server error');
       }
     } else {
       res.writeHead(200, { 'Content-Type': contentType });
@@ -286,8 +347,8 @@ const server = http.createServer((req, res) => {
 });
 
 export function startServer() {
-  server.listen(PORT, () => {
-    console.log(`[GATEWAY] API Gateway server listening on http://localhost:${PORT}`);
+  server.listen(PORT, HOST, () => {
+    console.log(`[GATEWAY] API Gateway server listening on http://${HOST}:${PORT}`);
   });
 }
 

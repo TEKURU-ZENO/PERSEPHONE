@@ -43,6 +43,8 @@ import { run as counterfactualTest } from './integration/counterfactual.test.js'
 import { run as researchTest } from './integration/research.test.js';
 import { run as governanceTest } from './integration/governance.test.js';
 import { run as osTest } from './integration/os.test.js';
+import { run as gatewaySecurityTest } from './integration/gateway-security.test.js';
+import { run as htmlEscapingTest } from './static/html-escaping.test.js';
 
 // ANSI escape codes for formatting
 const RESET = '\x1b[0m';
@@ -90,6 +92,8 @@ const suites = [
   { name: 'Integration: Clinical Knowledge & Research Intelligence', fn: researchTest },
   { name: 'Integration: Clinical Safety, Governance & Validation', fn: governanceTest },
   { name: 'Integration: PERSEPHONE OS Runtime & Control Plane', fn: osTest },
+  { name: 'Integration: Gateway Security', fn: gatewaySecurityTest },
+  { name: 'Static: Dashboard HTML Escaping', fn: htmlEscapingTest },
 
   { name: 'Performance: Graph Traversal Latency', fn: graphPerfTest },
   { name: 'Performance: RK4 Simulation Projection Speed', fn: simPerfTest },

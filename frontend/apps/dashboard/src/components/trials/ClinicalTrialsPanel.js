@@ -5,6 +5,7 @@
  * Dynamically rendered from active patient profile and verified trial knowledge.
  */
 
+import { escapeHtml } from '../../utils/escape.js';
 import { patientStore } from '../../state/patient.store.js';
 import { verifiedTrials } from '../../data/verified-trials.js';
 
@@ -92,11 +93,11 @@ function renderMatched(c, patient) {
     <div class="panel-card" style="padding:0.75rem;">
       <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
         <i data-lucide="search" style="width:14px; height:14px; color:var(--cyan);"></i>
-        <span style="font-weight:600; font-size:0.85rem;">Patient Protocol Affinity Matching: <span style="color:var(--cyan);">${patient.name || 'Active Patient'}</span></span>
+        <span style="font-weight:600; font-size:0.85rem;">Patient Protocol Affinity Matching: <span style="color:var(--cyan);">${escapeHtml(patient.name || 'Active Patient')}</span></span>
         <button id="btn-run-trials-match" class="btn-sm" style="margin-left:auto;"><i data-lucide="play" style="width:11px; height:11px;"></i> Run Protocol Search</button>
       </div>
       <p class="text-muted" style="font-size:0.72rem; margin-bottom:0.75rem;">
-        Evaluates somatic variants (${(patient.genomics?.variants || []).map(v => v.gene).join(', ') || 'N/A'}), histology (${patient.diagnosis || 'N/A'}), stage, and line of therapy against grounded protocols.
+        Evaluates somatic variants (${escapeHtml((patient.genomics?.variants || []).map(v => v.gene).join(', ') || 'N/A')}), histology (${escapeHtml(patient.diagnosis || 'N/A')}), stage, and line of therapy against grounded protocols.
       </p>
 
       <div id="matched-trials-container">
@@ -150,7 +151,7 @@ function renderMatched(c, patient) {
             <i data-lucide="info" style="width:16px; height:16px; margin-bottom:0.25rem; display:inline-block; color:var(--cyan);"></i>
             <div>No matching protocols found in online registry.</div>
             <div style="margin-top:0.25rem; color:var(--text-secondary); font-size:0.7rem;">
-              Investigational trial screening recommended for <strong>${patient.diagnosis || 'patient condition'}</strong>.
+              Investigational trial screening recommended for <strong>${escapeHtml(patient.diagnosis || 'patient condition')}</strong>.
             </div>
           </div>
         `;
@@ -160,10 +161,10 @@ function renderMatched(c, patient) {
 
       out.innerHTML = `
         <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-secondary); margin-bottom:0.6rem; padding-bottom:0.3rem; border-bottom:1px solid rgba(0,255,255,0.1);">
-          <span>Screened: <strong style="color:var(--cyan);">${data.result.totalScreened}</strong></span>
-          <span>Eligible: <strong style="color:#4ade80;">${data.result.totalEligible}</strong></span>
-          <span>Match Rate: <strong style="color:var(--amber);">${(data.result.matchRate * 100).toFixed(1)}%</strong></span>
-          <span>Compute: <strong>${data.result.processingTimeMs} ms</strong></span>
+          <span>Screened: <strong style="color:var(--cyan);">${escapeHtml(data.result.totalScreened)}</strong></span>
+          <span>Eligible: <strong style="color:#4ade80;">${escapeHtml(data.result.totalEligible)}</strong></span>
+          <span>Match Rate: <strong style="color:var(--amber);">${escapeHtml((data.result.matchRate * 100).toFixed(1))}%</strong></span>
+          <span>Compute: <strong>${escapeHtml(data.result.processingTimeMs)} ms</strong></span>
         </div>
         <div style="display:flex; flex-direction:column; gap:0.5rem;">
           ${trials.slice(0, 6).map(t => {
@@ -171,7 +172,7 @@ function renderMatched(c, patient) {
               ? (t.eligibility === 'eligible' && t.enrollment === 'recruiting'
                   ? 'eligible'
                   : t.eligibility === 'possibly eligible'
-                    ? `${t.eligibility} · ${t.enrollment}`
+                    ? `${escapeHtml(t.eligibility)} · ${escapeHtml(t.enrollment)}`
                     : 'biomarker match, not enrolling')
               : (t.status_label || t.status);
             const isEligibleRecruiting = t.isEligible;
@@ -179,20 +180,20 @@ function renderMatched(c, patient) {
             const badgeColor = isEligibleRecruiting ? '#4ade80' : isPossiblyEligible ? 'var(--amber)' : '#94a3b8';
             const badgeBg = isEligibleRecruiting ? 'rgba(74,222,128,0.1)' : isPossiblyEligible ? 'rgba(251,191,36,0.1)' : 'rgba(148,163,184,0.1)';
             return `
-              <div style="border:1px solid ${isTop ? 'var(--cyan)' : 'rgba(0,255,255,0.1)'}; background:${isTop ? 'rgba(0,255,255,0.03)' : 'transparent'}; border-radius:6px; padding:0.6rem;">
+              <div style="border:1px solid ${escapeHtml(isTop ? 'var(--cyan)' : 'rgba(0,255,255,0.1)')}; background:${escapeHtml(isTop ? 'rgba(0,255,255,0.03)' : 'transparent')}; border-radius:6px; padding:0.6rem;">
                 <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.25rem;">
-                  <span style="font-weight:700; color:var(--cyan); font-size:0.78rem;">#${t.rank} ${t.trialId}</span>
-                  <span style="font-size:0.65rem; padding:1px 6px; background:rgba(0,255,255,0.1); border-radius:3px; color:var(--cyan);">${t.phase}</span>
-                  <span style="font-size:0.65rem; padding:1px 6px; background:${badgeBg}; border-radius:3px; color:${badgeColor};">${statusText}</span>
+                  <span style="font-weight:700; color:var(--cyan); font-size:0.78rem;">#${escapeHtml(t.rank)} ${escapeHtml(t.trialId)}</span>
+                  <span style="font-size:0.65rem; padding:1px 6px; background:rgba(0,255,255,0.1); border-radius:3px; color:var(--cyan);">${escapeHtml(t.phase)}</span>
+                  <span style="font-size:0.65rem; padding:1px 6px; background:${escapeHtml(badgeBg)}; border-radius:3px; color:${escapeHtml(badgeColor)};">${escapeHtml(statusText)}</span>
                 </div>
-                <div style="font-size:0.75rem; font-weight:600; color:var(--text-primary); margin-bottom:0.25rem;">${t.title}</div>
+                <div style="font-size:0.75rem; font-weight:600; color:var(--text-primary); margin-bottom:0.25rem;">${escapeHtml(t.title)}</div>
                 <div style="font-size:0.68rem; color:var(--text-secondary); margin-bottom:0.3rem;">
-                  <strong>Drugs:</strong> ${(t.drugs || []).join(', ') || '—'} · 
-                  <strong>Sponsor:</strong> ${t.sponsor || '—'}
+                  <strong>Drugs:</strong> ${escapeHtml((t.drugs || []).join(', ') || '—')} · 
+                  <strong>Sponsor:</strong> ${escapeHtml(t.sponsor || '—')}
                 </div>
                 <div style="font-size:0.65rem; display:flex; flex-direction:column; gap:0.15rem;">
-                  ${(t.matchedCriteria || []).slice(0, 2).map(m => `<span style="color:#4ade80;">✓ ${m}</span>`).join('')}
-                  ${(t.unmatchedCriteria || []).map(u => `<span style="color:var(--amber);">⚠ ${u}</span>`).join('')}
+                  ${(t.matchedCriteria || []).slice(0, 2).map(m => `<span style="color:#4ade80;">✓ ${escapeHtml(m)}</span>`).join('')}
+                  ${(t.unmatchedCriteria || []).map(u => `<span style="color:var(--amber);">⚠ ${escapeHtml(u)}</span>`).join('')}
                 </div>
               </div>
             `;
@@ -229,32 +230,32 @@ function renderMatchedList(trials) {
           <div style="border:1px solid rgba(0,255,255,0.12); background:rgba(0,255,255,0.02); border-radius:6px; padding:0.65rem;">
             <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.35rem; flex-wrap:wrap;">
               ${isNct ? `
-                <a href="https://clinicaltrials.gov/study/${t.id}" target="_blank" style="font-weight:700; color:var(--cyan); font-size:0.8rem; text-decoration:none; font-family:monospace;">
-                  ${t.id} ↗
+                <a href="https://clinicaltrials.gov/study/${encodeURIComponent(t.id)}" target="_blank" style="font-weight:700; color:var(--cyan); font-size:0.8rem; text-decoration:none; font-family:monospace;">
+                  ${escapeHtml(t.id)} ↗
                 </a>
               ` : `
                 <span style="font-weight:700; color:var(--amber); font-size:0.78rem; font-family:monospace;">
-                  ${t.id}
+                  ${escapeHtml(t.id)}
                 </span>
               `}
               <span style="font-size:0.65rem; padding:1px 6px; border-radius:3px; background:rgba(0,255,255,0.08); color:var(--cyan); border:1px solid rgba(0,255,255,0.2);">
-                ${t.recruitment_status || 'Investigational'}
+                ${escapeHtml(t.recruitment_status || 'Investigational')}
               </span>
-              <span style="font-size:0.65rem; padding:1px 6px; border-radius:3px; ${eligStyle} margin-left:auto;">
-                ${t.eligibility || 'Screening'}
+              <span style="font-size:0.65rem; padding:1px 6px; border-radius:3px; ${escapeHtml(eligStyle)} margin-left:auto;">
+                ${escapeHtml(t.eligibility || 'Screening')}
               </span>
             </div>
             <div style="font-size:0.78rem; font-weight:600; color:var(--text-primary); margin-bottom:0.3rem;">
-              ${t.name}
+              ${escapeHtml(t.name)}
             </div>
             <div style="font-size:0.7rem; color:var(--text-secondary); margin-bottom:0.35rem; line-height:1.4;">
-              ${t.rationale || ''}
+              ${escapeHtml(t.rationale || '')}
             </div>
             ${t.reasons && t.reasons.length ? `
               <div style="display:flex; flex-wrap:wrap; gap:0.3rem; margin-top:0.25rem;">
                 ${t.reasons.map(r => `
                   <span style="font-size:0.62rem; color:var(--text-muted); background:rgba(255,255,255,0.04); padding:1px 5px; border-radius:3px;">
-                    • ${r}
+                    • ${escapeHtml(r)}
                   </span>
                 `).join('')}
               </div>
@@ -274,7 +275,7 @@ function renderDetails(c, patient) {
     <div class="panel-card" style="padding:0.75rem;">
       <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
         <i data-lucide="file-text" style="width:14px; height:14px; color:var(--cyan);"></i>
-        <span style="font-weight:600; font-size:0.85rem;">Protocol Specification View: <span style="color:var(--cyan);">${patient.name || 'Patient'}</span></span>
+        <span style="font-weight:600; font-size:0.85rem;">Protocol Specification View: <span style="color:var(--cyan);">${escapeHtml(patient.name || 'Patient')}</span></span>
       </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:0.75rem; font-size:0.72rem;">
         ${patientTrials.map(t => {
@@ -292,22 +293,22 @@ function renderDetails(c, patient) {
             <div style="border:1px solid rgba(0,255,255,0.12); border-radius:6px; padding:0.65rem; background:rgba(0,255,255,0.02);">
               <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.3rem;">
                 ${isNct ? `
-                  <a href="https://clinicaltrials.gov/study/${t.id}" target="_blank" style="font-weight:700; color:var(--cyan); text-decoration:none; font-family:monospace;">
-                    ${t.id} (${detail.phase}) ↗
+                  <a href="https://clinicaltrials.gov/study/${encodeURIComponent(t.id)}" target="_blank" style="font-weight:700; color:var(--cyan); text-decoration:none; font-family:monospace;">
+                    ${escapeHtml(t.id)} (${escapeHtml(detail.phase)}) ↗
                   </a>
                 ` : `
                   <span style="font-weight:700; color:var(--amber); font-family:monospace;">
-                    ${t.id} (${detail.phase})
+                    ${escapeHtml(t.id)} (${escapeHtml(detail.phase)})
                   </span>
                 `}
-                <span style="font-size:0.62rem; color:var(--text-muted); margin-left:auto;">${t.recruitment_status || detail.status || ''}</span>
+                <span style="font-size:0.62rem; color:var(--text-muted); margin-left:auto;">${escapeHtml(t.recruitment_status || detail.status || '')}</span>
               </div>
-              <div style="color:var(--text-primary); font-weight:600; margin-bottom:0.4rem;">${detail.title}</div>
-              <div style="margin-bottom:0.2rem;"><strong>Biomarkers:</strong> ${detail.biomarkers || (t.reasons || []).join(', ')}</div>
-              <div style="margin-bottom:0.2rem;"><strong>Interventions:</strong> ${detail.interventions || 'Targeted Therapy'}</div>
-              ${detail.sponsor ? `<div style="margin-bottom:0.2rem;"><strong>Sponsor:</strong> ${detail.sponsor}</div>` : ''}
+              <div style="color:var(--text-primary); font-weight:600; margin-bottom:0.4rem;">${escapeHtml(detail.title)}</div>
+              <div style="margin-bottom:0.2rem;"><strong>Biomarkers:</strong> ${escapeHtml(detail.biomarkers || (t.reasons || []).join(', '))}</div>
+              <div style="margin-bottom:0.2rem;"><strong>Interventions:</strong> ${escapeHtml(detail.interventions || 'Targeted Therapy')}</div>
+              ${detail.sponsor ? `<div style="margin-bottom:0.2rem;"><strong>Sponsor:</strong> ${escapeHtml(detail.sponsor)}</div>` : ''}
               <div style="margin-top:0.35rem; padding-top:0.35rem; border-top:1px solid rgba(255,255,255,0.05); font-size:0.67rem; color:var(--text-secondary);">
-                <strong>Eligibility Assessment:</strong> ${t.eligibility || detail.inclusion}
+                <strong>Eligibility Assessment:</strong> ${escapeHtml(t.eligibility || detail.inclusion)}
               </div>
             </div>
           `;
@@ -324,7 +325,7 @@ function renderFilters(c, patient) {
     <div class="panel-card" style="padding:0.75rem;">
       <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
         <i data-lucide="map-pin" style="width:14px; height:14px; color:var(--cyan);"></i>
-        <span style="font-weight:600; font-size:0.85rem;">Geographic Feasibility & Site Allocation: <span style="color:var(--cyan);">${patient.diagnosis || 'Active Condition'}</span></span>
+        <span style="font-weight:600; font-size:0.85rem;">Geographic Feasibility & Site Allocation: <span style="color:var(--cyan);">${escapeHtml(patient.diagnosis || 'Active Condition')}</span></span>
       </div>
       <p class="text-muted" style="font-size:0.72rem; margin-bottom:0.6rem;">
         Trial sites mapped across proximity tiers: Local (commutable < 50 mi), Regional/National, and International academic centers.
@@ -371,7 +372,7 @@ function renderEvidence(c, patient) {
     <div class="panel-card" style="padding:0.75rem;">
       <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
         <i data-lucide="network" style="width:14px; height:14px; color:var(--amber);"></i>
-        <span style="font-weight:600; font-size:0.85rem;">Trial Evidence & Biomarker Cross-Reference Matrix: <span style="color:var(--cyan);">${patient.name || 'Patient'}</span></span>
+        <span style="font-weight:600; font-size:0.85rem;">Trial Evidence & Biomarker Cross-Reference Matrix: <span style="color:var(--cyan);">${escapeHtml(patient.name || 'Patient')}</span></span>
       </div>
       <p class="text-muted" style="font-size:0.72rem; margin-bottom:0.5rem;">
         Cross-references verified genomic alterations to active protocol phases, recruitment status, and clinical eligibility.
@@ -390,20 +391,20 @@ function renderEvidence(c, patient) {
           const isEligible = !row.eligibility.toLowerCase().includes('ineligible');
           return `
             <div style="display:flex; align-items:center; gap:0.5rem; padding:0.45rem 0.6rem; background:rgba(0,255,255,0.02); border:1px solid rgba(0,255,255,0.08); border-radius:4px; flex-wrap:wrap;">
-              <span style="font-weight:600; color:var(--cyan); min-width:110px;">${row.biomarker}</span>
+              <span style="font-weight:600; color:var(--cyan); min-width:110px;">${escapeHtml(row.biomarker)}</span>
               ${isNct ? `
-                <a href="https://clinicaltrials.gov/study/${row.trial}" target="_blank" style="color:var(--text-secondary); min-width:95px; text-decoration:none; font-family:monospace; font-weight:600;">
-                  ${row.trial} ↗
+                <a href="https://clinicaltrials.gov/study/${encodeURIComponent(row.trial)}" target="_blank" style="color:var(--text-secondary); min-width:95px; text-decoration:none; font-family:monospace; font-weight:600;">
+                  ${escapeHtml(row.trial)} ↗
                 </a>
               ` : `
                 <span style="color:var(--amber); min-width:95px; font-family:monospace; font-weight:600;">
-                  ${row.trial}
+                  ${escapeHtml(row.trial)}
                 </span>
               `}
-              <span style="font-weight:600; min-width:180px; flex:1; color:var(--text-primary);">${row.drug}</span>
-              <span style="color:var(--cyan); min-width:90px;">${row.phase}</span>
-              <span style="color:var(--text-secondary); min-width:130px;">${row.recruitmentStatus}</span>
-              <span style="color:${isEligible ? '#4ade80' : '#f87171'}; font-size:0.68rem; min-width:120px; text-align:right;">${row.eligibility}</span>
+              <span style="font-weight:600; min-width:180px; flex:1; color:var(--text-primary);">${escapeHtml(row.drug)}</span>
+              <span style="color:var(--cyan); min-width:90px;">${escapeHtml(row.phase)}</span>
+              <span style="color:var(--text-secondary); min-width:130px;">${escapeHtml(row.recruitmentStatus)}</span>
+              <span style="color:${escapeHtml(isEligible ? '#4ade80' : '#f87171')}; font-size:0.68rem; min-width:120px; text-align:right;">${escapeHtml(row.eligibility)}</span>
             </div>
           `;
         }).join('')}

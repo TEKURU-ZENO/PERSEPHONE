@@ -165,8 +165,8 @@ class TestFrontendTemplateIntegrity(unittest.TestCase):
             self.assertNotIn(s, content, f"Prohibited narrative found in CounterfactualLabPanel.js: '{s}'")
 
         # Line 611 fallback must be em-dash
-        self.assertIn("${best.rationale || '—'}", content)
-        self.assertIn("${best.qualification || '—'}", content)
+        self.assertIn("${escapeHtml(best.rationale || '—')}", content)
+        self.assertIn("${escapeHtml(best.qualification || '—')}", content)
 
     def test_response_kinetics_and_biomarkers_initialized_with_em_dash(self):
         """ResponseIntelligencePanel must initialize pre-fetch kinetics and biomarker cards with '—'."""

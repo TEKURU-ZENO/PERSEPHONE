@@ -1,3 +1,4 @@
+import { escapeHtml } from '../../utils/escape.js';
 /**
  * Clinical AI Runtime (CAIR) Workspace Settings UI Panel
  * Enables switching LLM providers, entering credentials, and observing token telemetry.
@@ -128,8 +129,8 @@ export function renderClinicalAI(containerEl) {
 
     keysContainer.innerHTML = `
       <div class="cair-form-group">
-        <label class="text-small">${provider.toUpperCase()} API Secret Key</label>
-        <input type="password" id="input-api-key" class="cair-text-input" placeholder="${placeholderMap[provider] || ''}" />
+        <label class="text-small">${escapeHtml(provider.toUpperCase())} API Secret Key</label>
+        <input type="password" id="input-api-key" class="cair-text-input" placeholder="${escapeHtml(placeholderMap[provider] || '')}" />
       </div>
     `;
   }
@@ -223,10 +224,10 @@ export function renderClinicalAI(containerEl) {
             const dotColor = h.status === 'online' ? '#10b981' : h.status === 'degraded' ? '#f59e0b' : '#ef4444';
             return `
               <div class="cair-health-row text-small">
-                <span class="health-dot" style="background:${dotColor}"></span>
-                <span class="provider-label"><strong>${name.toUpperCase()}</strong></span>
-                <span class="latency-label text-muted">${h.latencyMs > 0 ? h.latencyMs + ' ms' : ''}</span>
-                <span class="status-msg text-small ${h.status === 'online' ? 'text-green' : 'text-red'}">${h.status.toUpperCase()}</span>
+                <span class="health-dot" style="background:${escapeHtml(dotColor)}"></span>
+                <span class="provider-label"><strong>${escapeHtml(name.toUpperCase())}</strong></span>
+                <span class="latency-label text-muted">${escapeHtml(h.latencyMs > 0 ? h.latencyMs + ' ms' : '')}</span>
+                <span class="status-msg text-small ${escapeHtml(h.status === 'online' ? 'text-green' : 'text-red')}">${escapeHtml(h.status.toUpperCase())}</span>
               </div>
             `;
           }).join('')}
@@ -241,11 +242,11 @@ export function renderClinicalAI(containerEl) {
       const logs = [...syncData.telemetry.recentLogs].reverse();
       tracesBody.innerHTML = logs.map(log => `
         <tr>
-          <td><strong class="text-cyan">${log.model}</strong></td>
-          <td>${log.promptTokens}</td>
-          <td>${log.completionTokens}</td>
-          <td>${log.latencyMs.toFixed(0)} ms</td>
-          <td><strong class="text-green">$${log.costUsd.toFixed(6)}</strong></td>
+          <td><strong class="text-cyan">${escapeHtml(log.model)}</strong></td>
+          <td>${escapeHtml(log.promptTokens)}</td>
+          <td>${escapeHtml(log.completionTokens)}</td>
+          <td>${escapeHtml(log.latencyMs.toFixed(0))} ms</td>
+          <td><strong class="text-green">$${escapeHtml(log.costUsd.toFixed(6))}</strong></td>
         </tr>
       `).join('');
     }

@@ -85,7 +85,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[1])
     parser.add_argument("--runs", type=Path, required=True, help="Folder with responses.jsonl")
     parser.add_argument("--cases", type=Path, required=True)
-    parser.add_argument("--key-source", required=True, choices=("civic", "moalmanac", "none"), help="none keeps every source on")
+    parser.add_argument("--key-source", required=True, choices=("civic", "moalmanac", "fda_label", "none"), help="none keeps every source on")
     parser.add_argument("--arm", default="no_key_source", help="none for runs saved without an arm")
     parser.add_argument("--baseline", action="store_true", help="Leave out the two newest resistance rules")
     parser.add_argument("--out", type=Path)

@@ -108,6 +108,10 @@ def run_evaluation(cases: List[ClinicalEvaluationCase], models: List[Tuple[str, 
                 except Exception as err:
                     row.update(failed=True, error=f"{type(err).__name__}: {err}"[:300])
                 rows.append(row)
+                if os.getenv("PERSEPHONE_EVAL_PROGRESS"):
+                    # Each run as it finishes, so a run that stops part way still shows how far it got and why.
+                    with open(os.environ["PERSEPHONE_EVAL_PROGRESS"], "a", encoding="utf-8") as progress:
+                        progress.write(json.dumps({"case": number, "provider": provider, "model": model, "repeat": repeat, "failed": row.get("failed", False), "error": row.get("error")}) + "\n")
     return rows
 
 

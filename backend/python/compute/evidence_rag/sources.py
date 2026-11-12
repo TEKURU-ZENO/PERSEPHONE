@@ -35,6 +35,11 @@ MAX_LABEL_CHARS = 8000
 
 CIVIC_URL = "https://civicdb.org/api/graphql"
 FDA_URL = "https://api.fda.gov/drug/label.json"
+# openFDA lacks some current labels (osimertinib, pembrolizumab and selpercatinib among them in November 2026),
+# so DailyMed, which publishes every current label, is asked when openFDA has none.
+DAILYMED_URL = "https://dailymed.nlm.nih.gov/dailymed/services/v2"
+INDICATIONS_LOINC = "34067-9"
+HL7 = "{urn:hl7-org:v3}"
 EUTILS_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 TRIALS_URL = "https://clinicaltrials.gov/api/v2/studies"
 MOALMANAC_URL = "https://moalmanac.org/api/assertions"
@@ -199,6 +204,54 @@ class EvidenceSources:
             passage = parse_fda_label(results, drug)
             if passage:
                 return passage
+        return self._dailymed_label(drug)
+
+    def fda_interactions(self, drug: str) -> Optional[str]:
+        """The Drug Interactions section of the drug's own openFDA label, or None if there is none.
+        The request is the same one fda_label makes, so it is usually read from the cache."""
+        for field in ("openfda.generic_name", "openfda.substance_name"):
+            query = urllib.parse.urlencode({"search": f'{field}:"{drug}"', "limit": 10})
+            body = self._fetch(f"{FDA_URL}?{query}", not_found_ok=True)
+            if not body:
+                continue
+            try:
+                results = json.loads(body).get("results", [])
+            except ValueError as err:
+                raise SourceError(f"api.fda.gov: unreadable response ({err})")
+            text = parse_fda_interactions(results, drug)
+            if text:
+                return text
+        return None
+
+    def _dailymed_label(self, drug: str) -> Optional[Passage]:
+        """The newest DailyMed label whose only active ingredient is this drug, as an FDA label passage."""
+        body = self._fetch(f"{DAILYMED_URL}/spls.json?" + urllib.parse.urlencode({"drug_name": drug, "pagesize": 50}), not_found_ok=True)
+        if not body:
+            return None
+        try:
+            listing = json.loads(body).get("data", [])
+        except ValueError as err:
+            raise SourceError(f"dailymed.nlm.nih.gov: unreadable response ({err})")
+        single = [s for s in listing if re.search(rf"\(\s*{re.escape(drug)}\s*\)", s.get("title", ""), re.IGNORECASE)]
+        for spl in sorted(single, key=lambda s: s.get("published_date", ""), reverse=True)[:3]:
+            xml = self._fetch(f"{DAILYMED_URL}/spls/{spl['setid']}.xml", not_found_ok=True)
+            if not xml:
+                continue
+            try:
+                root = ET.fromstring(xml)
+            except ET.ParseError as err:
+                raise SourceError(f"dailymed.nlm.nih.gov: unreadable label ({err})")
+            for section in root.iter(f"{HL7}section"):
+                code = section.find(f"{HL7}code")
+                if code is not None and code.get("code") == INDICATIONS_LOINC:
+                    text = _clean(" ".join(section.itertext()))
+                    if text:
+                        brand = re.sub(r"\s*\(.*", "", spl.get("title", "")).strip() or drug
+                        return Passage(
+                            evidence_id=f"FDA:{spl['setid']}", source="fda_label", title=f"FDA label: {brand} ({drug})",
+                            text=text[:MAX_LABEL_CHARS], url=f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={spl['setid']}",
+                            year=(spl.get("published_date") or "")[-4:] or None, tier=1, stance=NEUTRAL, therapies=[drug], retrieved_at=_now(),
+                        )
         return None
 
     def pubmed(self, query: str, retmax: int = 12) -> List[Passage]:
@@ -252,6 +305,9 @@ class WithoutSources:
 
     def fda_label(self, drug: str) -> Optional[Passage]:
         return None if "fda_label" in self.excluded else self.inner.fda_label(drug)
+
+    def fda_interactions(self, drug: str) -> Optional[str]:
+        return None if "fda_label" in self.excluded else self.inner.fda_interactions(drug)
 
     def pubmed(self, query: str, retmax: int = 12) -> List[Passage]:
         return [] if "pubmed" in self.excluded else self.inner.pubmed(query, retmax)
@@ -440,6 +496,20 @@ def parse_fda_label(results: List[Dict[str, Any]], drug: str) -> Optional[Passag
             therapies=[drug],
             retrieved_at=_now(),
         )
+    return None
+
+
+def parse_fda_interactions(results: List[Dict[str, Any]], drug: str) -> Optional[str]:
+    """The Drug Interactions section of this drug's own single-ingredient label, as plain text."""
+    wanted = drug.upper()
+    for result in results:
+        openfda = result.get("openfda") or {}
+        names = [n.upper() for n in (openfda.get("generic_name") or []) + (openfda.get("substance_name") or [])]
+        if not any(name == wanted or name.split(" ")[0] == wanted for name in names) or any(" AND " in name for name in names):
+            continue
+        sections = result.get("drug_interactions") or []
+        if sections:
+            return _clean(" ".join(sections))
     return None
 
 

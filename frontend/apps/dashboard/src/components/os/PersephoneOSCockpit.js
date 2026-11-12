@@ -9,6 +9,7 @@
  * 5. System Diagnostics & Subsystem Observability.
  */
 
+import { escapeHtml } from '../../utils/escape.js';
 import { patientStore } from '../../state/patient.store.js';
 
 export function renderPersephoneOSCockpit(container) {
@@ -28,7 +29,7 @@ export function renderPersephoneOSCockpit(container) {
                 PERSEPHONE OS <span style="font-size:0.7rem; color:var(--cyan); font-weight:600;">v1.0 RUNTIME</span>
               </div>
               <div style="font-size:0.7rem; color:var(--text-muted); font-family:monospace;" id="os-case-meta">
-                CASE: ${patient.id.toUpperCase()} · RUN: ACTIVE · CONTEXT: LOADED
+                CASE: ${escapeHtml(patient.id.toUpperCase())} · RUN: ACTIVE · CONTEXT: LOADED
               </div>
             </div>
           </div>
@@ -286,12 +287,12 @@ async function renderDAGView(c, patient) {
         const esc = (v) => { const d = document.createElement('div'); d.textContent = v == null ? '' : String(v); return d.innerHTML; };
         runs.innerHTML = (result.council_note ? `<div style="color:var(--amber); margin-bottom:0.3rem;">${esc(result.council_note)}</div>` : '')
           + (result.agents || []).map(a => `<div style="display:flex; gap:0.5rem; padding:2px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
-              <span style="min-width:190px;">${esc(a.name)}</span><span style="min-width:110px; color:${a.status === 'COMPLETED' ? '#4ade80' : a.status === 'FAILED' ? '#f87171' : 'var(--text-secondary)'};">${esc(labels[a.status] || a.status)}</span>
+              <span style="min-width:190px;">${esc(a.name)}</span><span style="min-width:110px; color:${escapeHtml(a.status === 'COMPLETED' ? '#4ade80' : a.status === 'FAILED' ? '#f87171' : 'var(--text-secondary)')};">${esc(labels[a.status] || a.status)}</span>
               <span style="min-width:70px;">${esc(a.latency_ms)} ms</span><span style="color:var(--text-secondary);">${esc(a.error || '')}</span></div>`).join('');
       }
 
       if (gov.required_actions) {
-        c.querySelector('#os-actions-list').innerHTML = gov.required_actions.map(a => `<div>• ${a}</div>`).join('');
+        c.querySelector('#os-actions-list').innerHTML = gov.required_actions.map(a => `<div>• ${escapeHtml(a)}</div>`).join('');
       }
 
     } catch (err) {
@@ -348,11 +349,11 @@ async function renderEventsView(c, patient) {
 
       feedBox.innerHTML = events.map(e => `
         <div style="border-bottom:1px solid rgba(255,255,255,0.03); padding:2px 0;">
-          <span style="color:var(--text-muted);">${e.timestamp || ''}</span>
-          <span style="color:#38bdf8; font-weight:600;">[${e.plane || 'OS'}]</span>
-          <span style="color:#fff;">${e.agent_name || 'Kernel'}:</span>
-          <span style="color:#22c55e;">${e.event_type}</span>
-          <span style="color:var(--text-muted); font-size:0.62rem;">(${e.event_id || ''})</span>
+          <span style="color:var(--text-muted);">${escapeHtml(e.timestamp || '')}</span>
+          <span style="color:#38bdf8; font-weight:600;">[${escapeHtml(e.plane || 'OS')}]</span>
+          <span style="color:#fff;">${escapeHtml(e.agent_name || 'Kernel')}:</span>
+          <span style="color:#22c55e;">${escapeHtml(e.event_type)}</span>
+          <span style="color:var(--text-muted); font-size:0.62rem;">(${escapeHtml(e.event_id || '')})</span>
         </div>
       `).join('');
     } catch (err) {

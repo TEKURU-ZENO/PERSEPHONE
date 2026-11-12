@@ -14,7 +14,7 @@ function loadChartJs() {
       return;
     }
     const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+    script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js';
     script.onload = () => resolve();
     script.onerror = () => reject(new Error('Failed to load Chart.js library.'));
     document.head.appendChild(script);

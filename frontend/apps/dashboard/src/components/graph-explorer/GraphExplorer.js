@@ -4,6 +4,7 @@
  * force-directed layout engine. Highlights patient-specific causal pathways.
  */
 
+import { escapeHtml } from '../../utils/escape.js';
 import { GraphService } from '../../services/graph.service.js';
 import { patientStore } from '../../state/patient.store.js';
 
@@ -341,8 +342,8 @@ export function initGraphExplorer(containerEl) {
           <div class="lit-item">
             <i data-lucide="book-open" class="text-cyan"></i>
             <div>
-              <p class="lit-citation">${citation}</p>
-              <a href="https://pubmed.ncbi.nlm.nih.gov/${pmid}" target="_blank" class="lit-pmid">PMID: ${pmid} <i data-lucide="external-link"></i></a>
+              <p class="lit-citation">${escapeHtml(citation)}</p>
+              <a href="https://pubmed.ncbi.nlm.nih.gov/${escapeHtml(pmid)}" target="_blank" class="lit-pmid">PMID: ${escapeHtml(pmid)} <i data-lucide="external-link"></i></a>
             </div>
           </div>
         </div>
@@ -352,22 +353,22 @@ export function initGraphExplorer(containerEl) {
     detailsCard.innerHTML = `
       <div class="detail-sidebar-card">
         <div class="sidebar-header">
-          <span class="panel-badge" style="background:${getNodeColor(node.type, true)}20; color:${getNodeColor(node.type, true)}">
-            ${node.type}
+          <span class="panel-badge" style="background:${escapeHtml(getNodeColor(node.type, true))}20; color:${escapeHtml(getNodeColor(node.type, true))}">
+            ${escapeHtml(node.type)}
           </span>
-          <h4>${node.label}</h4>
+          <h4>${escapeHtml(node.label)}</h4>
         </div>
         
-        <p class="sidebar-desc">${node.details}</p>
+        <p class="sidebar-desc">${escapeHtml(node.details)}</p>
 
         <div class="sidebar-relations">
           <h5>Knowledge Connections</h5>
           <div class="relations-list">
             ${related.map(r => `
               <div class="relation-item">
-                <span class="relation-arrow text-muted">${node.label} <strong>${r.relation}</strong></span>
-                <span class="relation-target" style="border-left: 2px solid ${r.nodeColor}; padding-left: 6px;">
-                  ${r.nodeLabel} <small class="text-muted">(${r.nodeType})</small>
+                <span class="relation-arrow text-muted">${escapeHtml(node.label)} <strong>${escapeHtml(r.relation)}</strong></span>
+                <span class="relation-target" style="border-left: 2px solid ${escapeHtml(r.nodeColor)}; padding-left: 6px;">
+                  ${escapeHtml(r.nodeLabel)} <small class="text-muted">(${escapeHtml(r.nodeType)})</small>
                 </span>
               </div>
             `).join('')}

@@ -4,6 +4,7 @@
  * Features tab switching between the "Live DAG Debate" and "Clinical Memory Workspace".
  */
 
+import { escapeHtml, percentOrDash } from '../../utils/escape.js';
 import { patientStore } from '../../state/patient.store.js';
 import { SimulatorService } from '../../services/simulator.service.js';
 import { renderClinicalMemory } from '../clinical-memory/ClinicalMemory.js';
@@ -353,7 +354,7 @@ export function initTumorBoard(containerEl) {
     const modeLabel = boardMode === 'llm_gate' ? 'LLM + Deterministic Safety Gate' : 'Rule-Based Mode';
 
     const terminal = tabBody.querySelector('#board-terminal-logs');
-    if (terminal) terminal.innerHTML = `<div class="terminal-line text-muted">> Initializing 14-Agent Multi-Agent Clinical Intelligence Platform [${modeLabel}]...</div>`;
+    if (terminal) terminal.innerHTML = `<div class="terminal-line text-muted">> Initializing 14-Agent Multi-Agent Clinical Intelligence Platform [${escapeHtml(modeLabel)}]...</div>`;
 
     try {
       // Set orchestrator nodes to running
@@ -427,10 +428,10 @@ export function initTumorBoard(containerEl) {
       terminal.innerHTML += `
         <div class="debate-bubble" style="margin-bottom:0.8rem; border-left:3px solid var(--border-color); padding-left:0.6rem;">
           <div style="display:flex; justify-content:space-between; font-size:0.75rem; margin-bottom:2px;">
-            <strong class="${colorClass}">[${t.agent.toUpperCase()}]</strong>
-            <span class="text-muted" style="font-size:0.65rem;">${t.classification}</span>
+            <strong class="${escapeHtml(colorClass)}">[${escapeHtml(t.agent.toUpperCase())}]</strong>
+            <span class="text-muted" style="font-size:0.65rem;">${escapeHtml(t.classification)}</span>
           </div>
-          <div style="font-size:0.8rem; color:#d1d5db;">${t.message}</div>
+          <div style="font-size:0.8rem; color:#d1d5db;">${escapeHtml(t.message)}</div>
         </div>
       `;
     });
@@ -451,11 +452,11 @@ export function initTumorBoard(containerEl) {
         <tbody>
           ${result.agentMetrics.map(m => `
             <tr>
-              <td><strong>${m.agent}</strong></td>
-              <td><span class="text-muted">${m.classification}</span></td>
-              <td><span class="${m.status === '✓' ? 'text-green' : 'text-red'}">${m.status}</span></td>
-              <td>${(m.confidence * 100).toFixed(0)}%</td>
-              <td>${m.latencyMs} ms</td>
+              <td><strong>${escapeHtml(m.agent)}</strong></td>
+              <td><span class="text-muted">${escapeHtml(m.classification)}</span></td>
+              <td><span class="${escapeHtml(m.status === '✓' ? 'text-green' : 'text-red')}">${escapeHtml(m.status)}</span></td>
+              <td>${percentOrDash(m.confidence)}</td>
+              <td>${escapeHtml(m.latencyMs)} ms</td>
             </tr>
           `).join('')}
         </tbody>
@@ -473,30 +474,24 @@ export function initTumorBoard(containerEl) {
         <div class="rec-scorecard-grid">
           <div class="scorecard-column">
             <span class="scorecard-label">Recommended Therapy</span>
-            <span class="scorecard-val glow-cyan-text">${result.finalDecision?.recommendation || 'No recommendation produced'}</span>
+            <span class="scorecard-val glow-cyan-text">${escapeHtml(result.finalDecision?.recommendation || 'No recommendation produced')}</span>
           </div>
 
           <div class="scorecard-column">
             <span class="scorecard-label">Overall Confidence</span>
-            <span class="scorecard-val text-amber">${
-              result.overallConfidence != null
-                  ? `${Math.round(result.overallConfidence * 100)}%`
-                  : (result.agentMetrics && result.agentMetrics.length)
-                    ? `${Math.round((result.agentMetrics.reduce((acc, m) => acc + (m.confidence || 0), 0) / result.agentMetrics.length) * 100)}%`
-                    : '—'
-            }</span>
+            <span class="scorecard-val text-amber">${percentOrDash(result.overallConfidence)}</span>
           </div>
 
           <div class="scorecard-column">
             <span class="scorecard-label">Consensus Status</span>
-            <span class="scorecard-val text-green">${result.consensusStatus.toUpperCase()}</span>
+            <span class="scorecard-val text-green">${escapeHtml(result.consensusStatus.toUpperCase())}</span>
           </div>
         </div>
 
-        ${result.notice ? `<p class="consensus-rec-text text-amber" style="font-weight:600; margin-top:0.4rem;">${result.notice}</p>` : ''}
-        ${result.failedAgents && result.failedAgents.length ? `<p class="consensus-rec-text text-red">Agents that failed: ${result.failedAgents.map(f => f.agent).join(', ')}.</p>` : ''}
+        ${result.notice ? `<p class="consensus-rec-text text-amber" style="font-weight:600; margin-top:0.4rem;">${escapeHtml(result.notice)}</p>` : ''}
+        ${result.failedAgents && result.failedAgents.length ? `<p class="consensus-rec-text text-red">Agents that failed: ${escapeHtml(result.failedAgents.map(f => f.agent).join(', '))}.</p>` : ''}
         <p class="consensus-rec-text" style="border-top:1px dashed rgba(255,255,255,0.05); padding-top:0.4rem; margin-top:0.4rem;">
-          ${result.finalDecision?.rationale || ''}
+          ${escapeHtml(result.finalDecision?.rationale || '')}
         </p>
 
         <div class="consensus-footer">

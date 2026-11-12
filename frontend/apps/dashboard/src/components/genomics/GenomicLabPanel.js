@@ -4,6 +4,7 @@
  * Sub-tabs: Variants · Pathways · Pharmacogenomics · Biomarkers · Signatures
  */
 
+import { escapeHtml } from '../../utils/escape.js';
 import { patientStore } from '../../state/patient.store.js';
 
 const patientGenes = () => (patientStore.getActivePatient().genomics?.variants || []).map(v => v.gene);
@@ -70,13 +71,13 @@ function renderVariants(c) {
           <th style="text-align:left; padding:4px;">Gene</th><th>Variant</th><th>ACMG</th><th>Significance</th><th>Disease</th><th>AF</th><th>Evidence</th>
         </tr>
         ${vars.map(v => `<tr style="border-bottom:1px solid rgba(255,255,255,0.03);">
-          <td style="padding:4px; color:var(--cyan); font-weight:600;">${v.gene||''}</td>
-          <td style="padding:4px;">${v.variant_name||v.hgvsc||''}</td>
-          <td style="padding:4px;"><span style="color:${v.clinical_significance==='Pathogenic'?'#f87171':'#a3a3a3'}">${v.clinical_significance||'VUS'}</span></td>
-          <td style="padding:4px;">${v.clinical_significance||'VUS'}</td>
-          <td style="padding:4px; color:var(--text-secondary);">${v.disease_association||'—'}</td>
-          <td style="padding:4px;">${(v.allele_frequency||0).toFixed(4)}</td>
-          <td style="padding:4px;"><span style="color:var(--amber);">${v.evidence_level||'D'}</span></td>
+          <td style="padding:4px; color:var(--cyan); font-weight:600;">${escapeHtml(v.gene||'')}</td>
+          <td style="padding:4px;">${escapeHtml(v.variant_name||v.hgvsc||'')}</td>
+          <td style="padding:4px;"><span style="color:${escapeHtml(v.clinical_significance==='Pathogenic'?'#f87171':'#a3a3a3')}">${escapeHtml(v.clinical_significance||'VUS')}</span></td>
+          <td style="padding:4px;">${escapeHtml(v.clinical_significance||'VUS')}</td>
+          <td style="padding:4px; color:var(--text-secondary);">${escapeHtml(v.disease_association||'—')}</td>
+          <td style="padding:4px;">${escapeHtml((v.allele_frequency||0).toFixed(4))}</td>
+          <td style="padding:4px;"><span style="color:var(--amber);">${escapeHtml(v.evidence_level||'D')}</span></td>
         </tr>`).join('')}
       </table>`;
     } catch(e) { console.error('[GENOMIC]', e); }
@@ -123,9 +124,9 @@ function renderPathways(c) {
       const colors = ['var(--cyan)', 'var(--amber)', 'var(--cyan)', 'var(--amber)'];
       grid.innerHTML = pathways.map((p, idx) => `
         <div style="border:1px solid rgba(0,255,255,0.08); border-radius:6px; padding:0.5rem;">
-          <div style="font-size:0.75rem; font-weight:600; color:${colors[idx % colors.length]};">${p.pathway_name}</div>
+          <div style="font-size:0.75rem; font-weight:600; color:${escapeHtml(colors[idx % colors.length])};">${escapeHtml(p.pathway_name)}</div>
           <div style="font-size:0.65rem; color:var(--text-secondary); margin-top:0.25rem;">
-            p = ${p.p_value != null ? p.p_value.toFixed(4) : '—'} · Fold: ${p.fold_enrichment != null ? p.fold_enrichment.toFixed(1) : '—'}× · Genes: ${(p.matched_genes || []).join(', ')}
+            p = ${escapeHtml(p.p_value != null ? p.p_value.toFixed(4) : '—')} · Fold: ${escapeHtml(p.fold_enrichment != null ? p.fold_enrichment.toFixed(1) : '—')}× · Genes: ${escapeHtml((p.matched_genes || []).join(', '))}
           </div>
         </div>
       `).join('');
@@ -169,22 +170,22 @@ function renderPharma(c) {
             <th style="text-align:left; padding:4px;">Drug</th><th>Gene</th><th>IC50 (nM)</th><th>Sensitivity</th><th>Confidence</th>
           </tr>
           ${drugs.slice(0,6).map(d => `<tr style="border-bottom:1px solid rgba(255,255,255,0.03);">
-            <td style="padding:4px; color:var(--cyan); font-weight:600;">${d.drug||''}</td>
-            <td style="padding:4px;">${d.gene||''}</td>
-            <td style="padding:4px;">${(d.predicted_ic50||0).toFixed(2)}</td>
-            <td style="padding:4px;"><span style="color:${d.sensitivity_class==='sensitive'?'#4ade80':d.sensitivity_class==='resistant'?'#f87171':'#fbbf24'}">${d.sensitivity_class||'?'}</span></td>
-            <td style="padding:4px;">${((d.confidence||0)*100).toFixed(0)}%</td>
+            <td style="padding:4px; color:var(--cyan); font-weight:600;">${escapeHtml(d.drug||'')}</td>
+            <td style="padding:4px;">${escapeHtml(d.gene||'')}</td>
+            <td style="padding:4px;">${escapeHtml((d.predicted_ic50||0).toFixed(2))}</td>
+            <td style="padding:4px;"><span style="color:${escapeHtml(d.sensitivity_class==='sensitive'?'#4ade80':d.sensitivity_class==='resistant'?'#f87171':'#fbbf24')}">${escapeHtml(d.sensitivity_class||'?')}</span></td>
+            <td style="padding:4px;">${escapeHtml(((d.confidence||0)*100).toFixed(0))}%</td>
           </tr>`).join('')}
         </table>
         ${resist.length ? `<div style="font-size:0.75rem; font-weight:600; color:var(--amber); margin-bottom:0.3rem;">Resistance Mechanisms</div>
           <div style="display:flex; flex-direction:column; gap:0.25rem; margin-bottom:0.5rem;">
             ${resist.map(r => `<div style="font-size:0.7rem; padding:0.3rem 0.5rem; background:rgba(251,191,36,0.05); border:1px solid rgba(251,191,36,0.1); border-radius:4px;">
-              <strong>${r.gene||''}</strong> ${r.variant||''}: ${r.mechanism||''} <span class="text-muted">→ Alt: ${(r.alternative_drugs||[]).join(', ')}</span>
+              <strong>${escapeHtml(r.gene||'')}</strong> ${escapeHtml(r.variant||'')}: ${escapeHtml(r.mechanism||'')} <span class="text-muted">→ Alt: ${escapeHtml((r.alternative_drugs||[]).join(', '))}</span>
             </div>`).join('')}
           </div>` : ''}
         ${contras.length ? `<div style="font-size:0.75rem; font-weight:600; color:#f87171; margin-bottom:0.3rem;">⚠ Contraindications</div>
           ${contras.map(c => `<div style="font-size:0.7rem; padding:0.3rem 0.5rem; background:rgba(248,113,113,0.05); border:1px solid rgba(248,113,113,0.1); border-radius:4px; margin-bottom:0.2rem;">
-            <strong>${c.drug||''}</strong> (${c.gene||''}): ${c.reason||''}
+            <strong>${escapeHtml(c.drug||'')}</strong> (${escapeHtml(c.gene||'')}): ${escapeHtml(c.reason||'')}
           </div>`).join('')}` : ''}
       `;
     } catch(e) { console.error('[PHARMA]', e); }
@@ -225,10 +226,10 @@ function renderBiomarkers(c) {
       const d = await r.json();
       const ranked = d.result?.ranked_biomarkers || [];
       out.innerHTML = ranked.length ? ranked.map((b, i) => `<div style="display:flex; gap:0.5rem; padding:0.35rem 0.5rem; background:rgba(0,255,255,0.02); border:1px solid rgba(0,255,255,0.06); border-radius:4px; color:var(--text-primary);">
-        <span style="color:var(--cyan); font-weight:600;">#${i + 1}</span>
-        <span style="font-weight:600;">${b.variant_name || b.gene || ''}</span>
-        <span style="color:var(--amber);">${b.actionability_tier || ''}</span>
-        <span style="color:var(--text-secondary); flex:1;">${b.somatic_actionability?.therapeutic_implications || ''}</span>
+        <span style="color:var(--cyan); font-weight:600;">#${escapeHtml(i + 1)}</span>
+        <span style="font-weight:600;">${escapeHtml(b.variant_name || b.gene || '')}</span>
+        <span style="color:var(--amber);">${escapeHtml(b.actionability_tier || '')}</span>
+        <span style="color:var(--text-secondary); flex:1;">${escapeHtml(b.somatic_actionability?.therapeutic_implications || '')}</span>
       </div>`).join('') : 'No biomarker was ranked for these genes.';
     } catch (err) {
       out.textContent = 'Genomics service could not be reached.';
@@ -306,9 +307,9 @@ function renderSignatures(c) {
         <div style="display:flex; gap:0.5rem; font-size:0.7rem;">
           ${Object.entries(dist).map(([k, val]) => `
             <div style="flex:1;">
-              <span style="color:var(--cyan);">${k}</span>
+              <span style="color:var(--cyan);">${escapeHtml(k)}</span>
               <div style="height:6px; background:rgba(0,255,255,0.1); border-radius:3px; margin-top:3px;">
-                <div style="height:100%; width:${(val * 100).toFixed(0)}%; background:var(--cyan); border-radius:3px;"></div>
+                <div style="height:100%; width:${escapeHtml((val * 100).toFixed(0))}%; background:var(--cyan); border-radius:3px;"></div>
               </div>
             </div>
           `).join('')}

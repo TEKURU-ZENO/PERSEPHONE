@@ -375,8 +375,13 @@ class TestDrugTargetConsistency(unittest.TestCase):
         # Trial IDs retrieved live from ClinicalTrials.gov come from the registry itself, not from anyone's memory.
         evidence_responses = {
             os.path.abspath(os.path.join(self.root, "research", "results", folder, "responses.jsonl"))
-            for folder in ("evidence_dag_evaluation", "independent_benchmark_tune", "independent_benchmark_test", "independent_benchmark_v2_test", "independent_benchmark_v3_test")
+            for folder in ("evidence_dag_evaluation", "independent_benchmark_tune", "independent_benchmark_test", "independent_benchmark_v2_test", "independent_benchmark_v3_test", "model_comparison_v3", "model_comparison_v4", "head_to_head_cgi")
         }
+        # This run's report and summary quote a model's own abstention reason, which names a trial from the model's memory.
+        for name in ("report.md", "summary.json"):
+            evidence_responses.add(os.path.abspath(os.path.join(self.root, "research", "results", "head_to_head_cgi", name)))
+        # The Cancer Genome Interpreter snapshot is the source's own file, kept as published, trial IDs included.
+        evidence_responses.add(os.path.abspath(os.path.join(self.root, "tests", "independent_benchmark_v5", "cgi_biomarkers_snapshot.tsv")))
         # The claim support sheet copies source text from those same runs, for a person to judge.
         evidence_responses.add(os.path.abspath(os.path.join(self.root, "research", "review", "claim_support_sheet.csv")))
 

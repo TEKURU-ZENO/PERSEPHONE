@@ -6,6 +6,7 @@
  * GroundingGate assertion verification, and hierarchical Merkle lineage proofs.
  */
 
+import { escapeHtml, safeUrl } from '../../utils/escape.js';
 import { patientStore } from '../../state/patient.store.js';
 
 export function renderResearchIntelligence(container) {
@@ -136,7 +137,7 @@ async function renderEvidenceGraphView(c, patient) {
 
     if (!graphData || !graphData.nodes) {
       const box = c.querySelector('#graph-svg-container');
-      if (box) box.innerHTML = `<span class="text-muted" style="font-size:0.72rem;">${patient.proposedDrug ? 'No evidence graph returned.' : 'Enter a proposed drug to build an evidence graph.'}</span>`;
+      if (box) box.innerHTML = `<span class="text-muted" style="font-size:0.72rem;">${escapeHtml(patient.proposedDrug ? 'No evidence graph returned.' : 'Enter a proposed drug to build an evidence graph.')}</span>`;
       return;
     }
 
@@ -213,9 +214,9 @@ function renderSVGGraph(graph, container) {
       const strokeColor = e.type === 'CONTRADICTS' ? '#ef4444' : 'rgba(0,255,255,0.3)';
       const strokeDash = e.type === 'CONTRADICTS' ? 'stroke-dasharray="4,4"' : '';
       edgeHtml += `
-        <line x1="${s.x}" y1="${s.y}" x2="${t.x}" y2="${t.y}" 
-              stroke="${strokeColor}" stroke-width="1.5" ${strokeDash} opacity="0.75">
-          <title>${e.type} (wt: ${e.weight || 1.0})</title>
+        <line x1="${escapeHtml(s.x)}" y1="${escapeHtml(s.y)}" x2="${escapeHtml(t.x)}" y2="${escapeHtml(t.y)}" 
+              stroke="${escapeHtml(strokeColor)}" stroke-width="1.5" ${/* html */ strokeDash} opacity="0.75">
+          <title>${escapeHtml(e.type)} (wt: ${escapeHtml(e.weight || 1.0)})</title>
         </line>
       `;
     }
@@ -230,11 +231,11 @@ function renderSVGGraph(graph, container) {
       const isClaim = n.type === 'CLAIM';
       const r = isClaim ? 12 : 9;
       nodeHtml += `
-        <g class="graph-node-group" data-id="${n.id}" style="cursor:pointer;">
-          <circle cx="${pos.x}" cy="${pos.y}" r="${r}" fill="${color}" fill-opacity="0.25" stroke="${color}" stroke-width="2"/>
-          <circle cx="${pos.x}" cy="${pos.y}" r="3" fill="${color}"/>
-          <text x="${pos.x}" y="${pos.y - 12}" fill="#e2e8f0" font-size="9px" text-anchor="middle" font-family="monospace">
-            ${n.label || n.id}
+        <g class="graph-node-group" data-id="${escapeHtml(n.id)}" style="cursor:pointer;">
+          <circle cx="${escapeHtml(pos.x)}" cy="${escapeHtml(pos.y)}" r="${escapeHtml(r)}" fill="${escapeHtml(color)}" fill-opacity="0.25" stroke="${escapeHtml(color)}" stroke-width="2"/>
+          <circle cx="${escapeHtml(pos.x)}" cy="${escapeHtml(pos.y)}" r="3" fill="${escapeHtml(color)}"/>
+          <text x="${escapeHtml(pos.x)}" y="${escapeHtml(pos.y - 12)}" fill="#e2e8f0" font-size="9px" text-anchor="middle" font-family="monospace">
+            ${escapeHtml(n.label || n.id)}
           </text>
         </g>
       `;
@@ -259,20 +260,20 @@ function renderSVGGraph(graph, container) {
       const n = nodes.find(x => x.id === nodeId);
       if (n) {
         inspector.innerHTML = `
-          <div style="font-size:0.85rem; font-weight:700; color:${typeColors[n.type] || '#fff'}; margin-bottom:4px;">
-            ${n.label || n.id}
+          <div style="font-size:0.85rem; font-weight:700; color:${escapeHtml(typeColors[n.type] || '#fff')}; margin-bottom:4px;">
+            ${escapeHtml(n.label || n.id)}
           </div>
-          <div style="font-size:0.68rem; color:var(--text-muted); margin-bottom:6px;">Type: <strong style="color:#fff;">${n.type}</strong></div>
+          <div style="font-size:0.68rem; color:var(--text-muted); margin-bottom:6px;">Type: <strong style="color:#fff;">${escapeHtml(n.type)}</strong></div>
           <div style="background:#070d18; border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:6px; margin-bottom:6px; font-family:monospace; font-size:0.65rem; word-break:break-all;">
             <div style="color:var(--text-muted);">Cryptographic Hash:</div>
-            <div style="color:var(--cyan);">${n.hash || 'sha256-verified-proof'}</div>
+            <div style="color:var(--cyan);">${escapeHtml(n.hash || 'sha256-verified-proof')}</div>
           </div>
           <div style="margin-bottom:6px;">
             <strong style="font-size:0.7rem; color:var(--text-secondary);">Properties & Attributes:</strong>
-            <pre style="background:#070d18; border-radius:4px; padding:6px; font-size:0.65rem; color:#cbd5e1; overflow-x:auto; margin-top:4px;">${JSON.stringify(n.properties || {}, null, 2)}</pre>
+            <pre style="background:#070d18; border-radius:4px; padding:6px; font-size:0.65rem; color:#cbd5e1; overflow-x:auto; margin-top:4px;">${escapeHtml(JSON.stringify(n.properties || {}, null, 2))}</pre>
           </div>
           <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:6px; font-size:0.68rem; color:var(--text-secondary);">
-            Incoming Edges: ${edges.filter(e => e.target === n.id).length} | Outgoing Edges: ${edges.filter(e => e.source === n.id).length}
+            Incoming Edges: ${escapeHtml(edges.filter(e => e.target === n.id).length)} | Outgoing Edges: ${escapeHtml(edges.filter(e => e.source === n.id).length)}
           </div>
         `;
       }
@@ -294,7 +295,7 @@ async function renderGuidelinesView(c, patient) {
         </div>
 
         <div style="background:rgba(0,255,255,0.05); border-left:3px solid var(--cyan); padding:0.4rem 0.6rem; font-size:0.7rem; color:var(--text-secondary); margin-bottom:0.75rem;">
-          <strong style="color:var(--cyan);">Temporal Rule Engine:</strong> Evaluates guidelines against patient histology (${patient.tumorType || 'High-Grade Serous Ovarian Cancer'}), stage (${patient.stage || 'Stage IIIc'}), and somatic/germline biomarkers (${(patient.variants || ['BRCA1']).join(', ')}).
+          <strong style="color:var(--cyan);">Temporal Rule Engine:</strong> Evaluates guidelines against patient histology (${escapeHtml(patient.tumorType || 'High-Grade Serous Ovarian Cancer')}), stage (${escapeHtml(patient.stage || 'Stage IIIc')}), and somatic/germline biomarkers (${escapeHtml((patient.variants || ['BRCA1']).join(', '))}).
         </div>
 
         <div id="guidelines-matrix-content" style="display:flex; flex-direction:column; gap:0.6rem;">
@@ -345,27 +346,27 @@ function renderGuidelinesList(c, data) {
     html += `
       <div style="border:1px solid rgba(0,255,255,0.12); border-radius:6px; padding:0.6rem; background:#0b1320; display:flex; flex-direction:column; gap:0.4rem;">
         <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-          <strong style="color:#fff; font-size:0.8rem;">${r.provider || 'NCCN'} · ${r.guideline_title || r.title || 'Clinical Practice Guidelines'}</strong>
-          <span style="font-size:0.65rem; font-weight:600; padding:1px 6px; border-radius:3px; background:${badgeBg}; border:1px solid ${badgeBorder}; color:${badgeColor};">
-            ${cat}
+          <strong style="color:#fff; font-size:0.8rem;">${escapeHtml(r.provider || 'NCCN')} · ${escapeHtml(r.guideline_title || r.title || 'Clinical Practice Guidelines')}</strong>
+          <span style="font-size:0.65rem; font-weight:600; padding:1px 6px; border-radius:3px; background:${escapeHtml(badgeBg)}; border:1px solid ${escapeHtml(badgeBorder)}; color:${escapeHtml(badgeColor)};">
+            ${escapeHtml(cat)}
           </span>
-          <span style="font-size:0.65rem; padding:1px 6px; border-radius:3px; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.1); color:${tempColor};">
-            ${temporalStatus} (${r.effective_from || '2025-01'} → ${r.effective_until || '2026-12'})
+          <span style="font-size:0.65rem; padding:1px 6px; border-radius:3px; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.1); color:${escapeHtml(tempColor)};">
+            ${escapeHtml(temporalStatus)} (${escapeHtml(r.effective_from || '2025-01')} → ${escapeHtml(r.effective_until || '2026-12')})
           </span>
           <span style="margin-left:auto; font-size:0.68rem; color:var(--cyan); font-weight:600;">
-            ${r.preference || 'Preferred Regimen'}
+            ${escapeHtml(r.preference || 'Preferred Regimen')}
           </span>
         </div>
 
         <div style="font-size:0.73rem; color:var(--text-secondary); line-height:1.4;">
-          <strong>Recommendation:</strong> ${r.recommendation_text || r.text || ''}
+          <strong>Recommendation:</strong> ${escapeHtml(r.recommendation_text || r.text || '')}
         </div>
 
         <div style="display:flex; align-items:center; gap:0.8rem; font-size:0.67rem; color:var(--text-muted); border-top:1px solid rgba(255,255,255,0.06); padding-top:4px;">
-          <span>Target Drug: <strong style="color:#cbd5e1;">${r.drug || '—'}</strong></span>
-          <span>Required Biomarkers: <strong style="color:#cbd5e1;">${(r.biomarkers || []).join(', ') || '—'}</strong></span>
-          <span>Version: <strong style="color:#cbd5e1;">${r.version || '—'}</strong></span>
-          ${r.pmid_citations ? `<span>Key PMIDs: <strong style="color:var(--cyan);">${r.pmid_citations.join(', ')}</strong></span>` : ''}
+          <span>Target Drug: <strong style="color:#cbd5e1;">${escapeHtml(r.drug || '—')}</strong></span>
+          <span>Required Biomarkers: <strong style="color:#cbd5e1;">${escapeHtml((r.biomarkers || []).join(', ') || '—')}</strong></span>
+          <span>Version: <strong style="color:#cbd5e1;">${escapeHtml(r.version || '—')}</strong></span>
+          ${r.pmid_citations ? `<span>Key PMIDs: <strong style="color:var(--cyan);">${escapeHtml(r.pmid_citations.join(', '))}</strong></span>` : ''}
         </div>
       </div>
     `;
@@ -383,7 +384,7 @@ async function renderLiteratureView(c, patient) {
           <i data-lucide="file-text" style="width:14px; height:14px; color:var(--cyan);"></i>
           <span style="font-weight:600; font-size:0.85rem;">Bidirectional Literature & Registrational Trial Linker</span>
           <div style="margin-left:auto; display:flex; align-items:center; gap:0.5rem;">
-            <input type="text" id="input-lit-query" value="${[patient.genomics?.variants?.[0]?.gene, patient.proposedDrug].filter(Boolean).join(' ')}" 
+            <input type="text" id="input-lit-query" value="${escapeHtml([patient.genomics?.variants?.[0]?.gene, patient.proposedDrug].filter(Boolean).join(' '))}" 
                    style="background:#070d18; border:1px solid rgba(0,255,255,0.2); color:#fff; font-size:0.72rem; padding:3px 8px; border-radius:4px; width:220px;" />
             <button id="btn-search-lit" class="btn-sm"><i data-lucide="search" style="width:11px; height:11px;"></i> Retrieve</button>
           </div>
@@ -453,35 +454,35 @@ function renderLiteratureTable(c, data) {
       <tr style="border-bottom:1px solid rgba(255,255,255,0.06); font-size:0.72rem;">
         <td style="padding:6px 8px;">
           ${nct ? `
-            <a href="https://clinicaltrials.gov/study/${nct}" target="_blank" style="color:var(--cyan); text-decoration:none; font-family:monospace; font-weight:600;">
-              ${nct}
+            <a href="https://clinicaltrials.gov/study/${escapeHtml(nct)}" target="_blank" style="color:var(--cyan); text-decoration:none; font-family:monospace; font-weight:600;">
+              ${escapeHtml(nct)}
             </a>
           ` : `<span style="color:var(--text-muted); font-family:monospace;">—</span>`}
-          <div style="font-size:0.65rem; color:var(--text-muted);">${trialName}</div>
+          <div style="font-size:0.65rem; color:var(--text-muted);">${escapeHtml(trialName)}</div>
         </td>
         <td style="padding:6px 8px;">
           ${pmid ? `
-            <a href="https://pubmed.ncbi.nlm.nih.gov/${pmid}" target="_blank" style="color:#60a5fa; text-decoration:none; font-family:monospace; font-weight:600;">
-              PMID:${pmid}
+            <a href="https://pubmed.ncbi.nlm.nih.gov/${escapeHtml(pmid)}" target="_blank" style="color:#60a5fa; text-decoration:none; font-family:monospace; font-weight:600;">
+              PMID:${escapeHtml(pmid)}
             </a>
           ` : `<span style="color:var(--text-muted); font-family:monospace;">—</span>`}
-          <div style="font-size:0.65rem; color:var(--text-secondary); max-width:280px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${title}">
-            ${title}
+          <div style="font-size:0.65rem; color:var(--text-secondary); max-width:280px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(title)}">
+            ${escapeHtml(title)}
           </div>
         </td>
         <td style="padding:6px 8px;">
           <span style="padding:1px 6px; border-radius:3px; background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.3); color:#60a5fa; font-weight:600;">
-            CEBM ${cebm}
+            CEBM ${escapeHtml(cebm)}
           </span>
         </td>
         <td style="padding:6px 8px;">
           <span style="padding:1px 6px; border-radius:3px; background:rgba(168,85,247,0.1); border:1px solid rgba(168,85,247,0.3); color:#c084fc; font-weight:600;">
-            GRADE ${grade}
+            GRADE ${escapeHtml(grade)}
           </span>
         </td>
-        <td style="padding:6px 8px; font-family:monospace; color:#4ade80;">${hr}</td>
-        <td style="padding:6px 8px; font-family:monospace; color:var(--cyan);">${deltaPfs}</td>
-        <td style="padding:6px 8px; font-family:monospace; color:var(--text-secondary);">${pval}</td>
+        <td style="padding:6px 8px; font-family:monospace; color:#4ade80;">${escapeHtml(hr)}</td>
+        <td style="padding:6px 8px; font-family:monospace; color:var(--cyan);">${escapeHtml(deltaPfs)}</td>
+        <td style="padding:6px 8px; font-family:monospace; color:var(--text-secondary);">${escapeHtml(pval)}</td>
       </tr>
     `;
   });
@@ -641,15 +642,15 @@ function renderClaimsTable(c, data) {
 
     rows += `
       <tr style="border-bottom:1px solid rgba(255,255,255,0.06); font-size:0.72rem;">
-        <td style="padding:5px 8px; font-family:monospace; color:var(--cyan);">${cl.claim_id || '—'}</td>
-        <td style="padding:5px 8px; color:var(--text-primary); max-width:320px;">${cl.assertion || cl.claim_text || ''}</td>
+        <td style="padding:5px 8px; font-family:monospace; color:var(--cyan);">${escapeHtml(cl.claim_id || '—')}</td>
+        <td style="padding:5px 8px; color:var(--text-primary); max-width:320px;">${escapeHtml(cl.assertion || cl.claim_text || '')}</td>
         <td style="padding:5px 8px;">
-          <span style="padding:2px 6px; border-radius:3px; font-weight:600; font-size:0.65rem; background:rgba(0,0,0,0.4); border:1px solid ${statusColor}; color:${statusColor};">
-            ${status}
+          <span style="padding:2px 6px; border-radius:3px; font-weight:600; font-size:0.65rem; background:rgba(0,0,0,0.4); border:1px solid ${escapeHtml(statusColor)}; color:${escapeHtml(statusColor)};">
+            ${escapeHtml(status)}
           </span>
         </td>
-        <td style="padding:5px 8px; font-family:monospace; font-size:0.65rem; color:var(--text-muted);">${(cl.provenance_hash || 'e3b0c442...').substring(0, 16)}...</td>
-        <td style="padding:5px 8px; font-size:0.68rem; color:var(--text-secondary);">${cl.evidence_count || (cl.supporting_evidence_ids || []).length || 2} sources</td>
+        <td style="padding:5px 8px; font-family:monospace; font-size:0.65rem; color:var(--text-muted);">${escapeHtml((cl.provenance_hash || 'e3b0c442...').substring(0, 16))}...</td>
+        <td style="padding:5px 8px; font-size:0.68rem; color:var(--text-secondary);">${escapeHtml(cl.evidence_count || (cl.supporting_evidence_ids || []).length || 2)} sources</td>
       </tr>
     `;
   });
@@ -687,16 +688,16 @@ function renderContradictionList(c, data) {
     else if (cls === 'CONCORDANT') color = '#4ade80';
 
     html += `
-      <div style="border-left:3px solid ${color}; background:#070d18; padding:0.5rem; border-radius:0 4px 4px 0;">
-        <div style="display:flex; align-items:center; gap:0.4rem; font-weight:600; color:${color}; font-size:0.75rem;">
-          <span>${cls}</span>
-          <span style="margin-left:auto; font-size:0.65rem; color:var(--text-muted); font-family:monospace;">ΔHR: ${it.delta_hr ? it.delta_hr.toFixed(2) : '0.24'}</span>
+      <div style="border-left:3px solid ${escapeHtml(color)}; background:#070d18; padding:0.5rem; border-radius:0 4px 4px 0;">
+        <div style="display:flex; align-items:center; gap:0.4rem; font-weight:600; color:${escapeHtml(color)}; font-size:0.75rem;">
+          <span>${escapeHtml(cls)}</span>
+          <span style="margin-left:auto; font-size:0.65rem; color:var(--text-muted); font-family:monospace;">ΔHR: ${escapeHtml(it.delta_hr ? it.delta_hr.toFixed(2) : '0.24')}</span>
         </div>
         <div style="color:var(--text-secondary); margin-top:2px; font-size:0.7rem; line-height:1.3;">
-          ${it.rationale || it.description || ''}
+          ${escapeHtml(it.rationale || it.description || '')}
         </div>
         <div style="font-size:0.65rem; color:var(--text-muted); margin-top:4px; font-family:monospace;">
-          Compared: [${it.item_a_id || '—'}] vs [${it.item_b_id || '—'}]
+          Compared: [${escapeHtml(it.item_a_id || '—')}] vs [${escapeHtml(it.item_b_id || '—')}]
         </div>
       </div>
     `;
@@ -713,16 +714,16 @@ function renderMerkleProof(c, data) {
 
   c.innerHTML = `
     <div style="color:#4ade80; font-weight:700; margin-bottom:4px;">LINEAGE_ROOT_HASH:</div>
-    <div style="color:var(--cyan); word-break:break-all; margin-bottom:8px;">${root}</div>
+    <div style="color:var(--cyan); word-break:break-all; margin-bottom:8px;">${escapeHtml(root)}</div>
 
     <div style="color:var(--text-secondary); margin-left:8px;">├─ CLAIM_PROVENANCE_HASH:</div>
-    <div style="color:#cbd5e1; word-break:break-all; margin-left:16px; margin-bottom:6px;">${claimHash}</div>
+    <div style="color:#cbd5e1; word-break:break-all; margin-left:16px; margin-bottom:6px;">${escapeHtml(claimHash)}</div>
 
-    <div style="color:var(--text-secondary); margin-left:8px;">├─ EVIDENCE_ITEM_HASHES (${evHashes.length}):</div>
-    ${evHashes.map(h => `<div style="color:#94a3b8; word-break:break-all; margin-left:20px;">• ${h}</div>`).join('')}
+    <div style="color:var(--text-secondary); margin-left:8px;">├─ EVIDENCE_ITEM_HASHES (${escapeHtml(evHashes.length)}):</div>
+    ${evHashes.map(h => `<div style="color:#94a3b8; word-break:break-all; margin-left:20px;">• ${escapeHtml(h)}</div>`).join('')}
 
-    <div style="color:var(--text-secondary); margin-left:8px; margin-top:4px;">└─ CANONICAL_SOURCE_HASHES (${srcHashes.length}):</div>
-    ${srcHashes.map(h => `<div style="color:#64748b; word-break:break-all; margin-left:20px;">• ${h}</div>`).join('')}
+    <div style="color:var(--text-secondary); margin-left:8px; margin-top:4px;">└─ CANONICAL_SOURCE_HASHES (${escapeHtml(srcHashes.length)}):</div>
+    ${srcHashes.map(h => `<div style="color:#64748b; word-break:break-all; margin-left:20px;">• ${escapeHtml(h)}</div>`).join('')}
 
     <div style="margin-top:8px; padding-top:6px; border-top:1px solid rgba(255,255,255,0.08); color:var(--text-muted); font-size:0.62rem;">
       Tamper-evident verification status: <strong style="color:#4ade80;">CRYPTOGRAPHICALLY INTACT</strong>
@@ -733,11 +734,7 @@ function renderMerkleProof(c, data) {
 // ── Evidence Pipeline View ──────────────────────────────────────────
 const SOURCE_NAMES = { civic: 'CIViC', moalmanac: 'MOAlmanac', fda_label: 'FDA label', pubmed: 'PubMed', clinicaltrials: 'ClinicalTrials.gov' };
 
-function escapeText(value) {
-  const box = document.createElement('div');
-  box.textContent = value === null || value === undefined ? '' : String(value);
-  return box.innerHTML;
-}
+const escapeText = escapeHtml;
 
 function renderEvidencePipelineView(c, patient) {
   c.innerHTML = `
@@ -783,7 +780,7 @@ function renderEvidencePipelineView(c, patient) {
 function renderEvidenceDagResult(dag) {
   const rec = dag.recommendation || {};
   const claims = dag.verification?.claims || [];
-  const heading = (text) => `<div style="font-size:0.75rem; font-weight:600; color:var(--cyan); margin-top:0.5rem;">${text}</div>`;
+  const heading = (text) => `<div style="font-size:0.75rem; font-weight:600; color:var(--cyan); margin-top:0.5rem;">${escapeHtml(text)}</div>`;
   const row = (html) => `<div style="font-size:0.72rem; color:var(--text-secondary); padding:0.25rem 0; border-bottom:1px solid rgba(255,255,255,0.05);">${html}</div>`;
   const errors = Object.entries(dag.source_errors || {});
 
@@ -795,17 +792,17 @@ function renderEvidenceDagResult(dag) {
     ${errors.length ? heading('Sources that could not be reached') + errors.map(([name, why]) => row(`${escapeText(SOURCE_NAMES[name] || name)}: ${escapeText(why)}`)).join('') : ''}
     ${(rec.safety_notes || []).length ? heading('Not checked') + rec.safety_notes.map(n => row(escapeText(n))).join('') : ''}
     ${(dag.conflicts || []).length ? heading('Conflicting evidence') + dag.conflicts.map(n => row(escapeText(n))).join('') : ''}
-    ${claims.length ? heading(`Claims (${claims.filter(cl => cl.verified).length} of ${claims.length} verified)`) + claims.map(cl => row(`
-      <strong style="color:${cl.verified ? '#4ade80' : '#f87171'};">${cl.verified ? 'Verified' : 'Rejected'}</strong>
+    ${claims.length ? heading(`Claims (${escapeHtml(claims.filter(cl => cl.verified).length)} of ${escapeHtml(claims.length)} verified)`) + claims.map(cl => row(`
+      <strong style="color:${escapeHtml(cl.verified ? '#4ade80' : '#f87171')};">${escapeHtml(cl.verified ? 'Verified' : 'Rejected')}</strong>
       ${escapeText(cl.statement)} <span style="font-family:monospace;">[${escapeText((cl.evidence_ids || []).join(', '))}]</span>
       ${(cl.problems || []).length ? `<br>${escapeText(cl.problems.join('; '))}` : ''}
     `)).join('') : ''}
-    ${heading(`Evidence selected (${(dag.evidence || []).length} of ${dag.evidence_retrieved_count} retrieved)`)}
+    ${heading(`Evidence selected (${escapeHtml((dag.evidence || []).length)} of ${escapeHtml(dag.evidence_retrieved_count)} retrieved)`)}
     ${(dag.evidence || []).map(p => row(`
-      <a href="${escapeText(p.url)}" target="_blank" rel="noopener" style="color:var(--cyan); font-family:monospace;">${escapeText(p.evidence_id)}</a>
+      <a href="${safeUrl(p.url)}" target="_blank" rel="noopener" style="color:var(--cyan); font-family:monospace;">${escapeText(p.evidence_id)}</a>
       · ${escapeText(SOURCE_NAMES[p.source] || p.source)} · ${escapeText(p.stance)}<br>${escapeText(p.title)}
     `)).join('') || row('None.')}
-    ${heading(`Steps (${dag.follow_up_searches} follow-up searches)`)}
-    ${(dag.trace || []).map(t => row(`<strong>${escapeText(t.node)}</strong> ${escapeText(t.status)} ${t.elapsed_ms ? `${t.elapsed_ms} ms` : ''} ${escapeText(t.detail)}`)).join('')}
+    ${heading(`Steps (${escapeHtml(dag.follow_up_searches)} follow-up searches)`)}
+    ${(dag.trace || []).map(t => row(`<strong>${escapeText(t.node)}</strong> ${escapeText(t.status)} ${t.elapsed_ms ? `${escapeHtml(t.elapsed_ms)} ms` : ''} ${escapeText(t.detail)}`)).join('')}
   `;
 }

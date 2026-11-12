@@ -12,6 +12,7 @@ import dataclasses
 import hashlib
 import json
 import os
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -28,7 +29,7 @@ from backend.python.compute.clinical_evidence.drug_normalizer import find_drugs
 from backend.python.compute.clinical_evidence.safety_gate import DeterministicSafetyGate
 from backend.python.compute.clinical_evidence.schemas import Citation, EvidenceLevel, EvidenceRecommendation, PatientClinicalProfile
 from backend.python.compute.clinical_evidence.drug_normalizer import recommended, unrecognised_drug_names
-from backend.python.compute.evidence_rag.resistance import Record, check_drugs, check_unrecorded, check_unsupported
+from backend.python.compute.evidence_rag.resistance import Record, check_drugs, check_unclear_variant_type, check_unrecorded, check_unsupported
 from backend.python.compute.evidence_rag.retrieval import (
     RARELY_TARGETED_GENES,
     SearchPlan,
@@ -567,6 +568,20 @@ class EvidencePipeline:
             result.safety_violations = [why]
             state.recommendation = result
             raise StopPipeline(why)
+        unclear = check_unclear_variant_type(drugs, plan, [*state.selected, *(r.passage for r in records)])
+        if unclear:
+            state.status = "ABSTAINED"
+            why = "; ".join(
+                f"{f.drug}: the record says only that {f.gene} is mutated. Drugs aimed at {f.gene} are approved for a rearrangement (fusion), "
+                f"and some {f.gene} point mutations cause resistance to them, so the alteration type must be stated"
+                for f in unclear
+            )
+            result = _abstention("REJECTED_VARIANT_TYPE_UNCLEAR", why, state.notes)
+            result.rejected_recommendation = text
+            result.safety_gate_passed = False
+            result.safety_violations = [why]
+            state.recommendation = result
+            raise StopPipeline(why)
         unrecorded = check_unrecorded(drugs, exact_found, [*state.selected, *(r.passage for r in records)])
         if unrecorded:
             state.status = "ABSTAINED"
@@ -587,7 +602,41 @@ class EvidencePipeline:
             state.review_reasons.append(f"Conflicting evidence on {finding.drug}.")
         return f"{len(drugs)} drug(s) checked against {len(records)} record(s); {len(findings)} with evidence both ways"
 
+    def _label_interactions(self, state: _State) -> None:
+        """
+        Reads the Drug Interactions section of each recommended drug's FDA label and flags any of the patient's
+        current medications it names. A flag asks for oncologist sign-off; it never blocks, because a label
+        mention covers everything from avoid to monitor. The rule gate's own interaction rules still apply.
+        """
+        medications = [m for m in state.profile.current_medications if (m or "").strip()]
+        lookup = getattr(self.sources, "fda_interactions", None)
+        if not medications or lookup is None:
+            return
+        drugs = [m.ingredient.lower() for m in recommended(find_drugs(state.answer.recommendation)) if m.ingredient]
+        for drug in dict.fromkeys(drugs):
+            try:
+                text = lookup(drug)
+            except SourceError as err:
+                state.source_errors["fda_interactions"] = str(err)
+                state.notes.append(f"The FDA label's interaction section for {drug} could not be read, so it was not checked against current medications.")
+                continue
+            if not text:
+                state.notes.append(f"No FDA label interaction section was found for {drug}, so it was not checked against current medications.")
+                continue
+            lowered = text.lower()
+            for medication in medications:
+                # The name as written, without a dose or schedule, plus any ingredient the drug normaliser recognises.
+                written = re.split(r"\s+\d|\s*\(|,", medication.strip(), maxsplit=1)[0].strip().lower()
+                names = {written, *(m.ingredient.lower() for m in find_drugs(medication) if m.ingredient)}
+                hit = next((n for n in names if len(n) >= 4 and re.search(rf"(?<![a-z0-9]){re.escape(n)}(?![a-z0-9])", lowered)), None)
+                if hit:
+                    at = lowered.index(hit)
+                    excerpt = text[max(0, at - 120): at + 160].strip()
+                    state.review_reasons.append(f"The FDA label for {drug} names the patient's medication {medication} in its Drug Interactions section.")
+                    state.notes.append(f"{drug} label, Drug Interactions: \"...{excerpt}...\"")
+
     def _gate(self, state: _State) -> str:
+        self._label_interactions(state)
         table = {p.evidence_id: p for p in state.selected}
         verified = [c for c in state.verification.claims if c.verified]
         cited = [table[e] for c in verified for e in c.evidence_ids]

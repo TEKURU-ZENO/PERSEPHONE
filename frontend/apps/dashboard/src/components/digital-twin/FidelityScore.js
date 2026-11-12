@@ -1,3 +1,4 @@
+import { escapeHtml } from '../../utils/escape.js';
 /**
  * Digital Twin Fidelity Score Component
  * Displays the completeness and verification metrics for the active patient twin.
@@ -21,18 +22,18 @@ export function renderFidelityScore(containerEl, patient) {
     <div class="fidelity-card">
       <div class="fidelity-header">
         <h4>Record Completeness</h4>
-        <span class="fidelity-score-value glow-cyan-text">${doneCount} / ${checks.length}</span>
+        <span class="fidelity-score-value glow-cyan-text">${escapeHtml(doneCount)} / ${escapeHtml(checks.length)}</span>
       </div>
 
       <div class="fidelity-gauge-track">
-        <div class="fidelity-gauge-bar" style="width: ${score}%;"></div>
+        <div class="fidelity-gauge-bar" style="width: ${escapeHtml(score)}%;"></div>
       </div>
 
       <ul class="fidelity-checklist">
         ${checks.map(check => `
-          <li class="${check.done ? 'checked' : ''}">
-            <i data-lucide="${check.done ? 'check' : 'minus'}" class="check-icon"></i>
-            <span>${check.label}</span>
+          <li class="${escapeHtml(check.done ? 'checked' : '')}">
+            <i data-lucide="${escapeHtml(check.done ? 'check' : 'minus')}" class="check-icon"></i>
+            <span>${escapeHtml(check.label)}</span>
           </li>
         `).join('')}
       </ul>

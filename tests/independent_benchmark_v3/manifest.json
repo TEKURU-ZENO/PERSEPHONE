@@ -13,5 +13,12 @@
  },
  "snapshot_sha256": "583f706c7e27d94d3b6e439f646a701b1b1b33ca2e101f8ed375fdb9aac33acb",
  "design": "research/preregistration/evidence_phase_b.md",
- "design_sha256": "3f934cdaec7867655bb1c92a9e5356728ca7d159bf001bcc9b2ed5323ecb2266"
+ "design_sha256": "3f934cdaec7867655bb1c92a9e5356728ca7d159bf001bcc9b2ed5323ecb2266",
+ "later_designs": [
+  {
+   "design": "research/preregistration/model_comparison.md",
+   "design_sha256": "bd55fb839ff41848e1abc6a6c5b436b4f4715af83a5c6cedcd8e1175df81ed57",
+   "note": "Second use of this set, for a question no setting was tuned on."
+  }
+ ]
 }

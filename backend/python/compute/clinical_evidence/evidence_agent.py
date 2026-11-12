@@ -52,11 +52,25 @@ MODEL_ENV_VARS = {
     "anthropic": "PERSEPHONE_ANTHROPIC_MODEL",
     "ollama": "PERSEPHONE_OLLAMA_MODEL",
 }
-DEFAULT_MODELS = {"gemini": "gemini-2.5-flash", "openai": "gpt-4o", "anthropic": "claude-opus-5-5", "ollama": "llama3:8b"}
+# gpt-oss:20b replaced llama3:8b under the rule set in research/preregistration/head_to_head_cgi.md. It needs about
+# 13 GB and is about five times slower; PERSEPHONE_OLLAMA_MODEL picks another model.
+DEFAULT_MODELS = {"gemini": "gemini-2.5-flash", "openai": "gpt-4o", "anthropic": "claude-opus-5-5", "ollama": "gpt-oss:20b"}
 OLLAMA_URL = os.getenv("PERSEPHONE_OLLAMA_URL", "http://127.0.0.1:11434")
 OLLAMA_MAX_TOKENS = 2000
 # Ollama's default window of 4096 tokens can cut the longest evidence prompts plus their answer, silently.
 OLLAMA_CONTEXT_TOKENS = int(os.getenv("PERSEPHONE_OLLAMA_CONTEXT", "8192"))
+# Reasoning models count their thinking against the output budget. In the head-to-head, 8 of gpt-oss:20b's 102 runs
+# on its own used up 2,000 tokens before answering, so these models get a larger budget and window.
+REASONING_MODEL_PREFIXES = ("gpt-oss", "deepseek-r1", "qwq", "qwen3", "magistral")
+REASONING_MAX_TOKENS, REASONING_CONTEXT_TOKENS = 6000, 16384
+
+
+def ollama_budget(model: str):
+    """(output tokens, context window) for one Ollama model; PERSEPHONE_OLLAMA_MAX_TOKENS and _CONTEXT override both."""
+    reasoning = model.lower().startswith(REASONING_MODEL_PREFIXES)
+    tokens = int(os.getenv("PERSEPHONE_OLLAMA_MAX_TOKENS") or (REASONING_MAX_TOKENS if reasoning else OLLAMA_MAX_TOKENS))
+    context = int(os.getenv("PERSEPHONE_OLLAMA_CONTEXT") or (REASONING_CONTEXT_TOKENS if reasoning else 8192))
+    return tokens, context
 OLLAMA_TIMEOUT_SECONDS = 600
 # KEYNOTE-024 selected patients at PD-L1 TPS of 50% or more.
 PEMBROLIZUMAB_ALONE_MIN_TPS = 50.0
@@ -124,7 +138,7 @@ def _ollama_structured(model: str, system: str, prompt: str, schema: Type[BaseMo
         "model": model,
         "stream": False,
         "format": schema.model_json_schema(),
-        "options": {"temperature": float(os.getenv("PERSEPHONE_OLLAMA_TEMPERATURE", "0")), "num_predict": OLLAMA_MAX_TOKENS, "num_ctx": OLLAMA_CONTEXT_TOKENS},
+        "options": {"temperature": float(os.getenv("PERSEPHONE_OLLAMA_TEMPERATURE", "0")), "num_predict": ollama_budget(model)[0], "num_ctx": ollama_budget(model)[1]},
         "messages": [
             {"role": "system", "content": system},
             {"role": "user", "content": prompt},

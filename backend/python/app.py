@@ -3,12 +3,12 @@ import os
 import sys
 import json
 import threading
-from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import unquote
 
 # Setup project root import paths
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
-from backend.python.config.settings import HOST, PORT, VERSION, RUNTIME
+from backend.python.config.settings import HOST, PORT, VERSION, RUNTIME, MAX_BODY_BYTES, ALLOWED_ORIGIN
 from backend.python.compute.registry import ComputeRegistry
 from backend.python.compute.common.logger import logger
 
@@ -20,7 +20,10 @@ class SCRHTTPRequestHandler(BaseHTTPRequestHandler):
   def _set_headers(self, status=200):
     self.send_response(status)
     self.send_header('Content-Type', 'application/json')
-    self.send_header('Access-Control-Allow-Origin', '*')
+    self.send_header('Access-Control-Allow-Origin', ALLOWED_ORIGIN)
+    self.send_header('Vary', 'Origin')
+    self.send_header('X-Content-Type-Options', 'nosniff')
+    self.send_header('Cache-Control', 'no-store')
     self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
     self.send_header('Access-Control-Allow-Headers', 'Content-Type')
     self.end_headers()
@@ -134,7 +137,14 @@ class SCRHTTPRequestHandler(BaseHTTPRequestHandler):
     self.wfile.write(json.dumps({"error": f"Route not found: {self.path}"}).encode('utf-8'))
 
   def do_POST(self):
-    content_length = int(self.headers.get('Content-Length', 0))
+    try:
+      content_length = int(self.headers.get('Content-Length', 0))
+    except ValueError:
+      content_length = -1
+    if content_length < 0 or content_length > MAX_BODY_BYTES:
+      self._set_headers(413 if content_length > MAX_BODY_BYTES else 400)
+      self.wfile.write(json.dumps({"error": f"Request body must be between 0 and {MAX_BODY_BYTES} bytes."}).encode('utf-8'))
+      return
     post_data = self.rfile.read(content_length)
 
     try:
@@ -624,7 +634,9 @@ def warm_entailment_model():
 
 def start_server():
   server_address = (HOST, PORT)
-  httpd = HTTPServer(server_address, SCRHTTPRequestHandler)
+  # One thread per request, so a long evidence run or training job does not block health checks and other users.
+  httpd = ThreadingHTTPServer(server_address, SCRHTTPRequestHandler)
+  httpd.daemon_threads = True
   threading.Thread(target=warm_entailment_model, name="entailment-warmup", daemon=True).start()
   logger.info(f"======================================================")
   logger.info(f"PERSEPHONE OS // Scientific Compute Runtime (SCR)")

@@ -3,10 +3,9 @@ from backend.python.compute.response_intelligence.registry import ResponseIntell
 
 class ResponseIntelligenceAgent(BaseClinicalAgent):
   """
-  Response Intelligence Agent: Synthesizes pathology, radiology, genomics,
-  pharmacogenomics, clinical trials, and longitudinal monitoring into
-  multimodal digital biomarkers, research-calibrated treatment response predictions,
-  and early resistance escape projections.
+  Response Intelligence Agent: gathers the record's pathology, genomics, pharmacology, trial and monitoring
+  values and reports HRD, TMB and MSI status against established cut-offs. Response rates, survival, kinetics
+  and resistance risk come back as not available, because no model for them has been validated on outcomes.
 
   Council classification: Scientific / Clinical
   """
@@ -76,10 +75,8 @@ class ResponseIntelligenceAgent(BaseClinicalAgent):
     """
     Validates prediction bounds and checks if resistance risk requires therapy escalation.
     """
-    if self.response_results:
-      risk = self.response_results.get("resistance", {}).get("escape_prediction", {}).get("resistance_risk", {}).get("value") or 0.0
-      if risk >= 0.70:
-        self.errors = f"CAUTION: High resistance emergence risk ({risk:.2f}). Escalate alternative escape pathways."
+    # No resistance risk is estimated, so there is nothing here to escalate on.
+    return
 
   def publish(self, blackboard):
     res = self.response_results or {}
@@ -96,7 +93,12 @@ class ResponseIntelligenceAgent(BaseClinicalAgent):
     blackboard.write("COMPOSITE_BIOMARKER_SCORE", comp)
     blackboard.write("PREDICTED_ESCAPE_PATHWAYS", escape.get("predicted_escape_pathways", []))
 
+    genomic = res.get("biomarkers", {}).get("genomic", {}).get("metrics", {})
     blackboard.add_contribution(self.name, {
+      "status": "predictions not available; no outcome-validated model",
+      "hrd_status": genomic.get("hrd_status"),
+      "tmb_status": genomic.get("tmb_status"),
+      "msi_status": genomic.get("msi_status"),
       "predicted_orr": pred.get("predicted_orr", {}).get("value"),
       "predicted_pfs_days": pred.get("predicted_pfs_days", {}).get("value"),
       "composite_actionability_score": comp.get("value"),

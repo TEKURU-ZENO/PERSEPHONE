@@ -34,7 +34,6 @@ def test_phase_b_is_off_by_default(monkeypatch):
     monkeypatch.delenv("PERSEPHONE_PHASE_B", raising=False)
     assert not retrieval.phase_b()
     assert disease_of("Oligodendroglioma")[0] == "Oligodendroglioma"
-    assert unrecognised_drug_names("Tazemetostat") == []
 
 
 def test_glioma_subtypes_and_mds_names_are_matched(on):
@@ -53,8 +52,11 @@ def test_ids_written_with_the_block_label_are_found(on):
     assert resolve_evidence_id("EVIDENCE [CIVIC:EID9]", table) == "CIVIC:EID9"
 
 
-def test_newer_drug_stems_are_recognised(on):
-    assert unrecognised_drug_names("tazemetostat, vorasidenib, revumenib and camizestrant") == ["camizestrant", "revumenib", "tazemetostat", "vorasidenib"]
+def test_newer_drug_stems_are_recognised_without_phase_b(monkeypatch):
+    monkeypatch.delenv("PERSEPHONE_PHASE_B", raising=False)
+    text = "tazemetostat, vorasidenib, revumenib, asciminib, vandetanib, everolimus and camizestrant"
+    assert unrecognised_drug_names(text) == ["asciminib", "camizestrant", "everolimus", "revumenib", "tazemetostat", "vandetanib", "vorasidenib"]
+    assert unrecognised_drug_names("the patient was seen in clinic and given a pen nib") == []
 
 
 def test_the_prompt_says_resistance_applies_to_the_named_drug(on, monkeypatch):

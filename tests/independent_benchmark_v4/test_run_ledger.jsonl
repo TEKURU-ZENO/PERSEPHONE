@@ -1,0 +1,2 @@
+{"utc": "2026-11-10T10:23:40.119739+00:00", "models": ["ollama:llama3:8b", "ollama:qwen2.5:7b"], "arms": ["no_key_source"], "repeats": 2, "aborted": true, "note": "Aborted model comparison (research/preregistration/model_comparison.md): the process stopped with exit code 1 at case 1 of 21 with llama3:8b. No scores were written or seen. Rerun once under the same design."}
+{"utc": "2026-11-10T11:40:31.642775+00:00", "models": ["ollama:llama3:8b", "ollama:qwen2.5:7b"], "arms": ["no_key_source"], "repeats": 2}

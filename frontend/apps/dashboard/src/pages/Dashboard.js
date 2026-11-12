@@ -4,6 +4,7 @@
  * and lifecycle of the Digital Twin Operating Environment panels.
  */
 
+import { escapeHtml } from '../utils/escape.js';
 import { patientStore } from '../state/patient.store.js';
 import { initMissionControl } from '../components/mission-control/MissionControl.js';
 import { renderFidelityScore } from '../components/digital-twin/FidelityScore.js';
@@ -94,9 +95,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const timelineNode = document.createElement("div");
         timelineNode.className = "timeline-node";
         timelineNode.innerHTML = `
-          <div class="timeline-date">${node.date || (node.day !== undefined ? `Day ${node.day}` : '')}</div>
-          <div class="timeline-title">${node.title || node.event || ''}</div>
-          <div class="timeline-desc">${node.details || node.desc || ''}</div>
+          <div class="timeline-date">${node.date || (node.day !== undefined ? `Day ${escapeHtml(node.day)}` : '')}</div>
+          <div class="timeline-title">${escapeHtml(node.title || node.event || '')}</div>
+          <div class="timeline-desc">${escapeHtml(node.details || node.desc || '')}</div>
         `;
         timelineSub.appendChild(timelineNode);
       });

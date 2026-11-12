@@ -4,6 +4,7 @@
  * and traces dataset provenance.
  */
 
+import { escapeHtml } from '../../utils/escape.js';
 import { FeatureStoreService } from '../../services/feature.store.service.js';
 import { TwinBuilderService } from '../../services/twin.builder.service.js';
 import { patientStore } from '../../state/patient.store.js';
@@ -89,19 +90,19 @@ export function renderBiobank(containerEl) {
     box.innerHTML = `
       <div class="provenance-info-block">
         <span class="prov-lbl">Twin Compiled:</span>
-        <strong class="prov-val text-cyan">${activeTwin.twinId}</strong>
+        <strong class="prov-val text-cyan">${escapeHtml(activeTwin.twinId)}</strong>
       </div>
       <div class="provenance-info-block">
         <span class="prov-lbl">Matched Model:</span>
-        <strong class="prov-val text-purple">${activeTwin.genomics.matchedCellLine} (Jaccard: ${(activeTwin.genomics.jaccardScore * 100).toFixed(0)}%)</strong>
+        <strong class="prov-val text-purple">${escapeHtml(activeTwin.genomics.matchedCellLine)} (Jaccard: ${escapeHtml((activeTwin.genomics.jaccardScore * 100).toFixed(0))}%)</strong>
       </div>
       <div class="provenance-audit-trail">
         <span class="prov-lbl">Provenance Sources:</span>
         <div class="sources-badge-row">
           ${activeTwin.provenance.sources.map(src => `
             <span class="source-badge">
-              <strong>${src.dataset}</strong> <small>(${src.version})</small>
-              ${src.cellLine ? ` : ${src.cellLine}` : ''}
+              <strong>${escapeHtml(src.dataset)}</strong> <small>(${escapeHtml(src.version)})</small>
+              ${src.cellLine ? ` : ${escapeHtml(src.cellLine)}` : ''}
             </span>
           `).join('')}
         </div>
@@ -129,32 +130,32 @@ export function renderBiobank(containerEl) {
       div.innerHTML = `
         <div class="cell-line-info-top">
           <div class="cell-title-col">
-            <strong class="cell-name">${line.cellLineId}</strong>
-            <span class="cell-tissue">${line.tissueOrigin} tissue</span>
+            <strong class="cell-name">${escapeHtml(line.cellLineId)}</strong>
+            <span class="cell-tissue">${escapeHtml(line.tissueOrigin)} tissue</span>
           </div>
-          <span class="jaccard-match-badge ${item.jaccardScore > 0 ? 'text-green' : 'text-muted'}">
-            ${(item.jaccardScore * 100).toFixed(0)}% Jaccard Match
+          <span class="jaccard-match-badge ${escapeHtml(item.jaccardScore > 0 ? 'text-green' : 'text-muted')}">
+            ${escapeHtml((item.jaccardScore * 100).toFixed(0))}% Jaccard Match
           </span>
         </div>
         <div class="cell-line-details">
-          <span>Mutations: <strong class="text-purple">${line.mutations.join(', ')}</strong></span>
+          <span>Mutations: <strong class="text-purple">${escapeHtml(line.mutations.join(', '))}</strong></span>
           <span>Expression: <small style="color:var(--text-muted);">
-            ${Object.entries(line.expression).map(([g, v]) => `${g}:${v.toFixed(1)}`).join(' | ')}
+            ${Object.entries(line.expression).map(([g, v]) => `${escapeHtml(g)}:${escapeHtml(v.toFixed(1))}`).join(' | ')}
           </small></span>
         </div>
         <div class="cell-line-pharmacology">
           <span>Sensitivity IC50 (uM):</span>
           <div class="ic50-row">
             ${Object.entries(line.drugSensitivity).map(([drug, ic50]) => `
-              <span class="ic50-badge ${ic50 < 0.1 ? 'sensitive' : 'resistant'}">
-                ${drug}: <strong>${ic50.toFixed(2)}</strong>
+              <span class="ic50-badge ${escapeHtml(ic50 < 0.1 ? 'sensitive' : 'resistant')}">
+                ${escapeHtml(drug)}: <strong>${escapeHtml(ic50.toFixed(2))}</strong>
               </span>
             `).join('')}
           </div>
         </div>
         <div class="cell-line-actions">
-          <button class="btn-calibrate-params" data-id="${line.cellLineId}">
-            ${isSelected ? '✓ Model Applied' : 'Calibrate Simulator'}
+          <button class="btn-calibrate-params" data-id="${escapeHtml(line.cellLineId)}">
+            ${escapeHtml(isSelected ? '✓ Model Applied' : 'Calibrate Simulator')}
           </button>
         </div>
       `;
@@ -193,8 +194,8 @@ export function renderBiobank(containerEl) {
 
     stats.innerHTML = `
       <div class="tcga-cohort-metadata">
-        <h5>${tcgaCohort.name}</h5>
-        <p>Demographic patients: <strong>${tcgaCohort.patientCount}</strong> | Primary tumor: <strong>${tcgaCohort.disease}</strong></p>
+        <h5>${escapeHtml(tcgaCohort.name)}</h5>
+        <p>Demographic patients: <strong>${escapeHtml(tcgaCohort.patientCount)}</strong> | Primary tumor: <strong>${escapeHtml(tcgaCohort.disease)}</strong></p>
       </div>
 
       <!-- Cohort demographics distributions -->
@@ -204,8 +205,8 @@ export function renderBiobank(containerEl) {
           ${Object.entries(tcgaCohort.stageDistribution).map(([stage, count]) => {
             const pct = (count / tcgaCohort.patientCount) * 100;
             return `
-              <div class="stage-bar-segment" style="width: ${pct}%;" title="${stage}: ${count} patients (${pct.toFixed(0)}%)">
-                ${stage}
+              <div class="stage-bar-segment" style="width: ${escapeHtml(pct)}%;" title="${escapeHtml(stage)}: ${escapeHtml(count)} patients (${escapeHtml(pct.toFixed(0))}%)">
+                ${escapeHtml(stage)}
               </div>
             `;
           }).join('')}
@@ -224,8 +225,8 @@ export function renderBiobank(containerEl) {
           ${tcgaCohort.survivalCurve.map(pt => {
             return `
               <tr>
-                <td>${pt.timeDays.toFixed(0)} Days</td>
-                <td class="text-amber">${(pt.survivalRate * 100).toFixed(1)}%</td>
+                <td>${escapeHtml(pt.timeDays.toFixed(0))} Days</td>
+                <td class="text-amber">${escapeHtml((pt.survivalRate * 100).toFixed(1))}%</td>
               </tr>
             `;
           }).join('')}

@@ -4,6 +4,7 @@
  * is entered here; a field left blank stays blank and is reported as not assessed.
  */
 
+import { escapeHtml } from '../../utils/escape.js';
 import { patientStore } from '../../state/patient.store.js';
 
 // Same plausible ranges as backend/python/compute/clinical_evidence/lab_units.py. A value outside them is refused, not converted.
@@ -99,16 +100,16 @@ export function openPatientEntry({ dismissable = true } = {}) {
 
   const input = (name, label, attrs = '') => `
     <label style="display:flex; flex-direction:column; gap:3px; font-size:0.72rem; color:var(--text-secondary);">
-      ${label}
-      <input name="${name}" ${attrs} style="background:#0b1320; border:1px solid rgba(0,255,255,0.2); color:#fff; font-size:0.8rem; padding:6px 8px; border-radius:4px;">
+      ${escapeHtml(label)}
+      <input name="${escapeHtml(name)}" ${/* html */ attrs} style="background:#0b1320; border:1px solid rgba(0,255,255,0.2); color:#fff; font-size:0.8rem; padding:6px 8px; border-radius:4px;">
     </label>`;
   const area = (name, label, rows, placeholder = '') => `
     <label style="display:flex; flex-direction:column; gap:3px; font-size:0.72rem; color:var(--text-secondary);">
-      ${label}
-      <textarea name="${name}" rows="${rows}" placeholder="${placeholder}" style="background:#0b1320; border:1px solid rgba(0,255,255,0.2); color:#fff; font-size:0.78rem; padding:6px 8px; border-radius:4px; font-family:inherit;"></textarea>
+      ${escapeHtml(label)}
+      <textarea name="${escapeHtml(name)}" rows="${escapeHtml(rows)}" placeholder="${escapeHtml(placeholder)}" style="background:#0b1320; border:1px solid rgba(0,255,255,0.2); color:#fff; font-size:0.78rem; padding:6px 8px; border-radius:4px; font-family:inherit;"></textarea>
     </label>`;
-  const heading = (text) => `<div style="font-size:0.75rem; font-weight:600; color:var(--cyan); margin-top:0.25rem;">${text}</div>`;
-  const grid = (html) => `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.6rem;">${html}</div>`;
+  const heading = (text) => `<div style="font-size:0.75rem; font-weight:600; color:var(--cyan); margin-top:0.25rem;">${escapeHtml(text)}</div>`;
+  const grid = (html) => `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.6rem;">${/* html */ html}</div>`;
 
   const overlay = document.createElement('div');
   overlay.id = 'patient-entry-overlay';
@@ -135,7 +136,7 @@ export function openPatientEntry({ dismissable = true } = {}) {
       ${grid(LABS.map(l => input(l.key, l.label, 'type="number" step="any"')).join(''))}
       ${heading('Record')}
       ${area('summary', 'Clinical summary', 2)}
-      ${area('timeline', 'Timeline events as JSON (optional)', 3, '[{&quot;day&quot;: 0, &quot;category&quot;: &quot;imaging&quot;, &quot;title&quot;: &quot;...&quot;, &quot;metrics&quot;: {&quot;tumorVolume&quot;: 0}}]')}
+      ${area('timeline', 'Timeline events as JSON (optional)', 3, '[{"day": 0, "category": "imaging", "title": "...", "metrics": {"tumorVolume": 0}}]')}
       <div id="patient-entry-error" style="display:none; color:#f87171; font-size:0.75rem;"></div>
       <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
         ${dismissable ? '<button type="button" id="patient-entry-cancel" class="btn-sm">Cancel</button>' : ''}

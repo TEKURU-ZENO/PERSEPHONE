@@ -36,3 +36,23 @@ jobs:
       - name: Print service logs on failure
         if: failure()
         run: cat scr.log gateway.log
+
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the compose file
+        run: docker compose config --quiet
+      - name: Build both images
+        run: docker compose build
+      - name: Start the stack and check the gateway reaches the compute runtime
+        run: |
+          docker compose up -d
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:3000/api/v1/python/health && break
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:3000/api/v1/python/health
+      - name: Print container logs on failure
+        if: failure()
+        run: docker compose logs

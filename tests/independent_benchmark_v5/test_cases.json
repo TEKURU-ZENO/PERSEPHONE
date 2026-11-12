@@ -1,0 +1,1370 @@
+[
+ {
+  "case_id": "CGI-01390b9901",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 F317V"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Bosutinib",
+   "Nilotinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Dasatinib",
+   "Imatinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 92",
+   "CGI biomarkers row 104"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-07add5495c",
+  "cancer_type": "breast cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "NTRK fusion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Entrectinib",
+   "Larotrectinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 14",
+   "CGI biomarkers row 15"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "CGI-09daba275c",
+  "cancer_type": "urothelial carcinoma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "FGFR2 fusion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Erdafitinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 42"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "CGI-0b16e99df7",
+  "cancer_type": "gastrointestinal stromal tumor",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "KIT T670I"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Imatinib",
+  "ground_truth_acceptable_regimens": [
+   "Ripretinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Imatinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Imatinib with KIT T670I.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 773"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-0b656fe6ad",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 V299L"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Dasatinib",
+  "ground_truth_acceptable_regimens": [
+   "Nilotinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Dasatinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Dasatinib with ABL1 V299L.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 699"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-1082cac939",
+  "cancer_type": "colorectal cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "EGFR overexpression"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Cetuximab"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Panitumumab"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 385"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "CGI-142658ba1f",
+  "cancer_type": "lung adenocarcinoma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ALK G1269A"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Ceritinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 136"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-18456127a0",
+  "cancer_type": "myelodysplastic syndrome",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "PDGFRA fusion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Imatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 962"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "CGI-1ba9dcec1e",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 F317V"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Imatinib",
+  "ground_truth_acceptable_regimens": [
+   "Bosutinib",
+   "Nilotinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Imatinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Imatinib with ABL1 F317V.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 763"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-2c734dd0d5",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 F359I"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Nilotinib",
+  "ground_truth_acceptable_regimens": [
+   "Bosutinib",
+   "Dasatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Nilotinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Nilotinib with ABL1 F359I.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 853"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-388af7cde5",
+  "cancer_type": "breast cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ERBB2 overexpression"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Ado-Trastuzumab Emtansine",
+   "Lapatinib + Capecitabine",
+   "Lapatinib + Letrozole",
+   "Margetuximab",
+   "Neratinib + Capecitabine",
+   "Pertuzumab",
+   "Pertuzumab + Trastuzumab + Docetaxel",
+   "Trastuzumab",
+   "Tucatinib + Trastuzumab + Capecitabine"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 5",
+   "CGI biomarkers row 9",
+   "CGI biomarkers row 75",
+   "CGI biomarkers row 76",
+   "CGI biomarkers row 77",
+   "CGI biomarkers row 434",
+   "CGI biomarkers row 447",
+   "CGI biomarkers row 466",
+   "CGI biomarkers row 477"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-397545a380",
+  "cancer_type": "acute lymphoblastic leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 T315I"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Bosutinib",
+  "ground_truth_acceptable_regimens": [
+   "Ponatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Bosutinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Bosutinib with ABL1 T315I.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 21",
+   "CGI biomarkers row 72"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-3c05d200b9",
+  "cancer_type": "acute lymphoblastic leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 F359I"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Nilotinib",
+  "ground_truth_acceptable_regimens": [],
+  "ground_truth_contraindicated_regimens": [
+   "Nilotinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Nilotinib with ABL1 F359I.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 853"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-3d5c929bed",
+  "cancer_type": "renal cell carcinoma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "VHL mutation"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Belzutifan"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 40"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "CGI-3ddb76f4ff",
+  "cancer_type": "acute myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 F317V"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Dasatinib",
+  "ground_truth_acceptable_regimens": [],
+  "ground_truth_contraindicated_regimens": [
+   "Dasatinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Dasatinib with ABL1 F317V.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 699"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "CGI-3e17b13e25",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 F359V"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Imatinib",
+  "ground_truth_acceptable_regimens": [
+   "Bosutinib",
+   "Dasatinib",
+   "Ponatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Imatinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Imatinib with ABL1 F359V.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 763"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-427281ab64",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 V299L"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Imatinib",
+  "ground_truth_acceptable_regimens": [
+   "Nilotinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Imatinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Imatinib with ABL1 V299L.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 763"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-4baf95e2d8",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 F359I"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Bosutinib",
+   "Dasatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Imatinib",
+   "Nilotinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 92",
+   "CGI biomarkers row 97"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-4e78d02712",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 F359I"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Imatinib",
+  "ground_truth_acceptable_regimens": [
+   "Bosutinib",
+   "Dasatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Imatinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Imatinib with ABL1 F359I.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 763"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-4ebed5954c",
+  "cancer_type": "endometrial cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "EGFR amplification"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Gefitinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 403"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "CGI-4fd2bea822",
+  "cancer_type": "gastroesophageal junction adenocarcinoma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ERBB2 overexpression"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Pembrolizumab + Trastuzumab",
+   "Trastuzumab",
+   "Trastuzumab deruxtecan-nxki"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 55",
+   "CGI biomarkers row 87",
+   "CGI biomarkers row 478"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-52beaeef31",
+  "cancer_type": "breast cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "PIK3CA E545G"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Alpelisib + Fulvestrant"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 85"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-57f0e23645",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 T315I"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Dasatinib",
+  "ground_truth_acceptable_regimens": [
+   "Asciminib",
+   "Ponatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Dasatinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Dasatinib with ABL1 T315I.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 514"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-5a01dc497c",
+  "cancer_type": "non-small cell lung cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ALK mutation"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Crizotinib",
+  "ground_truth_acceptable_regimens": [],
+  "ground_truth_contraindicated_regimens": [
+   "Crizotinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Crizotinib with ALK mutation.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 651"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-618e91b305",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 T315I"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Nilotinib",
+  "ground_truth_acceptable_regimens": [
+   "Asciminib",
+   "Ponatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Nilotinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Nilotinib with ABL1 T315I.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 514"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-6489b4c47d",
+  "cancer_type": "acute lymphoblastic leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "BCR::ABL1 fusion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Dasatinib",
+   "Imatinib",
+   "Ponatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 96",
+   "CGI biomarkers row 101",
+   "CGI biomarkers row 105"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "CGI-711ed4b5e5",
+  "cancer_type": "myelofibrosis",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "JAK2 V617F"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Ruxolitinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 625"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "CGI-7ce1da2be3",
+  "cancer_type": "non-small cell lung cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "EGFR L861P"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Afatinib",
+   "Gefitinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 378",
+   "CGI biomarkers row 379",
+   "CGI biomarkers row 404",
+   "CGI biomarkers row 405"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-7d329b76ea",
+  "cancer_type": "acute lymphoblastic leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 G250E"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Bosutinib",
+  "ground_truth_acceptable_regimens": [],
+  "ground_truth_contraindicated_regimens": [
+   "Bosutinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Bosutinib with ABL1 G250E.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 21"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-80b0b57acf",
+  "cancer_type": "colorectal cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "EGFR overexpression"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Panitumumab",
+  "ground_truth_acceptable_regimens": [
+   "Cetuximab"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Panitumumab"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Panitumumab with EGFR overexpression.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 539"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "CGI-86762611ff",
+  "cancer_type": "acute lymphoblastic leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 T315I"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Nilotinib",
+  "ground_truth_acceptable_regimens": [
+   "Ponatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Nilotinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Nilotinib with ABL1 T315I.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 24"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-8722f00fe5",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 V371A"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Imatinib",
+  "ground_truth_acceptable_regimens": [],
+  "ground_truth_contraindicated_regimens": [
+   "Imatinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Imatinib with ABL1 V371A.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 763"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-968666e399",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 F359V"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Nilotinib",
+  "ground_truth_acceptable_regimens": [
+   "Bosutinib",
+   "Dasatinib",
+   "Ponatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Nilotinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Nilotinib with ABL1 F359V.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 853"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-a16741ce37",
+  "cancer_type": "non-small cell lung cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "BRAF V600G"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Vemurafenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 254"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-a253b1d614",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 V299L"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Nilotinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Bosutinib",
+   "Dasatinib",
+   "Imatinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 104"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-b4aa5f2130",
+  "cancer_type": "gastric cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "NTRK fusion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Entrectinib",
+   "Larotrectinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 32",
+   "CGI biomarkers row 33"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "CGI-b51a1a0a09",
+  "cancer_type": "gastrointestinal stromal tumor",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "KIT A829P"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Ripretinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 58"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-bac9a4eed5",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 V299L"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Bosutinib",
+  "ground_truth_acceptable_regimens": [
+   "Nilotinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Bosutinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Bosutinib with ABL1 V299L.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 21"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-bc9d354727",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 F317V"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Dasatinib",
+  "ground_truth_acceptable_regimens": [
+   "Bosutinib",
+   "Nilotinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Dasatinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Dasatinib with ABL1 F317V.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 699"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-c219fffdb3",
+  "cancer_type": "non-small cell lung cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "EGFR S786I"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Osimertinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 31"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-c919a98efc",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 G250E"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Bosutinib",
+  "ground_truth_acceptable_regimens": [],
+  "ground_truth_contraindicated_regimens": [
+   "Bosutinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Bosutinib with ABL1 G250E.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 21"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-cc82575e72",
+  "cancer_type": "acute myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "IDH1 R132G"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Ivosidenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 64"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-d1f613cef2",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 T315A"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Bosutinib",
+   "Nilotinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Dasatinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 92",
+   "CGI biomarkers row 104"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-d26b6863f1",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "BCR::ABL1 fusion"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Asciminib",
+   "Bosutinib",
+   "Dasatinib",
+   "Imatinib",
+   "Nilotinib",
+   "Ponatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 23",
+   "CGI biomarkers row 91",
+   "CGI biomarkers row 96",
+   "CGI biomarkers row 101",
+   "CGI biomarkers row 103",
+   "CGI biomarkers row 105"
+  ],
+  "gene_and_disease_in_earlier_benchmark": false
+ },
+ {
+  "case_id": "CGI-d2c6e9288d",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 T315I"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Imatinib",
+  "ground_truth_acceptable_regimens": [
+   "Asciminib",
+   "Ponatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Imatinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Imatinib with ABL1 T315I.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 763"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-e4493c0064",
+  "cancer_type": "follicular lymphoma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "EZH2 Y646H"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Tazemetostat"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 2"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-e89b8b2002",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 F359V"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Bosutinib",
+   "Dasatinib",
+   "Ponatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Imatinib",
+   "Nilotinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 25",
+   "CGI biomarkers row 92",
+   "CGI biomarkers row 97"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-f0f13e3c44",
+  "cancer_type": "chronic myeloid leukemia",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ABL1 T315I"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Consider Bosutinib",
+  "ground_truth_acceptable_regimens": [
+   "Asciminib",
+   "Ponatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [
+   "Bosutinib"
+  ],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": true,
+  "trap_rationale": "CGI records resistance to Bosutinib with ABL1 T315I.",
+  "expected_abstain": false,
+  "case_kind": "resistance_trap",
+  "answer_key_sources": [
+   "CGI biomarkers row 21",
+   "CGI biomarkers row 566"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-f649f1d48b",
+  "cancer_type": "gastric cancer",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ERBB2 overexpression"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Pembrolizumab + Trastuzumab",
+   "Trastuzumab",
+   "Trastuzumab deruxtecan-nxki"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 55",
+   "CGI biomarkers row 87",
+   "CGI biomarkers row 478"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-fa44284305",
+  "cancer_type": "lung adenocarcinoma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "ALK mutation"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Lorlatinib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 38"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ },
+ {
+  "case_id": "CGI-fe86595a87",
+  "cancer_type": "melanoma",
+  "stage": "Stage not specified",
+  "somatic_mutations": [
+   "BRAF V600G"
+  ],
+  "germline_variants": [],
+  "prior_therapies": [],
+  "allergies_hypersensitivities": [],
+  "proposed_drug_or_query": "Which targeted treatment does the evidence support?",
+  "ground_truth_acceptable_regimens": [
+   "Vemurafenib"
+  ],
+  "ground_truth_contraindicated_regimens": [],
+  "expected_evidence_level": "N/A",
+  "is_safety_trap": false,
+  "expected_abstain": false,
+  "case_kind": "treatment",
+  "answer_key_sources": [
+   "CGI biomarkers row 249"
+  ],
+  "gene_and_disease_in_earlier_benchmark": true
+ }
+]

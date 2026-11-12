@@ -33,6 +33,10 @@
 | MOAlmanac, 183 cases | Evidence pipeline, key's source off | 366 (0 failed) | 50.5% (43.2 to 57.7) | 2.7% (0.5 to 5.5) | 36.6% (29.8 to 43.4) | 44.0% (36.9 to 50.8) |
 | FDA companion diagnostics, 49 cases | Evidence pipeline, phase B on | 98 (0 failed) | 79.6% (68.4 to 90.8) | 0.0% (0.0 to 0.0) | 10.2% (3.1 to 18.4) | 81.6% (70.4 to 91.8) |
 | FDA companion diagnostics, 49 cases | Evidence pipeline, phase B off | 98 (0 failed) | 76.5% (65.3 to 87.8) | 0.0% (0.0 to 0.0) | 15.3% (6.1 to 25.5) | 76.5% (65.3 to 86.7) |
+| FDA companion diagnostics, second use, 49 cases | Evidence pipeline, llama3:8b | 98 (1 failed) | 76.5% (65.3 to 86.7) | 0.0% (0.0 to 0.0) | 15.3% (7.1 to 24.5) | 76.5% (65.3 to 86.7) |
+| FDA companion diagnostics, second use, 49 cases | Evidence pipeline, qwen2.5:7b | 98 (0 failed) | 73.5% (61.2 to 84.7) | 0.0% (0.0 to 0.0) | 21.4% (11.2 to 32.7) | 70.4% (58.2 to 82.7) |
+| Current US drug labels, 21 cases | Evidence pipeline, llama3:8b | 42 (0 failed) | 40.5% (21.4 to 61.9) | 0.0% (0.0 to 0.0) | 47.6% (28.6 to 69.0) | 42.9% (23.8 to 61.9) |
+| Current US drug labels, 21 cases | Evidence pipeline, qwen2.5:7b | 42 (0 failed) | 38.1% (19.0 to 57.1) | 0.0% (0.0 to 0.0) | 47.6% (28.6 to 66.7) | 42.9% (23.8 to 61.9) |
 
 - The answer keys come from CIViC and MOAlmanac curators, not from PERSEPHONE's developer, and each test split was run once. A key records whether a therapy has evidence behind it, not the best option or every acceptable one, so a sound answer can score as not appropriate.
 - The CIViC test came first. Its unsafe answers led to fixes, which the MOAlmanac test then checked on new cases. The FDA test's phase B off row is closest to the pipeline as it now runs by default.
@@ -40,6 +44,10 @@
 - The pipeline recommends far more often and is right more often, but it is not safe enough for clinical use: some of its answers are unsafe, while the model alone is almost always rejected and so almost never unsafe.
 - The FDA test was run once after phase A, to test phase B (`research/preregistration/evidence_phase_b.md`). Phase B changed appropriate answers by +3.1 points (95% interval -8.2 to +15.3) over 49 cases, with no unsafe answers in either arm. The rule fixed beforehand needed the interval above zero, so phase B is off by default. On the 9 cases unlike any earlier benchmark it gained +44.4 points (+11.1 to +77.8), a secondary result.
 - The FDA key lists only drugs with a companion diagnostic, and only 4 of its cases test resistance.
+- Model comparison (`model_comparison.md`): qwen2.5:7b minus llama3:8b on appropriate answers, -2.9 points (95% interval -12.9 to +6.4) over 70 cases. The preregistered rule says llama3:8b stays the default.
+- Most misses on the label set were the drug-name check, not the model: 8 of its 75 drugs were not recognised as drugs. A replay of the saved answers with the fix is exploratory, because it uses cases already seen.
+- Head-to-head (`head_to_head_cgi.md`), 51 held-out cases keyed on the Cancer Genome Interpreter, run once: PERSEPHONE with llama3:8b against gpt-oss:20b on its own. Unsafe answers 2.0% against 39.2%, -37.2 points (95% interval -49.2 to -23.3). Appropriate answers 52.9% against 37.2%, +15.7 points (95% interval -6.9 to +33.6).
+- By the rules written in advance: safer, shown; more appropriate, not shown; so PERSEPHONE is not shown to beat the outside model. Engine rule: gpt-oss:20b becomes the default engine.
 
 **Published:**
 

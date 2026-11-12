@@ -1,3 +1,4 @@
+import { escapeHtml } from '../../utils/escape.js';
 /**
  * Cancer Specialists Panel UI Component
  * One specialist per cancer type: tumor vs normal, outcome risk and a genome-wide gene table.
@@ -66,11 +67,11 @@ function tissueSection(section, model) {
     ${tissueModelNote(model)}
     <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.5rem;">
       ${statTile('Held-out AUROC', fmt(m.auroc, 4))}
-      ${statTile(`Best single gene (${section.single_gene})`, fmt(m.single_gene_auroc, 4))}
+      ${statTile(`Best single gene (${escapeHtml(section.single_gene)})`, fmt(m.single_gene_auroc, 4))}
       ${statTile('Atlas gene panel', fmt(m.atlas_panel_auroc, 4))}
       ${statTile('Samples decided', pct(m.decided_fraction))}
-      ${statTile('Missed tumors / false calls', `${m.missed_tumors} / ${m.false_tumor_calls}`)}
-      ${statTile('Stage I AUROC', `${fmt(m.stage1_auroc)} (N=${m.stage1_n})`)}
+      ${statTile('Missed tumors / false calls', `${escapeHtml(m.missed_tumors)} / ${escapeHtml(m.false_tumor_calls)}`)}
+      ${statTile('Stage I AUROC', `${escapeHtml(fmt(m.stage1_auroc))} (N=${escapeHtml(m.stage1_n)})`)}
     </div>
     <p class="text-muted" style="font-size:0.75rem;">${esc(m.n_tumor)} tumors and ${esc(m.n_normal)} normal samples, ${esc(validationLabel(section.validation_scheme))}. ${section.normal_source === 'GTEx'
     ? `Normal samples come from healthy GTEx donors (${esc((section.gtex_tissues || []).join(', '))}), a different study converted to this scale, so part of this AUROC may reflect that difference.`
@@ -94,7 +95,7 @@ function outcomeSection(section) {
       ${statTile('Atlas panel C', fmt(by.atlas_panel))}
       ${statTile('Transcriptome C', fmt(by.transcriptome))}
       ${statTile('With mutations C', fmt(by.transcriptome_mutations))}
-      ${statTile('Gain over clinical', `${m.gain_over_clinical >= 0 ? '+' : ''}${fmt(m.gain_over_clinical)} (${fmt(m.gain_ci95[0])} to ${fmt(m.gain_ci95[1])})`)}
+      ${statTile('Gain over clinical', `${escapeHtml(m.gain_over_clinical >= 0 ? '+' : '')}${escapeHtml(fmt(m.gain_over_clinical))} (${escapeHtml(fmt(m.gain_ci95[0]))} to ${escapeHtml(fmt(m.gain_ci95[1]))})`)}
     </div>
     <p class="text-muted" style="font-size:0.75rem;">${esc(verdict)} ${esc(m.n_patients)} patients and ${esc(m.n_events)} events, ${esc(validationLabel(section.validation_scheme))}. Clinical inputs: ${esc(m.clinical_variables.join(', '))}.</p>`;
 }
@@ -184,7 +185,7 @@ function tissueValidation(tissue) {
 function renderScore(el, body) {
   const typeValidation = body.typeCheck && body.typeCheck.validation;
   const similar = body.typeCheck
-    ? `<p class="text-muted" style="font-size:0.75rem;">Cancer type check${body.typeCheck.model ? ` (${esc(body.typeCheck.model)})` : ''}: ${esc(pct(body.typeCheck.declaredProbability))} for ${esc(body.code)}. Most similar: ${esc(body.typeCheck.mostLikely.map((c) => `${c.code} ${pct(c.probability)}`).join(', '))}.</p>`
+    ? `<p class="text-muted" style="font-size:0.75rem;">Cancer type check${body.typeCheck.model ? ` (${esc(body.typeCheck.model)})` : ''}: ${esc(pct(body.typeCheck.declaredProbability))} for ${esc(body.code)}. Most similar: ${esc(body.typeCheck.mostLikely.map((c) => `${escapeHtml(c.code)} ${escapeHtml(pct(c.probability))}`).join(', '))}.</p>`
       + (typeValidation ? `<p class="text-muted" style="font-size:0.75rem;">${esc(typeValidation.summary)}</p>` : '')
       + (typeValidation && typeValidation.warning ? `<p style="font-size:0.75rem; font-weight:600; color:var(--amber);" data-testid="type-warning">${esc(typeValidation.warning)}</p>` : '')
       + (typeValidation && typeValidation.gateWarning ? `<p style="font-size:0.75rem; font-weight:600; color:var(--amber);" data-testid="gate-warning">${esc(typeValidation.gateWarning)}</p>` : '')

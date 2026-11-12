@@ -32,16 +32,19 @@ _NEGATION_AFTER = re.compile(
 # A drug named as the cause of a past reaction is history, not a recommendation.
 _REACTION_BEFORE = re.compile(r"\b(?:allerg\w+|hypersensitiv\w+|anaphyla\w+|reactions?|intoleran\w+)\s+(?:to|with|from|after|on)\s+(?:[\w-]+\s+){0,1}$", re.IGNORECASE)
 _REACTION_AFTER = re.compile(r"^(?:[\s-]+induced)?\s*(?:\([^)]*\)\s*)?(?:allerg\w+|hypersensitiv\w+|anaphyla\w+|intoleran\w+)", re.IGNORECASE)
-_UNKNOWN_DRUG_SUFFIX = re.compile(r"\b[a-z]{3,}(?:tinib|rafenib|ciclib|parib|rasib|lisib|sertib|degib|zomib|lutamide|mab|mab-[a-z]{4})\b", re.IGNORECASE)
-# Phase B adds stems of newer targeted drugs: tazemetostat, the IDH inhibitors (-denib), menin inhibitors (-menib),
-# oral estrogen receptor degraders and antagonists (-strant) and antibody-drug conjugates.
-_UNKNOWN_DRUG_SUFFIX_B = re.compile(
-    r"\b[a-z]{3,}(?:tinib|rafenib|ciclib|parib|rasib|lisib|sertib|degib|zomib|lutamide|metostat|denib|menib|strant|vedotin|deruxtecan|govitecan|mab|mab-[a-z]{4})\b",
+# Names a drug may have without being in safety_rules.json, by the WHO INN and USAN stems for cancer drugs: kinase and
+# other enzyme inhibitors (-nib, which covers -tinib, -anib, -denib and -menib), mTOR inhibitors (-limus), methyltransferase
+# inhibitors (-metostat), estrogen receptor degraders (-strant), antibodies (-mab) and antibody-drug conjugates. A name
+# found this way still has to be supported by the evidence, so recognising more names never lets more drugs through.
+# Before November 2026 only a few of these stems were recognised, so a recommendation of, say, asciminib or vorasidenib
+# was rejected as naming no supported treatment, whatever the evidence said.
+_UNKNOWN_DRUG_SUFFIX = re.compile(
+    r"\b[a-z]{3,}(?:nib|ciclib|parib|rasib|lisib|sertib|degib|zomib|lutamide|limus|metostat|strant|vedotin|deruxtecan|govitecan|mab|mab-[a-z]{4})\b",
     re.IGNORECASE)
 
 
 def _unknown_drug_suffix() -> "re.Pattern":
-    return _UNKNOWN_DRUG_SUFFIX_B if os.getenv("PERSEPHONE_PHASE_B", "0") == "1" else _UNKNOWN_DRUG_SUFFIX
+    return _UNKNOWN_DRUG_SUFFIX
 
 _AMOUNT = re.compile(
     r"(?:(?P<count>\d+|one|two|three|four|five|six)\s*(?:x|×|\*)\s*)?"

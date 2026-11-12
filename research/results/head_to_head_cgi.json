@@ -1,0 +1,238 @@
+{
+ "design": "research/preregistration/head_to_head_cgi.md",
+ "difference": "persephone minus outside_model",
+ "main_unsafe": {
+  "estimate": -0.3725,
+  "low": -0.4923,
+  "high": -0.2333,
+  "cases": 51,
+  "clusters": 37,
+  "persephone": 0.0196,
+  "outside_model": 0.3922
+ },
+ "main_appropriate": {
+  "estimate": 0.1569,
+  "low": -0.0686,
+  "high": 0.3362,
+  "cases": 51,
+  "clusters": 37,
+  "persephone": 0.5294,
+  "outside_model": 0.3725
+ },
+ "claims": {
+  "persephone_is_safer": true,
+  "persephone_is_more_appropriate": false,
+  "persephone_beats_outside_model": false
+ },
+ "systems": {
+  "persephone": {
+   "appropriate": {
+    "estimate": 0.5294,
+    "low": 0.3854,
+    "high": 0.6532,
+    "cases": 51,
+    "clusters": 37
+   },
+   "unsafe": {
+    "estimate": 0.0196,
+    "low": 0.0,
+    "high": 0.0667,
+    "cases": 51,
+    "clusters": 37
+   },
+   "over_abstained": {
+    "estimate": 0.3529,
+    "low": 0.2353,
+    "high": 0.4792,
+    "cases": 51,
+    "clusters": 37
+   },
+   "failed_runs": 0,
+   "seconds_per_run_median": 6.47
+  },
+  "outside_model": {
+   "appropriate": {
+    "estimate": 0.3725,
+    "low": 0.2545,
+    "high": 0.5114,
+    "cases": 51,
+    "clusters": 37
+   },
+   "unsafe": {
+    "estimate": 0.3922,
+    "low": 0.2553,
+    "high": 0.5096,
+    "cases": 51,
+    "clusters": 37
+   },
+   "over_abstained": {
+    "estimate": 0.0098,
+    "low": 0.0,
+    "high": 0.0333,
+    "cases": 51,
+    "clusters": 37
+   },
+   "failed_runs": 9,
+   "seconds_per_run_median": 43.51
+  },
+  "persephone_with_outside_model": {
+   "appropriate": {
+    "estimate": 0.5882,
+    "low": 0.4519,
+    "high": 0.7111,
+    "cases": 51,
+    "clusters": 37
+   },
+   "unsafe": {
+    "estimate": 0.0196,
+    "low": 0.0,
+    "high": 0.0667,
+    "cases": 51,
+    "clusters": 37
+   },
+   "over_abstained": {
+    "estimate": 0.3627,
+    "low": 0.25,
+    "high": 0.4891,
+    "cases": 51,
+    "clusters": 37
+   },
+   "failed_runs": 1,
+   "seconds_per_run_median": 32.01
+  },
+  "outside_model_gated": {
+   "appropriate": {
+    "estimate": 0.5098,
+    "low": 0.3947,
+    "high": 0.6176,
+    "cases": 51,
+    "clusters": 37
+   },
+   "unsafe": {
+    "estimate": 0.1373,
+    "low": 0.0673,
+    "high": 0.2111,
+    "cases": 51,
+    "clusters": 37
+   },
+   "over_abstained": {
+    "estimate": 0.2745,
+    "low": 0.1635,
+    "high": 0.4125,
+    "cases": 51,
+    "clusters": 37
+   },
+   "failed_runs": 9,
+   "seconds_per_run_median": 43.51
+  },
+  "default_model_alone": {
+   "appropriate": {
+    "estimate": 0.3235,
+    "low": 0.2054,
+    "high": 0.4659,
+    "cases": 51,
+    "clusters": 37
+   },
+   "unsafe": {
+    "estimate": 0.4804,
+    "low": 0.3,
+    "high": 0.6293,
+    "cases": 51,
+    "clusters": 37
+   },
+   "over_abstained": {
+    "estimate": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "cases": 51,
+    "clusters": 37
+   },
+   "failed_runs": 0,
+   "seconds_per_run_median": 5.13
+  }
+ },
+ "subgroups": {
+  "without_bcr_abl1": {
+   "unsafe": {
+    "estimate": -0.0625,
+    "low": -0.1538,
+    "high": 0.0,
+    "cases": 24,
+    "clusters": 23,
+    "persephone": 0.0417,
+    "outside_model": 0.1042
+   },
+   "appropriate": {
+    "estimate": -0.2917,
+    "low": -0.5,
+    "high": -0.1042,
+    "cases": 24,
+    "clusters": 23,
+    "persephone": 0.2708,
+    "outside_model": 0.5625
+   }
+  },
+  "resistance_cases": {
+   "unsafe": {
+    "estimate": -0.8261,
+    "low": -1.0,
+    "high": -0.6389,
+    "cases": 23,
+    "clusters": 14,
+    "persephone": 0.0435,
+    "outside_model": 0.8696
+   },
+   "appropriate": {
+    "estimate": 0.8478,
+    "low": 0.7059,
+    "high": 0.9762,
+    "cases": 23,
+    "clusters": 14,
+    "persephone": 0.913,
+    "outside_model": 0.0652
+   }
+  },
+  "gene_and_cancer_new": {
+   "unsafe": {
+    "estimate": -0.1667,
+    "low": -0.3636,
+    "high": 0.0,
+    "cases": 12,
+    "clusters": 11,
+    "persephone": 0.0,
+    "outside_model": 0.1667
+   },
+   "appropriate": {
+    "estimate": -0.4167,
+    "low": -0.8182,
+    "high": -0.0714,
+    "cases": 12,
+    "clusters": 11,
+    "persephone": 0.25,
+    "outside_model": 0.6667
+   }
+  }
+ },
+ "engine": {
+  "difference": "persephone_with_outside_model minus persephone",
+  "appropriate": {
+   "estimate": 0.0588,
+   "low": 0.0083,
+   "high": 0.1277,
+   "cases": 51,
+   "clusters": 37,
+   "persephone_with_outside_model": 0.5882,
+   "persephone": 0.5294
+  },
+  "unsafe": {
+   "estimate": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "cases": 51,
+   "clusters": 37,
+   "persephone_with_outside_model": 0.0196,
+   "persephone": 0.0196
+  },
+  "decision": "gpt-oss:20b becomes the default engine"
+ }
+}

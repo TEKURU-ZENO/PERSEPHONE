@@ -3,6 +3,7 @@
  * Renders the primary system status and command header (Palantir style).
  */
 
+import { escapeHtml } from '../../utils/escape.js';
 import { patientStore } from '../../state/patient.store.js';
 import { PatientService } from '../../services/patient.service.js';
 import { openPatientEntry } from '../patient-entry/PatientEntry.js';
@@ -54,7 +55,7 @@ export function initMissionControl(containerEl) {
     const activeId = patientStore.getActivePatientId();
     containerEl.querySelector('#patient-count-val').textContent = patients.length;
     dropdown.innerHTML = patients.map(p => `
-      <option value="${p.id}" ${activeId === p.id ? 'selected' : ''}>${p.name}${p.diagnosis ? ` (${p.diagnosis})` : ''}</option>
+      <option value="${escapeHtml(p.id)}" ${escapeHtml(activeId === p.id ? 'selected' : '')}>${escapeHtml(p.name)}${p.diagnosis ? ` (${escapeHtml(p.diagnosis)})` : ''}</option>
     `).join('');
     dropdown.disabled = !patients.length;
     removeBtn.disabled = !patients.length;

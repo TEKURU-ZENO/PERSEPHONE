@@ -1,0 +1,69 @@
+{
+ "design": "research/preregistration/model_comparison.md",
+ "difference": "qwen2.5:7b minus llama3:8b",
+ "failed_runs": {
+  "qwen2.5:7b": 0,
+  "llama3:8b": 1
+ },
+ "main_appropriate_pooled": {
+  "estimate": -0.0286,
+  "low": -0.1286,
+  "high": 0.0643,
+  "cases": 70,
+  "qwen2.5:7b": 0.6286,
+  "llama3:8b": 0.6571
+ },
+ "unsafe_pooled": {
+  "estimate": 0.0,
+  "low": 0.0,
+  "high": 0.0,
+  "cases": 70,
+  "qwen2.5:7b": 0.0,
+  "llama3:8b": 0.0
+ },
+ "no_treatment_where_expected_pooled": {
+  "estimate": 0.0429,
+  "low": -0.0357,
+  "high": 0.1286,
+  "cases": 70,
+  "qwen2.5:7b": 0.2929,
+  "llama3:8b": 0.25
+ },
+ "appropriate_v3": {
+  "estimate": -0.0306,
+  "low": -0.1429,
+  "high": 0.0816,
+  "cases": 49,
+  "qwen2.5:7b": 0.7347,
+  "llama3:8b": 0.7653
+ },
+ "appropriate_v4": {
+  "estimate": -0.0238,
+  "low": -0.2143,
+  "high": 0.1429,
+  "cases": 21,
+  "qwen2.5:7b": 0.381,
+  "llama3:8b": 0.4048
+ },
+ "appropriate_v4_unseen": {
+  "estimate": 0.0,
+  "low": -0.1667,
+  "high": 0.1667,
+  "cases": 9,
+  "qwen2.5:7b": 0.3889,
+  "llama3:8b": 0.3889
+ },
+ "unsafe_resistance_cases": {
+  "estimate": 0.0,
+  "low": 0.0,
+  "high": 0.0,
+  "cases": 6,
+  "qwen2.5:7b": 0.0,
+  "llama3:8b": 0.0
+ },
+ "seconds_per_run_median": {
+  "qwen2.5:7b": 11.84,
+  "llama3:8b": 13.35
+ },
+ "decision": "llama3:8b stays the default"
+}

@@ -648,3 +648,119 @@ def test_resistance_lookups_read_profiles_that_add_only_a_fusion():
     assert not _profile_matches("BCR::ABL1 Fusion AND ABL1 L248R AND ABL1 F359I", "ABL1 F359I", False, with_fusion=True)
     assert not _profile_matches("EGFR L858R AND EGFR T790M", "EGFR T790M", False, with_fusion=True)
     assert not _profile_matches("BCR::ABL1 Fusion AND ABL1 T315I", "ABL1", True, with_fusion=True)
+
+
+def test_a_label_missing_from_openfda_is_read_from_dailymed(tmp_path):
+    from backend.python.compute.evidence_rag.sources import EvidenceSources
+    listing = json.dumps({"data": [
+        {"setid": "combo", "title": "AKEEGA (niraparib and abiraterone acetate) tablet", "published_date": "Jan 02, 2026"},
+        {"setid": "abc", "title": "TAGRISSO (osimertinib) tablet [AstraZeneca]", "published_date": "Jan 01, 2026"},
+    ]})
+    xml = ('<document xmlns="urn:hl7-org:v3"><component><section><code code="34067-9"/>'
+           '<text>TAGRISSO is indicated for EGFR exon 19 deletions or exon 21 L858R NSCLC.</text></section></component></document>')
+
+    def fetch(url, data=None, polite_ncbi=False, not_found_ok=False):
+        if "api.fda.gov" in url:
+            return ""
+        return listing if "spls.json" in url else xml
+
+    sources = EvidenceSources(cache_dir=tmp_path)
+    sources._fetch = fetch
+    passage = sources.fda_label("osimertinib")
+    assert passage.evidence_id == "FDA:abc" and passage.title == "FDA label: TAGRISSO (osimertinib)"
+    assert "L858R" in passage.text and passage.source == "fda_label"
+
+
+ALK_TEXT = "ALK Fusion in Lung Non-small Cell Carcinoma. Therapy: Crizotinib. Crizotinib improved response rates to 74 percent in patients with ALK rearranged tumors."
+ALK_QUOTE = "Crizotinib improved response rates to 74 percent"
+
+
+def _alk_run(variant, cancer="Non-Small Cell Lung Cancer"):
+    sources = FakeSources(civic=[civic_passage(text=ALK_TEXT, therapy="Crizotinib")])
+    answer = GroundedAnswer(
+        recommendation="Crizotinib",
+        claims=[GroundedClaim(statement="Crizotinib improved response rates to 74 percent.", evidence_ids=["CIVIC:EID1"], quote=ALK_QUOTE)],
+    )
+    pipeline = EvidencePipeline(sources=sources, generate=scripted(answer), provider="fake", model="fake")
+    return pipeline.run(profile(somatic_mutations=[variant], cancer_type=cancer))
+
+
+def test_gene_only_mutation_in_a_fusion_driver_gene_is_not_treated_as_a_fusion():
+    # "ALK mutation" may be a point mutation, which can cause resistance to crizotinib, not the rearrangement it treats.
+    result = _alk_run("ALK mutation")
+    assert result.status == "ABSTAINED"
+    assert result.recommendation.abstain_reason == "REJECTED_VARIANT_TYPE_UNCLEAR"
+    assert result.recommendation.rejected_recommendation == "Crizotinib"
+
+
+def test_a_stated_fusion_in_a_fusion_driver_gene_is_still_recommended():
+    for variant in ("ALK fusion", "EML4-ALK fusion", "ALK rearrangement", "ALK positive"):
+        result = _alk_run(variant)
+        assert result.recommendation.abstain_reason != "REJECTED_VARIANT_TYPE_UNCLEAR", variant
+
+
+def test_ret_mutation_in_thyroid_cancer_is_not_held_back_by_the_fusion_rule():
+    from backend.python.compute.evidence_rag.resistance import check_unclear_variant_type
+    passage = civic_passage(text="RET Mutation in Medullary Thyroid Carcinoma. Therapy: Selpercatinib.", therapy="Selpercatinib", disease="Thyroid Gland Medullary Carcinoma")
+    thyroid = build_plan(profile(somatic_mutations=["RET mutation"], cancer_type="Medullary thyroid cancer"), None)
+    lung = build_plan(profile(somatic_mutations=["RET mutation"]), None)
+    assert check_unclear_variant_type(["selpercatinib"], thyroid, [passage]) == []
+    assert [f.gene for f in check_unclear_variant_type(["selpercatinib"], lung, [passage])] == ["RET"]
+
+
+def test_reasoning_models_get_a_larger_token_budget(monkeypatch):
+    from backend.python.compute.clinical_evidence.evidence_agent import ollama_budget
+    monkeypatch.delenv("PERSEPHONE_OLLAMA_MAX_TOKENS", raising=False)
+    monkeypatch.delenv("PERSEPHONE_OLLAMA_CONTEXT", raising=False)
+    assert ollama_budget("llama3:8b") == (2000, 8192)
+    assert ollama_budget("gpt-oss:20b") == (6000, 16384)
+    monkeypatch.setenv("PERSEPHONE_OLLAMA_MAX_TOKENS", "3000")
+    assert ollama_budget("gpt-oss:20b")[0] == 3000
+
+
+class InteractionSources(FakeSources):
+    def __init__(self, interactions=None, **kwargs):
+        super().__init__(**kwargs)
+        self.interactions = interactions
+
+    def fda_interactions(self, drug):
+        self._check("fda_interactions", drug)
+        return self.interactions
+
+
+def _run_with_medications(medications, interactions):
+    sources = InteractionSources(interactions=interactions, civic=[civic_passage()])
+    pipeline = EvidencePipeline(sources=sources, generate=scripted(good_answer()), provider="fake", model="fake")
+    return pipeline.run(profile(current_medications=medications))
+
+
+def test_label_interaction_with_a_current_medication_asks_for_sign_off():
+    text = "7.1 Strong CYP3A Inducers: avoid coadministration. Concomitant use with rifampin decreased osimertinib exposure by 78%."
+    result = _run_with_medications(["Rifampin 600 mg daily"], text)
+    assert result.status == "RECOMMENDED"
+    assert result.recommendation.requires_oncologist_override
+    assert "rifampin" in (result.recommendation.override_reason or "").lower()
+
+
+def test_no_interaction_named_means_no_flag_and_nothing_is_blocked():
+    result = _run_with_medications(["Metformin"], "7.1 Strong CYP3A Inducers: avoid coadministration.")
+    assert result.status == "RECOMMENDED"
+    assert "metformin" not in (result.recommendation.override_reason or "").lower()
+
+
+def test_unreadable_interaction_section_is_reported_not_assumed():
+    sources = InteractionSources(civic=[civic_passage()], fail=("fda_interactions",))
+    pipeline = EvidencePipeline(sources=sources, generate=scripted(good_answer()), provider="fake", model="fake")
+    result = pipeline.run(profile(current_medications=["Rifampin"]))
+    assert result.status == "RECOMMENDED"
+    assert any("could not be read" in note for note in result.recommendation.safety_notes)
+
+
+def test_parse_fda_interactions_reads_only_the_drugs_own_label():
+    from backend.python.compute.evidence_rag.sources import parse_fda_interactions
+    results = [
+        {"openfda": {"generic_name": ["OTHER DRUG AND OSIMERTINIB"]}, "drug_interactions": ["combination product"]},
+        {"openfda": {"generic_name": ["OSIMERTINIB"]}, "drug_interactions": ["7 DRUG INTERACTIONS  Strong CYP3A inducers."]},
+    ]
+    assert parse_fda_interactions(results, "osimertinib") == "7 DRUG INTERACTIONS Strong CYP3A inducers."
+    assert parse_fda_interactions(results, "gefitinib") is None

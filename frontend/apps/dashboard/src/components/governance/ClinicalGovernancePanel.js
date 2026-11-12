@@ -8,6 +8,7 @@
  * 4. Cryptographic Governance Audit Trail & Clinical Escalation Protocol (GOV-CERT, Merkle root lineage).
  */
 
+import { escapeHtml } from '../../utils/escape.js';
 import { patientStore } from '../../state/patient.store.js';
 
 export function renderClinicalGovernance(container) {
@@ -160,7 +161,7 @@ async function renderAbstentionView(c, patient) {
               <label class="text-muted" style="display:block; margin-bottom:2px;">Proposed Drug Candidate:</label>
               <select id="sel-gov-drug" style="width:100%; background:#0f172a; border:1px solid #334155; color:#fff; border-radius:4px; padding:4px 8px; font-size:0.75rem;">
                 <option value="">No drug selected</option>
-                ${patient.proposedDrug ? `<option value="${patient.proposedDrug}" selected>${patient.proposedDrug}</option>` : ''}
+                ${patient.proposedDrug ? `<option value="${escapeHtml(patient.proposedDrug)}" selected>${escapeHtml(patient.proposedDrug)}</option>` : ''}
                 <option value="Olaparib">Olaparib (PARP Inhibitor)</option>
                 <option value="Niraparib">Niraparib (PARP Inhibitor)</option>
                 <option value="Carboplatin">Carboplatin (Platinum Salt)</option>
@@ -187,8 +188,8 @@ async function renderAbstentionView(c, patient) {
               <input type="range" id="rng-gov-velocity" min="-0.30" max="0.30" step="0.01" value="0" style="width:100%;">
             </div>
             <div>
-              <label class="text-muted" style="display:block; margin-bottom:2px;">Patient eGFR (mL/min/1.73m²): <span id="lbl-gov-egfr" style="color:var(--cyan); font-weight:600;">${patient.labs?.eGFR ?? 'Not measured'}</span></label>
-              <input type="range" id="rng-gov-egfr" min="10" max="110" value="${patient.labs?.eGFR ?? 60}" style="width:100%;">
+              <label class="text-muted" style="display:block; margin-bottom:2px;">Patient eGFR (mL/min/1.73m²): <span id="lbl-gov-egfr" style="color:var(--cyan); font-weight:600;">${escapeHtml(patient.labs?.eGFR ?? 'Not measured')}</span></label>
+              <input type="range" id="rng-gov-egfr" min="10" max="110" value="${escapeHtml(patient.labs?.eGFR ?? 60)}" style="width:100%;">
             </div>
           </div>
         </div>
@@ -331,9 +332,9 @@ function updateAbstentionCard(c, res) {
 
   // Populate actions
   actionsList.innerHTML = actions.map(act => `
-    <div style="display:flex; align-items:flex-start; gap:6px; color:${status === 'ABSTAIN' ? '#f43f5e' : '#4ade80'};">
-      <i data-lucide="${status === 'ABSTAIN' ? 'alert-triangle' : 'check'}" style="width:12px; height:12px; margin-top:2px; flex-shrink:0;"></i>
-      <span>${act}</span>
+    <div style="display:flex; align-items:flex-start; gap:6px; color:${escapeHtml(status === 'ABSTAIN' ? '#f43f5e' : '#4ade80')};">
+      <i data-lucide="${escapeHtml(status === 'ABSTAIN' ? 'alert-triangle' : 'check')}" style="width:12px; height:12px; margin-top:2px; flex-shrink:0;"></i>
+      <span>${escapeHtml(act)}</span>
     </div>
   `).join('');
 
@@ -384,15 +385,15 @@ async function renderSafetyView(c, patient) {
       out.textContent = `Lab rules: ${clearance.status || 'No result returned'} · Cleared for therapy: ${data.result?.cleared_for_therapy ? 'Yes' : 'No'}`;
       c.querySelector('#safety-metrics').innerHTML = Object.keys(labels).map(key => `
         <div style="border:1px solid rgba(0,255,255,0.1); border-radius:6px; padding:0.5rem;">
-          <div style="font-size:0.65rem; color:var(--text-secondary);">${labels[key]}</div>
-          <div style="font-size:1rem; font-weight:700;">${metrics[key] ?? 'Not measured'}</div>
+          <div style="font-size:0.65rem; color:var(--text-secondary);">${escapeHtml(labels[key])}</div>
+          <div style="font-size:1rem; font-weight:700;">${escapeHtml(metrics[key] ?? 'Not measured')}</div>
         </div>
       `).join('');
       c.querySelector('#safety-findings').innerHTML = [
-        ...contraindications.map(v => `<div style="color:#f87171;">Contraindication: ${describe(v)}</div>`),
-        ...(clearance.violations || []).map(v => `<div style="color:#f87171;">Violation: ${describe(v)}</div>`),
-        ...(clearance.cautions || []).map(v => `<div style="color:var(--amber);">Caution: ${describe(v)}</div>`),
-        ...notAssessed.map(v => `<div>Not assessed: ${describe(v)}</div>`)
+        ...contraindications.map(v => `<div style="color:#f87171;">Contraindication: ${escapeHtml(describe(v))}</div>`),
+        ...(clearance.violations || []).map(v => `<div style="color:#f87171;">Violation: ${escapeHtml(describe(v))}</div>`),
+        ...(clearance.cautions || []).map(v => `<div style="color:var(--amber);">Caution: ${escapeHtml(describe(v))}</div>`),
+        ...notAssessed.map(v => `<div>Not assessed: ${escapeHtml(describe(v))}</div>`)
       ].join('') || '<div>No rule was triggered by the measured values.</div>';
     } catch (err) {
       out.textContent = 'Safety rules could not be reached.';
@@ -513,9 +514,9 @@ async function renderConsistencyView(c, patient) {
       const bulletsEl = c.querySelector('#discordance-bullets');
       if (bulletsEl) {
         bulletsEl.innerHTML = `
-          \u2022 Genomic Sensitivity: ${sigs.genomic_sensitivity || '\u2014'}<br>
-          \u2022 Radiologic RECIST: ${sigs.imaging_assessment || '\u2014'} (Volume \u0394 = ${sigs.volume_delta_pct !== undefined ? sigs.volume_delta_pct + '%' : '\u2014'})<br>
-          \u2022 Longitudinal Velocity: ${sigs.current_velocity_cm3_per_day !== undefined ? sigs.current_velocity_cm3_per_day + ' cm\u00b3/day' : '\u2014'} (${sigs.velocity_trend || '\u2014'})
+          \u2022 Genomic Sensitivity: ${escapeHtml(sigs.genomic_sensitivity || '\u2014')}<br>
+          \u2022 Radiologic RECIST: ${escapeHtml(sigs.imaging_assessment || '\u2014')} (Volume \u0394 = ${escapeHtml(sigs.volume_delta_pct !== undefined ? sigs.volume_delta_pct + '%' : '\u2014')})<br>
+          \u2022 Longitudinal Velocity: ${escapeHtml(sigs.current_velocity_cm3_per_day !== undefined ? sigs.current_velocity_cm3_per_day + ' cm\u00b3/day' : '\u2014')} (${escapeHtml(sigs.velocity_trend || '\u2014')})
         `;
       }
 
@@ -524,7 +525,7 @@ async function renderConsistencyView(c, patient) {
         const p = rep.psi_index != null ? rep.psi_index.toFixed(2) : '—';
         const stat = rep.is_drifted ? 'DRIFT' : 'Stable';
         const col = rep.is_drifted ? '#ef4444' : '#22c55e';
-        return `<span style="color:${col}; font-weight:600;">PSI ${p} (${stat})</span>`;
+        return `<span style="color:${escapeHtml(col)}; font-weight:600;">PSI ${escapeHtml(p)} (${escapeHtml(stat)})</span>`;
       };
 
       const setHtml = (sel, html) => {

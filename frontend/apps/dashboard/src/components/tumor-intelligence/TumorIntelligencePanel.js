@@ -1,3 +1,4 @@
+import { escapeHtml } from '../../utils/escape.js';
 /**
  * Tumor Intelligence Panel UI Component
  * Patient intensity simulator and breast mass classifier. Every value shown comes from the API.
@@ -56,26 +57,26 @@ function trajectoryChart(result) {
   history.forEach((h, i) => {
     const next = history[i + 1];
     if (h.onTreatment && next) {
-      onBands.push(`<rect x="${x(h.day).toFixed(1)}" y="${top}" width="${(x(next.day) - x(h.day)).toFixed(1)}" height="${height - top - bottom}" fill="rgba(56,189,248,0.08)"></rect>`);
+      onBands.push(`<rect x="${escapeHtml(x(h.day).toFixed(1))}" y="${escapeHtml(top)}" width="${escapeHtml((x(next.day) - x(h.day)).toFixed(1))}" height="${escapeHtml(height - top - bottom)}" fill="rgba(56,189,248,0.08)"></rect>`);
     }
   });
   const gridlines = [];
   for (let e = minY; e <= maxY; e += 1) {
-    gridlines.push(`<line x1="${left}" x2="${width - right}" y1="${y(10 ** e)}" y2="${y(10 ** e)}" stroke="rgba(148,163,184,0.2)"></line>
-      <text x="${left - 6}" y="${y(10 ** e) + 4}" text-anchor="end" font-size="10" fill="#94a3b8">${10 ** e}</text>`);
+    gridlines.push(`<line x1="${escapeHtml(left)}" x2="${escapeHtml(width - right)}" y1="${escapeHtml(y(10 ** e))}" y2="${escapeHtml(y(10 ** e))}" stroke="rgba(148,163,184,0.2)"></line>
+      <text x="${escapeHtml(left - 6)}" y="${escapeHtml(y(10 ** e) + 4)}" text-anchor="end" font-size="10" fill="#94a3b8">${escapeHtml(10 ** e)}</text>`);
   }
   const band = `${forecast.map((f, i) => `${i ? 'L' : 'M'}${x(f.day).toFixed(1)},${y(f.high80).toFixed(1)}`).join(' ')} ${[...forecast].reverse().map((f) => `L${x(f.day).toFixed(1)},${y(f.low80).toFixed(1)}`).join(' ')} Z`;
   const dots = history.filter((h) => h.psa != null && h.psa > 0)
-    .map((h) => `<circle cx="${x(h.day).toFixed(1)}" cy="${y(h.psa).toFixed(1)}" r="2.5" fill="#f8fafc"></circle>`).join('');
+    .map((h) => `<circle cx="${escapeHtml(x(h.day).toFixed(1))}" cy="${escapeHtml(y(h.psa).toFixed(1))}" r="2.5" fill="#f8fafc"></circle>`).join('');
 
-  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="PSA history, fitted curve and forecast" style="width:100%; height:auto;">
+  return `<svg viewBox="0 0 ${escapeHtml(width)} ${escapeHtml(height)}" role="img" aria-label="PSA history, fitted curve and forecast" style="width:100%; height:auto;">
     ${onBands.join('')}${gridlines.join('')}
-    <path d="${band}" fill="rgba(244,114,182,0.2)"></path>
-    <path d="${path(history, 'fitted')}" fill="none" stroke="#38bdf8" stroke-width="1.5"></path>
-    <path d="${path(forecast, 'psa')}" fill="none" stroke="#f472b6" stroke-width="2"></path>
+    <path d="${escapeHtml(band)}" fill="rgba(244,114,182,0.2)"></path>
+    <path d="${escapeHtml(path(history, 'fitted'))}" fill="none" stroke="#38bdf8" stroke-width="1.5"></path>
+    <path d="${escapeHtml(path(forecast, 'psa'))}" fill="none" stroke="#f472b6" stroke-width="2"></path>
     ${dots}
-    <text x="${(left + width - right) / 2}" y="${height - 8}" text-anchor="middle" font-size="11" fill="#94a3b8">Days since first record</text>
-    <text x="12" y="${(top + height - bottom) / 2}" text-anchor="middle" font-size="11" fill="#94a3b8" transform="rotate(-90 12 ${(top + height - bottom) / 2})">PSA, ng/mL (log)</text>
+    <text x="${escapeHtml((left + width - right) / 2)}" y="${escapeHtml(height - 8)}" text-anchor="middle" font-size="11" fill="#94a3b8">Days since first record</text>
+    <text x="12" y="${escapeHtml((top + height - bottom) / 2)}" text-anchor="middle" font-size="11" fill="#94a3b8" transform="rotate(-90 12 ${escapeHtml((top + height - bottom) / 2)})">PSA, ng/mL (log)</text>
   </svg>
   <div class="text-muted" style="font-size:0.7rem;">Dots: measured PSA. Blue: model fit. Pink: projection with 80% interval. Shaded background: on treatment.</div>`;
 }
@@ -91,13 +92,13 @@ function renderIntensityResult(el, result) {
     <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.5rem;">
       ${statTile('Current PSA', fmt(i.currentPsa))}
       ${statTile('Estimated PSA floor', fmt(i.floorPsa))}
-      ${statTile('Doubling time', i.doublingTimeDays ? `${fmt(i.doublingTimeDays, 0)} days` : 'Not rising')}
-      ${statTile('Resistance drift', `${fmt(i.resistanceDriftPerYear)} log-PSA per year`)}
+      ${statTile('Doubling time', i.doublingTimeDays ? `${escapeHtml(fmt(i.doublingTimeDays, 0))} days` : 'Not rising')}
+      ${statTile('Resistance drift', `${escapeHtml(fmt(i.resistanceDriftPerYear))} log-PSA per year`)}
     </div>
     ${trajectoryChart(result)}
     <p class="text-muted" style="font-size:0.75rem;">${esc(i.definition)} ${esc(result.scope)}</p>
     <p class="text-muted" style="font-size:0.75rem;">${esc(result.scenarioNotice)}</p>
-    <p class="text-muted" style="font-size:0.75rem;">Held-out validation: median log-PSA error ${fmt(v.cycle2Forecast.median_log_psa_rmse)} across ${esc(v.cycle2Forecast.n_patients)} patients; nominal 80% interval covered ${pct(v.intervalCoverage.nominal_80)}; relapse AUROC ${fmt(v.relapseDiscrimination.intensity_floor_auroc)} vs ${fmt(v.relapseDiscrimination.cycle1_nadir_auroc)} for Cycle 1 nadir PSA. The index describes current state and is not a validated relapse risk score.</p>`;
+    <p class="text-muted" style="font-size:0.75rem;">Held-out validation: median log-PSA error ${escapeHtml(fmt(v.cycle2Forecast.median_log_psa_rmse))} across ${esc(v.cycle2Forecast.n_patients)} patients; nominal 80% interval covered ${escapeHtml(pct(v.intervalCoverage.nominal_80))}; relapse AUROC ${escapeHtml(fmt(v.relapseDiscrimination.intensity_floor_auroc))} vs ${escapeHtml(fmt(v.relapseDiscrimination.cycle1_nadir_auroc))} for Cycle 1 nadir PSA. The index describes current state and is not a validated relapse risk score.</p>`;
 }
 
 function renderClassification(el, result, trueLabel) {
@@ -144,10 +145,10 @@ function renderReady(container, status, patients) {
       </div>
       <div class="val-section-card" style="padding:0.75rem;">
         <h5>Breast mass classifier</h5>
-        <p class="text-muted" style="font-size:0.75rem;">${esc(malignancy.scope)} Locked test AUROC ${fmt(test.auroc, 3)} on ${esc(malignancy.evaluation.n_locked_test)} masses. Calls were made on ${pct(test.decided_fraction)}; the rest were indeterminate.</p>
+        <p class="text-muted" style="font-size:0.75rem;">${esc(malignancy.scope)} Locked test AUROC ${escapeHtml(fmt(test.auroc, 3))} on ${esc(malignancy.evaluation.n_locked_test)} masses. Calls were made on ${escapeHtml(pct(test.decided_fraction))}; the rest were indeterminate.</p>
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; margin-bottom:0.5rem;">
           <label style="font-size:0.75rem;">Held-out example
-            <select id="ti-example">${examples.map((e, idx) => `<option value="${idx}">Example ${idx + 1}</option>`).join('')}</select>
+            <select id="ti-example">${examples.map((e, idx) => `<option value="${escapeHtml(idx)}">Example ${escapeHtml(idx + 1)}</option>`).join('')}</select>
           </label>
           <button id="ti-classify" class="btn-secondary-action"><span>Classify</span></button>
         </div>

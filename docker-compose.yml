@@ -1,38 +1,60 @@
-version: '3.8'
+# PERSEPHONE: the Python compute runtime, the Node gateway that serves the dashboard, and optionally Ollama.
+#   docker compose up --build                 # dashboard on http://localhost:3000, evidence only
+#   docker compose --profile llm up --build   # adds a local model server; then pull a model:
+#   docker compose exec ollama ollama pull gpt-oss:20b
+# Ports are published on 127.0.0.1 only. Research use only: there is no login, so do not expose it to a network.
 
 services:
-  # DTOE Dashboard Frontend
-  dashboard:
+  scr:
     build:
-      context: ./frontend/apps/dashboard
-      dockerfile: Dockerfile
-    ports:
-      - "3000:3000"
+      context: .
+      dockerfile: backend/python/Dockerfile
     environment:
-      - NODE_ENV=production
+      PERSEPHONE_SCR_HOST: 0.0.0.0
+      PERSEPHONE_SCR_PORT: "5000"
+      PERSEPHONE_OLLAMA_URL: http://ollama:11434
+      PERSEPHONE_OLLAMA_MODEL: ${PERSEPHONE_OLLAMA_MODEL:-gpt-oss:20b}
+      NCBI_API_KEY: ${NCBI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     volumes:
-      - ./frontend/apps/dashboard:/app
-    restart: always
+      - evidence_cache:/app/datasets/evidence_cache
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/v1/python/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
 
-  # Future Gateway Microservice
   gateway:
-    image: node:18-alpine
-    command: echo "Gateway service standby"
-    ports:
-      - "8080:8080"
-    restart: on-failure
-
-  # Neo4j Knowledge Graph database
-  neo4j:
-    image: neo4j:5.12-community
-    ports:
-      - "7474:7474"
-      - "7687:7687"
+    build:
+      context: .
+      dockerfile: backend/node/Dockerfile
     environment:
-      - NEO4J_AUTH=neo4j/persephone2026
+      PERSEPHONE_GATEWAY_HOST: 0.0.0.0
+      PERSEPHONE_GATEWAY_PORT: "3000"
+      PERSEPHONE_SCR_HOST_FOR_GATEWAY: scr
+      PERSEPHONE_SCR_PORT: "5000"
+    ports:
+      - "127.0.0.1:3000:3000"
     volumes:
-      - neo4j_data:/data
-    restart: always
+      # Audit logs hold patient data, so they stay in a named volume, not in the image.
+      - audit:/app/audit
+    depends_on:
+      scr:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:0.11.10
+    profiles: ["llm"]
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
 
 volumes:
-  neo4j_data:
+  evidence_cache:
+  audit:
+  ollama_models:

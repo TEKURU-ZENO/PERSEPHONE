@@ -1,0 +1,11 @@
+.git
+**/node_modules
+**/__pycache__
+**/*.pyc
+.env
+audit
+data
+datasets/evidence_cache
+backend/python/experiments/runs
+tests/independent_benchmark*
+research/results/*/responses.jsonl

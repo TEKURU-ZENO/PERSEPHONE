@@ -3,6 +3,7 @@
  * Benchmarks MTD, Metronomic, Adaptive, and RL policies.
  */
 
+import { escapeHtml } from '../../utils/escape.js';
 import { patientStore } from '../../state/patient.store.js';
 
 export function renderPolicyOptimization(containerEl) {
@@ -100,7 +101,7 @@ export function renderPolicyOptimization(containerEl) {
       renderCharts(charts);
     } catch (err) {
       console.error(err);
-      leaderboard.innerHTML = `<div class="text-red">Error: ${err.message}</div>`;
+      leaderboard.innerHTML = `<div class="text-red">Error: ${escapeHtml(err.message)}</div>`;
       charts.innerHTML = `<div class="text-red">Ensure SCR server is active on port 5000.</div>`;
     } finally {
       loading = false;
@@ -139,7 +140,7 @@ export function renderPolicyOptimization(containerEl) {
       loadBenchmarks();
     } catch (err) {
       console.error(err);
-      metricsPanel.innerHTML = `<div class="text-red">Training failed: ${err.message}</div>`;
+      metricsPanel.innerHTML = `<div class="text-red">Training failed: ${escapeHtml(err.message)}</div>`;
     } finally {
       training = false;
       trainBtn.disabled = false;
@@ -152,14 +153,14 @@ export function renderPolicyOptimization(containerEl) {
     parent.innerHTML = `
       <div class="training-complete-summary">
         <div class="complete-header text-green">
-          <i data-lucide="check-circle"></i> Training Succeeded: ${runName}
+          <i data-lucide="check-circle"></i> Training Succeeded: ${escapeHtml(runName)}
         </div>
         <div class="training-stats-row text-small">
-          <span>Initial Loss: <strong>${losses[0].toFixed(4)}</strong></span>
-          <span>Final Loss: <strong>${losses[losses.length - 1].toFixed(4)}</strong></span>
+          <span>Initial Loss: <strong>${escapeHtml(losses[0].toFixed(4))}</strong></span>
+          <span>Final Loss: <strong>${escapeHtml(losses[losses.length - 1].toFixed(4))}</strong></span>
         </div>
         <div class="training-stats-row text-small">
-          <span>Max Reward: <strong>${Math.max(...rewards).toFixed(1)}</strong></span>
+          <span>Max Reward: <strong>${escapeHtml(Math.max(...rewards).toFixed(1))}</strong></span>
         </div>
       </div>
     `;
@@ -191,12 +192,12 @@ export function renderPolicyOptimization(containerEl) {
             const m = benchmarkData[p].metrics;
             return `
               <tr>
-                <td><strong class="text-cyan">${p.toUpperCase()}</strong></td>
-                <td>${m.tumorControl}%</td>
-                <td>${m.pfs}%</td>
-                <td>${m.toxicityProfile}%</td>
-                <td>${m.qualityOfLife}%</td>
-                <td><strong class="text-green">${m.overallScore}</strong></td>
+                <td><strong class="text-cyan">${escapeHtml(p.toUpperCase())}</strong></td>
+                <td>${escapeHtml(m.tumorControl)}%</td>
+                <td>${escapeHtml(m.pfs)}%</td>
+                <td>${escapeHtml(m.toxicityProfile)}%</td>
+                <td>${escapeHtml(m.qualityOfLife)}%</td>
+                <td><strong class="text-green">${escapeHtml(m.overallScore)}</strong></td>
               </tr>
             `;
           }).join('')}
@@ -241,23 +242,23 @@ export function renderPolicyOptimization(containerEl) {
       }
 
       lines.push(`
-        <path d="M ${points.join(' L ')}" fill="none" stroke="${colorMap[p]}" stroke-width="2" />
+        <path d="M ${escapeHtml(points.join(' L '))}" fill="none" stroke="${escapeHtml(colorMap[p])}" stroke-width="2" />
       `);
 
       legend.push(`
         <div class="legend-item text-small">
-          <span class="legend-dot" style="background:${colorMap[p]}"></span>
-          <span>${p.toUpperCase()}</span>
+          <span class="legend-dot" style="background:${escapeHtml(colorMap[p])}"></span>
+          <span>${escapeHtml(p.toUpperCase())}</span>
         </div>
       `);
     }
 
     parent.innerHTML = `
       <div class="chart-wrapper">
-        <svg viewBox="0 0 ${W} ${H}" class="opt-svg-canvas">
+        <svg viewBox="0 0 ${escapeHtml(W)} ${escapeHtml(H)}" class="opt-svg-canvas">
           <!-- Background grids -->
-          <line x1="${padding}" y1="${H - padding}" x2="${W - padding}" y2="${H - padding}" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
-          <line x1="${padding}" y1="${padding}" x2="${padding}" y2="${H - padding}" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+          <line x1="${escapeHtml(padding)}" y1="${escapeHtml(H - padding)}" x2="${escapeHtml(W - padding)}" y2="${escapeHtml(H - padding)}" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+          <line x1="${escapeHtml(padding)}" y1="${escapeHtml(padding)}" x2="${escapeHtml(padding)}" y2="${escapeHtml(H - padding)}" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
           
           <!-- Policy paths -->
           ${lines.join('')}

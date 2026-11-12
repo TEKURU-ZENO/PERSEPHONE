@@ -4,6 +4,7 @@
  * Decouples equations and links variables directly to the Parameter Registry.
  */
 
+import { escapeHtml } from '../../utils/escape.js';
 import { SimulatorService } from '../../services/simulator.service.js';
 import { renderSimulationChart } from './SimulationChart.js';
 import { patientStore } from '../../state/patient.store.js';
@@ -41,23 +42,23 @@ export function initSimulationLab(containerEl) {
           <div class="sliders-col">
             <div class="control-group">
               <label for="mtd-dose-slider">
-                MTD Dose Level: <strong id="mtd-dose-val">${mtdDose}</strong> U
+                MTD Dose Level: <strong id="mtd-dose-val">${escapeHtml(mtdDose)}</strong> U
               </label>
-              <input type="range" id="mtd-dose-slider" min="5" max="20" step="1" value="${mtdDose}">
+              <input type="range" id="mtd-dose-slider" min="5" max="20" step="1" value="${escapeHtml(mtdDose)}">
             </div>
 
             <div class="control-group" style="margin-top: 0.5rem;">
               <label for="dose-interval-slider">
-                Dosing Interval: <strong id="dose-interval-val">${dosingInterval}</strong> Days
+                Dosing Interval: <strong id="dose-interval-val">${escapeHtml(dosingInterval)}</strong> Days
               </label>
-              <input type="range" id="dose-interval-slider" min="3" max="21" step="1" value="${dosingInterval}">
+              <input type="range" id="dose-interval-slider" min="3" max="21" step="1" value="${escapeHtml(dosingInterval)}">
             </div>
 
             <div class="control-group" style="margin-top: 0.5rem;">
               <label for="resistance-ratio-slider">
-                Resistant Fraction: <strong id="resistance-ratio-val">${resistanceRatio.toFixed(1)}</strong>%
+                Resistant Fraction: <strong id="resistance-ratio-val">${escapeHtml(resistanceRatio.toFixed(1))}</strong>%
               </label>
-              <input type="range" id="resistance-ratio-slider" min="0" max="50" step="0.5" value="${resistanceRatio}">
+              <input type="range" id="resistance-ratio-slider" min="0" max="50" step="0.5" value="${escapeHtml(resistanceRatio)}">
             </div>
 
             <div style="margin-top: 0.75rem;">
@@ -78,19 +79,19 @@ export function initSimulationLab(containerEl) {
           <div class="strategy-column">
             <h5>Primary Regimen Policy</h5>
             <div class="radio-group">
-              <label><input type="radio" name="factual-strategy" value="mtd" ${factualStrategy === 'mtd' ? 'checked' : ''}> Continuous MTD</label>
-              <label><input type="radio" name="factual-strategy" value="metronomic" ${factualStrategy === 'metronomic' ? 'checked' : ''}> Metronomic</label>
-              <label><input type="radio" name="factual-strategy" value="adaptive" ${factualStrategy === 'adaptive' ? 'checked' : ''}> Adaptive v1 (Rule Engine)</label>
+              <label><input type="radio" name="factual-strategy" value="mtd" ${escapeHtml(factualStrategy === 'mtd' ? 'checked' : '')}> Continuous MTD</label>
+              <label><input type="radio" name="factual-strategy" value="metronomic" ${escapeHtml(factualStrategy === 'metronomic' ? 'checked' : '')}> Metronomic</label>
+              <label><input type="radio" name="factual-strategy" value="adaptive" ${escapeHtml(factualStrategy === 'adaptive' ? 'checked' : '')}> Adaptive v1 (Rule Engine)</label>
             </div>
           </div>
 
           <div class="strategy-column">
             <h5>Alternative Scenario</h5>
             <select id="counterfactual-strategy-select" class="patient-dropdown" style="width:100%; margin-top:0.25rem;">
-              <option value="none" ${counterfactualStrategy === 'none' ? 'selected' : ''}>None (Render Primary Only)</option>
-              <option value="mtd" ${counterfactualStrategy === 'mtd' ? 'selected' : ''}>Compare with Continuous MTD</option>
-              <option value="metronomic" ${counterfactualStrategy === 'metronomic' ? 'selected' : ''}>Compare with Metronomic</option>
-              <option value="adaptive" ${counterfactualStrategy === 'adaptive' ? 'selected' : ''}>Compare with Adaptive v1</option>
+              <option value="none" ${escapeHtml(counterfactualStrategy === 'none' ? 'selected' : '')}>None (Render Primary Only)</option>
+              <option value="mtd" ${escapeHtml(counterfactualStrategy === 'mtd' ? 'selected' : '')}>Compare with Continuous MTD</option>
+              <option value="metronomic" ${escapeHtml(counterfactualStrategy === 'metronomic' ? 'selected' : '')}>Compare with Metronomic</option>
+              <option value="adaptive" ${escapeHtml(counterfactualStrategy === 'adaptive' ? 'selected' : '')}>Compare with Adaptive v1</option>
             </select>
           </div>
         </div>
@@ -262,16 +263,16 @@ export function initSimulationLab(containerEl) {
         </div>
         <div class="evidence-content-scroll">
           <div class="evidence-item">
-            <span class="evidence-param"><strong>${p1.symbol}</strong> Proliferation (Sensitive): <strong>${p1.value}</strong></span>
-            <span class="evidence-ref">${p1.citation} <a href="https://pubmed.ncbi.nlm.nih.gov/${p1.pmid}" target="_blank">PMID: ${p1.pmid} <i data-lucide="external-link" style="width:8px;"></i></a></span>
+            <span class="evidence-param"><strong>${escapeHtml(p1.symbol)}</strong> Proliferation (Sensitive): <strong>${escapeHtml(p1.value)}</strong></span>
+            <span class="evidence-ref">${escapeHtml(p1.citation)} <a href="https://pubmed.ncbi.nlm.nih.gov/${escapeHtml(p1.pmid)}" target="_blank">PMID: ${escapeHtml(p1.pmid)} <i data-lucide="external-link" style="width:8px;"></i></a></span>
           </div>
           <div class="evidence-item">
-            <span class="evidence-param"><strong>${p2.symbol}</strong> Proliferation (Resistant): <strong>${p2.value}</strong> (Fitness cost α₂ < α₁)</span>
-            <span class="evidence-ref">${p2.citation} <a href="https://pubmed.ncbi.nlm.nih.gov/${p2.pmid}" target="_blank">PMID: ${p2.pmid} <i data-lucide="external-link" style="width:8px;"></i></a></span>
+            <span class="evidence-param"><strong>${escapeHtml(p2.symbol)}</strong> Proliferation (Resistant): <strong>${escapeHtml(p2.value)}</strong> (Fitness cost α₂ < α₁)</span>
+            <span class="evidence-ref">${escapeHtml(p2.citation)} <a href="https://pubmed.ncbi.nlm.nih.gov/${escapeHtml(p2.pmid)}" target="_blank">PMID: ${escapeHtml(p2.pmid)} <i data-lucide="external-link" style="width:8px;"></i></a></span>
           </div>
           <div class="evidence-item">
-            <span class="evidence-param"><strong>${p3.symbol}</strong> Efficacy (Sensitive): <strong>${p3.value}</strong></span>
-            <span class="evidence-ref">${p3.citation} <a href="https://pubmed.ncbi.nlm.nih.gov/${p3.pmid}" target="_blank">PMID: ${p3.pmid} <i data-lucide="external-link" style="width:8px;"></i></a></span>
+            <span class="evidence-param"><strong>${escapeHtml(p3.symbol)}</strong> Efficacy (Sensitive): <strong>${escapeHtml(p3.value)}</strong></span>
+            <span class="evidence-ref">${escapeHtml(p3.citation)} <a href="https://pubmed.ncbi.nlm.nih.gov/${escapeHtml(p3.pmid)}" target="_blank">PMID: ${escapeHtml(p3.pmid)} <i data-lucide="external-link" style="width:8px;"></i></a></span>
           </div>
         </div>
       </div>
@@ -289,18 +290,18 @@ export function initSimulationLab(containerEl) {
         <div class="metrics-grid">
           <div class="metric-card-sim">
             <span>Time-to-Progression (TTP)</span>
-            <span class="${factual.timeToProgression >= 180 ? 'text-green' : 'text-amber'}">
-              ${factual.timeToProgression >= 180 ? '>180 Days' : `${factual.timeToProgression.toFixed(0)} Days`}
+            <span class="${escapeHtml(factual.timeToProgression >= 180 ? 'text-green' : 'text-amber')}">
+              ${factual.timeToProgression >= 180 ? '>180 Days' : `${escapeHtml(factual.timeToProgression.toFixed(0))} Days`}
             </span>
           </div>
           <div class="metric-card-sim">
             <span>Cumulative Dose Administered</span>
-            <span class="text-cyan">${factual.cumulativeDose.toFixed(0)} Units</span>
+            <span class="text-cyan">${escapeHtml(factual.cumulativeDose.toFixed(0))} Units</span>
           </div>
           <div class="metric-card-sim">
             <span>Max Systemic Toxicity</span>
-            <span class="${factual.maxToxicity > 100 ? 'text-red glow-red-text' : 'text-cyan'}">
-              ${factual.maxToxicity.toFixed(0)}
+            <span class="${escapeHtml(factual.maxToxicity > 100 ? 'text-red glow-red-text' : 'text-cyan')}">
+              ${escapeHtml(factual.maxToxicity.toFixed(0))}
             </span>
           </div>
         </div>
@@ -315,21 +316,21 @@ export function initSimulationLab(containerEl) {
       const metrics = comparison.metrics;
       
       const doseDeltaHTML = metrics.doseDelta > 0 
-        ? `<span class="text-green">Saved ${metrics.doseDelta.toFixed(0)} Units (${metrics.doseSavedPercent.toFixed(0)}%)</span>` 
+        ? `<span class="text-green">Saved ${escapeHtml(metrics.doseDelta.toFixed(0))} Units (${escapeHtml(metrics.doseSavedPercent.toFixed(0))}%)</span>` 
         : metrics.doseDelta < 0 
-        ? `<span class="text-red">Increased ${Math.abs(metrics.doseDelta).toFixed(0)} Units (${Math.abs(metrics.doseSavedPercent).toFixed(0)}%)</span>` 
+        ? `<span class="text-red">Increased ${escapeHtml(Math.abs(metrics.doseDelta).toFixed(0))} Units (${escapeHtml(Math.abs(metrics.doseSavedPercent).toFixed(0))}%)</span>` 
         : `<span class="text-muted">No Delta</span>`;
 
       const ttpDeltaHTML = metrics.ttpDelta > 0 
-        ? `<span class="text-green">Gained ${metrics.ttpDelta.toFixed(0)} Days</span>` 
+        ? `<span class="text-green">Gained ${escapeHtml(metrics.ttpDelta.toFixed(0))} Days</span>` 
         : metrics.ttpDelta < 0 
-        ? `<span class="text-red">Lost ${Math.abs(metrics.ttpDelta).toFixed(0)} Days</span>` 
+        ? `<span class="text-red">Lost ${escapeHtml(Math.abs(metrics.ttpDelta).toFixed(0))} Days</span>` 
         : `<span class="text-muted">No Delta</span>`;
 
       const toxDeltaHTML = metrics.toxDelta > 0 
-        ? `<span class="text-green">Reduced by ${metrics.toxDelta.toFixed(0)}</span>` 
+        ? `<span class="text-green">Reduced by ${escapeHtml(metrics.toxDelta.toFixed(0))}</span>` 
         : metrics.toxDelta < 0 
-        ? `<span class="text-red">Increased by ${Math.abs(metrics.toxDelta).toFixed(0)}</span>` 
+        ? `<span class="text-red">Increased by ${escapeHtml(Math.abs(metrics.toxDelta).toFixed(0))}</span>` 
         : `<span class="text-muted">No Delta</span>`;
 
       parent.innerHTML = `
@@ -346,20 +347,20 @@ export function initSimulationLab(containerEl) {
             <tbody>
               <tr>
                 <td><strong>Time-to-Progression (TTP)</strong></td>
-                <td>${factual.timeToProgression >= 180 ? '> 180d' : `${factual.timeToProgression.toFixed(0)}d`}</td>
-                <td>${counterfactual.timeToProgression >= 180 ? '> 180d' : `${counterfactual.timeToProgression.toFixed(0)}d`}</td>
+                <td>${factual.timeToProgression >= 180 ? '> 180d' : `${escapeHtml(factual.timeToProgression.toFixed(0))}d`}</td>
+                <td>${counterfactual.timeToProgression >= 180 ? '> 180d' : `${escapeHtml(counterfactual.timeToProgression.toFixed(0))}d`}</td>
                 <td>${ttpDeltaHTML}</td>
               </tr>
               <tr>
                 <td><strong>Cumulative Treatment Dose</strong></td>
-                <td>${factual.cumulativeDose.toFixed(0)} Units</td>
-                <td>${counterfactual.cumulativeDose.toFixed(0)} Units</td>
+                <td>${escapeHtml(factual.cumulativeDose.toFixed(0))} Units</td>
+                <td>${escapeHtml(counterfactual.cumulativeDose.toFixed(0))} Units</td>
                 <td>${doseDeltaHTML}</td>
               </tr>
               <tr>
                 <td><strong>Max Systemic Toxicity</strong></td>
-                <td>${factual.maxToxicity.toFixed(0)}</td>
-                <td>${counterfactual.maxToxicity.toFixed(0)}</td>
+                <td>${escapeHtml(factual.maxToxicity.toFixed(0))}</td>
+                <td>${escapeHtml(counterfactual.maxToxicity.toFixed(0))}</td>
                 <td>${toxDeltaHTML}</td>
               </tr>
             </tbody>

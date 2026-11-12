@@ -4,6 +4,7 @@
  * and contrasts historical recommendations.
  */
 
+import { escapeHtml } from '../../utils/escape.js';
 import { ClinicalMemoryService } from '../../services/clinical.memory.service.js';
 import { ComparisonService } from '../../services/comparison.service.js';
 
@@ -117,8 +118,8 @@ export function renderClinicalMemory(containerEl) {
     bar.innerHTML = `
       <span class="ontology-label">Concept Extraction:</span>
       ${extractedConcepts.map(c => `
-        <span class="concept-badge badge-${c.type === 'gene' ? 'purple' : c.type === 'drug' ? 'cyan' : 'green'}">
-          ${c.canonical} <small>(${c.type})</small>
+        <span class="concept-badge badge-${escapeHtml(c.type === 'gene' ? 'purple' : c.type === 'drug' ? 'cyan' : 'green')}">
+          ${escapeHtml(c.canonical)} <small>(${escapeHtml(c.type)})</small>
         </span>
       `).join('')}
     `;
@@ -139,24 +140,24 @@ export function renderClinicalMemory(containerEl) {
     drawer.innerHTML = `
       <div class="cohort-summary-header">
         <i data-lucide="bar-chart-2"></i>
-        <span>COHORT METRICS SUMMARY (Size: ${cohort.cohortSize})</span>
+        <span>COHORT METRICS SUMMARY (Size: ${escapeHtml(cohort.cohortSize)})</span>
       </div>
       <div class="cohort-metrics-grid">
         <div class="cohort-tile">
           <span>Avg TTP</span>
-          <strong>${cohort.averages.ttp.toFixed(0)} Days</strong>
+          <strong>${escapeHtml(cohort.averages.ttp.toFixed(0))} Days</strong>
         </div>
         <div class="cohort-tile">
           <span>Avg Toxicity</span>
-          <strong class="${cohort.averages.toxicity > 80 ? 'text-red' : 'text-cyan'}">${cohort.averages.toxicity.toFixed(0)}%</strong>
+          <strong class="${escapeHtml(cohort.averages.toxicity > 80 ? 'text-red' : 'text-cyan')}">${escapeHtml(cohort.averages.toxicity.toFixed(0))}%</strong>
         </div>
         <div class="cohort-tile">
           <span>Avg Evidence</span>
-          <strong>${cohort.averages.evidenceScore.toFixed(0)}/100</strong>
+          <strong>${escapeHtml(cohort.averages.evidenceScore.toFixed(0))}/100</strong>
         </div>
         <div class="cohort-tile">
           <span>Avg Confidence</span>
-          <strong>${cohort.averages.confidence.toFixed(0)}%</strong>
+          <strong>${escapeHtml(cohort.averages.confidence.toFixed(0))}%</strong>
         </div>
       </div>
     `;
@@ -190,25 +191,25 @@ export function renderClinicalMemory(containerEl) {
       div.innerHTML = `
         <div class="rec-card-top">
           <div class="select-checkbox-col">
-            <input type="checkbox" class="rec-compare-chk" data-id="${rec.recommendationId}" ${selectedRecIds.has(rec.recommendationId) ? 'checked' : ''}>
+            <input type="checkbox" class="rec-compare-chk" data-id="${escapeHtml(rec.recommendationId)}" ${escapeHtml(selectedRecIds.has(rec.recommendationId) ? 'checked' : '')}>
           </div>
-          <div class="rec-card-info" data-id="${rec.recommendationId}">
+          <div class="rec-card-info" data-id="${escapeHtml(rec.recommendationId)}">
             <div class="rec-title-row">
-              <strong class="rec-therapy-title">${rec.strategy || ''} ${(rec.therapy || '').toUpperCase()}</strong>
-              <span class="rec-score-badge text-green">${score}% Match</span>
+              <strong class="rec-therapy-title">${escapeHtml(rec.strategy || '')} ${escapeHtml((rec.therapy || '').toUpperCase())}</strong>
+              <span class="rec-score-badge text-green">${escapeHtml(score)}% Match</span>
             </div>
             <div class="rec-meta-row">
-              <span>Twin: <strong>${rec.patientId}</strong></span>
-              <span>Ver: <strong>${rec.version}</strong></span>
-              <span>Status: <strong class="badge-lifecycle-${(rec.status || 'none').toLowerCase()}">${rec.status || 'Not set'}</strong></span>
+              <span>Twin: <strong>${escapeHtml(rec.patientId)}</strong></span>
+              <span>Ver: <strong>${escapeHtml(rec.version)}</strong></span>
+              <span>Status: <strong class="badge-lifecycle-${escapeHtml((rec.status || 'none').toLowerCase())}">${escapeHtml(rec.status || 'Not set')}</strong></span>
             </div>
           </div>
         </div>
-        <div class="rec-card-bottom" data-id="${rec.recommendationId}">
-          <span>Confidence: <strong>${conf !== undefined && conf !== null ? `${(conf * 100).toFixed(0)}%` : '—'}</strong></span>
-          <span>Evidence: <strong>${rec.evidenceScore}/100</strong></span>
-          <span>TTP: <strong>${rec.expectedTTP.toFixed(0)}d</strong></span>
-          <span>Tox: <strong>${rec.maxToxicity.toFixed(0)}%</strong></span>
+        <div class="rec-card-bottom" data-id="${escapeHtml(rec.recommendationId)}">
+          <span>Confidence: <strong>${conf !== undefined && conf !== null ? `${escapeHtml((conf * 100).toFixed(0))}%` : '—'}</strong></span>
+          <span>Evidence: <strong>${escapeHtml(rec.evidenceScore)}/100</strong></span>
+          <span>TTP: <strong>${escapeHtml(rec.expectedTTP.toFixed(0))}d</strong></span>
+          <span>Tox: <strong>${escapeHtml(rec.maxToxicity.toFixed(0))}%</strong></span>
         </div>
       `;
 
@@ -282,54 +283,54 @@ export function renderClinicalMemory(containerEl) {
           <thead>
             <tr>
               <th>Clinical Metric</th>
-              <th>Option A (${report.versionA})</th>
-              <th>Option B (${report.versionB})</th>
+              <th>Option A (${escapeHtml(report.versionA)})</th>
+              <th>Option B (${escapeHtml(report.versionB)})</th>
               <th>Delta Shift</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong>Regimen Efficacy</strong></td>
-              <td>${report.therapyA}</td>
-              <td>${report.therapyB}</td>
+              <td>${escapeHtml(report.therapyA)}</td>
+              <td>${escapeHtml(report.therapyB)}</td>
               <td class="text-cyan">Swap</td>
             </tr>
             <tr>
               <td><strong>Confidence Interval</strong></td>
-              <td>${(searchResults.find(r => r.rec.version === report.versionA).rec.confidence.overall * 100).toFixed(0)}%</td>
-              <td>${(searchResults.find(r => r.rec.version === report.versionB).rec.confidence.overall * 100).toFixed(0)}%</td>
-              <td class="${report.deltas.confidence >= 0 ? 'text-green' : 'text-red'}">
-                ${report.deltas.confidence >= 0 ? '+' : ''}${report.deltas.confidence.toFixed(0)}%
+              <td>${escapeHtml((searchResults.find(r => r.rec.version === report.versionA).rec.confidence.overall * 100).toFixed(0))}%</td>
+              <td>${escapeHtml((searchResults.find(r => r.rec.version === report.versionB).rec.confidence.overall * 100).toFixed(0))}%</td>
+              <td class="${escapeHtml(report.deltas.confidence >= 0 ? 'text-green' : 'text-red')}">
+                ${escapeHtml(report.deltas.confidence >= 0 ? '+' : '')}${escapeHtml(report.deltas.confidence.toFixed(0))}%
               </td>
             </tr>
             <tr>
               <td><strong>Time-to-Progression (TTP)</strong></td>
-              <td>${searchResults.find(r => r.rec.version === report.versionA).rec.expectedTTP.toFixed(0)}d</td>
-              <td>${searchResults.find(r => r.rec.version === report.versionB).rec.expectedTTP.toFixed(0)}d</td>
-              <td class="${report.deltas.ttp >= 0 ? 'text-green' : 'text-red'}">
-                ${report.deltas.ttp >= 0 ? '+' : ''}${report.deltas.ttp.toFixed(0)}d
+              <td>${escapeHtml(searchResults.find(r => r.rec.version === report.versionA).rec.expectedTTP.toFixed(0))}d</td>
+              <td>${escapeHtml(searchResults.find(r => r.rec.version === report.versionB).rec.expectedTTP.toFixed(0))}d</td>
+              <td class="${escapeHtml(report.deltas.ttp >= 0 ? 'text-green' : 'text-red')}">
+                ${escapeHtml(report.deltas.ttp >= 0 ? '+' : '')}${escapeHtml(report.deltas.ttp.toFixed(0))}d
               </td>
             </tr>
             <tr>
               <td><strong>Max Systemic Toxicity</strong></td>
-              <td>${searchResults.find(r => r.rec.version === report.versionA).rec.maxToxicity.toFixed(0)}%</td>
-              <td>${searchResults.find(r => r.rec.version === report.versionB).rec.maxToxicity.toFixed(0)}%</td>
-              <td class="${report.deltas.toxicity >= 0 ? 'text-green' : 'text-red'}">
-                ${report.deltas.toxicity >= 0 ? 'Reduced by ' : 'Increased by '}${Math.abs(report.deltas.toxicity).toFixed(0)}%
+              <td>${escapeHtml(searchResults.find(r => r.rec.version === report.versionA).rec.maxToxicity.toFixed(0))}%</td>
+              <td>${escapeHtml(searchResults.find(r => r.rec.version === report.versionB).rec.maxToxicity.toFixed(0))}%</td>
+              <td class="${escapeHtml(report.deltas.toxicity >= 0 ? 'text-green' : 'text-red')}">
+                ${escapeHtml(report.deltas.toxicity >= 0 ? 'Reduced by ' : 'Increased by ')}${escapeHtml(Math.abs(report.deltas.toxicity).toFixed(0))}%
               </td>
             </tr>
             <tr>
               <td><strong>Audit Lifecycle</strong></td>
-              <td><span class="badge-lifecycle-${report.statusA.toLowerCase()}">${report.statusA}</span></td>
-              <td><span class="badge-lifecycle-${report.statusB.toLowerCase()}">${report.statusB}</span></td>
+              <td><span class="badge-lifecycle-${escapeHtml(report.statusA.toLowerCase())}">${escapeHtml(report.statusA)}</span></td>
+              <td><span class="badge-lifecycle-${escapeHtml(report.statusB.toLowerCase())}">${escapeHtml(report.statusB)}</span></td>
               <td class="text-muted">Audit</td>
             </tr>
           </tbody>
         </table>
         
         <div class="comparison-rational-panel">
-          <p><strong>TTP Impact:</strong> ${report.interpretation.ttp}</p>
-          <p><strong>Toxicity Impact:</strong> ${report.interpretation.toxicity}</p>
+          <p><strong>TTP Impact:</strong> ${escapeHtml(report.interpretation.ttp)}</p>
+          <p><strong>Toxicity Impact:</strong> ${escapeHtml(report.interpretation.toxicity)}</p>
         </div>
       </div>
     `;

@@ -48,3 +48,5 @@ datasets/evidence_cache/
 # External downloaded clinical datasets (git-ignored)
 data/
 
+# Audit logs written by the gateway hold patient data (git-ignored)
+audit/
