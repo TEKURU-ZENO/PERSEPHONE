@@ -1,21 +1,145 @@
-# Scientific Compute Runtime (SCR) REST Compute API Server
+# Scientific Compute Runtime (SCR) REST API server.
+#
+# Routes are listed once, in GET_ROUTES and POST_ROUTES below, instead of one if-block per route. Errors follow one
+# rule for every route: a problem with the request (ValueError, or a Pydantic validation error) is a 400 with its
+# message; anything else is a 500 that gives the caller a reference to quote and writes the full traceback to the
+# server log, so internal details such as exception text and code paths are not sent to the browser.
+import json
 import os
 import sys
-import json
 import threading
-from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from urllib.parse import unquote
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any, Callable, Dict, Optional, Tuple
+from urllib.parse import unquote, urlsplit
 
 # Setup project root import paths
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
 from backend.python.config.settings import HOST, PORT, VERSION, RUNTIME, MAX_BODY_BYTES, ALLOWED_ORIGIN
 from backend.python.compute.registry import ComputeRegistry
 from backend.python.compute.common.logger import logger
+from backend.python.compute.genomics.vcf import parse_vcf
+
+try:
+  from pydantic import ValidationError
+except ImportError:  # pragma: no cover - pydantic is a declared dependency
+  ValidationError = ValueError
+
+PREFIX = '/api/v1/python'
+R = ComputeRegistry
+
+
+def _health():
+  return {"status": "healthy", "runtime": RUNTIME, "version": VERSION}
+
+
+def _part(key: str) -> Callable[[dict], Any]:
+  """A route that returns one part of the Graph-RAG result."""
+  return lambda data: R.run_graph_rag(data)[key]
+
+
+# path -> function of no arguments
+GET_ROUTES: Dict[str, Callable[[], Any]] = {
+  '/health': _health,
+  '/os/health': R.run_os_health,
+  '/os/planes': R.run_os_planes,
+  '/os/events': R.run_os_events,
+  '/validation/ias-benchmark': R.run_validation_ias_benchmark,
+  '/tumor-intelligence/status': R.run_tumor_intelligence_status,
+  '/tumor-intelligence/cancers': R.run_cancer_catalog,
+  '/tumor-intelligence/patients': R.run_tumor_intelligence_patients,
+}
+
+# path -> function of the request body
+POST_ROUTES: Dict[str, Callable[[dict], Any]] = {
+  '/simulation': R.run_simulation,
+  '/graph/path': R.run_graph_path,
+  '/reasoning/query': R.run_graph_rag,
+  '/reasoning/context': _part("context"),
+  '/reasoning/validate': _part("grounding"),
+  '/reasoning/recommend': _part("recommendation"),
+  '/optimization/train': R.run_optimization_train,
+  '/optimization/infer': R.run_optimization_infer,
+  '/optimization/benchmark': R.run_optimization_benchmark,
+  '/ai/generate': R.run_ai_generate,
+  '/ai/settings': R.run_ai_settings,
+  '/agents/debate': R.run_board_debate,
+  '/evidence/recommend': R.run_evidence_recommend,
+  '/genomics/analyze': R.run_genomic_analysis,
+  '/genomics/vcf': lambda data: parse_vcf(data.get('vcf_text')),
+  '/pharmacogenomics/profile': R.run_pharmacogenomics,
+  '/trials/match': R.run_trial_matching,
+  '/monitoring/timeline': R.run_monitoring_timeline,
+  '/monitoring/response': R.run_monitoring_response,
+  '/monitoring/alerts': R.run_monitoring_alerts,
+  '/response/predict': R.run_response_prediction,
+  '/response/biomarkers': R.run_response_biomarkers,
+  '/response/resistance': R.run_response_resistance,
+  '/counterfactual/cohort': R.run_counterfactual_cohort,
+  '/counterfactual/simulate': R.run_counterfactual_simulation,
+  '/counterfactual/compare': R.run_counterfactual_comparison,
+  '/research/evidence-graph': R.run_research_evidence_graph,
+  '/research/claims': R.run_research_claims,
+  '/research/literature': R.run_research_literature,
+  '/research/guidelines': R.run_research_guidelines,
+  '/research/contradictions': R.run_research_contradictions,
+  '/research/provenance': R.run_research_provenance,
+  '/governance/safety': R.run_governance_safety,
+  '/governance/abstention': R.run_governance_abstention,
+  '/governance/validation': R.run_governance_validation,
+  '/governance/drift': R.run_governance_drift,
+  '/governance/audit': R.run_governance_audit,
+  '/os/pipeline': R.run_os_pipeline,
+  '/os/manifest': R.run_os_manifest,
+  '/os/replay': R.run_os_replay,
+  '/os/health': R.run_os_health,
+  '/os/planes': R.run_os_planes,
+  '/os/events': R.run_os_events,
+  '/tumor-intelligence/cancers/score': R.run_cancer_score,
+  '/tumor-intelligence/simulate': R.run_tumor_intelligence_simulate,
+  '/tumor-intelligence/classify': R.run_tumor_intelligence_classify,
+}
+
+CANCER_PREFIX = '/tumor-intelligence/cancers/'
+
+
+def _cancer_route(rest: str) -> Callable[[], Any]:
+  """GET /tumor-intelligence/cancers/detail/<code> and /genes/<code>/<kind>: parameters travel in the path."""
+  parts = [unquote(p) for p in rest.split('/') if p != '']
+  if len(parts) == 2 and parts[0] == 'detail':
+    return lambda: R.run_cancer_detail(parts[1])
+  if len(parts) == 3 and parts[0] == 'genes':
+    return lambda: R.run_cancer_genes(parts[1], parts[2])
+  raise ValueError(f"Unknown cancer route: {CANCER_PREFIX}{rest}")
+
+
+def resolve(method: str, path: str) -> Optional[Callable[..., Any]]:
+  """The handler for this method and path (without the /api/v1/python prefix), or None."""
+  if method == 'GET':
+    if path in GET_ROUTES:
+      return GET_ROUTES[path]
+    if path.startswith(CANCER_PREFIX):
+      return lambda: _cancer_route(path[len(CANCER_PREFIX):])()
+    return None
+  return POST_ROUTES.get(path)
+
+
+def run_handler(name: str, call: Callable[[], Any]) -> Tuple[int, Any]:
+  """Runs one handler and applies the error rule. Returns (status, body)."""
+  try:
+    return 200, call()
+  except (ValueError, ValidationError) as err:
+    return 400, {"error": str(err)}
+  except Exception:
+    reference = uuid.uuid4().hex[:12]
+    logger.exception(f"SCR: {name} failed (reference {reference})")
+    return 500, {"error": f"The compute runtime hit an internal error. Reference {reference} is in the server log.", "reference": reference}
+
 
 class SCRHTTPRequestHandler(BaseHTTPRequestHandler):
   def log_message(self, format, *args):
     # Route built-in HTTP server logs to standard logger
-    logger.info(f"SCR_HTTP: {format%args}")
+    logger.info(f"SCR_HTTP: {format % args}")
 
   def _set_headers(self, status=200):
     self.send_response(status)
@@ -28,113 +152,25 @@ class SCRHTTPRequestHandler(BaseHTTPRequestHandler):
     self.send_header('Access-Control-Allow-Headers', 'Content-Type')
     self.end_headers()
 
+  def _send(self, status: int, body: Any) -> None:
+    payload = json.dumps(body).encode('utf-8')
+    self._set_headers(status)
+    self.wfile.write(payload)
+
+  def _route_path(self) -> Optional[str]:
+    path = urlsplit(self.path).path
+    return path[len(PREFIX):] if path.startswith(PREFIX + '/') else None
+
   def do_OPTIONS(self):
     self._set_headers(200)
 
   def do_GET(self):
-    clean_path = self.path.split('?')[0]
-    if clean_path == '/api/v1/python/health':
-      self._set_headers(200)
-      response = {
-        "status": "healthy",
-        "runtime": RUNTIME,
-        "version": VERSION
-      }
-      self.wfile.write(json.dumps(response).encode('utf-8'))
+    path = self._route_path()
+    handler = resolve('GET', path) if path is not None else None
+    if handler is None:
+      self._send(404, {"error": f"Route not found: GET {urlsplit(self.path).path}"})
       return
-
-    elif clean_path == '/api/v1/python/os/health':
-      try:
-        response = ComputeRegistry.run_os_health()
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif clean_path == '/api/v1/python/os/planes':
-      try:
-        response = ComputeRegistry.run_os_planes()
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif clean_path == '/api/v1/python/os/events':
-      try:
-        response = ComputeRegistry.run_os_events()
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif clean_path == '/api/v1/python/validation/ias-benchmark':
-      try:
-        response = ComputeRegistry.run_validation_ias_benchmark()
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif clean_path == '/api/v1/python/tumor-intelligence/status':
-      try:
-        response = ComputeRegistry.run_tumor_intelligence_status()
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif clean_path == '/api/v1/python/tumor-intelligence/cancers':
-      try:
-        response = ComputeRegistry.run_cancer_catalog()
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif clean_path.startswith('/api/v1/python/tumor-intelligence/cancers/'):
-      try:
-        # The gateway forwards paths without query strings, so parameters travel in the path.
-        parts = [unquote(p) for p in clean_path.split('/')[6:]]
-        if len(parts) == 2 and parts[0] == 'detail':
-          response = ComputeRegistry.run_cancer_detail(parts[1])
-        elif len(parts) == 3 and parts[0] == 'genes':
-          response = ComputeRegistry.run_cancer_genes(parts[1], parts[2])
-        else:
-          raise ValueError(f"Unknown cancer route: {clean_path}")
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except ValueError as err:
-        self._set_headers(400)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif clean_path == '/api/v1/python/tumor-intelligence/patients':
-      try:
-        response = ComputeRegistry.run_tumor_intelligence_patients()
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    self._set_headers(404)
-    self.wfile.write(json.dumps({"error": f"Route not found: {self.path}"}).encode('utf-8'))
+    self._send(*run_handler(f"GET {path}", handler))
 
   def do_POST(self):
     try:
@@ -142,489 +178,27 @@ class SCRHTTPRequestHandler(BaseHTTPRequestHandler):
     except ValueError:
       content_length = -1
     if content_length < 0 or content_length > MAX_BODY_BYTES:
-      self._set_headers(413 if content_length > MAX_BODY_BYTES else 400)
-      self.wfile.write(json.dumps({"error": f"Request body must be between 0 and {MAX_BODY_BYTES} bytes."}).encode('utf-8'))
+      self._send(413 if content_length > MAX_BODY_BYTES else 400, {"error": f"Request body must be between 0 and {MAX_BODY_BYTES} bytes."})
       return
     post_data = self.rfile.read(content_length)
 
+    path = self._route_path()
+    handler = resolve('POST', path) if path is not None else None
+    if handler is None:
+      self._send(404, {"error": f"Route not found: POST {urlsplit(self.path).path}"})
+      return
+
     try:
       data = json.loads(post_data.decode('utf-8')) if post_data else {}
-    except Exception as e:
-      self._set_headers(400)
-      self.wfile.write(json.dumps({"error": f"Invalid JSON payload: {e}"}).encode('utf-8'))
+    except (UnicodeDecodeError, ValueError) as err:
+      self._send(400, {"error": f"Invalid JSON payload: {err}"})
+      return
+    if not isinstance(data, dict):
+      self._send(400, {"error": "The request body must be a JSON object."})
       return
 
-    # Routing
-    if self.path == '/api/v1/python/simulation':
-      try:
-        response = ComputeRegistry.run_simulation(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
+    self._send(*run_handler(f"POST {path}", lambda: handler(data)))
 
-    elif self.path == '/api/v1/python/graph/path':
-      try:
-        response = ComputeRegistry.run_graph_path(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/reasoning/query':
-      try:
-        response = ComputeRegistry.run_graph_rag(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/reasoning/context':
-      try:
-        response = ComputeRegistry.run_graph_rag(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response["context"]).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/reasoning/validate':
-      try:
-        response = ComputeRegistry.run_graph_rag(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response["grounding"]).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/reasoning/recommend':
-      try:
-        response = ComputeRegistry.run_graph_rag(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response["recommendation"]).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/optimization/train':
-      try:
-        response = ComputeRegistry.run_optimization_train(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/optimization/infer':
-      try:
-        response = ComputeRegistry.run_optimization_infer(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/optimization/benchmark':
-      try:
-        response = ComputeRegistry.run_optimization_benchmark(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/ai/generate':
-      try:
-        response = ComputeRegistry.run_ai_generate(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/ai/settings':
-      try:
-        response = ComputeRegistry.run_ai_settings(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/agents/debate':
-      try:
-        response = ComputeRegistry.run_board_debate(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except ValueError as err:
-        self._set_headers(400)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/evidence/recommend':
-      try:
-        response = ComputeRegistry.run_evidence_recommend(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except ValueError as err:
-        self._set_headers(400)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/genomics/analyze':
-      try:
-        response = ComputeRegistry.run_genomic_analysis(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/pharmacogenomics/profile':
-      try:
-        response = ComputeRegistry.run_pharmacogenomics(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/trials/match':
-      try:
-        response = ComputeRegistry.run_trial_matching(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/monitoring/timeline':
-      try:
-        response = ComputeRegistry.run_monitoring_timeline(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/monitoring/response':
-      try:
-        response = ComputeRegistry.run_monitoring_response(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/monitoring/alerts':
-      try:
-        response = ComputeRegistry.run_monitoring_alerts(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/response/predict':
-      try:
-        response = ComputeRegistry.run_response_prediction(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/response/biomarkers':
-      try:
-        response = ComputeRegistry.run_response_biomarkers(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/response/resistance':
-      try:
-        response = ComputeRegistry.run_response_resistance(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/counterfactual/cohort':
-      try:
-        response = ComputeRegistry.run_counterfactual_cohort(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/counterfactual/simulate':
-      try:
-        response = ComputeRegistry.run_counterfactual_simulation(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/counterfactual/compare':
-      try:
-        response = ComputeRegistry.run_counterfactual_comparison(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/research/evidence-graph':
-      try:
-        response = ComputeRegistry.run_research_evidence_graph(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/research/claims':
-      try:
-        response = ComputeRegistry.run_research_claims(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/research/literature':
-      try:
-        response = ComputeRegistry.run_research_literature(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/research/guidelines':
-      try:
-        response = ComputeRegistry.run_research_guidelines(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/research/contradictions':
-      try:
-        response = ComputeRegistry.run_research_contradictions(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/research/provenance':
-      try:
-        response = ComputeRegistry.run_research_provenance(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/governance/safety':
-      try:
-        response = ComputeRegistry.run_governance_safety(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/governance/abstention':
-      try:
-        response = ComputeRegistry.run_governance_abstention(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/governance/validation':
-      try:
-        response = ComputeRegistry.run_governance_validation(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/governance/drift':
-      try:
-        response = ComputeRegistry.run_governance_drift(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/governance/audit':
-      try:
-        response = ComputeRegistry.run_governance_audit(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/os/pipeline':
-      try:
-        response = ComputeRegistry.run_os_pipeline(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except ValueError as err:
-        self._set_headers(400)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/os/manifest':
-      try:
-        response = ComputeRegistry.run_os_manifest(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/os/replay':
-      try:
-        response = ComputeRegistry.run_os_replay(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/os/health':
-      try:
-        response = ComputeRegistry.run_os_health(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/os/planes':
-      try:
-        response = ComputeRegistry.run_os_planes(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/os/events':
-      try:
-        response = ComputeRegistry.run_os_events(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/tumor-intelligence/cancers/score':
-      try:
-        response = ComputeRegistry.run_cancer_score(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except ValueError as err:
-        self._set_headers(400)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/tumor-intelligence/simulate':
-      try:
-        response = ComputeRegistry.run_tumor_intelligence_simulate(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except ValueError as err:
-        self._set_headers(400)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    elif self.path == '/api/v1/python/tumor-intelligence/classify':
-      try:
-        response = ComputeRegistry.run_tumor_intelligence_classify(data)
-        self._set_headers(200)
-        self.wfile.write(json.dumps(response).encode('utf-8'))
-      except ValueError as err:
-        self._set_headers(400)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      except Exception as err:
-        self._set_headers(500)
-        self.wfile.write(json.dumps({"error": str(err)}).encode('utf-8'))
-      return
-
-    self._set_headers(404)
-    self.wfile.write(json.dumps({"error": f"Post route not found: {self.path}"}).encode('utf-8'))
 
 def warm_entailment_model():
   """Loads the claim support model in the background, since a first load can take about a minute."""
@@ -632,21 +206,23 @@ def warm_entailment_model():
   if entailment.enabled():
     logger.info(f"Claim support model {'ready' if entailment.available() else 'unavailable; claims will be marked not checked'}.")
 
+
 def start_server():
   server_address = (HOST, PORT)
   # One thread per request, so a long evidence run or training job does not block health checks and other users.
   httpd = ThreadingHTTPServer(server_address, SCRHTTPRequestHandler)
   httpd.daemon_threads = True
   threading.Thread(target=warm_entailment_model, name="entailment-warmup", daemon=True).start()
-  logger.info(f"======================================================")
-  logger.info(f"PERSEPHONE OS // Scientific Compute Runtime (SCR)")
+  logger.info("======================================================")
+  logger.info("PERSEPHONE OS // Scientific Compute Runtime (SCR)")
   logger.info(f"SCR server running on http://{HOST}:{PORT}")
-  logger.info(f"======================================================")
+  logger.info("======================================================")
   try:
     httpd.serve_forever()
   except KeyboardInterrupt:
     logger.info("SCR server shutting down...")
     httpd.server_close()
+
 
 if __name__ == '__main__':
   start_server()

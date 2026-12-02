@@ -764,3 +764,87 @@ def test_parse_fda_interactions_reads_only_the_drugs_own_label():
     ]
     assert parse_fda_interactions(results, "osimertinib") == "7 DRUG INTERACTIONS Strong CYP3A inducers."
     assert parse_fda_interactions(results, "gefitinib") is None
+
+
+def test_interaction_section_missing_from_openfda_is_read_from_dailymed(tmp_path):
+    from backend.python.compute.evidence_rag.sources import EvidenceSources
+    listing = json.dumps({"data": [{"setid": "abc", "title": "TAGRISSO (osimertinib) tablet", "published_date": "Jan 01, 2026"}]})
+    xml = ('<document xmlns="urn:hl7-org:v3"><component><section><code code="34067-9"/><text>Indications text.</text></section>'
+           '<section><code code="34073-7"/><text>Strong CYP3A inducers: avoid concomitant use, for example rifampin.</text></section>'
+           '</component></document>')
+
+    def fetch(url, data=None, polite_ncbi=False, not_found_ok=False):
+        if "api.fda.gov" in url:
+            return ""
+        return listing if "spls.json" in url else xml
+
+    sources = EvidenceSources(cache_dir=tmp_path)
+    sources._fetch = fetch
+    text = sources.fda_interactions("osimertinib")
+    assert "rifampin" in text and "Indications" not in text
+    assert sources.fda_label("osimertinib").text == "Indications text."
+
+
+def _shortlist_prompt(monkeypatch, enabled, passages):
+    if enabled:
+        monkeypatch.setenv("PERSEPHONE_SHORTLIST", "1")
+    else:
+        monkeypatch.delenv("PERSEPHONE_SHORTLIST", raising=False)
+    generate = scripted(good_answer())
+    result = EvidencePipeline(sources=FakeSources(civic=passages), generate=generate, provider="fake", model="fake").run(profile())
+    return generate.prompts[0], result
+
+
+def test_shortlist_is_off_by_default(monkeypatch):
+    prompt, _ = _shortlist_prompt(monkeypatch, False, [civic_passage()])
+    assert "SHORTLIST" not in prompt
+
+
+def test_shortlist_ranks_supported_drugs_and_leaves_out_contested_ones(monkeypatch):
+    tier2 = civic_passage(text=SENSITIVE_TEXT.replace("Osimertinib", "Afatinib"), therapy="Afatinib", number="2").model_copy(update={"tier": 2})
+    against = civic_passage(text=RESISTANT_TEXT, stance=AGAINST, therapy="Gefitinib", number="3")
+    gefitinib_for = civic_passage(text=SENSITIVE_TEXT.replace("Osimertinib", "Gefitinib"), therapy="Gefitinib", number="4")
+    prompt, result = _shortlist_prompt(monkeypatch, True, [civic_passage(), tier2, against, gefitinib_for])
+    shortlist = prompt.split("SHORTLIST:")[1]
+    assert shortlist.index("Osimertinib (tier 1") < shortlist.index("Afatinib (tier 2")
+    assert "Gefitinib (tier" not in shortlist
+    assert result.status == "RECOMMENDED"
+    assert any("shortlist" in note for note in result.recommendation.safety_notes)
+
+
+def test_label_naming_a_drug_class_flags_a_medication_in_that_class():
+    text = "7 DRUG INTERACTIONS 7.1 Strong CYP3A Inducers: avoid concomitant use. 7.2 P-gp inhibitors may increase exposure."
+    result = _run_with_medications(["Carbamazepine 200 mg twice daily"], text)
+    assert result.recommendation.requires_oncologist_override
+    assert "strong CYP3A inducers" in (result.recommendation.override_reason or "")
+    moderate = _run_with_medications(["Verapamil"], "Moderate CYP3A inhibitors: monitor. P-gp inhibitors may increase exposure.")
+    assert "verapamil" in (moderate.recommendation.override_reason or "").lower()
+    unrelated = _run_with_medications(["Metformin"], text)
+    assert "metformin" not in (unrelated.recommendation.override_reason or "").lower()
+
+
+def test_cellgemma_hypotheses_are_shown_after_the_gate_and_never_change_it(tmp_path):
+    """A cached CellGemma prediction for the rejected drug is attached as a labelled hypothesis; the outcome, the
+    evidence and the gate are identical with and without it."""
+    from backend.python.compute.cell_response import cellgemma as CG
+
+    against = civic_passage(RESISTANT_TEXT, AGAINST, "Gefitinib", "2")
+    kwargs = dict(civic=[civic_passage(), against], pubmed=[pubmed_passage(text=GEFITINIB_PAPER)])
+    empty = tmp_path / "none.jsonl"
+    with patch.object(CG, "CACHE", empty), patch.object(CG.hypotheses_for, "__defaults__", (empty, 15, tmp_path / "no_check.json")):
+        without, _, _ = run(RESISTANT_DRUG_ANSWER, **kwargs)
+    cache = tmp_path / "predictions.jsonl"
+    CG.append(CG.Prediction(task="test", decoder="tahoe", perturbation="Drug name: Gefitinib\nDrug SMILES: C\nConcentration: 0.5 uM",
+                            cell="PC-9", input_kind="pseudobulk", seed=1, prompt_sha256="x", text="+MET +AXL -MKI67", up=["MET", "AXL"],
+                            down=["MKI67"], new_tokens=3, seconds=1.0, precision="nf4"), cache)
+    with patch.object(CG.hypotheses_for, "__defaults__", (cache, 15, tmp_path / "no_check.json")):
+        with_cache, _, _ = run(RESISTANT_DRUG_ANSWER, **kwargs)
+    assert without.model_hypotheses == []
+    assert len(with_cache.model_hypotheses) == 1
+    h = with_cache.model_hypotheses[0]
+    assert h["drug"] == "gefitinib" and h["upregulated"] == ["MET", "AXL"]
+    assert h["label"] == CG.LABEL and h["counts_as_evidence"] is False
+    assert with_cache.status == without.status == "ABSTAINED"
+    assert with_cache.recommendation.abstain_reason == without.recommendation.abstain_reason == "REJECTED_KNOWN_RESISTANCE"
+    assert [p.evidence_id for p in with_cache.evidence] == [p.evidence_id for p in without.evidence]
+    assert all("CellGemma" not in p.title for p in with_cache.evidence)

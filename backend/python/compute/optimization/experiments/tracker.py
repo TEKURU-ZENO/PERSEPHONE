@@ -1,22 +1,27 @@
 import os
 import json
+import re
+
+from backend.python.compute.optimization.paths import runs_dir
 
 class ExperimentTracker:
   """
   Lightweight run logger for oncology optimization runs.
   """
   @staticmethod
-  def create_run_directory(base_dir="backend/python/experiments/runs/"):
+  def create_run_directory(base_dir=None):
+    base_dir = base_dir or runs_dir()
     if not os.path.exists(base_dir):
       os.makedirs(base_dir)
       
     # Scan for existing RUN folders
-    existing_runs = [d for d in os.listdir(base_dir) if d.startswith("RUN-")]
-    run_num = len(existing_runs) + 1
+    # The next number after the highest, so a removed folder never makes two runs share a name.
+    numbers = [int(m.group(1)) for d in os.listdir(base_dir) for m in [re.fullmatch(r"RUN-(\d+)", d)] if m]
+    run_num = max(numbers, default=0) + 1
     run_name = f"RUN-{run_num:03d}"
     
     run_path = os.path.join(base_dir, run_name)
-    os.makedirs(run_path)
+    os.makedirs(run_path, exist_ok=False)
     return run_path, run_name
 
   @staticmethod

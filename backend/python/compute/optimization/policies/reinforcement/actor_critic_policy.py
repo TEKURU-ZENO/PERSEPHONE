@@ -1,4 +1,5 @@
 import torch
+from backend.python.compute.optimization.policies.reinforcement.weights import load_weights
 from backend.python.compute.optimization.policies.base import BasePolicy
 from backend.python.compute.optimization.algorithms.actor_critic import ActorCriticNetwork
 
@@ -9,11 +10,7 @@ class ActorCriticPolicy(BasePolicy):
   def __init__(self, model_path=None):
     super().__init__("actor_critic")
     self.model = ActorCriticNetwork()
-    if model_path:
-      try:
-        self.model.load_state_dict(torch.load(model_path))
-      except Exception:
-        pass
+    self.weights = load_weights(self.model, model_path, "actor_critic")
     self.model.eval()
 
   def select_action(self, state):

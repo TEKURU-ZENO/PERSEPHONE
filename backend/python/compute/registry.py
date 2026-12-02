@@ -266,9 +266,12 @@ class ComputeRegistry:
     
     metrics = profile_compute(start, algorithm=f"Policy_Infer_{policy_name}")
     
+    from backend.python.compute.optimization.inference.policy_loader import load_policy_regimen
     return {
       "trajectory": trajectory,
       "metrics": final_metrics,
+      "policy_weights": load_policy_regimen(policy_name, patient.patient_id).weights,
+      "simulation_notice": "Simulation only: the tumour model is a Lotka-Volterra competition model whose parameters cannot be identified from PSA alone (see research/results/phase3_report.md). A policy result shows the method, not that any schedule would help a patient.",
       "metadata": metrics
     }
 
@@ -287,9 +290,12 @@ class ComputeRegistry:
     benchmark = execute_benchmark_suite(patient, control_params)
     metrics = profile_compute(start, algorithm="Policy_Benchmark")
     
+    from backend.python.compute.optimization.inference.policy_loader import load_policy_regimen
     return {
       "comparison": benchmark["comparison"],
       "markdownReport": benchmark["markdownReport"],
+      "policy_weights": {name: load_policy_regimen(name, patient.patient_id).weights for name in ("dqn", "actor_critic")},
+      "simulation_notice": "Simulation only: the tumour model is a Lotka-Volterra competition model whose parameters cannot be identified from PSA alone (see research/results/phase3_report.md). A policy result shows the method, not that any schedule would help a patient.",
       "metadata": metrics
     }
 

@@ -1,0 +1,3 @@
+{"utc": "2026-12-02T00:43:45.376505+00:00", "design_sha256": "576ab241ca7d41bfa503077016714ca2060365ff7980f020f286fe262fe679cc", "claim": "not run: bulk input rejected by the input check"}
+{"utc": "2026-12-02T01:18:58.340429+00:00", "design_sha256": "a1b30fb30b35bf990700f5afe16257dd929c72feefe8bc4606e7638b9e47afe5", "event": "Amendment 1: first input check (padded batches) set aside as invalid; input check to be rerun unbatched"}
+{"utc": "2026-12-02T02:59:16.189263+00:00", "design_sha256": "a1b30fb30b35bf990700f5afe16257dd929c72feefe8bc4606e7638b9e47afe5", "claim": "not run: bulk input rejected by the input check"}

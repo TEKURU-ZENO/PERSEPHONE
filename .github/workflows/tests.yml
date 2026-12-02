@@ -19,12 +19,14 @@ jobs:
           python-version: "3.12"
       - name: Install Python dependencies
         run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -r backend/python/requirements.txt
+          pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r backend/python/requirements.lock
       - name: Python scientific tests
         run: python -m pytest backend/python/tests/scientific -q
       - name: Start Python SCR and Node gateway
         run: |
+          # Training during the suites writes to a temporary folder, not to the tracked checkpoints and runs.
+          export PERSEPHONE_CHECKPOINT_DIR="$RUNNER_TEMP/checkpoints" PERSEPHONE_RUNS_DIR="$RUNNER_TEMP/runs"
           PYTHONPATH=. nohup python backend/python/app.py > scr.log 2>&1 &
           nohup node backend/node/server.js > gateway.log 2>&1 &
           for i in $(seq 1 30); do

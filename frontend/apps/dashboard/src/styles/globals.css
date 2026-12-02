@@ -1440,6 +1440,8 @@ select.patient-dropdown:focus {
   vertical-align: middle;
 }
 
-
-
-
+/* Keyboard focus is always visible, including on controls that remove the browser's own outline. */
+:focus-visible {
+  outline: 2px solid var(--cyan, #22d3ee);
+  outline-offset: 2px;
+}

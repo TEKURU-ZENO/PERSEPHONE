@@ -98,6 +98,9 @@ export function renderPolicyOptimization(containerEl) {
       const data = await response.json();
       benchmarkData = data.comparison;
       renderLeaderboard(leaderboard);
+      // Every result here is a simulation, and a learned policy may be running untrained; say both above the table.
+      const weights = Object.entries(data.policy_weights || {}).map(([name, w]) => `${name}: ${w}`).join('; ');
+      leaderboard.insertAdjacentHTML('afterbegin', `<div role="note" style="font-size:0.7rem; color:var(--amber); border-left:3px solid var(--amber); padding:0.3rem 0.5rem; margin-bottom:0.5rem;">${escapeHtml(data.simulation_notice || 'Simulation only.')}${weights ? `<br>Learned policy weights: ${escapeHtml(weights)}` : ''}</div>`);
       renderCharts(charts);
     } catch (err) {
       console.error(err);

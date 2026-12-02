@@ -77,6 +77,12 @@ def phase_b() -> bool:
     return os.getenv("PERSEPHONE_PHASE_B", "0") == "1"
 
 
+def shortlist_enabled() -> bool:
+    """Off by default: the shortlist step was built after every held-out set had been looked at, so it has no test
+    yet. PERSEPHONE_SHORTLIST=1 turns it on, for a future preregistered test on unseen cases."""
+    return os.getenv("PERSEPHONE_SHORTLIST", "0") == "1"
+
+
 def disease_table() -> Dict[str, Tuple[str, ...]]:
     return {**DISEASES, **PHASE_B_DISEASES} if phase_b() else DISEASES
 

@@ -20,7 +20,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from backend.python.compute.evidence_rag.schemas import ADVERSE, AGAINST, NEUTRAL, NO_BENEFIT, RESISTANCE, SUPPORTS, TRIAL_OPTION, Passage
 
@@ -38,6 +38,8 @@ FDA_URL = "https://api.fda.gov/drug/label.json"
 # openFDA lacks some current labels (osimertinib, pembrolizumab and selpercatinib among them in November 2026),
 # so DailyMed, which publishes every current label, is asked when openFDA has none.
 DAILYMED_URL = "https://dailymed.nlm.nih.gov/dailymed/services/v2"
+# LOINC section code for Drug Interactions in a structured product label.
+DRUG_INTERACTIONS_LOINC = "34073-7"
 INDICATIONS_LOINC = "34067-9"
 HL7 = "{urn:hl7-org:v3}"
 EUTILS_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
@@ -221,10 +223,25 @@ class EvidenceSources:
             text = parse_fda_interactions(results, drug)
             if text:
                 return text
-        return None
+        # openFDA lacks some current labels (osimertinib among them); DailyMed has the same SPL documents.
+        found = self._dailymed_section(drug, DRUG_INTERACTIONS_LOINC)
+        return found[1] if found else None
 
     def _dailymed_label(self, drug: str) -> Optional[Passage]:
         """The newest DailyMed label whose only active ingredient is this drug, as an FDA label passage."""
+        found = self._dailymed_section(drug, INDICATIONS_LOINC)
+        if not found:
+            return None
+        spl, text = found
+        brand = re.sub(r"\s*\(.*", "", spl.get("title", "")).strip() or drug
+        return Passage(
+            evidence_id=f"FDA:{spl['setid']}", source="fda_label", title=f"FDA label: {brand} ({drug})",
+            text=text[:MAX_LABEL_CHARS], url=f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={spl['setid']}",
+            year=(spl.get("published_date") or "")[-4:] or None, tier=1, stance=NEUTRAL, therapies=[drug], retrieved_at=_now(),
+        )
+
+    def _dailymed_section(self, drug: str, loinc: str) -> Optional[Tuple[Dict[str, Any], str]]:
+        """(listing entry, section text) for one section of the newest DailyMed label whose only active ingredient is this drug."""
         body = self._fetch(f"{DAILYMED_URL}/spls.json?" + urllib.parse.urlencode({"drug_name": drug, "pagesize": 50}), not_found_ok=True)
         if not body:
             return None
@@ -243,15 +260,10 @@ class EvidenceSources:
                 raise SourceError(f"dailymed.nlm.nih.gov: unreadable label ({err})")
             for section in root.iter(f"{HL7}section"):
                 code = section.find(f"{HL7}code")
-                if code is not None and code.get("code") == INDICATIONS_LOINC:
+                if code is not None and code.get("code") == loinc:
                     text = _clean(" ".join(section.itertext()))
                     if text:
-                        brand = re.sub(r"\s*\(.*", "", spl.get("title", "")).strip() or drug
-                        return Passage(
-                            evidence_id=f"FDA:{spl['setid']}", source="fda_label", title=f"FDA label: {brand} ({drug})",
-                            text=text[:MAX_LABEL_CHARS], url=f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={spl['setid']}",
-                            year=(spl.get("published_date") or "")[-4:] or None, tier=1, stance=NEUTRAL, therapies=[drug], retrieved_at=_now(),
-                        )
+                        return spl, text
         return None
 
     def pubmed(self, query: str, retmax: int = 12) -> List[Passage]:

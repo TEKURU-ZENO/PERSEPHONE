@@ -25,6 +25,7 @@ from backend.python.compute.clinical_evidence.evidence_agent import (
     PROVIDER_ORDER,
     complete_structured,
 )
+from backend.python.compute.cell_response.cellgemma import hypotheses_for
 from backend.python.compute.clinical_evidence.drug_normalizer import find_drugs
 from backend.python.compute.clinical_evidence.safety_gate import DeterministicSafetyGate
 from backend.python.compute.clinical_evidence.schemas import Citation, EvidenceLevel, EvidenceRecommendation, PatientClinicalProfile
@@ -42,6 +43,7 @@ from backend.python.compute.evidence_rag.retrieval import (
     matches_gene,
     phase_b,
     pubmed_queries,
+    shortlist_enabled,
     rank_passages,
     select_passages,
     snippet,
@@ -63,6 +65,18 @@ MAX_FOLLOW_UP_SEARCHES = 2
 # always used in the order the requests were made.
 PARALLEL_REQUESTS = 8
 MAX_FDA_LABELS = 4
+# How a label's Drug Interactions section names a class of drugs, mapped to the medication classes in
+# safety_rules.json (from the FDA's tables of index inhibitors and inducers). Labels mostly state interactions by
+# class, so a patient's medication is checked against the class as well as by name.
+LABEL_CLASS_PHRASES = {
+    "strong_cyp3a_inhibitor": r"strong\s+(?:or\s+moderate\s+)?CYP3A4?\s+inhibitor",
+    "moderate_cyp3a_inhibitor": r"moderate\s+CYP3A4?\s+inhibitor|strong\s+or\s+moderate\s+CYP3A4?\s+inhibitor",
+    "strong_cyp3a_inducer": r"strong\s+(?:or\s+moderate\s+)?CYP3A4?\s+inducer",
+    "strong_cyp2c8_inhibitor": r"strong\s+CYP2C8\s+inhibitor",
+    "pgp_inhibitor": r"P-?gp\s+inhibitor|P-glycoprotein\s+(?:\(P-gp\)\s+)?inhibitor",
+    "ppi": r"proton[- ]pump\s+inhibitor",
+    "h2ra": r"H2[- ]receptor\s+antagonist|H2[- ]blocker",
+}
 Generate = Callable[[str, str], GroundedAnswer]
 
 SYSTEM_PROMPT = """You are a precision oncology evidence assistant for research use.
@@ -225,6 +239,7 @@ class EvidencePipeline:
             conflicts=[f"{t}: for {', '.join(a)}; against {', '.join(b)}" for t, (a, b) in state.conflicts.items()],
             source_errors=state.source_errors,
             notes=state.notes,
+            model_hypotheses=self._model_hypotheses(state),
             trace=trace,
         )
 
@@ -409,7 +424,38 @@ class EvidencePipeline:
             lines.append("")
         if state.conflicts:
             lines.append("These therapies have evidence both for and against: " + ", ".join(state.conflicts))
+        if shortlist_enabled():
+            shortlist = self._shortlist(state)
+            if shortlist:
+                lines.append("")
+                lines.append("SHORTLIST: curated blocks above support these for this patient's disease and gene, with no block against "
+                             "them, strongest first. Recommend one, citing a block that names it and this alteration, or abstain "
+                             "and say why none of them fits this patient.")
+                lines.extend(f"- {item['therapy']} (tier {item['tier']}; {', '.join(item['evidence_ids'])})" for item in shortlist)
         return "\n".join(lines)
+
+    def _shortlist(self, state: _State) -> List[Dict[str, object]]:
+        """
+        Drugs curated sources support for this disease and gene, at tier 1 or 2, with no evidence against them in
+        this disease: ranked by the strongest tier, then by how many blocks support each. The model still has to
+        cite a block and pass every check; the list only stops it overlooking support it was given.
+        """
+        plan = state.plan
+        against = {t.lower() for p in state.selected if p.stance == AGAINST and matches_disease(p, plan) for t in p.therapies}
+        found: Dict[str, Dict[str, object]] = {}
+        for p in state.selected:
+            if p.source not in ("civic", "moalmanac") or p.stance != SUPPORTS or p.tier > 2:
+                continue
+            if not (matches_disease(p, plan) and matches_gene(p, plan)):
+                continue
+            for therapy in p.therapies:
+                if not therapy or therapy.lower() in against:
+                    continue
+                item = found.setdefault(therapy.lower(), {"therapy": therapy, "tier": p.tier, "evidence_ids": []})
+                item["tier"] = min(item["tier"], p.tier)
+                if p.evidence_id not in item["evidence_ids"]:
+                    item["evidence_ids"].append(p.evidence_id)
+        return sorted(found.values(), key=lambda i: (i["tier"], -len(i["evidence_ids"]), i["therapy"].lower()))
 
     def _generate(self, state: _State) -> str:
         if not self.generate:
@@ -420,6 +466,8 @@ class EvidencePipeline:
                 state.notes,
             )
             raise StopPipeline("No language model is configured")
+        if shortlist_enabled() and self._shortlist(state):
+            state.notes.append("The model was shown a shortlist of drugs with curated support (an untested option, PERSEPHONE_SHORTLIST=1).")
         try:
             state.answer = self.generate(system_prompt(), self._prompt(state))
         except Exception as err:
@@ -504,6 +552,24 @@ class EvidencePipeline:
         if any(c.support == "not_checked" for c in verified):
             state.notes.append("Whether each source supports its claim was not checked, because the entailment model was unavailable.")
         return f"{len(verified)} of {len(state.verification.claims)} claims verified"
+
+    @staticmethod
+    def _model_hypotheses(state: _State) -> List[Dict[str, object]]:
+        """
+        Cached CellGemma predictions for the drugs the model proposed, read after every check has run. They are
+        shown as labelled hypotheses and never enter the evidence, the claim checks or the gate. Nothing is generated
+        here; a missing or unreadable cache gives an empty list.
+        """
+        text = state.raw_recommendation or ""
+        drugs = sorted({m.ingredient.lower() for m in find_drugs(text) if m.ingredient})
+        out: List[Dict[str, object]] = []
+        for drug in drugs:
+            try:
+                out.extend({"drug": drug, **h} for h in hypotheses_for(drug))
+            except (OSError, ValueError, TypeError) as err:
+                state.notes.append(f"CellGemma cache could not be read: {err}")
+                return []
+        return out
 
     def _resistance(self, state: _State) -> str:
         """Looks up curated resistance evidence for each proposed drug. If nothing can be checked, it stops."""
@@ -634,6 +700,28 @@ class EvidencePipeline:
                     excerpt = text[max(0, at - 120): at + 160].strip()
                     state.review_reasons.append(f"The FDA label for {drug} names the patient's medication {medication} in its Drug Interactions section.")
                     state.notes.append(f"{drug} label, Drug Interactions: \"...{excerpt}...\"")
+                    continue
+                # The label may name the class instead: "strong CYP3A inducers", "P-gp inhibitors".
+                for klass in self._classes_of(names):
+                    match = re.search(LABEL_CLASS_PHRASES[klass], text, re.IGNORECASE)
+                    if match:
+                        excerpt = text[max(0, match.start() - 60): match.end() + 200].strip()
+                        label_name = klass.replace("_", " ").replace("cyp", "CYP").replace("pgp", "P-gp").replace("ppi", "proton pump inhibitor").replace("h2ra", "H2 blocker")
+                        state.review_reasons.append(
+                            f"The FDA label for {drug} names {label_name}s in its Drug Interactions section, and the patient takes {medication}, which is one.")
+                        state.notes.append(f"{drug} label, Drug Interactions: \"...{excerpt}...\"")
+                        break
+
+    @staticmethod
+    def _classes_of(names) -> List[str]:
+        """The medication classes in safety_rules.json that any of these names belongs to, among those a label phrase can name."""
+        from backend.python.compute.clinical_evidence.drug_normalizer import load_rules
+        classes = load_rules().get("medication_classes", {})
+        found = []
+        for klass, members in classes.items():
+            if klass in LABEL_CLASS_PHRASES and any(n in {m.lower() for m in members} for n in names):
+                found.append(klass)
+        return found
 
     def _gate(self, state: _State) -> str:
         self._label_interactions(state)

@@ -4,6 +4,8 @@ Written 2026-11-12 after a full pass over the code, the results and the running 
 
 ## Where the project stands
 
+The founding paper's nine layers, eight modules and fourteen agents are mapped against the code, with the status of each, in [`VISION_ALIGNMENT.md`](VISION_ALIGNMENT.md).
+
 **What it is.** PERSEPHONE is a research platform for precision oncology: about 55,000 lines of Python and JavaScript across 20 subsystems.
 
 **Its strongest part is the evidence pipeline.** The pipeline works in a fixed order:
@@ -69,7 +71,10 @@ Written 2026-11-12 after a full pass over the code, the results and the running 
    - CIViC evidence accepted after the first CIViC test's snapshot. That snapshot is only 9 days old, so this needs time to accumulate.
    - A licensed knowledge base such as OncoKB.
    - Cases written and keyed by clinicians.
-2. **A shortlist step.** Give the model the drugs that curated sources support for this alteration and disease, ranked, and ask it to choose one or say why none fits. Then test it, with phase B, on the new set.
+2. **Test the shortlist step.**
+   - **What it does:** it is built (`pipeline.py`, `_shortlist`). Before the model answers, it lists the drugs CIViC or MOAlmanac support at tier 1 or 2 for this disease and gene, leaving out any with evidence against them, strongest first. The model must recommend one with a quote, or abstain and say why none fits.
+   - **Status:** off unless `PERSEPHONE_SHORTLIST=1`, because it has no test yet.
+   - **Test design:** written before any test data, in `research/preregistration/shortlist.md`. It is to be locked into the next held-out set.
 3. **Classifier for wrong abstentions.** Train a small model on the roughly 800 saved runs to predict when an abstention is wrong given the retrieved evidence. Fine-tuning the language model itself would not help: it is not missing knowledge, and gpt-oss:20b cannot be fine-tuned on an 8 GB card.
 
 ## Oncology and drug safety
@@ -92,7 +97,7 @@ Written 2026-11-12 after a full pass over the code, the results and the running 
 
 - **Label interaction check** (`pipeline.py`, `_label_interactions`). For each recommended drug, the pipeline reads the Drug Interactions section of its FDA label and looks for the patient's current medications by name.
   - **A match** asks for oncologist sign-off and quotes the label. It never blocks, because a label mention can mean anything from "avoid" to "monitor".
-  - **A missing section** is reported in the notes. osimertinib, for example, has no openFDA label.
+  - **Labels missing from openFDA** are read from DailyMed's copy of the same label. osimertinib, for example, has no openFDA label; its DailyMed interaction section is now found. A section found in neither source is reported in the notes.
   - **The curated interaction rules still run** as before.
 - **Unclear variant type** (`resistance.py`, `check_unclear_variant_type`).
   - **Genes covered:** ALK, ROS1, NTRK1–3, NRG1 and RET, whose targeted drugs treat a rearrangement.
@@ -106,7 +111,6 @@ Written 2026-11-12 after a full pass over the code, the results and the running 
 **Open**
 
 - **Licensed interaction source.** The label check depends on a medication being named in the label text. A licensed interaction database, or a mapping from each medication to its enzyme classes (strong CYP3A inhibitor and so on), would catch interactions the label states by class only.
-- **DailyMed fallback for interactions,** as already exists for indications.
 - **Clinician review** of the five answer keys and of a sample of answers.
 
 ## Front end: dashboard
@@ -163,8 +167,8 @@ Written 2026-11-12 after a full pass over the code, the results and the running 
 
 **Open**
 
-- **Accessibility.** Keyboard navigation and labels for the patient entry form and the tab bars.
-- **Patient entry first.** The evidence pipeline is the strongest feature but sits inside the research panel. A clinician-facing flow would start from patient entry and lead straight to it.
+- **Accessibility, done.** `src/utils/a11y.js` turns every tab bar into an ARIA tab list with arrow-key navigation and hides decorative icons from screen readers. The patient form is now a labelled dialog that takes focus and closes on Escape, and keyboard focus always shows a visible ring.
+- **Patient entry first, done.** Saving a patient opens Research Intelligence on the Evidence Pipeline sub-tab, which is now that panel's first view.
 
 ## Back end: gateway and compute runtime
 
@@ -229,10 +233,18 @@ Written 2026-11-12 after a full pass over the code, the results and the running 
 - **CI job.** A new job builds the images, starts the stack and checks the gateway reaches the runtime.
 - **Not verified locally:** Docker is installed here but its engine was not running, so the images have not been built yet; the CI job will be the first build.
 
+- **Test runs no longer change tracked files.**
+  - **The problem:** the Node suite trained a policy that overwrote `backend/python/checkpoints/patient-a_dqn.pt` and added a folder under `experiments/runs/`.
+  - **The fix:** training now writes where `PERSEPHONE_CHECKPOINT_DIR` and `PERSEPHONE_RUNS_DIR` point, defaulting to the repository folders. CI and the README's test instructions point both at a temporary folder.
+  - **Checked:** after both suites, git showed no change to the tracked checkpoint or run folders.
+  - **Run numbering:** run folders are now numbered from the highest existing one, so a removed folder can no longer make two runs share a name.
+- **Pinned dependencies.**
+  - `backend/python/requirements.lock` pins the exact versions the results were made with: 30 packages, including torch 2.14.1.
+  - CI, the Docker image and the README install from it.
+  - Each pinned version was checked to exist for Python 3.12 on Linux, which CI and Docker use.
+
 **Open**
 
-- **Node suite overwrites a tracked file.** The suite trains a policy that overwrites the tracked file `backend/python/checkpoints/patient-a_dqn.pt`, and adds a folder under `experiments/runs/`. Training during tests should write to a temporary folder.
-- **No version pins in `requirements.txt`.** It lists lower bounds only, so a fresh install can differ from the one the results were made with. A lock file would make the results reproducible.
 
 ## Reinforcement learning and agents
 
@@ -265,7 +277,7 @@ These are beyond code changes, and mostly beyond what one developer can do alone
 
 ## Tests after this pass
 
-- **Python:** 725 tests pass, including 8 new ones for this pass's pipeline changes and a rewritten response module suite.
+- **Python:** 743 tests pass, including 11 new ones for this pass's pipeline changes and a rewritten response module suite.
 - **Node:** 35 of 35 suites pass, with both servers running. This includes the new gateway security and dashboard escaping suites.
 - **Dashboard:** checked in the browser.
 - **Nothing committed.**

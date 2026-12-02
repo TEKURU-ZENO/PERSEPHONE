@@ -1,0 +1,1093 @@
+{
+ "design": "research/preregistration/hybrid_ode.md",
+ "design_sha256": "2f2cc71bcf897681fcd9c40649af9274336e5febf023fd38656afe2a2f9b8e49",
+ "utc": "2026-11-12T13:28:25.544720+00:00",
+ "runtime_seconds": 2269.0,
+ "patients": {
+  "train": 37,
+  "validation": 6,
+  "test": 41
+ },
+ "k_from_cycle2_would_differ": 4,
+ "excluded_dates_out_of_order": [
+  "Bruchovsky_et_al:16",
+  "Bruchovsky_et_al:37"
+ ],
+ "integrator_check": {
+  "median_abs_log_difference": 0.0,
+  "max_abs_log_difference": 1.63858,
+  "points": 1133,
+  "passed": true
+ },
+ "main": {
+  "difference": "hybrid minus Lotka-Volterra, log-PSA RMSE per test patient",
+  "estimate": -0.1306,
+  "low": -0.2027,
+  "high": -0.0624,
+  "patients": 41,
+  "wilcoxon_p_two_sided": 0.002737,
+  "claim": "better"
+ },
+ "rmse_by_model": {
+  "hybrid": {
+   "median": 1.3993,
+   "iqr_25": 0.9502,
+   "iqr_75": 2.0381,
+   "mean": 1.6392
+  },
+  "lotka_volterra": {
+   "median": 1.4894,
+   "iqr_25": 1.0711,
+   "iqr_75": 2.3513,
+   "mean": 1.7698
+  },
+  "lvcf": {
+   "median": 2.3044,
+   "iqr_25": 1.7751,
+   "iqr_75": 3.0384,
+   "mean": 2.5244
+  },
+  "single_exponential": {
+   "median": 1.6797,
+   "iqr_25": 1.1503,
+   "iqr_75": 2.3122,
+   "mean": 1.9349
+  }
+ },
+ "hybrid_against": {
+  "lotka_volterra": {
+   "wins": 28,
+   "losses": 13,
+   "ties": 0,
+   "wilcoxon_p_two_sided": 0.002737
+  },
+  "lvcf": {
+   "wins": 36,
+   "losses": 5,
+   "ties": 0,
+   "wilcoxon_p_two_sided": 3e-06
+  },
+  "single_exponential": {
+   "wins": 22,
+   "losses": 19,
+   "ties": 0,
+   "wilcoxon_p_two_sided": 0.251726
+  }
+ },
+ "other_measures_median": {
+  "hybrid": {
+   "peak_psa_mape": 83.46,
+   "time_to_nadir_error_days": 147.0
+  },
+  "lotka_volterra": {
+   "peak_psa_mape": 94.24,
+   "time_to_nadir_error_days": 129.0
+  },
+  "lvcf": {
+   "peak_psa_mape": 27.78,
+   "time_to_nadir_error_days": 217.0
+  },
+  "single_exponential": {
+   "peak_psa_mape": 69.49,
+   "time_to_nadir_error_days": 56.0
+  }
+ },
+ "correction_size": {
+  "mean_abs_correction_per_day": 0.00754,
+  "mean_lv_growth_rate_per_day": 0.02134,
+  "share_of_lv_rate": 0.353
+ },
+ "epochs_by_seed": {
+  "1": 33,
+  "2": 32,
+  "3": 33,
+  "4": 108,
+  "5": 37
+ },
+ "per_patient": [
+  {
+   "patient_id": "1",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 0.6192,
+    "peak_psa_mape": 42.9,
+    "time_to_nadir_error_days": 157.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 0.7405,
+    "peak_psa_mape": 46.81,
+    "time_to_nadir_error_days": 129.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 0.9455,
+    "peak_psa_mape": 54.62,
+    "time_to_nadir_error_days": 269.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 0.5235,
+    "peak_psa_mape": 52.35,
+    "time_to_nadir_error_days": 31.0
+   }
+  },
+  {
+   "patient_id": "3",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 1.3993,
+    "peak_psa_mape": 16.23,
+    "time_to_nadir_error_days": 84.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.352,
+    "peak_psa_mape": 28.54,
+    "time_to_nadir_error_days": 84.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 2.718,
+    "peak_psa_mape": 33.11,
+    "time_to_nadir_error_days": 147.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 3.8069,
+    "peak_psa_mape": 40.05,
+    "time_to_nadir_error_days": 323.0
+   }
+  },
+  {
+   "patient_id": "4",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 0.938,
+    "peak_psa_mape": 37.53,
+    "time_to_nadir_error_days": 67.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 0.8041,
+    "peak_psa_mape": 44.13,
+    "time_to_nadir_error_days": 67.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 2.3395,
+    "peak_psa_mape": 9.41,
+    "time_to_nadir_error_days": 168.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.1503,
+    "peak_psa_mape": 34.95,
+    "time_to_nadir_error_days": 90.0
+   }
+  },
+  {
+   "patient_id": "6",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 1.4087,
+    "peak_psa_mape": 81.35,
+    "time_to_nadir_error_days": 0.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.7136,
+    "peak_psa_mape": 85.25,
+    "time_to_nadir_error_days": 0.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 2.5183,
+    "peak_psa_mape": 3.67,
+    "time_to_nadir_error_days": 0.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 5.482,
+    "peak_psa_mape": 99.77,
+    "time_to_nadir_error_days": 133.0
+   }
+  },
+  {
+   "patient_id": "11",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 0.5303,
+    "peak_psa_mape": 43.32,
+    "time_to_nadir_error_days": 140.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 0.5411,
+    "peak_psa_mape": 46.43,
+    "time_to_nadir_error_days": 56.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 1.9911,
+    "peak_psa_mape": 26.47,
+    "time_to_nadir_error_days": 140.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.0711,
+    "peak_psa_mape": 57.95,
+    "time_to_nadir_error_days": 70.0
+   }
+  },
+  {
+   "patient_id": "13",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 1.1046,
+    "peak_psa_mape": 73.53,
+    "time_to_nadir_error_days": 0.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.09,
+    "peak_psa_mape": 175.07,
+    "time_to_nadir_error_days": 0.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 2.4355,
+    "peak_psa_mape": 3.7,
+    "time_to_nadir_error_days": 75.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.8148,
+    "peak_psa_mape": 118.18,
+    "time_to_nadir_error_days": 197.0
+   }
+  },
+  {
+   "patient_id": "17",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 1.3142,
+    "peak_psa_mape": 149.04,
+    "time_to_nadir_error_days": 231.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.3403,
+    "peak_psa_mape": 373.42,
+    "time_to_nadir_error_days": 231.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 2.8223,
+    "peak_psa_mape": 3.85,
+    "time_to_nadir_error_days": 287.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.7094,
+    "peak_psa_mape": 44.84,
+    "time_to_nadir_error_days": 28.0
+   }
+  },
+  {
+   "patient_id": "20",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 0.9502,
+    "peak_psa_mape": 160.0,
+    "time_to_nadir_error_days": 183.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.1935,
+    "peak_psa_mape": 404.13,
+    "time_to_nadir_error_days": 183.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 1.0524,
+    "peak_psa_mape": 21.19,
+    "time_to_nadir_error_days": 271.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.7095,
+    "peak_psa_mape": 60.71,
+    "time_to_nadir_error_days": 0.0
+   }
+  },
+  {
+   "patient_id": "24",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 2.0381,
+    "peak_psa_mape": 115.7,
+    "time_to_nadir_error_days": 273.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 2.0674,
+    "peak_psa_mape": 285.05,
+    "time_to_nadir_error_days": 273.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 3.0384,
+    "peak_psa_mape": 27.48,
+    "time_to_nadir_error_days": 320.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.1881,
+    "peak_psa_mape": 123.85,
+    "time_to_nadir_error_days": 32.0
+   }
+  },
+  {
+   "patient_id": "25",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 1.1564,
+    "peak_psa_mape": 3.48,
+    "time_to_nadir_error_days": 182.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.1788,
+    "peak_psa_mape": 21.67,
+    "time_to_nadir_error_days": 182.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 2.1116,
+    "peak_psa_mape": 7.89,
+    "time_to_nadir_error_days": 182.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 0.7597,
+    "peak_psa_mape": 51.55,
+    "time_to_nadir_error_days": 28.0
+   }
+  },
+  {
+   "patient_id": "28",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 1.1737,
+    "peak_psa_mape": 133.28,
+    "time_to_nadir_error_days": 147.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.2449,
+    "peak_psa_mape": 329.74,
+    "time_to_nadir_error_days": 112.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 2.145,
+    "peak_psa_mape": 21.05,
+    "time_to_nadir_error_days": 259.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.003,
+    "peak_psa_mape": 32.41,
+    "time_to_nadir_error_days": 0.0
+   }
+  },
+  {
+   "patient_id": "30",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 0.8408,
+    "peak_psa_mape": 294.22,
+    "time_to_nadir_error_days": 0.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.4641,
+    "peak_psa_mape": 1293.46,
+    "time_to_nadir_error_days": 0.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 1.7751,
+    "peak_psa_mape": 4.17,
+    "time_to_nadir_error_days": 0.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.6473,
+    "peak_psa_mape": 23.19,
+    "time_to_nadir_error_days": 139.0
+   }
+  },
+  {
+   "patient_id": "32",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 0.7709,
+    "peak_psa_mape": 17.63,
+    "time_to_nadir_error_days": 226.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 0.8278,
+    "peak_psa_mape": 76.99,
+    "time_to_nadir_error_days": 226.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 1.6757,
+    "peak_psa_mape": 12.5,
+    "time_to_nadir_error_days": 254.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.6152,
+    "peak_psa_mape": 47.58,
+    "time_to_nadir_error_days": 28.0
+   }
+  },
+  {
+   "patient_id": "39",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 0.4029,
+    "peak_psa_mape": 35.81,
+    "time_to_nadir_error_days": 26.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 0.4443,
+    "peak_psa_mape": 30.95,
+    "time_to_nadir_error_days": 26.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 1.7517,
+    "peak_psa_mape": 21.18,
+    "time_to_nadir_error_days": 140.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 0.7365,
+    "peak_psa_mape": 34.6,
+    "time_to_nadir_error_days": 119.0
+   }
+  },
+  {
+   "patient_id": "40",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 2.7648,
+    "peak_psa_mape": 935.5,
+    "time_to_nadir_error_days": 28.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 3.1581,
+    "peak_psa_mape": 3199.83,
+    "time_to_nadir_error_days": 28.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 3.7787,
+    "peak_psa_mape": 41.07,
+    "time_to_nadir_error_days": 56.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 2.3122,
+    "peak_psa_mape": 511.52,
+    "time_to_nadir_error_days": 196.0
+   }
+  },
+  {
+   "patient_id": "50",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 0.6784,
+    "peak_psa_mape": 56.02,
+    "time_to_nadir_error_days": 112.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 0.6823,
+    "peak_psa_mape": 52.27,
+    "time_to_nadir_error_days": 112.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 2.0568,
+    "peak_psa_mape": 26.09,
+    "time_to_nadir_error_days": 224.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.7951,
+    "peak_psa_mape": 73.71,
+    "time_to_nadir_error_days": 28.0
+   }
+  },
+  {
+   "patient_id": "54",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 0.6678,
+    "peak_psa_mape": 38.02,
+    "time_to_nadir_error_days": 115.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 0.5726,
+    "peak_psa_mape": 0.32,
+    "time_to_nadir_error_days": 60.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 2.1514,
+    "peak_psa_mape": 76.48,
+    "time_to_nadir_error_days": 205.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 0.6274,
+    "peak_psa_mape": 127.77,
+    "time_to_nadir_error_days": 46.0
+   }
+  },
+  {
+   "patient_id": "58",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 2.6439,
+    "peak_psa_mape": 13.91,
+    "time_to_nadir_error_days": 196.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 2.609,
+    "peak_psa_mape": 66.51,
+    "time_to_nadir_error_days": 196.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 4.1438,
+    "peak_psa_mape": 21.43,
+    "time_to_nadir_error_days": 224.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.586,
+    "peak_psa_mape": 13.91,
+    "time_to_nadir_error_days": 0.0
+   }
+  },
+  {
+   "patient_id": "61",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 1.5003,
+    "peak_psa_mape": 635.95,
+    "time_to_nadir_error_days": 217.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.9982,
+    "peak_psa_mape": 1710.64,
+    "time_to_nadir_error_days": 217.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 1.194,
+    "peak_psa_mape": 3.38,
+    "time_to_nadir_error_days": 217.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 0.6128,
+    "peak_psa_mape": 210.31,
+    "time_to_nadir_error_days": 28.0
+   }
+  },
+  {
+   "patient_id": "63",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 1.2655,
+    "peak_psa_mape": 112.61,
+    "time_to_nadir_error_days": 217.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.2597,
+    "peak_psa_mape": 131.39,
+    "time_to_nadir_error_days": 217.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 2.1379,
+    "peak_psa_mape": 83.33,
+    "time_to_nadir_error_days": 327.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 0.9184,
+    "peak_psa_mape": 187.56,
+    "time_to_nadir_error_days": 56.0
+   }
+  },
+  {
+   "patient_id": "64",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 0.8137,
+    "peak_psa_mape": 76.39,
+    "time_to_nadir_error_days": 56.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 0.9854,
+    "peak_psa_mape": 77.26,
+    "time_to_nadir_error_days": 56.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 1.6568,
+    "peak_psa_mape": 42.11,
+    "time_to_nadir_error_days": 56.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.9326,
+    "peak_psa_mape": 61.63,
+    "time_to_nadir_error_days": 196.0
+   }
+  },
+  {
+   "patient_id": "75",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 2.0171,
+    "peak_psa_mape": 91.2,
+    "time_to_nadir_error_days": 124.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 2.3513,
+    "peak_psa_mape": 94.24,
+    "time_to_nadir_error_days": 124.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 2.268,
+    "peak_psa_mape": 33.33,
+    "time_to_nadir_error_days": 124.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 2.6806,
+    "peak_psa_mape": 94.15,
+    "time_to_nadir_error_days": 0.0
+   }
+  },
+  {
+   "patient_id": "78",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 0.5454,
+    "peak_psa_mape": 50.98,
+    "time_to_nadir_error_days": 148.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 0.6072,
+    "peak_psa_mape": 29.84,
+    "time_to_nadir_error_days": 144.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 1.6523,
+    "peak_psa_mape": 53.16,
+    "time_to_nadir_error_days": 260.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 0.8452,
+    "peak_psa_mape": 65.29,
+    "time_to_nadir_error_days": 24.0
+   }
+  },
+  {
+   "patient_id": "84",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 1.8241,
+    "peak_psa_mape": 281.85,
+    "time_to_nadir_error_days": 330.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.7781,
+    "peak_psa_mape": 278.59,
+    "time_to_nadir_error_days": 330.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 2.9449,
+    "peak_psa_mape": 254.29,
+    "time_to_nadir_error_days": 414.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.6797,
+    "peak_psa_mape": 228.99,
+    "time_to_nadir_error_days": 126.0
+   }
+  },
+  {
+   "patient_id": "91",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 1.5247,
+    "peak_psa_mape": 20.12,
+    "time_to_nadir_error_days": 203.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.4221,
+    "peak_psa_mape": 16.73,
+    "time_to_nadir_error_days": 203.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 3.0188,
+    "peak_psa_mape": 43.64,
+    "time_to_nadir_error_days": 294.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.3453,
+    "peak_psa_mape": 13.82,
+    "time_to_nadir_error_days": 28.0
+   }
+  },
+  {
+   "patient_id": "93",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 1.0241,
+    "peak_psa_mape": 41.86,
+    "time_to_nadir_error_days": 190.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.0711,
+    "peak_psa_mape": 23.17,
+    "time_to_nadir_error_days": 190.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 2.6937,
+    "peak_psa_mape": 5.56,
+    "time_to_nadir_error_days": 252.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.7234,
+    "peak_psa_mape": 13.3,
+    "time_to_nadir_error_days": 28.0
+   }
+  },
+  {
+   "patient_id": "94",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 2.0132,
+    "peak_psa_mape": 550.54,
+    "time_to_nadir_error_days": 45.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.7954,
+    "peak_psa_mape": 360.64,
+    "time_to_nadir_error_days": 45.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 5.6934,
+    "peak_psa_mape": 5900.0,
+    "time_to_nadir_error_days": 73.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.4661,
+    "peak_psa_mape": 91.1,
+    "time_to_nadir_error_days": 151.0
+   }
+  },
+  {
+   "patient_id": "97",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 2.5199,
+    "peak_psa_mape": 48.88,
+    "time_to_nadir_error_days": 304.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 2.4738,
+    "peak_psa_mape": 41.51,
+    "time_to_nadir_error_days": 304.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 3.8731,
+    "peak_psa_mape": 169.44,
+    "time_to_nadir_error_days": 388.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.4817,
+    "peak_psa_mape": 69.49,
+    "time_to_nadir_error_days": 106.0
+   }
+  },
+  {
+   "patient_id": "100",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 2.5373,
+    "peak_psa_mape": 36.25,
+    "time_to_nadir_error_days": 182.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 2.5085,
+    "peak_psa_mape": 72.22,
+    "time_to_nadir_error_days": 182.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 3.6415,
+    "peak_psa_mape": 8.0,
+    "time_to_nadir_error_days": 286.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 0.7468,
+    "peak_psa_mape": 155.53,
+    "time_to_nadir_error_days": 0.0
+   }
+  },
+  {
+   "patient_id": "102",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 1.7049,
+    "peak_psa_mape": 83.46,
+    "time_to_nadir_error_days": 38.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.9936,
+    "peak_psa_mape": 88.12,
+    "time_to_nadir_error_days": 38.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 2.3044,
+    "peak_psa_mape": 10.9,
+    "time_to_nadir_error_days": 112.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.776,
+    "peak_psa_mape": 74.03,
+    "time_to_nadir_error_days": 81.0
+   }
+  },
+  {
+   "patient_id": "105",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 1.3287,
+    "peak_psa_mape": 67.64,
+    "time_to_nadir_error_days": 105.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.5045,
+    "peak_psa_mape": 72.7,
+    "time_to_nadir_error_days": 105.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 1.3623,
+    "peak_psa_mape": 4.95,
+    "time_to_nadir_error_days": 189.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 2.8884,
+    "peak_psa_mape": 85.64,
+    "time_to_nadir_error_days": 91.0
+   }
+  },
+  {
+   "patient_id": "106",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 0.9701,
+    "peak_psa_mape": 116.51,
+    "time_to_nadir_error_days": 168.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.0348,
+    "peak_psa_mape": 166.74,
+    "time_to_nadir_error_days": 168.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 2.7657,
+    "peak_psa_mape": 269.57,
+    "time_to_nadir_error_days": 224.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.764,
+    "peak_psa_mape": 70.79,
+    "time_to_nadir_error_days": 28.0
+   }
+  },
+  {
+   "patient_id": "108",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 1.8617,
+    "peak_psa_mape": 234.4,
+    "time_to_nadir_error_days": 280.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.7233,
+    "peak_psa_mape": 168.92,
+    "time_to_nadir_error_days": 280.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 4.1485,
+    "peak_psa_mape": 873.68,
+    "time_to_nadir_error_days": 336.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.1794,
+    "peak_psa_mape": 3.05,
+    "time_to_nadir_error_days": 106.0
+   }
+  },
+  {
+   "patient_id": "109",
+   "cohort": "Bruchovsky_et_al",
+   "hybrid": {
+    "log_psa_rmse": 1.2932,
+    "peak_psa_mape": 17.07,
+    "time_to_nadir_error_days": 120.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 1.4894,
+    "peak_psa_mape": 36.34,
+    "time_to_nadir_error_days": 120.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 1.9563,
+    "peak_psa_mape": 358.33,
+    "time_to_nadir_error_days": 201.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 2.6006,
+    "peak_psa_mape": 41.4,
+    "time_to_nadir_error_days": 28.0
+   }
+  },
+  {
+   "patient_id": "619",
+   "cohort": "Shaw_et_al",
+   "hybrid": {
+    "log_psa_rmse": 2.6835,
+    "peak_psa_mape": 692.06,
+    "time_to_nadir_error_days": 207.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 2.7039,
+    "peak_psa_mape": 1082.9,
+    "time_to_nadir_error_days": 207.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 3.8156,
+    "peak_psa_mape": 230.43,
+    "time_to_nadir_error_days": 235.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.8784,
+    "peak_psa_mape": 19.84,
+    "time_to_nadir_error_days": 0.0
+   }
+  },
+  {
+   "patient_id": "1005",
+   "cohort": "Shaw_et_al",
+   "hybrid": {
+    "log_psa_rmse": 3.6239,
+    "peak_psa_mape": 1954.86,
+    "time_to_nadir_error_days": 0.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 4.2989,
+    "peak_psa_mape": 8797.09,
+    "time_to_nadir_error_days": 0.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 3.1548,
+    "peak_psa_mape": 27.78,
+    "time_to_nadir_error_days": 0.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 2.8604,
+    "peak_psa_mape": 764.28,
+    "time_to_nadir_error_days": 0.0
+   }
+  },
+  {
+   "patient_id": "1280",
+   "cohort": "Shaw_et_al",
+   "hybrid": {
+    "log_psa_rmse": 2.9401,
+    "peak_psa_mape": 2839.08,
+    "time_to_nadir_error_days": 0.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 3.6775,
+    "peak_psa_mape": 6673.97,
+    "time_to_nadir_error_days": 0.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 3.1162,
+    "peak_psa_mape": 39.39,
+    "time_to_nadir_error_days": 0.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 1.4165,
+    "peak_psa_mape": 17.04,
+    "time_to_nadir_error_days": 87.0
+   }
+  },
+  {
+   "patient_id": "1429",
+   "cohort": "Shaw_et_al",
+   "hybrid": {
+    "log_psa_rmse": 3.5821,
+    "peak_psa_mape": 2173.42,
+    "time_to_nadir_error_days": 195.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 3.942,
+    "peak_psa_mape": 1983.35,
+    "time_to_nadir_error_days": 195.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 2.0703,
+    "peak_psa_mape": 65.62,
+    "time_to_nadir_error_days": 195.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 3.9764,
+    "peak_psa_mape": 1983.34,
+    "time_to_nadir_error_days": 195.0
+   }
+  },
+  {
+   "patient_id": "1721",
+   "cohort": "Shaw_et_al",
+   "hybrid": {
+    "log_psa_rmse": 2.5844,
+    "peak_psa_mape": 774.21,
+    "time_to_nadir_error_days": 106.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 2.5188,
+    "peak_psa_mape": 788.19,
+    "time_to_nadir_error_days": 106.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 0.997,
+    "peak_psa_mape": 65.38,
+    "time_to_nadir_error_days": 106.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 5.8279,
+    "peak_psa_mape": 99.71,
+    "time_to_nadir_error_days": 106.0
+   }
+  },
+  {
+   "patient_id": "1916",
+   "cohort": "Shaw_et_al",
+   "hybrid": {
+    "log_psa_rmse": 3.6197,
+    "peak_psa_mape": 122.31,
+    "time_to_nadir_error_days": 256.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 4.1435,
+    "peak_psa_mape": 498.84,
+    "time_to_nadir_error_days": 256.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 3.8448,
+    "peak_psa_mape": 23.4,
+    "time_to_nadir_error_days": 452.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 3.5417,
+    "peak_psa_mape": 626.79,
+    "time_to_nadir_error_days": 182.0
+   }
+  },
+  {
+   "patient_id": "5251",
+   "cohort": "Shaw_et_al",
+   "hybrid": {
+    "log_psa_rmse": 2.0259,
+    "peak_psa_mape": 593.63,
+    "time_to_nadir_error_days": 135.0
+   },
+   "lotka_volterra": {
+    "log_psa_rmse": 2.2566,
+    "peak_psa_mape": 1257.05,
+    "time_to_nadir_error_days": 135.0
+   },
+   "lvcf": {
+    "log_psa_rmse": 1.7402,
+    "peak_psa_mape": 38.89,
+    "time_to_nadir_error_days": 269.0
+   },
+   "single_exponential": {
+    "log_psa_rmse": 3.6507,
+    "peak_psa_mape": 4691.66,
+    "time_to_nadir_error_days": 88.0
+   }
+  }
+ ]
+}

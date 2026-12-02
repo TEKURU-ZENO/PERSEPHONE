@@ -1,0 +1,51 @@
+{
+ "design_sha256": "576ab241ca7d41bfa503077016714ca2060365ff7980f020f286fe262fe679cc",
+ "utc": "2026-12-02T00:43:07.204782+00:00",
+ "drugs": [
+  "PD0325901",
+  "Mirin",
+  "MIM1"
+ ],
+ "median_r_bulk_vs_pseudobulk": 0.3156,
+ "median_r_pseudobulk_vs_pseudobulk": 0.7383,
+ "threshold": 0.5906,
+ "verdict": "rejected",
+ "pairs": [
+  {
+   "drug": "PD0325901",
+   "line": "A549",
+   "r_bulk_vs_pseudobulk": 0.3464,
+   "r_pseudobulk_vs_pseudobulk": 0.8234
+  },
+  {
+   "drug": "PD0325901",
+   "line": "K562",
+   "r_bulk_vs_pseudobulk": 0.2848,
+   "r_pseudobulk_vs_pseudobulk": 0.6534
+  },
+  {
+   "drug": "Mirin",
+   "line": "A549",
+   "r_bulk_vs_pseudobulk": 0.4423,
+   "r_pseudobulk_vs_pseudobulk": 0.8839
+  },
+  {
+   "drug": "Mirin",
+   "line": "K562",
+   "r_bulk_vs_pseudobulk": 0.0078,
+   "r_pseudobulk_vs_pseudobulk": 0.4657
+  },
+  {
+   "drug": "MIM1",
+   "line": "A549",
+   "r_bulk_vs_pseudobulk": 0.5422,
+   "r_pseudobulk_vs_pseudobulk": 0.8231
+  },
+  {
+   "drug": "MIM1",
+   "line": "K562",
+   "r_bulk_vs_pseudobulk": 0.0745,
+   "r_pseudobulk_vs_pseudobulk": 0.6268
+  }
+ ]
+}

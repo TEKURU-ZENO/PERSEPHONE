@@ -6,7 +6,7 @@ Data passed between the evidence pipeline's steps.
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
@@ -98,3 +98,7 @@ class EvidenceDagResult(BaseModel):
     source_errors: Dict[str, str] = Field(default_factory=dict)
     notes: List[str] = Field(default_factory=list)
     trace: List[NodeTrace] = Field(default_factory=list)
+    model_hypotheses: List[Dict[str, Any]] = Field(
+        default_factory=list,
+        description="Cached CellGemma predictions for the proposed drugs, added after the gate. Labelled model hypotheses: "
+                    "they are not evidence and take no part in any check.")

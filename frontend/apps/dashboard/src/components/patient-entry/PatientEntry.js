@@ -115,9 +115,9 @@ export function openPatientEntry({ dismissable = true } = {}) {
   overlay.id = 'patient-entry-overlay';
   overlay.style.cssText = 'position:fixed; inset:0; z-index:1000; display:flex; align-items:flex-start; justify-content:center; overflow-y:auto; padding:2rem 1rem; background:rgba(3,7,18,0.92);';
   overlay.innerHTML = `
-    <form id="patient-entry-form" class="panel-card" style="width:100%; max-width:720px; padding:1.25rem; display:flex; flex-direction:column; gap:0.75rem; background:#0a1220; border:1px solid rgba(0,255,255,0.2); border-radius:8px;">
+    <form id="patient-entry-form" role="dialog" aria-modal="true" aria-labelledby="patient-entry-title" class="panel-card" style="width:100%; max-width:720px; padding:1.25rem; display:flex; flex-direction:column; gap:0.75rem; background:#0a1220; border:1px solid rgba(0,255,255,0.2); border-radius:8px;">
       <div>
-        <h2 style="margin:0; font-size:1.05rem;">Enter a patient</h2>
+        <h2 id="patient-entry-title" style="margin:0; font-size:1.05rem;">Enter a patient</h2>
         <p class="text-muted" style="margin:0.3rem 0 0; font-size:0.75rem;">PERSEPHONE ships with no patients. Anything left blank is reported as not assessed, and a safety check that needs it will abstain. Saved only in this browser. Research use only.</p>
       </div>
       ${heading('Identity')}
@@ -131,13 +131,18 @@ export function openPatientEntry({ dismissable = true } = {}) {
       ${heading('Disease')}
       ${grid(input('diagnosis', 'Diagnosis') + input('stage', 'Stage') + input('drug', 'Proposed drug'))}
       ${area('variants', 'Variants, one per line (gene first)', 3, 'GENE p.Change')}
+      <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; font-size:0.72rem; color:var(--text-secondary);">
+        <label for="patient-entry-vcf">Or load an annotated VCF (VEP or SnpEff):</label>
+        <input type="file" id="patient-entry-vcf" accept=".vcf,.txt,text/plain" style="font-size:0.72rem;">
+        <span id="patient-entry-vcf-status" role="status" aria-live="polite"></span>
+      </div>
       ${grid(input('hrd_score', 'HRD score', 'type="number" step="any"') + input('tmb', 'TMB (mut/Mb)', 'type="number" step="any"') + input('tumor_volume', 'Tumor volume (cm³)', 'type="number" step="any"'))}
       ${heading('Labs')}
       ${grid(LABS.map(l => input(l.key, l.label, 'type="number" step="any"')).join(''))}
       ${heading('Record')}
       ${area('summary', 'Clinical summary', 2)}
       ${area('timeline', 'Timeline events as JSON (optional)', 3, '[{"day": 0, "category": "imaging", "title": "...", "metrics": {"tumorVolume": 0}}]')}
-      <div id="patient-entry-error" style="display:none; color:#f87171; font-size:0.75rem;"></div>
+      <div id="patient-entry-error" role="alert" style="display:none; color:#f87171; font-size:0.75rem;"></div>
       <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
         ${dismissable ? '<button type="button" id="patient-entry-cancel" class="btn-sm">Cancel</button>' : ''}
         <button type="submit" class="btn-sm">Save patient</button>
@@ -147,6 +152,40 @@ export function openPatientEntry({ dismissable = true } = {}) {
   document.body.appendChild(overlay);
 
   overlay.querySelector('#patient-entry-cancel')?.addEventListener('click', () => overlay.remove());
+  // A dialog takes focus when it opens, and Escape closes it when it can be closed at all.
+  const opener = document.activeElement;
+  overlay.querySelector('input, textarea, select')?.focus();
+  overlay.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && dismissable) {
+      overlay.remove();
+      if (opener && typeof opener.focus === 'function') opener.focus();
+    }
+  });
+
+  // A VCF is read by the runtime, which uses only VEP or SnpEff annotations and reports every line it leaves out.
+  overlay.querySelector('#patient-entry-vcf').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    const status = overlay.querySelector('#patient-entry-vcf-status');
+    if (!file) return;
+    status.textContent = 'Reading...';
+    try {
+      const res = await fetch('/api/v1/python/genomics/vcf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vcf_text: await file.text() })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `The file could not be read (${res.status}).`);
+      const box = overlay.querySelector('textarea[name="variants"]');
+      const existing = box.value.split('\n').map(v => v.trim()).filter(Boolean);
+      box.value = [...new Set([...existing, ...data.variants])].join('\n');
+      status.textContent = `Added ${data.variants.length} variant(s); ${data.skipped.length} line(s) left out. ${data.notice}`;
+      if (data.skipped.length) status.title = data.skipped.slice(0, 20).map(s => `Line ${s.line}: ${s.reason}`).join('\n');
+    } catch (err) {
+      status.textContent = err.message;
+    }
+  });
+
   overlay.querySelector('#patient-entry-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const fields = Object.fromEntries(new FormData(e.target).entries());
@@ -166,5 +205,7 @@ export function openPatientEntry({ dismissable = true } = {}) {
     }
     overlay.remove();
     patientStore.addPatient(buildPatient(fields));
+    // A new patient leads straight to the evidence pipeline, where the proposed drug can be checked.
+    document.dispatchEvent(new CustomEvent('persephone:open-evidence'));
   });
 }

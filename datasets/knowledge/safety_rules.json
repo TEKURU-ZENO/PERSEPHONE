@@ -6,7 +6,8 @@
     "pharmacogenomics": "https://api.cpicpgx.org/ (CPIC, CC0)",
     "evidence_crosscheck": "https://civicdb.org/ (CIViC, CC0)",
     "interacting_drug_classes": "https://www.fda.gov/drugs/drug-interactions-labeling/healthcare-providers-fdas-examples-drugs-interact-cyp-enzymes-and-transporter-systems",
-    "not_used": "OncoKB requires a licence, so no rule comes from it."
+    "not_used": "OncoKB requires a licence, so no rule comes from it.",
+    "interacting_drug_classes_index": "https://www.fda.gov/drugs/drug-interactions-labeling/drug-development-and-drug-interactions-table-substrates-inhibitors-and-inducers (moderate CYP3A inhibitors, strong CYP2C8 inhibitors and P-gp inhibitors: the clinical index drugs listed there)"
   },
   "drugs": {
     "olaparib": {
@@ -1654,6 +1655,20 @@
     ],
     "ketoconazole": [
       "ketoconazole"
+    ],
+    "moderate_cyp3a_inhibitor": [
+      "erythromycin",
+      "fluconazole",
+      "verapamil"
+    ],
+    "strong_cyp2c8_inhibitor": [
+      "gemfibrozil"
+    ],
+    "pgp_inhibitor": [
+      "clarithromycin",
+      "itraconazole",
+      "erythromycin",
+      "verapamil"
     ]
   },
   "interactions": [

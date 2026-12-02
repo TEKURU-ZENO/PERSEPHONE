@@ -220,6 +220,12 @@ export function initTumorBoard(containerEl) {
       renderCounterfactualLab(tabBody);
     });
 
+    document.addEventListener('persephone:open-evidence', () => {
+      activeTab = null;
+      tabResearch.click();
+      tabResearch.scrollIntoView({ block: 'nearest' });
+    });
+
     tabResearch.addEventListener('click', () => {
       if (activeTab === 'research') return;
       activeTab = 'research';

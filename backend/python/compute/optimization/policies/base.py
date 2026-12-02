@@ -4,6 +4,8 @@ class BasePolicy:
   """
   def __init__(self, name):
     self.name = name
+    # What the policy's decisions rest on; learned policies replace this with their checkpoint status.
+    self.weights = "rule-based, no learned weights"
 
   def select_action(self, state):
     """

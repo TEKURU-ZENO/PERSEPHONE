@@ -1,0 +1,331 @@
+{
+ "design": "research/preregistration/pdx.md",
+ "design_sha256": "7ba05771616d7016addf6a7ad583c62d73b21a7fd8c0432ce472667d93b1820e",
+ "data_sha256": "c4b9a6903a4d1f76e3ddca4199039776d56bb99970aa5b7abe4f3abd732a0c6d",
+ "utc": "2026-12-01T21:18:56.251404+00:00",
+ "runtime_seconds": 330.5,
+ "loader_report": {
+  "rows": 67445,
+  "unreadable_rows": 0,
+  "missing_tumor_type_rows": 38,
+  "same_day_duplicates": 58,
+  "series": 4705,
+  "models": 277
+ },
+ "counts": {
+  "eligible_curves": 4523,
+  "fit_curves": 2222,
+  "early_stopping_curves": 701,
+  "test_curves": 1600,
+  "test_models": 99
+ },
+ "prior": {
+  "k": [
+   -5.0767,
+   3.3016
+  ],
+  "g": [
+   -3.7659,
+   2.2272
+  ]
+ },
+ "baseline": "LV",
+ "chosen": "ST",
+ "cross_validation": {
+  "design_sha256": "7ba05771616d7016addf6a7ad583c62d73b21a7fd8c0432ce472667d93b1820e",
+  "data_sha256": "c4b9a6903a4d1f76e3ddca4199039776d56bb99970aa5b7abe4f3abd732a0c6d",
+  "utc": "2026-12-01T21:05:00.311365+00:00",
+  "loader_report": {
+   "rows": 67445,
+   "unreadable_rows": 0,
+   "missing_tumor_type_rows": 38,
+   "same_day_duplicates": 58,
+   "series": 4705,
+   "models": 277
+  },
+  "eligible_curves": 4523,
+  "vocabulary": [
+   "5FU",
+   "BGJ398",
+   "BKM120",
+   "BRCA",
+   "BYL719",
+   "CGM097",
+   "CKX620",
+   "CLR457",
+   "CM",
+   "CRC",
+   "GC",
+   "HDM201",
+   "HSP990",
+   "INC280",
+   "INC424",
+   "LCL161",
+   "LDE225",
+   "LDK378",
+   "LEE011",
+   "LFA102",
+   "LFW527",
+   "LGH447",
+   "LGW813",
+   "LJC049",
+   "LJM716",
+   "LKA136",
+   "LLM871",
+   "NSCLC",
+   "PDAC",
+   "TAS266",
+   "WNT974",
+   "abraxane",
+   "binimetinib",
+   "binimetinib-3.5mpk",
+   "cetuximab",
+   "dacarbazine",
+   "encorafenib",
+   "erlotinib",
+   "everolimus",
+   "figitumumab\"",
+   "gemcitabine-50mpk",
+   "paclitaxel",
+   "tamoxifen",
+   "trametinib",
+   "trastuzumab",
+   "untreated"
+  ],
+  "development_curves": 2923,
+  "out_of_fold_model_mean_rmse": {
+   "LV": 0.6723,
+   "SE": 0.9128,
+   "RG": 1.2322,
+   "ME": 0.7781,
+   "HR": 0.7724,
+   "HM": 0.5897,
+   "ST": 0.5656
+  },
+  "baseline": "LV",
+  "stack_base": "HM",
+  "stack_weight_on_model": 0.7,
+  "chosen": "ST"
+ },
+ "claim": "better",
+ "main": {
+  "difference": "ST minus LV",
+  "estimate": -0.1223,
+  "low": -0.1445,
+  "high": -0.0988,
+  "models": 99,
+  "wins": 84,
+  "losses": 15,
+  "wilcoxon_p_two_sided": 0.0
+ },
+ "rmse_by_model": {
+  "LV": {
+   "median": 0.6298,
+   "iqr": [
+    0.5012,
+    0.7298
+   ],
+   "mean": 0.6527
+  },
+  "SE": {
+   "median": 0.8227,
+   "iqr": [
+    0.5478,
+    1.1451
+   ],
+   "mean": 0.8845,
+   "wins": 29,
+   "losses": 70,
+   "wilcoxon_p_two_sided": 3e-06
+  },
+  "RG": {
+   "median": 1.2365,
+   "iqr": [
+    0.826,
+    1.4914
+   ],
+   "mean": 1.1752,
+   "wins": 13,
+   "losses": 86,
+   "wilcoxon_p_two_sided": 0.0
+  },
+  "ME": {
+   "median": 0.6344,
+   "iqr": [
+    0.5022,
+    0.8899
+   ],
+   "mean": 0.7343,
+   "wins": 37,
+   "losses": 62,
+   "wilcoxon_p_two_sided": 0.004545
+  },
+  "HR": {
+   "median": 0.685,
+   "iqr": [
+    0.5231,
+    0.8751
+   ],
+   "mean": 0.7261,
+   "wins": 44,
+   "losses": 55,
+   "wilcoxon_p_two_sided": 0.014417
+  },
+  "HM": {
+   "median": 0.4702,
+   "iqr": [
+    0.4033,
+    0.644
+   ],
+   "mean": 0.5436,
+   "wins": 76,
+   "losses": 23,
+   "wilcoxon_p_two_sided": 0.0
+  },
+  "ST": {
+   "median": 0.49,
+   "iqr": [
+    0.3989,
+    0.602
+   ],
+   "mean": 0.5303,
+   "wins": 84,
+   "losses": 15,
+   "wilcoxon_p_two_sided": 0.0
+  }
+ },
+ "by_cancer_type": {
+  "BRCA": {
+   "estimate": -0.1619,
+   "low": -0.2035,
+   "high": -0.109,
+   "models": 15,
+   "wins": 14,
+   "losses": 1,
+   "wilcoxon_p_two_sided": 0.000183
+  },
+  "CM": {
+   "estimate": -0.1194,
+   "low": -0.178,
+   "high": -0.0653,
+   "models": 13,
+   "wins": 12,
+   "losses": 1,
+   "wilcoxon_p_two_sided": 0.001709
+  },
+  "CRC": {
+   "estimate": -0.1689,
+   "low": -0.2126,
+   "high": -0.1264,
+   "models": 20,
+   "wins": 19,
+   "losses": 1,
+   "wilcoxon_p_two_sided": 4e-06
+  },
+  "GC": {
+   "estimate": -0.097,
+   "low": -0.1554,
+   "high": -0.0367,
+   "models": 22,
+   "wins": 16,
+   "losses": 6,
+   "wilcoxon_p_two_sided": 0.008316
+  },
+  "NSCLC": {
+   "estimate": -0.0659,
+   "low": -0.1156,
+   "high": -0.013,
+   "models": 14,
+   "wins": 10,
+   "losses": 4,
+   "wilcoxon_p_two_sided": 0.049438
+  },
+  "PDAC": {
+   "estimate": -0.1129,
+   "low": -0.1654,
+   "high": -0.0608,
+   "models": 15,
+   "wins": 13,
+   "losses": 2,
+   "wilcoxon_p_two_sided": 0.001526
+  }
+ },
+ "drug_labels_effect": {
+  "difference": "HR seed 1 with labels minus without",
+  "estimate": 0.104,
+  "low": 0.0733,
+  "high": 0.1448,
+  "models": 99,
+  "wins": 14,
+  "losses": 85,
+  "wilcoxon_p_two_sided": 0.0
+ },
+ "transfer_to_unseen_type": {
+  "BRCA": {
+   "difference": "HR trained without BRCA minus LV",
+   "trained_on_curves": 1854,
+   "estimate": -0.0989,
+   "low": -0.1919,
+   "high": -0.0014,
+   "models": 15,
+   "wins": 11,
+   "losses": 4,
+   "wilcoxon_p_two_sided": 0.047913
+  },
+  "CM": {
+   "difference": "HR trained without CM minus LV",
+   "trained_on_curves": 1979,
+   "estimate": -0.0492,
+   "low": -0.173,
+   "high": 0.0764,
+   "models": 13,
+   "wins": 8,
+   "losses": 5,
+   "wilcoxon_p_two_sided": 0.454834
+  },
+  "CRC": {
+   "difference": "HR trained without CRC minus LV",
+   "trained_on_curves": 1784,
+   "estimate": -0.0675,
+   "low": -0.1554,
+   "high": 0.0177,
+   "models": 20,
+   "wins": 14,
+   "losses": 6,
+   "wilcoxon_p_two_sided": 0.142906
+  },
+  "GC": {
+   "difference": "HR trained without GC minus LV",
+   "trained_on_curves": 1675,
+   "estimate": 0.0337,
+   "low": -0.0418,
+   "high": 0.1181,
+   "models": 22,
+   "wins": 11,
+   "losses": 11,
+   "wilcoxon_p_two_sided": 0.678863
+  },
+  "NSCLC": {
+   "difference": "HR trained without NSCLC minus LV",
+   "trained_on_curves": 1970,
+   "estimate": 0.0586,
+   "low": -0.061,
+   "high": 0.1761,
+   "models": 14,
+   "wins": 5,
+   "losses": 9,
+   "wilcoxon_p_two_sided": 0.295776
+  },
+  "PDAC": {
+   "difference": "HR trained without PDAC minus LV",
+   "trained_on_curves": 1848,
+   "estimate": 0.1179,
+   "low": 0.0293,
+   "high": 0.2014,
+   "models": 15,
+   "wins": 3,
+   "losses": 12,
+   "wilcoxon_p_two_sided": 0.025574
+  }
+ }
+}

@@ -1,0 +1,257 @@
+{
+ "design": "research/preregistration/tumor_size.md",
+ "design_sha256": "22c1aa47ce0dba24be3e303f1187ee2e43a99e0a01d548fa963759fbe9b993a9",
+ "data_sha256": "ffca72e8b9a54129d2245c315ba89d8169e63dbd2c971119a63f454e5fe63e3d",
+ "utc": "2026-11-17T17:51:32.435728+00:00",
+ "runtime_seconds": 155.9,
+ "loader_report": {
+  "rows": 8560,
+  "not_evaluable_rows": 123,
+  "unreadable_rows": 1,
+  "same_day_duplicates": 7,
+  "patients": 1472
+ },
+ "patients": {
+  "eligible": 819,
+  "fit": 431,
+  "early_stopping": 96,
+  "test": 292
+ },
+ "prior": {
+  "k": [
+   -6.6554,
+   2.6441
+  ],
+  "g": [
+   -8.1616,
+   2.6
+  ]
+ },
+ "baseline": "LV",
+ "chosen": "ST",
+ "cross_validation": {
+  "design_sha256": "22c1aa47ce0dba24be3e303f1187ee2e43a99e0a01d548fa963759fbe9b993a9",
+  "data_sha256": "ffca72e8b9a54129d2245c315ba89d8169e63dbd2c971119a63f454e5fe63e3d",
+  "utc": "2026-11-16T18:26:54.968003+00:00",
+  "loader_report": {
+   "rows": 8560,
+   "not_evaluable_rows": 123,
+   "unreadable_rows": 1,
+   "same_day_duplicates": 7,
+   "patients": 1472
+  },
+  "eligible": 819,
+  "development": 527,
+  "out_of_fold_mean_rmse": {
+   "LV": 0.2851,
+   "SE": 0.4564,
+   "RG": 0.5486,
+   "ME": 0.4286,
+   "HR": 0.4115,
+   "HM": 0.3763,
+   "ST": 0.2844
+  },
+  "baseline": "LV",
+  "stack_base": "HM",
+  "stack_weight_on_model": 0.05,
+  "chosen": "ST"
+ },
+ "claim": "no difference shown",
+ "main": {
+  "difference": "ST minus LV",
+  "estimate": -0.0007,
+  "low": -0.0024,
+  "high": 0.0009,
+  "patients": 292,
+  "wins": 143,
+  "losses": 149,
+  "wilcoxon_p_two_sided": 0.9481
+ },
+ "rmse_by_model": {
+  "LV": {
+   "median": 0.1388,
+   "iqr": [
+    0.0658,
+    0.2657
+   ],
+   "mean": 0.2525,
+   "mean_abs_error_mm": 5.08
+  },
+  "SE": {
+   "median": 0.2724,
+   "iqr": [
+    0.0896,
+    0.6143
+   ],
+   "mean": 0.4344,
+   "mean_abs_error_mm": 9.41,
+   "wins": 81,
+   "losses": 197,
+   "wilcoxon_p_two_sided": 0.0
+  },
+  "RG": {
+   "median": 0.332,
+   "iqr": [
+    0.1452,
+    0.7058
+   ],
+   "mean": 0.494,
+   "mean_abs_error_mm": 16.67,
+   "wins": 74,
+   "losses": 218,
+   "wilcoxon_p_two_sided": 0.0
+  },
+  "ME": {
+   "median": 0.2517,
+   "iqr": [
+    0.1185,
+    0.5484
+   ],
+   "mean": 0.4015,
+   "mean_abs_error_mm": 12.01,
+   "wins": 84,
+   "losses": 208,
+   "wilcoxon_p_two_sided": 0.0
+  },
+  "HR": {
+   "median": 0.2368,
+   "iqr": [
+    0.1302,
+    0.4847
+   ],
+   "mean": 0.386,
+   "mean_abs_error_mm": 8.5,
+   "wins": 71,
+   "losses": 221,
+   "wilcoxon_p_two_sided": 0.0
+  },
+  "HM": {
+   "median": 0.2242,
+   "iqr": [
+    0.1035,
+    0.4504
+   ],
+   "mean": 0.3441,
+   "mean_abs_error_mm": 7.23,
+   "wins": 98,
+   "losses": 194,
+   "wilcoxon_p_two_sided": 0.0
+  },
+  "ST": {
+   "median": 0.1375,
+   "iqr": [
+    0.0651,
+    0.2571
+   ],
+   "mean": 0.2517,
+   "mean_abs_error_mm": 5.07,
+   "wins": 143,
+   "losses": 149,
+   "wilcoxon_p_two_sided": 0.9481
+  }
+ },
+ "by_study": {
+  "Study_1": {
+   "estimate": -0.003,
+   "low": -0.0105,
+   "high": 0.0042,
+   "patients": 21,
+   "wins": 12,
+   "losses": 9,
+   "wilcoxon_p_two_sided": 0.585402
+  },
+  "Study_2": {
+   "estimate": -0.0011,
+   "low": -0.006,
+   "high": 0.003,
+   "patients": 30,
+   "wins": 14,
+   "losses": 16,
+   "wilcoxon_p_two_sided": 0.730342
+  },
+  "Study_3": {
+   "estimate": -0.0024,
+   "low": -0.005,
+   "high": 0.0002,
+   "patients": 85,
+   "wins": 49,
+   "losses": 36,
+   "wilcoxon_p_two_sided": 0.049898
+  },
+  "Study_4": {
+   "estimate": -0.0008,
+   "low": -0.0033,
+   "high": 0.0016,
+   "patients": 126,
+   "wins": 58,
+   "losses": 68,
+   "wilcoxon_p_two_sided": 0.490032
+  },
+  "Study_5": {
+   "estimate": 0.0061,
+   "low": -0.0016,
+   "high": 0.0136,
+   "patients": 30,
+   "wins": 10,
+   "losses": 20,
+   "wilcoxon_p_two_sided": 0.151887
+  }
+ },
+ "transfer": {
+  "Study_1": {
+   "difference": "HR trained without Study_1 minus LV",
+   "trained_on": 408,
+   "estimate": 0.0415,
+   "low": -0.1113,
+   "high": 0.1734,
+   "patients": 21,
+   "wins": 6,
+   "losses": 15,
+   "wilcoxon_p_two_sided": 0.095799
+  },
+  "Study_2": {
+   "difference": "HR trained without Study_2 minus LV",
+   "trained_on": 384,
+   "estimate": 0.111,
+   "low": -0.0176,
+   "high": 0.2207,
+   "patients": 30,
+   "wins": 8,
+   "losses": 22,
+   "wilcoxon_p_two_sided": 0.001131
+  },
+  "Study_3": {
+   "difference": "HR trained without Study_3 minus LV",
+   "trained_on": 298,
+   "estimate": 0.0435,
+   "low": -0.0055,
+   "high": 0.0908,
+   "patients": 85,
+   "wins": 31,
+   "losses": 54,
+   "wilcoxon_p_two_sided": 0.011825
+  },
+  "Study_4": {
+   "difference": "HR trained without Study_4 minus LV",
+   "trained_on": 238,
+   "estimate": 0.1679,
+   "low": 0.1216,
+   "high": 0.218,
+   "patients": 126,
+   "wins": 27,
+   "losses": 99,
+   "wilcoxon_p_two_sided": 0.0
+  },
+  "Study_5": {
+   "difference": "HR trained without Study_5 minus LV",
+   "trained_on": 396,
+   "estimate": 0.186,
+   "low": 0.014,
+   "high": 0.3554,
+   "patients": 30,
+   "wins": 8,
+   "losses": 20,
+   "wilcoxon_p_two_sided": 0.021453
+  }
+ }
+}

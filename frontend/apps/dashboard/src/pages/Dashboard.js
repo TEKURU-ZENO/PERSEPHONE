@@ -5,6 +5,7 @@
  */
 
 import { escapeHtml } from '../utils/escape.js';
+import { startAccessibility } from '../utils/a11y.js';
 import { patientStore } from '../state/patient.store.js';
 import { initMissionControl } from '../components/mission-control/MissionControl.js';
 import { renderFidelityScore } from '../components/digital-twin/FidelityScore.js';
@@ -15,6 +16,7 @@ import { initGraphExplorer } from '../components/graph-explorer/GraphExplorer.js
 import { initTumorBoard } from '../components/tumor-board/TumorBoard.js';
 
 document.addEventListener("DOMContentLoaded", () => {
+  startAccessibility();
   // Bind Header container
   const headerContainer = document.querySelector("header");
   if (headerContainer) {

@@ -1,0 +1,27 @@
+{
+ "design_sha256": "22c1aa47ce0dba24be3e303f1187ee2e43a99e0a01d548fa963759fbe9b993a9",
+ "data_sha256": "ffca72e8b9a54129d2245c315ba89d8169e63dbd2c971119a63f454e5fe63e3d",
+ "utc": "2026-11-16T18:26:54.968003+00:00",
+ "loader_report": {
+  "rows": 8560,
+  "not_evaluable_rows": 123,
+  "unreadable_rows": 1,
+  "same_day_duplicates": 7,
+  "patients": 1472
+ },
+ "eligible": 819,
+ "development": 527,
+ "out_of_fold_mean_rmse": {
+  "LV": 0.2851,
+  "SE": 0.4564,
+  "RG": 0.5486,
+  "ME": 0.4286,
+  "HR": 0.4115,
+  "HM": 0.3763,
+  "ST": 0.2844
+ },
+ "baseline": "LV",
+ "stack_base": "HM",
+ "stack_weight_on_model": 0.05,
+ "chosen": "ST"
+}

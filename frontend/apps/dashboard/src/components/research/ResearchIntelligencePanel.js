@@ -29,8 +29,8 @@ export function renderResearchIntelligence(container) {
 
       <!-- Subtab Navigation -->
       <div class="research-subtabs" style="display:flex; gap:0.25rem; flex-wrap:wrap;">
-        <button class="rs-tab" data-tab="pipeline"><i data-lucide="git-merge" style="width:12px; height:12px;"></i> Evidence Pipeline</button>
-        <button class="rs-tab active" data-tab="graph"><i data-lucide="share-2" style="width:12px; height:12px;"></i> Evidence Graph Explorer</button>
+        <button class="rs-tab active" data-tab="pipeline"><i data-lucide="git-merge" style="width:12px; height:12px;"></i> Evidence Pipeline</button>
+        <button class="rs-tab" data-tab="graph"><i data-lucide="share-2" style="width:12px; height:12px;"></i> Evidence Graph Explorer</button>
         <button class="rs-tab" data-tab="guidelines"><i data-lucide="book-open" style="width:12px; height:12px;"></i> Clinical Guidelines Matrix</button>
         <button class="rs-tab" data-tab="literature"><i data-lucide="file-text" style="width:12px; height:12px;"></i> Literature & Trial Linker</button>
         <button class="rs-tab" data-tab="contradictions"><i data-lucide="shield-alert" style="width:12px; height:12px;"></i> Contradictions & Merkle Lineage</button>
@@ -43,7 +43,8 @@ export function renderResearchIntelligence(container) {
 
   const btns = container.querySelectorAll('.rs-tab');
   const body = container.querySelector('#research-tab-body');
-  let active = 'graph';
+  // The evidence pipeline is the tested part of this panel, so it opens first.
+  let active = 'pipeline';
 
   btns.forEach(b => b.addEventListener('click', () => {
     btns.forEach(x => x.classList.remove('active'));

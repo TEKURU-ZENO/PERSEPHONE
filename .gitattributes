@@ -1,0 +1,6 @@
+# Test designs whose SHA-256 is recorded with their results: store the exact bytes, no line-ending conversion.
+research/preregistration/hybrid_ode.md -text
+research/preregistration/next_cycle.md -text
+research/preregistration/tumor_size.md -text
+research/preregistration/pdx.md -text
+research/preregistration/cellgemma.md -text

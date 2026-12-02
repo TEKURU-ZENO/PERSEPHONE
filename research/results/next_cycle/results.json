@@ -1,0 +1,223 @@
+{
+ "design": "research/preregistration/next_cycle.md",
+ "design_sha256": "33e19ade5006af10a2799ddfbb9d81278f7bf7dd14b0a50d018035b77cc867eb",
+ "utc": "2026-11-16T18:09:13.958661+00:00",
+ "runtime_seconds": 4179.3,
+ "chosen": "ST",
+ "cross_validation": {
+  "design_sha256": "33e19ade5006af10a2799ddfbb9d81278f7bf7dd14b0a50d018035b77cc867eb",
+  "utc": "2026-11-16T16:58:40.733533+00:00",
+  "pairs": 90,
+  "patients": 43,
+  "out_of_fold_patient_mean_rmse": {
+   "SE": 1.8927,
+   "LV": 1.633,
+   "ME": 1.6277,
+   "HY": 1.3798,
+   "HM": 1.3751,
+   "ST": 1.2779
+  },
+  "stack_base": "HM",
+  "stack_weight_on_ode": 0.75,
+  "chosen": "ST",
+  "prior": {
+   "alpha1": [
+    -3.5672,
+    0.8292
+   ],
+   "alpha2": [
+    -4.6043,
+    0.0027
+   ],
+   "ES": [
+    -2.4851,
+    0.4706
+   ],
+   "aRS": [
+    0.6663,
+    0.0732
+   ],
+   "aSR": [
+    0.5435,
+    0.5213
+   ]
+  }
+ },
+ "claim": "better",
+ "results": {
+  "2->3": {
+   "patients": 31,
+   "main": {
+    "difference": "ST minus SE",
+    "estimate": -0.446,
+    "low": -0.8434,
+    "high": -0.0917,
+    "patients": 31,
+    "wins": 18,
+    "losses": 13,
+    "wilcoxon_p_two_sided": 0.072653
+   },
+   "chosen_vs_LV": {
+    "estimate": -0.3424,
+    "low": -0.582,
+    "high": -0.1318,
+    "patients": 31,
+    "wins": 24,
+    "losses": 7,
+    "wilcoxon_p_two_sided": 0.003597
+   },
+   "rmse_by_model": {
+    "SE": {
+     "median": 1.6173,
+     "iqr": [
+      0.7613,
+      2.1014
+     ],
+     "mean": 1.806
+    },
+    "LV": {
+     "median": 1.591,
+     "iqr": [
+      0.9835,
+      2.1583
+     ],
+     "mean": 1.7024,
+     "wins": 13,
+     "losses": 18,
+     "wilcoxon_p_two_sided": 0.884809
+    },
+    "ME": {
+     "median": 1.5627,
+     "iqr": [
+      1.1042,
+      2.1641
+     ],
+     "mean": 1.6948,
+     "wins": 13,
+     "losses": 18,
+     "wilcoxon_p_two_sided": 0.735217
+    },
+    "HY": {
+     "median": 1.2668,
+     "iqr": [
+      0.9917,
+      1.5511
+     ],
+     "mean": 1.451,
+     "wins": 16,
+     "losses": 15,
+     "wilcoxon_p_two_sided": 0.231694
+    },
+    "HM": {
+     "median": 1.3762,
+     "iqr": [
+      0.859,
+      1.7245
+     ],
+     "mean": 1.417,
+     "wins": 16,
+     "losses": 15,
+     "wilcoxon_p_two_sided": 0.216655
+    },
+    "ST": {
+     "median": 1.3916,
+     "iqr": [
+      0.8468,
+      1.59
+     ],
+     "mean": 1.36,
+     "wins": 18,
+     "losses": 13,
+     "wilcoxon_p_two_sided": 0.072653
+    }
+   }
+  },
+  "3->4": {
+   "patients": 18,
+   "main": {
+    "difference": "ST minus SE",
+    "estimate": -0.5003,
+    "low": -0.843,
+    "high": -0.2256,
+    "patients": 18,
+    "wins": 15,
+    "losses": 3,
+    "wilcoxon_p_two_sided": 0.000252
+   },
+   "chosen_vs_LV": {
+    "estimate": -0.2581,
+    "low": -0.427,
+    "high": -0.1053,
+    "patients": 18,
+    "wins": 13,
+    "losses": 5,
+    "wilcoxon_p_two_sided": 0.008965
+   },
+   "rmse_by_model": {
+    "SE": {
+     "median": 1.4251,
+     "iqr": [
+      0.8871,
+      2.1174
+     ],
+     "mean": 1.7141
+    },
+    "LV": {
+     "median": 1.2851,
+     "iqr": [
+      1.1001,
+      1.7323
+     ],
+     "mean": 1.4719,
+     "wins": 11,
+     "losses": 7,
+     "wilcoxon_p_two_sided": 0.417114
+    },
+    "ME": {
+     "median": 1.2493,
+     "iqr": [
+      1.0919,
+      1.7234
+     ],
+     "mean": 1.476,
+     "wins": 9,
+     "losses": 9,
+     "wilcoxon_p_two_sided": 0.468292
+    },
+    "HY": {
+     "median": 0.8739,
+     "iqr": [
+      0.5485,
+      1.4498
+     ],
+     "mean": 1.0819,
+     "wins": 15,
+     "losses": 3,
+     "wilcoxon_p_two_sided": 0.001289
+    },
+    "HM": {
+     "median": 1.0162,
+     "iqr": [
+      0.5409,
+      1.4781
+     ],
+     "mean": 1.1592,
+     "wins": 15,
+     "losses": 3,
+     "wilcoxon_p_two_sided": 0.00042
+    },
+    "ST": {
+     "median": 0.9123,
+     "iqr": [
+      0.6464,
+      1.4881
+     ],
+     "mean": 1.2138,
+     "wins": 15,
+     "losses": 3,
+     "wilcoxon_p_two_sided": 0.000252
+    }
+   }
+  }
+ }
+}
