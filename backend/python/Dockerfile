@@ -13,7 +13,6 @@ COPY backend/python backend/python
 COPY datasets datasets
 COPY schemas schemas
 COPY research research
-COPY shared shared
 
 RUN useradd --create-home --uid 10001 persephone && mkdir -p datasets/evidence_cache backend/python/experiments/runs backend/python/checkpoints \
  && chown -R persephone datasets/evidence_cache backend/python/experiments backend/python/checkpoints

@@ -68,7 +68,7 @@
       "dose": {
         "per_dose_mg": 1,
         "daily_mg": 1,
-        "phrase": "The recommended dosage of TALZENNA is 1 mg taken orally once daily"
+        "phrase": "The recommended dosage of TALZENNA is 1 mg orally once daily"
       }
     },
     "osimertinib": {
@@ -404,7 +404,7 @@
       "dose": {
         "per_dose_mg": 300,
         "daily_mg": 300,
-        "phrase": "recommended dose of PIQRAY is 300 mg"
+        "phrase": "recommended dosage of PIQRAY is 300 mg"
       }
     },
     "capivasertib": {
@@ -1131,7 +1131,7 @@
         },
         {
           "drug": "talazoparib",
-          "phrase": "HRR gene-mutated metastatic castration-resistant prostate cancer"
+          "phrase": "HRR gene-mutated metastatic prostate cancer"
         },
         {
           "drug": "rucaparib",
@@ -1730,7 +1730,7 @@
       "drug": "alpelisib",
       "with": "strong_cyp3a_inducer",
       "action": "review",
-      "phrase": "Avoid coadministration of PIQRAY with a strong CYP3A4 inducer"
+      "phrase": "Avoid coadministration of strong CYP3A inducers with PIQRAY"
     },
     {
       "drug": "lorlatinib",

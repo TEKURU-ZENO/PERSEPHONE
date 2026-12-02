@@ -25,11 +25,12 @@ TRIAL_RECORD = "https://clinicaltrials.gov/api/v2/studies/{}?fields=protocolSect
 TRIAL_STATUS_WORDS = {"NOT_YET_RECRUITING": "Not yet recruiting", "ACTIVE_NOT_RECRUITING": "Active, not recruiting"}
 REQUEST_PAUSE_SECONDS = 0.2
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.http_retry import read_text  # noqa: E402
+
 
 def _get_json(url: str) -> Dict:
-    request = urllib.request.Request(url, headers={"User-Agent": "PERSEPHONE-registry-audit"})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
+    return json.loads(read_text(url, {"User-Agent": "PERSEPHONE-registry-audit"}, 30))
 
 
 def _normalized(text: str) -> str:

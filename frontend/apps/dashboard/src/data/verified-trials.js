@@ -74,7 +74,7 @@ export const verifiedTrials = {
       "phase": "Phase 3",
       "condition": "Advanced Ovarian Cancer",
       "url": "https://clinicaltrials.gov/study/NCT02655016",
-      "status": "Active, not recruiting",
+      "status": "Completed",
       "notes": null
   },
   "NCT03737643": {

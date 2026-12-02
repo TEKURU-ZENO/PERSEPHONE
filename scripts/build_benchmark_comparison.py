@@ -450,16 +450,23 @@ def render() -> str:
     lines += [f"## {len(SECTIONS) + 2}. Speed", "", *speed_lines()]
     return "\n".join(lines).rstrip() + "\n"
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.http_retry import read_text  # noqa: E402
+
 
 def _get(url: str) -> str:
-    request = urllib.request.Request(url, headers={"User-Agent": "PERSEPHONE-benchmark-audit"})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return response.read().decode("utf-8", "replace")
+    return read_text(url, {"User-Agent": "PERSEPHONE-benchmark-audit"}, 60)
 
 
 def source_text(entry: Dict[str, Any]) -> str:
     if entry.get("pmcid"):
-        return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", _get(f"https://www.ebi.ac.uk/europepmc/webservices/rest/{entry['pmcid']}/fullTextXML")))
+        try:
+            page = _get(f"https://www.ebi.ac.uk/europepmc/webservices/rest/{entry['pmcid']}/fullTextXML")
+        except OSError:
+            # The same article's full text at NCBI, for when Europe PMC is down.
+            query = urllib.parse.urlencode({"db": "pmc", "id": entry["pmcid"].removeprefix("PMC"), "retmode": "xml"})
+            page = _get(f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?{query}")
+        return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
     if entry.get("pmid"):
         query = urllib.parse.urlencode({"db": "pubmed", "id": entry["pmid"], "retmode": "xml"})
         root = ElementTree.fromstring(_get(f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?{query}"))

@@ -28,11 +28,12 @@ CPIC_URL = "https://api.cpicpgx.org/v1/recommendation?select=lookupkey,drugrecom
 CIVIC_URL = "https://civicdb.org/downloads/nightly/nightly-ClinicalEvidenceSummaries.tsv"
 HEADERS = {"User-Agent": "PERSEPHONE-rule-audit"}
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.http_retry import read_text  # noqa: E402
+
 
 def fetch(url: str) -> str:
-    request = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(request, timeout=90) as response:
-        return response.read().decode("utf-8", "replace")
+    return read_text(url, HEADERS, 90)
 
 
 def normalised(text: str) -> str:
