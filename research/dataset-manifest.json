@@ -1,7 +1,7 @@
 {
-  "clinvar": "2026.01",
-  "drugbank": "5.1.13",
-  "reactome": "91",
-  "clinicalTrials": "2026-06-20",
-  "hgnc": "2026-Q2"
+  "manifestVersion": "2.0",
+  "registryRef": "datasets/registry/datasets.json",
+  "policy": "REAL_WORLD_EVIDENCE_ONLY",
+  "verifiedDatasetsCount": 10,
+  "timestamp": "2026-12-04T06:44:43Z"
 }

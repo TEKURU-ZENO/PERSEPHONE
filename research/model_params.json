@@ -6,8 +6,11 @@
     "unit": "day⁻¹",
     "range": [0.01, 0.15],
     "source_type": "assumed",
+    "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+    "sandbox_simulation_only": true,
+    "allow_patient_prediction": false,
     "reference": "Gatenby RA, et al. Adaptive Therapy. Cancer Res 2009; PMID: 19487300",
-    "description": "Intrinsic proliferation rate of drug-sensitive tumor clone under nutrient-abundant microenvironmental conditions."
+    "description": "Sandbox-only proliferation rate of drug-sensitive tumor clone; prohibited as an uncalibrated patient prediction."
   },
   "alpha2": {
     "symbol": "r_R",
@@ -16,8 +19,11 @@
     "unit": "day⁻¹",
     "range": [0.01, 0.12],
     "source_type": "assumed",
+    "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+    "sandbox_simulation_only": true,
+    "allow_patient_prediction": false,
     "reference": "Silva AS, Gatenby RA. Biol Direct 2010; PMID: 20406443; Enriquez-Navas PM, et al. Sci Transl Med 2016; PMID: 26912903",
-    "description": "Proliferation rate of treatment-resistant clone, reflecting an evolutionary fitness cost penalty (alpha2 < alpha1)."
+    "description": "Sandbox-only proliferation rate of resistant clone under assumed fitness penalty (alpha2 < alpha1)."
   },
   "K": {
     "symbol": "K",
@@ -26,8 +32,11 @@
     "unit": "cm³",
     "range": [50.0, 500.0],
     "source_type": "assumed",
+    "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+    "sandbox_simulation_only": true,
+    "allow_patient_prediction": false,
     "reference": "Michor F, et al. Dynamics of cancer progression. Nat Rev Cancer 2004; PMID: 14993901",
-    "description": "Asymptotic tumor microenvironment carrying capacity bounded by vascular perfusion limits."
+    "description": "Sandbox-only tumor microenvironment carrying capacity."
   },
   "ES": {
     "symbol": "k_S",
@@ -36,8 +45,11 @@
     "unit": "day⁻¹ · conc⁻¹",
     "range": [0.05, 0.25],
     "source_type": "assumed",
+    "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+    "sandbox_simulation_only": true,
+    "allow_patient_prediction": false,
     "reference": "Garnett MJ, et al. Systematic identification of genomic markers. Nature 2012; PMID: 22460902",
-    "description": "Pharmacodynamic cytotoxic kill coefficient targeting the sensitive subpopulation."
+    "description": "Sandbox-only pharmacodynamic kill coefficient targeting sensitive subpopulation."
   },
   "ER": {
     "symbol": "k_R",
@@ -46,8 +58,11 @@
     "unit": "day⁻¹ · conc⁻¹",
     "range": [0.0, 0.05],
     "source_type": "assumed",
+    "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+    "sandbox_simulation_only": true,
+    "allow_patient_prediction": false,
     "reference": "Engelman JA, et al. MET amplification in lung cancer. Science 2007; PMID: 17463250",
-    "description": "Residual cytotoxic kill coefficient against resistant clones under bypass pathway activity."
+    "description": "Sandbox-only residual kill coefficient against resistant clones."
   },
   "ke": {
     "symbol": "k_e",
@@ -56,8 +71,11 @@
     "unit": "day⁻¹",
     "range": [0.05, 0.50],
     "source_type": "assumed",
+    "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+    "sandbox_simulation_only": true,
+    "allow_patient_prediction": false,
     "reference": "Brown et al. Clinical Pharmacokinetics 2016; PMID: 27481896",
-    "description": "Single-compartment intravenous pharmacokinetics plasma clearance rate constant."
+    "description": "Sandbox-only 1-compartment clearance rate constant."
   },
   "beta": {
     "symbol": "β",
@@ -66,8 +84,11 @@
     "unit": "day⁻¹ · conc⁻¹",
     "range": [0.05, 0.80],
     "source_type": "assumed",
+    "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+    "sandbox_simulation_only": true,
+    "allow_patient_prediction": false,
     "reference": "JCO Platinum-doublet toxicity curves 2011; PMID: 21124580",
-    "description": "Rate of cumulative systemic toxicity induction per unit of active drug concentration."
+    "description": "Sandbox-only cumulative systemic toxicity induction coefficient."
   },
   "gamma": {
     "symbol": "γ",
@@ -76,8 +97,11 @@
     "unit": "day⁻¹",
     "range": [0.02, 0.30],
     "source_type": "assumed",
+    "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+    "sandbox_simulation_only": true,
+    "allow_patient_prediction": false,
     "reference": "Lancet Oncology AE recovery dynamics 2014; PMID: 24862024",
-    "description": "Physiological tissue recovery and side-effect resolution clearance rate."
+    "description": "Sandbox-only tissue recovery clearance rate."
   },
   "aSR": {
     "symbol": "a_SR",
@@ -86,8 +110,11 @@
     "unit": "dimensionless",
     "range": [0.1, 2.0],
     "source_type": "assumed",
+    "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+    "sandbox_simulation_only": true,
+    "allow_patient_prediction": false,
     "reference": "Gatenby RA, et al. Adaptive Therapy. Cancer Res 2009; PMID: 19487300",
-    "description": "Lotka-Volterra cross-competition coefficient representing inhibitory suppression exerted by resistant cells on sensitive cells."
+    "description": "Sandbox-only Lotka-Volterra cross-competition coefficient (resistant on sensitive)."
   },
   "aRS": {
     "symbol": "a_RS",
@@ -96,7 +123,10 @@
     "unit": "dimensionless",
     "range": [0.1, 2.0],
     "source_type": "assumed",
+    "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+    "sandbox_simulation_only": true,
+    "allow_patient_prediction": false,
     "reference": "Gatenby RA, et al. Adaptive Therapy. Cancer Res 2009; PMID: 19487300",
-    "description": "Lotka-Volterra cross-competition coefficient representing inhibitory suppression exerted by sensitive cells on resistant cells."
+    "description": "Sandbox-only Lotka-Volterra cross-competition coefficient (sensitive on resistant)."
   }
 }

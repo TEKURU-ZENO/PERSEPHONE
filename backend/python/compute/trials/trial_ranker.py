@@ -36,11 +36,20 @@ class TrialRanker:
 
     @classmethod
     def get_status_weight(cls, status_str):
-        """Calculates normalized recruitment status weight."""
+        """Calculates normalized recruitment status weight, checking closed/non-recruiting states first."""
         s_low = (status_str or "").lower()
-        for key, weight in cls.STATUS_WEIGHTS.items():
-            if key in s_low:
-                return weight
+        if any(closed in s_low for closed in ("suspended", "terminated", "withdrawn")):
+            return 0.0
+        if "not recruiting" in s_low or "closed" in s_low:
+            return 0.15
+        if "completed" in s_low:
+            return 0.2
+        if "recruiting" in s_low:
+            return 1.0
+        if "enrolling" in s_low:
+            return 0.7
+        if "active" in s_low:
+            return 0.8
         return 0.6
 
     @classmethod

@@ -4,47 +4,71 @@
     "variationId": "VCV000055474",
     "variantName": "BRCA1 c.1961delA",
     "hgvsc": "c.1961delA",
+    "proteinChange": "p.Lys654fs",
+    "alterationType": "frameshift",
     "classification": "Pathogenic",
-    "consequence": "Frameshift leading to Homologous Recombination Deficiency (HRD)"
+    "somaticOncogenicity": "Oncogenic (Loss-of-function)",
+    "consequence": "Frameshift leading to Homologous Recombination Deficiency (HRD)",
+    "sourceDatabase": "ClinVar"
   },
   {
     "geneSymbol": "EGFR",
-    "variationId": "VCV000016618",
+    "variationId": "VCV000016609",
     "variantName": "EGFR L858R",
     "hgvsc": "c.2573T>G",
+    "proteinChange": "p.Leu858Arg",
+    "alterationType": "missense",
     "classification": "Pathogenic",
-    "consequence": "Constitutive kinase domain activation"
+    "somaticOncogenicity": "Oncogenic (Gain-of-function)",
+    "consequence": "Constitutive kinase domain activation",
+    "sourceDatabase": "ClinVar+CIViC"
   },
   {
     "geneSymbol": "EGFR",
-    "variationId": "VCV000016620",
+    "variationId": "VCV000016613",
     "variantName": "EGFR T790M",
     "hgvsc": "c.2369C>T",
+    "proteinChange": "p.Thr790Met",
+    "alterationType": "missense",
     "classification": "Pathogenic",
-    "consequence": "Acquired gatekeeper TKI resistance mutation"
-  },
-  {
-    "geneSymbol": "KRAS",
-    "variationId": "VCV000012574",
-    "variantName": "KRAS G12D",
-    "hgvsc": "c.35G>A",
-    "classification": "Pathogenic",
-    "consequence": "Hotspot mutation trapping GTP-bound active state"
-  },
-  {
-    "geneSymbol": "MET",
-    "variationId": "VCV000000000",
-    "variantName": "MET Amplification",
-    "hgvsc": "Copy Gain",
-    "classification": "Pathogenic",
-    "consequence": "Gene amplification mediating bypass resistance to EGFR TKIs"
+    "somaticOncogenicity": "Oncogenic (Acquired TKI resistance)",
+    "consequence": "Acquired gatekeeper TKI resistance mutation",
+    "sourceDatabase": "ClinVar+CIViC"
   },
   {
     "geneSymbol": "KRAS",
     "variationId": "VCV000012582",
+    "variantName": "KRAS G12D",
+    "hgvsc": "c.35G>A",
+    "proteinChange": "p.Gly12Asp",
+    "alterationType": "missense",
+    "classification": "Pathogenic",
+    "somaticOncogenicity": "Oncogenic (Gain-of-function)",
+    "consequence": "Hotspot mutation trapping GTP-bound active state",
+    "sourceDatabase": "ClinVar+CIViC"
+  },
+  {
+    "geneSymbol": "MET",
+    "variationId": "CIViC:MPID:170",
+    "variantName": "MET Amplification",
+    "hgvsc": "amplification",
+    "proteinChange": "amplification",
+    "alterationType": "copy_number_gain",
+    "classification": "Oncogenic",
+    "somaticOncogenicity": "Oncogenic (Copy-number amplification)",
+    "consequence": "Focal MET copy-number amplification mediating bypass resistance to EGFR TKIs",
+    "sourceDatabase": "CIViC (NCIt:C45581)"
+  },
+  {
+    "geneSymbol": "KRAS",
+    "variationId": "VCV000012578",
     "variantName": "KRAS G12C",
     "hgvsc": "c.34G>T",
+    "proteinChange": "p.Gly12Cys",
+    "alterationType": "missense",
     "classification": "Pathogenic",
-    "consequence": "Cysteine substitution in codon 12 sensitive to covalent inhibitors"
+    "somaticOncogenicity": "Oncogenic (Gain-of-function)",
+    "consequence": "Cysteine substitution in codon 12 sensitive to covalent GDP-state inhibitors",
+    "sourceDatabase": "ClinVar+CIViC"
   }
 ]

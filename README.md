@@ -5,18 +5,20 @@ PERSEPHONE is an evidence-grounded precision oncology decision-support platform.
 ---
 
 ## 1. Overview
-PERSEPHONE implements a complete computational precision oncology operating system across 19 completed architectural phases. By conceptualizing cancer as a Darwinian evolutionary process, the platform transitions clinical AI from static diagnostic classification to continuous, longitudinal biomedical intelligence. It coordinates a **20-Agent Collaborative Council** distributed across **5 Intelligence Planes**, integrating high-dimensional genomic sequencing, mutational signature deconvolution, multimodal clinical data, and dynamic biomedical knowledge graphs into a deterministic, audit-ready reasoning fabric.
+PERSEPHONE is a reproducible, evidence-grounded multimodal precision-oncology research platform built under a single **Master Implementation & Completion Contract** ([`docs/PROJECT_ROADMAP.md`](./docs/PROJECT_ROADMAP.md), [`docs/PRODUCT_SPECIFICATION.md`](./docs/PRODUCT_SPECIFICATION.md)). It coordinates a **20-Agent Council** across **5 Intelligence Planes** through a wave-parallel `PersephoneKernel` DAG scheduler, combining longitudinal patient calibration, somatic genomic & mutational-signature analysis, retrieval-first clinical evidence verification, radiology/pathology engines, and deterministic safety governance.
 
 ---
 
-## 2. Module Fidelity & Implementation Status
+## 2. Scientific Provenance & Epistemic Separation
 
-To ensure complete scientific transparency and honest labeling, PERSEPHONE categorizes every subsystem and dataset into three distinct tiers:
+PERSEPHONE enforces strict separation across **4 non-pooled population categories** (`backend/python/compute/common/provenance_contract.py`) with zero synthetic patient contamination in active datasets, calibration, or benchmarks:
 
-| Tier | Category | Components & Datasets | Fidelity & Verification Notes |
-| :--- | :--- | :--- | :--- |
-| **Tier 1** | **Real Data** | • COSMIC v3.4 SBS Mutational Signatures Matrix<br>• Clinical Trials Knowledge Registry<br>• Canadian IAS Prostate Cancer Cohort | • Authentic 96×86 matrix from COSMIC catalog (canonical LF SHA-256 verified)<br>• IDs and titles checked against ClinicalTrials.gov (Oct 2026); cancer lineages and biomarker eligibility explicitly curated<br>• Authentic human longitudinal IAS data from Nicholas Bruchovsky trial (Bruchovsky 2006, Tanaka 2010; $N=90$, SHA-256 verified) |
-| **Tier 2** | **Real Algorithm, Sample Data** | • RK4 / LSODA Numerical ODE Solvers<br>• Lotka-Volterra Clonal Competition Model<br>• NNLS Signature Fitting Engine<br>• Knowledge Graph Pathfinding<br>• Reinforcement Learning Engine (DQN training loop, Actor-Critic evaluation)<br>• Biological Reference Knowledge | • Verified mathematical 4th-order Runge-Kutta & LSODA stiff numerical integration<br>• Cross-competition model calibrated against authentic human IAS clinical cohort ($N=90$) with profile likelihood identifiability analysis; synthetic reference profiles used for ovarian, lung, and colorectal demos<br>• Exact non-negative least squares optimization<br>• Deterministic depth-first path traversal on relational graphs<br>• Functional RL training & policy inference loops<br>• Sample excerpts and representative fixtures of Reactome, DrugBank, ClinVar, TCGA, CCLE, and GDSC |
+| Population Category | Verified Datasets & Assets | Epistemic & Governance Boundary |
+| :--- | :--- | :--- |
+| **`HUMAN_CLINICAL_COHORT`** | • Canadian IAS Prostate Cohort ($N=90$, Bruchovsky 2006 / Tanaka 2010)<br>• Multi-Trial Solid Tumour CT Series ($N=1,472$, Ghaffari Laleh et al. 2022)<br>• TCGA Pan-Cancer Clinical & MC3 Somatic Cohorts ($N=11,160$ CDR; $N=584$ TCGA-OV extract) | • SHA-256 verified real human longitudinal & survival cohorts<br>• Patient-calibrated twin requires $\ge 3$ serial visits; uncalibrated ODE runs are quarantined as `SANDBOX_SIMULATION_HYPOTHESIS` |
+| **`EXPERIMENTAL_CANCER_MODEL`** | • Novartis PDXE Xenografts ($277$ models, $4,705$ curves, Gao et al. 2015)<br>• Sanger GDSC2 Release 8.4 ($286$ drugs $\times 969$ lines) + DepMap 24Q4<br>• CellGemma (`google/cellgemma-e4b`) + Tahoe-100M metadata | • Preclinical mouse xenograft and *in vitro* cell-line measurements only — never presented as human clinical predictions<br>• CellGemma is gated behind a 6-gate validator (`BM-09`) and quarantined from simulator kill rates |
+| **`MOLECULAR_GENOMIC_REFERENCE`** | • COSMIC v3.4 SBS96 Matrix, CIViC (CC0), MOAlmanac (CC BY 4.0), CGI Biomarkers, OncoKB Gene List, OpenFDA/DailyMed, CPIC, ClinicalTrials.gov (`verified_trials.json`) | • Snapshot-hashed reference knowledge bases with separated somatic AMP/ASCO/CAP tiering vs germline ClinVar pathogenicity |
+| **`RADIOLOGY_PATHOLOGY_COLLECTION`** | • Explicit/Implicit-VR DICOM Part 10 + RECIST 1.1 Engine<br>• UCI WDBC Cytopathology ($N=569$), PCAWG/CPTAC-3 Tissue Cohorts, Human Protein Atlas v25 IHC | • Calibrated physical spacing (`mm`), HIPAA Safe-Harbor PHI rejection, and Ruifrok–Johnston H&E optical density stain deconvolution with OOD glass refusal |
 
 ---
 
@@ -127,7 +129,7 @@ This starts the Python compute runtime and the Node gateway, and serves the dash
 ### Without Docker
 Start the Python runtime (`PYTHONPATH=. python backend/python/app.py`) and the gateway (`node backend/node/server.js`), then open [http://localhost:3000](http://localhost:3000).
 
-Both servers listen on this computer only (127.0.0.1) unless told otherwise. There is no login, so do not expose them to a network: this is a research tool, not a clinical system.
+Both servers listen on loopback (`127.0.0.1`) by default. Optional strict bearer-token RBAC (`researcher`, `clinician_reviewer`, `admin`) is enabled with `PERSEPHONE_REQUIRE_AUTH=1`, and persisted cases are encrypted at rest with AES-256-GCM (`backend/python/compute/security/case_store.py`). PERSEPHONE is a research platform, not a cleared clinical medical device.
 
 ### Running the End-to-End Test & Verification Suites
 To execute the comprehensive verification suites (`node tests/run-tests.js`), both the Python Scientific Computing Runtime (SCR) and Node gateway must be active:
@@ -158,15 +160,15 @@ To execute the comprehensive verification suites (`node tests/run-tests.js`), bo
 
 ## 8. Development Roadmap
 
-All 20 engineering phases are completed, verified, and integrated into the PERSEPHONE OS codebase:
-- **Phases 1–4**: Foundational Workstation, RK4 Simulator, Knowledge Graph, 5-Agent DAG (✅ Complete)
-- **Phases 5–8**: Memory Workspace, Feature Store, SCR Parity, Graph-RAG v2 (✅ Complete)
-- **Phases 9–11**: RL Policy Optimization, Calibration & Uncertainty, CAIR Engine (✅ Complete)
-- **Phases 12–14**: Genomic Intelligence, Clinical Trials Intelligence (✅ Complete)
-- **Phases 15–17**: Longitudinal Monitoring, Response Intelligence, Synthetic Cohorts (✅ Complete)
-- **Phases 18–20**: Research Intelligence, Clinical Governance, PERSEPHONE OS Capstone Layer (✅ Complete)
+## 8. Master Completion Contract & External Benchmarks
 
-Refer to [PROJECT_ROADMAP.md](./docs/PROJECT_ROADMAP.md) for full phase-by-phase documentation.
+All **14 technical & external validation workstreams (Workstreams A–N)** are implemented, benchmarked, and enforced in CI (`research/results/master_benchmark_portfolio.md`), and **Workstream O (Independent Multi-Specialist Clinician Review)** is frozen and packaged for external board-certified specialists ([`docs/CLINICIAN_REVIEW_FREEZE.md`](./docs/CLINICIAN_REVIEW_FREEZE.md)):
+- **Workstreams A–D (Provenance, OS Kernel & Unified 14-Benchmark Registry):** 11-field `RecordOriginContract`, run-scoped Merkle provenance + wave-parallel DAG scheduler + `100%` tamper-sensitive `CaseReplayEngine` (`BM-14`), and SHA-256-locked `BenchmarkRegistry` (`BM-01`..`BM-14`).
+- **Workstreams E–F (Calibrated Twin & Validated Outcome Models):** Serial calibration (`>= 3` visits) with honest `LVCF` retention on solid-tumour CT diameters (`BM-02`), promoted Visit-2 RECIST 1.1 Early ORR (`BM-03`: external `Study_4` AUROC `0.8468` vs `0.5205`), and promoted Pan-Cancer Clinical Cox OS across `7/11` TCGA cohorts (`BM-04`).
+- **Workstreams G–J (Genomics, CellGemma 6-Gate Quarantine, Evidence v6 & Trials):** Build-checked GRCh37/38 VCF + somatic/germline separation (`BM-06`), COSMIC v3.4 NNLS (`BM-07`), empirical GDSC2 IC50s (`BM-08`), CellGemma 6-gate audit (`BM-09`), fresh non-overlapping CGI/CPIC v6 safety evaluation (`BM-12`: `0.0%` vs `20.0%` unsafe), and criterion-level trial matching (`BM-13`).
+- **Workstreams K–N (DICOM/RECIST, Pathology, FHIR/mCODE & Security):** Calibrated DICOM Part 10 + RECIST 1.1 (`BM-10`), Ruifrok–Johnston H&E pathology + PCAWG tissue v2 (`BM-11`), FHIR R4 / mCODE ingestion, HMAC-SHA256 RBAC, and AES-256-GCM encrypted case storage.
+
+Refer to [`PROJECT_ROADMAP.md`](./docs/PROJECT_ROADMAP.md) and [`master_benchmark_portfolio.md`](./research/results/master_benchmark_portfolio.md) for the complete benchmark and completion audit.
 
 ---
 

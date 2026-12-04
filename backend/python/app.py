@@ -48,6 +48,11 @@ GET_ROUTES: Dict[str, Callable[[], Any]] = {
   '/tumor-intelligence/status': R.run_tumor_intelligence_status,
   '/tumor-intelligence/cancers': R.run_cancer_catalog,
   '/tumor-intelligence/patients': R.run_tumor_intelligence_patients,
+  '/evidence/freshness': R.run_evidence_freshness,
+  '/cell-response/gates': R.run_cellgemma_gates,
+  '/validation/benchmark-registry': R.run_benchmark_registry,
+  '/security/status': R.run_security_status,
+  '/cases': R.run_cases_list,
 }
 
 # path -> function of the request body
@@ -98,6 +103,17 @@ POST_ROUTES: Dict[str, Callable[[dict], Any]] = {
   '/tumor-intelligence/cancers/score': R.run_cancer_score,
   '/tumor-intelligence/simulate': R.run_tumor_intelligence_simulate,
   '/tumor-intelligence/classify': R.run_tumor_intelligence_classify,
+  '/ingestion/fhir': R.run_fhir_ingest,
+  '/ingestion/export-fhir': R.run_fhir_export,
+  '/twin/calibrate-forecast': R.run_calibrated_twin_forecast,
+  '/response/outcomes': R.run_validated_outcomes,
+  '/imaging/dicom': R.run_imaging_dicom,
+  '/imaging/recist': R.run_imaging_recist,
+  '/pathology/analyze-tile': R.run_pathology_tile,
+  '/security/token': R.run_security_issue_token,
+  '/cases/save': R.run_cases_save,
+  '/cases/get': R.run_cases_get,
+  '/cases/delete': R.run_cases_delete,
 }
 
 CANCER_PREFIX = '/tumor-intelligence/cancers/'
@@ -149,7 +165,7 @@ class SCRHTTPRequestHandler(BaseHTTPRequestHandler):
     self.send_header('X-Content-Type-Options', 'nosniff')
     self.send_header('Cache-Control', 'no-store')
     self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-    self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+    self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
     self.end_headers()
 
   def _send(self, status: int, body: Any) -> None:
@@ -161,6 +177,12 @@ class SCRHTTPRequestHandler(BaseHTTPRequestHandler):
     path = urlsplit(self.path).path
     return path[len(PREFIX):] if path.startswith(PREFIX + '/') else None
 
+  def _authorize(self, method: str, path: str, case_id: Optional[str] = None):
+    from backend.python.compute.security.auth_rbac import check_request_access
+    client_ip = self.client_address[0] if getattr(self, 'client_address', None) else '127.0.0.1'
+    auth_hdr = self.headers.get('Authorization') if getattr(self, 'headers', None) else None
+    return check_request_access(method, path, auth_hdr, client_ip=client_ip, requested_case_id=case_id)
+
   def do_OPTIONS(self):
     self._set_headers(200)
 
@@ -169,6 +191,10 @@ class SCRHTTPRequestHandler(BaseHTTPRequestHandler):
     handler = resolve('GET', path) if path is not None else None
     if handler is None:
       self._send(404, {"error": f"Route not found: GET {urlsplit(self.path).path}"})
+      return
+    decision = self._authorize('GET', path)
+    if not decision.allowed:
+      self._send(decision.status_code, {"error": decision.reason})
       return
     self._send(*run_handler(f"GET {path}", handler))
 
@@ -196,6 +222,14 @@ class SCRHTTPRequestHandler(BaseHTTPRequestHandler):
     if not isinstance(data, dict):
       self._send(400, {"error": "The request body must be a JSON object."})
       return
+
+    req_case_id = str(data.get("case_id") or data.get("id") or (data.get("patient") or {}).get("id") or "") or None
+    decision = self._authorize('POST', path, case_id=req_case_id)
+    if not decision.allowed:
+      self._send(decision.status_code, {"error": decision.reason})
+      return
+    if path in ('/cases/save', '/cases/get', '/cases/delete'):
+      data = {**data, "_actor_id": decision.actor_id, "_actor_role": decision.role}
 
     self._send(*run_handler(f"POST {path}", lambda: handler(data)))
 

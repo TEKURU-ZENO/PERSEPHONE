@@ -50,3 +50,7 @@ data/
 
 # Audit logs written by the gateway hold patient data (git-ignored)
 audit/
+
+# Runtime server logs and encrypted local case database (git-ignored)
+backend/python/logs/
+backend/python/security_store/

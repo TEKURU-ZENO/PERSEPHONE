@@ -33,7 +33,10 @@ export function renderBiobank(containerEl) {
         <div class="biobank-workspace-split">
           <!-- LEFT COLUMN: CCLE REFERENCE CELL LINES -->
           <div class="biobank-column">
-            <h4 class="column-title"><i data-lucide="shuffle"></i> CCLE/GDSC Reference Cell Lines</h4>
+            <h4 class="column-title"><i data-lucide="shuffle"></i> GDSC2 / DepMap Experimental Cell Lines (In Vitro Only)</h4>
+            <div style="font-size:0.68rem; color:var(--amber); margin-bottom:0.4rem;">
+              Population: <code>EXPERIMENTAL_CANCER_MODEL</code> — Preclinical cell-line IC50s are never patient-calibrated clinical predictions.
+            </div>
             <div id="cell-lines-matching-list" class="cell-lines-list-frame">
               <div class="terminal-line text-muted">> Calculating Jaccard similarity matrices...</div>
             </div>
@@ -155,7 +158,7 @@ export function renderBiobank(containerEl) {
         </div>
         <div class="cell-line-actions">
           <button class="btn-calibrate-params" data-id="${escapeHtml(line.cellLineId)}">
-            ${escapeHtml(isSelected ? '✓ Model Applied' : 'Calibrate Simulator')}
+            ${escapeHtml(isSelected ? '✓ Sandbox Hypothesis Applied' : 'Apply Preclinical Sandbox Hypothesis')}
           </button>
         </div>
       `;

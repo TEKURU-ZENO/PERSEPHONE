@@ -341,7 +341,25 @@ class EligibilityExtractor:
             else:
                 violations.append(f"Age {p_age} below minimum age {criteria.get('min_age')}")
 
-        # 9. Exclusion audit
+        # 9. Laboratory organ-function eligibility audit when labs are supplied
+        labs = patient.get("labs") or patient.get("organ_function") or {}
+        if labs:
+            egfr = labs.get("eGFR")
+            anc = labs.get("ANC")
+            plt_ct = labs.get("platelets")
+            bili = labs.get("bilirubin_xULN")
+            if egfr is not None and float(egfr) < float(criteria.get("min_egfr", 30.0)):
+                violations.append(f"Laboratory exclusion: eGFR {egfr} mL/min below protocol threshold {criteria.get('min_egfr', 30.0)}")
+            elif egfr is not None:
+                matched.append(f"Renal function eligible (eGFR {egfr} mL/min)")
+            if anc is not None and float(anc) < float(criteria.get("min_anc", 1000.0)):
+                violations.append(f"Laboratory exclusion: ANC {anc} cells/uL below protocol minimum {criteria.get('min_anc', 1000.0)}")
+            if plt_ct is not None and float(plt_ct) < float(criteria.get("min_platelets", 75000.0)):
+                violations.append(f"Laboratory exclusion: Platelets {plt_ct} /uL below protocol minimum {criteria.get('min_platelets', 75000.0)}")
+            if bili is not None and float(bili) > float(criteria.get("max_bilirubin_xuln", 2.0)):
+                violations.append(f"Laboratory exclusion: Bilirubin {bili}x ULN exceeds protocol limit {criteria.get('max_bilirubin_xuln', 2.0)}x")
+
+        # 10. Exclusion audit
         for excl in criteria.get("exclusions", []):
             k = excl["key"]
             if k == "brain metastases" and patient.get("has_active_cns_metastases", False):
@@ -401,6 +419,34 @@ class EligibilityExtractor:
         else:
             status_label = "eligible"
 
+        criterion_evaluations = [
+            {
+                "domain": "disease_lineage",
+                "verdict": "MET" if cancer_type_ok else "NOT_MET",
+                "detail": f"Trial lineage {t_cancer_types or ['any']} vs patient '{p_cancer_type or p_diag or 'unspecified'}'",
+            },
+            {
+                "domain": "molecular_gene",
+                "verdict": "MET" if (gene_hit or not req_genes) else ("UNKNOWN_MISSING_DATA" if not raw_variants else "NOT_MET"),
+                "detail": f"Required genes {req_genes} vs patient {sorted(patient_genes)}",
+            },
+            {
+                "domain": "molecular_alteration",
+                "verdict": "MET" if mutation_ok else "NOT_MET",
+                "detail": f"Required alterations {req_mutations or ['any']} vs patient {sorted(patient_mutations)}",
+            },
+            {
+                "domain": "stage",
+                "verdict": "MET" if stage_ok else ("UNKNOWN_MISSING_DATA" if not p_stage else "NOT_MET"),
+                "detail": f"Trial stages {t_stages} vs patient '{p_stage or 'unspecified'}'",
+            },
+            {
+                "domain": "recruitment",
+                "verdict": "MET" if enrollment == "recruiting" else "NOT_MET",
+                "detail": f"Registry recruitment status: {rec_status}",
+            },
+        ]
+
         return {
             "is_eligible": is_eligible,
             "biomarker_match": biomarker_match,
@@ -410,5 +456,6 @@ class EligibilityExtractor:
             "recruitment_status": rec_status,
             "matched_criteria": matched,
             "unmatched_criteria": missing,
-            "violations": violations
+            "violations": violations,
+            "criterion_evaluations": criterion_evaluations,
         }

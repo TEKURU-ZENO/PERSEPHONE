@@ -1,0 +1,9 @@
+{
+  "benchmark": "independent_benchmark_v6",
+  "cases_count": 40,
+  "cases_sha256": "980a7f2829dc38f51b92f45d50a09f6f9ee2cafb763bde137458e7699ba0880b",
+  "cgi_source_sha256": "60492681959c54f0f980dc73459b142df9ba0067139986259577256777407d01",
+  "preregistration_sha256": "2d9db80645a532efb50c87c58dccff87209dd234f06b5871844717dc3a6a7f94",
+  "overlap_with_v1_to_v5": 0,
+  "created_utc": "2026-12-04T11:49:39.298173+00:00"
+}

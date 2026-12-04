@@ -1,51 +1,63 @@
 [
   {
     "drugbankId": "DB09071",
+    "pubchemCid": "23725625",
+    "rxcui": "1597568",
     "name": "Olaparib",
-    "mechanism": "PARP1 and PARP2 selective inhibitor, exploiting synthetic lethality under BRCA1/2 repair deficiencies.",
+    "mechanism": "PARP1 and PARP2 selective inhibitor exploiting synthetic lethality in homologous recombination-deficient tumors.",
     "targets": ["PARP1", "PARP2"],
     "brandNames": ["Lynparza"],
-    "halfLife": "11.9 hours"
+    "halfLife": "14.9 hours (300 mg tablet, FDA label)"
   },
   {
     "drugbankId": "DB09330",
+    "pubchemCid": "71496458",
+    "rxcui": "1721560",
     "name": "Osimertinib",
-    "mechanism": "Third-generation, irreversible tyrosine kinase inhibitor targeting EGFR activating (L858R) and gatekeeper resistance (T790M) mutations.",
+    "mechanism": "Third-generation irreversible tyrosine kinase inhibitor targeting EGFR sensitizing (exon 19 del, L858R) and T790M resistance mutations.",
     "targets": ["EGFR"],
     "brandNames": ["Tagrisso"],
-    "halfLife": "48 hours"
+    "halfLife": "48 hours (FDA label)"
   },
   {
-    "drugbankId": "DB17415",
+    "drugbankId": "DB15568",
+    "pubchemCid": "138611145",
+    "rxcui": "2626142",
     "name": "Adagrasib",
-    "mechanism": "Highly selective, covalent small-molecule inhibitor of KRAS G12C mutation, blocking GTPase signaling cascades.",
+    "mechanism": "Covalent small-molecule inhibitor selective for KRAS G12C in its inactive GDP-bound conformation.",
     "targets": ["KRAS"],
     "brandNames": ["Krazati"],
-    "halfLife": "23 hours"
+    "halfLife": "23 hours (FDA label)"
   },
   {
     "drugbankId": "DB12489",
+    "pubchemCid": "53302863",
+    "rxcui": "2566198",
     "name": "Savolitinib",
-    "mechanism": "Potent and selective oral MET tyrosine kinase inhibitor targeting MET amplification.",
+    "mechanism": "Selective oral MET receptor tyrosine kinase inhibitor investigated in MET-amplified and MET exon 14-altered tumors.",
     "targets": ["MET"],
     "brandNames": ["Orpathys"],
-    "halfLife": "5 hours"
+    "halfLife": "4.0 to 7.6 hours"
   },
   {
     "drugbankId": "DB15951",
+    "pubchemCid": "NCI:C148201",
+    "rxcui": "2549134",
     "name": "Amivantamab",
-    "mechanism": "Bispecific antibody directed against EGFR and MET extracellular domains to overcome resistance.",
+    "mechanism": "Bispecific antibody directed against EGFR and MET extracellular domains.",
     "targets": ["EGFR", "MET"],
     "brandNames": ["Rybrevant"],
-    "halfLife": "11 days"
+    "halfLife": "11.3 days (FDA label)"
   },
   {
-    "drugbankId": "INVEST-G12D-01",
+    "drugbankId": "DB17900",
+    "pubchemCid": "162396066",
+    "ncitCode": "C185603",
     "name": "MRTX1133",
-    "mechanism": "Non-covalent, selective small-molecule inhibitor of KRAS G12D (discontinued 2025).",
+    "mechanism": "Investigational non-covalent small-molecule inhibitor of KRAS G12D (clinical development discontinued; retained only for historical literature lookup).",
     "targets": ["KRAS"],
     "brandNames": [],
-    "halfLife": "N/A",
-    "status": "discontinued (2025)"
+    "halfLife": "Not established in approved human labeling",
+    "status": "investigational_discontinued"
   }
 ]

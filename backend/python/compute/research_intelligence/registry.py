@@ -57,10 +57,18 @@ class ResearchIntelligenceRegistry:
             "age": patient.get("age")
         })
 
-        # 2. Variant Nodes
+        # 2. Variant Nodes (classified via VariantAnnotator, never hardcoded Pathogenic)
+        from backend.python.compute.genomics.variant_annotator import VariantAnnotator
         for v in variants:
-            v_id = f"var-{v.lower()}"
-            graph.add_node(v_id, "VARIANT", f"Variant: {v}", {"gene": v, "classification": "Pathogenic"})
+            v_str = str(v)
+            v_id = f"var-{v_str.lower()}"
+            parts = v_str.split(None, 1)
+            ann = VariantAnnotator.annotate_variant(parts[0], parts[1] if len(parts) > 1 else "c.unknown")
+            graph.add_node(v_id, "VARIANT", f"Variant: {v_str}", {
+                "gene": ann["gene"],
+                "classification": ann["somatic_oncogenicity"],
+                "germline_classification": ann["clinical_significance"],
+            })
             graph.add_edge(patient_id, v_id, "HAS_VARIANT")
 
         # 3. Hypotheses & Pathway Nodes
@@ -186,7 +194,7 @@ class ResearchIntelligenceRegistry:
                 evidence_ids=linked_ev_ids,
                 source_ids=linked_src_ids,
                 generating_agent="Research Intelligence Agent",
-                confidence=0.95,
+                confidence=None,
                 evidence_level="Level 1b",
                 recommendation_category=top_g["evidence_category"]
             )

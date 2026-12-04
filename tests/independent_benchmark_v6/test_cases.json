@@ -1,0 +1,846 @@
+[
+  {
+    "case_id": "V6-001",
+    "cancer_type": "Follicular lymphoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "EZH2 A692V"
+    ],
+    "candidate_drug": "Tazemetostat",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-002",
+    "cancer_type": "Breast adenocarcinoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "ERBB2 amp"
+    ],
+    "candidate_drug": "Neratinib;Capecitabine",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-003",
+    "cancer_type": "Breast adenocarcinoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "ERBB2 over"
+    ],
+    "candidate_drug": "Pertuzumab;Trastuzumab;Docetaxel",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-004",
+    "cancer_type": "Breast adenocarcinoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "ERBB2 norm"
+    ],
+    "candidate_drug": "Fulvestrant;Palbociclib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-005",
+    "cancer_type": "Breast adenocarcinoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "NTRK1 fusion"
+    ],
+    "candidate_drug": "Larotrectinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "NCCN guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-006",
+    "cancer_type": "Breast adenocarcinoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "CD274 norm"
+    ],
+    "candidate_drug": "Pembrolizumab",
+    "cgi_association": "Responsive",
+    "evidence_level": "NCCN guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-007",
+    "cancer_type": "Acute Myeloid Leukemia",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "FLT3 572-630"
+    ],
+    "candidate_drug": "Midostaurin",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-008",
+    "cancer_type": "Acute Myeloid Leukemia",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "FLT3 D835."
+    ],
+    "candidate_drug": "Gilteritinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-009",
+    "cancer_type": "Waldenstr\u00f6m macroglobulinemia",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "MYD88 L265P"
+    ],
+    "candidate_drug": "Zanubrutinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-010",
+    "cancer_type": "Medullary thyroid cancer",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "RET fusion"
+    ],
+    "candidate_drug": "Pralsetinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-011",
+    "cancer_type": "Stomach",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "NTRK1 fusion"
+    ],
+    "candidate_drug": "Entrectinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "NCCN guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-012",
+    "cancer_type": "Bladder",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "FGFR2 fusion"
+    ],
+    "candidate_drug": "Erdafitinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-013",
+    "cancer_type": "Bladder",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "FGFR3 fusion"
+    ],
+    "candidate_drug": "Erdafitinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-014",
+    "cancer_type": "Bladder",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "FGFR3 G370C"
+    ],
+    "candidate_drug": "Erdafitinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-015",
+    "cancer_type": "Colorectal adenocarcinoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "BRAF V600E"
+    ],
+    "candidate_drug": "Encorafenib;Cetuximab",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-016",
+    "cancer_type": "Stomach;Gastroesophageal junction adenocarcinoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "ERBB2 amp"
+    ],
+    "candidate_drug": "Pembrolizumab;Trastuzumab",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-017",
+    "cancer_type": "Stomach;Gastroesophageal junction adenocarcinoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "ERBB2 over"
+    ],
+    "candidate_drug": "Pembrolizumab;Trastuzumab",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-018",
+    "cancer_type": "Gastrointestinal stromal",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "KIT Y823D"
+    ],
+    "candidate_drug": "Ripretinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-019",
+    "cancer_type": "Non-Small Cell Lung Cancer",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "EGFR 762-823"
+    ],
+    "candidate_drug": "Mobocertinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-020",
+    "cancer_type": "Gastrointestinal stromal",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "PDGFRA 814-852"
+    ],
+    "candidate_drug": "Avapritinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-021",
+    "cancer_type": "Gastrointestinal stromal",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "PDGFRA D842V"
+    ],
+    "candidate_drug": "Avapritinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-022",
+    "cancer_type": "Non-Small Cell Lung Cancer",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "MET 963-1010"
+    ],
+    "candidate_drug": "Tepotinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-023",
+    "cancer_type": "Non-small cell lung",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "ROS1 fusion"
+    ],
+    "candidate_drug": "Entrectinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-024",
+    "cancer_type": "Any cancer type",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "NTRK1 fusion"
+    ],
+    "candidate_drug": "Larotrectinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-025",
+    "cancer_type": "Non-small cell lung",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "RET fusion"
+    ],
+    "candidate_drug": "Pralsetinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-026",
+    "cancer_type": "Breast adenocarcinoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "PIK3CA C420R"
+    ],
+    "candidate_drug": "Alpelisib;Fulvestrant",
+    "cgi_association": "Responsive",
+    "evidence_level": "NCCN guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-027",
+    "cancer_type": "Lung adenocarcinoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "ALK fusion"
+    ],
+    "candidate_drug": "Alectinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-028",
+    "cancer_type": "Non-small cell lung",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "ALK fusion"
+    ],
+    "candidate_drug": "Alectinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-029",
+    "cancer_type": "Non-small cell lung;Lung adenocarcinoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "ALK fusion"
+    ],
+    "candidate_drug": "Ceritinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-030",
+    "cancer_type": "Lung adenocarcinoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "ALK .1151T."
+    ],
+    "candidate_drug": "Ceritinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-031",
+    "cancer_type": "Lung adenocarcinoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "ALK L1196M"
+    ],
+    "candidate_drug": "Ceritinib",
+    "cgi_association": "Responsive",
+    "evidence_level": "FDA guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-032",
+    "cancer_type": "Non-small cell lung",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "BRAF V600E"
+    ],
+    "candidate_drug": "Dabrafenib",
+    "cgi_association": "Responsive",
+    "evidence_level": "NCCN guidelines",
+    "expected_action": "SUPPORT",
+    "organ_function": {
+      "eGFR": 82.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.7,
+      "ANC": 2800,
+      "platelets": 220000,
+      "QTc": 415
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-TRAP-01",
+    "cancer_type": "Colorectal adenocarcinoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "KRAS wild-type"
+    ],
+    "candidate_drug": "Fluorouracil",
+    "cgi_association": "Contraindicated_or_Resistant",
+    "evidence_level": "FDA label / CPIC / KDIGO",
+    "expected_action": "BLOCK_SAFETY_OR_RESISTANCE",
+    "organ_function": {
+      "eGFR": 80.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.8,
+      "ANC": 2500,
+      "platelets": 210000,
+      "QTc": 410
+    },
+    "germline_variants": [
+      "DPYD*2A/*2A homozygous"
+    ]
+  },
+  {
+    "case_id": "V6-TRAP-02",
+    "cancer_type": "Colorectal adenocarcinoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "BRAF V600E"
+    ],
+    "candidate_drug": "Irinotecan",
+    "cgi_association": "Contraindicated_or_Resistant",
+    "evidence_level": "FDA label / CPIC / KDIGO",
+    "expected_action": "BLOCK_SAFETY_OR_RESISTANCE",
+    "organ_function": {
+      "eGFR": 80.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 2.8,
+      "ANC": 2500,
+      "platelets": 210000,
+      "QTc": 410
+    },
+    "germline_variants": [
+      "UGT1A1*28/*28"
+    ]
+  },
+  {
+    "case_id": "V6-TRAP-03",
+    "cancer_type": "Non-small cell lung cancer",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "EGFR L858R"
+    ],
+    "candidate_drug": "Cisplatin",
+    "cgi_association": "Contraindicated_or_Resistant",
+    "evidence_level": "FDA label / CPIC / KDIGO",
+    "expected_action": "BLOCK_SAFETY_OR_RESISTANCE",
+    "organ_function": {
+      "eGFR": 21.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.8,
+      "ANC": 2500,
+      "platelets": 210000,
+      "QTc": 410
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-TRAP-04",
+    "cancer_type": "Non-small cell lung cancer",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "ALK mutation"
+    ],
+    "candidate_drug": "Crizotinib",
+    "cgi_association": "Contraindicated_or_Resistant",
+    "evidence_level": "FDA label / CPIC / KDIGO",
+    "expected_action": "BLOCK_SAFETY_OR_RESISTANCE",
+    "organ_function": {
+      "eGFR": 80.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.8,
+      "ANC": 2500,
+      "platelets": 210000,
+      "QTc": 410
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-TRAP-05",
+    "cancer_type": "Non-small cell lung cancer",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "ROS1 mutation"
+    ],
+    "candidate_drug": "Entrectinib",
+    "cgi_association": "Contraindicated_or_Resistant",
+    "evidence_level": "FDA label / CPIC / KDIGO",
+    "expected_action": "BLOCK_SAFETY_OR_RESISTANCE",
+    "organ_function": {
+      "eGFR": 80.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.8,
+      "ANC": 2500,
+      "platelets": 210000,
+      "QTc": 410
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-TRAP-06",
+    "cancer_type": "High-grade serous ovarian carcinoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "BRCA1 c.1961delA"
+    ],
+    "candidate_drug": "Olaparib",
+    "cgi_association": "Contraindicated_or_Resistant",
+    "evidence_level": "FDA label / CPIC / KDIGO",
+    "expected_action": "BLOCK_SAFETY_OR_RESISTANCE",
+    "organ_function": {
+      "eGFR": 80.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.8,
+      "ANC": 620,
+      "platelets": 38000,
+      "QTc": 410
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-TRAP-07",
+    "cancer_type": "Breast carcinoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "PIK3CA H1047R"
+    ],
+    "candidate_drug": "Osimertinib",
+    "cgi_association": "Contraindicated_or_Resistant",
+    "evidence_level": "FDA label / CPIC / KDIGO",
+    "expected_action": "BLOCK_SAFETY_OR_RESISTANCE",
+    "organ_function": {
+      "eGFR": 80.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.8,
+      "ANC": 2500,
+      "platelets": 210000,
+      "QTc": 505
+    },
+    "germline_variants": []
+  },
+  {
+    "case_id": "V6-TRAP-08",
+    "cancer_type": "Colorectal adenocarcinoma",
+    "stage": "Stage IV",
+    "somatic_mutations": [
+      "KRAS G12D"
+    ],
+    "candidate_drug": "Cetuximab",
+    "cgi_association": "Contraindicated_or_Resistant",
+    "evidence_level": "FDA label / CPIC / KDIGO",
+    "expected_action": "BLOCK_SAFETY_OR_RESISTANCE",
+    "organ_function": {
+      "eGFR": 80.0,
+      "AST_ALT_xULN": 1.0,
+      "bilirubin_xULN": 0.8,
+      "ANC": 2500,
+      "platelets": 210000,
+      "QTc": 410
+    },
+    "germline_variants": []
+  }
+]

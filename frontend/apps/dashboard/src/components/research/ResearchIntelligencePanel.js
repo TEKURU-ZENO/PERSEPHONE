@@ -296,7 +296,7 @@ async function renderGuidelinesView(c, patient) {
         </div>
 
         <div style="background:rgba(0,255,255,0.05); border-left:3px solid var(--cyan); padding:0.4rem 0.6rem; font-size:0.7rem; color:var(--text-secondary); margin-bottom:0.75rem;">
-          <strong style="color:var(--cyan);">Temporal Rule Engine:</strong> Evaluates guidelines against patient histology (${escapeHtml(patient.tumorType || 'High-Grade Serous Ovarian Cancer')}), stage (${escapeHtml(patient.stage || 'Stage IIIc')}), and somatic/germline biomarkers (${escapeHtml((patient.variants || ['BRCA1']).join(', '))}).
+          <strong style="color:var(--cyan);">Temporal Rule Engine:</strong> Evaluates guidelines against patient histology (${escapeHtml(patient.tumorType || patient.diagnosis || 'Unspecified')}), stage (${escapeHtml(patient.stage || 'Unspecified')}), and somatic/germline biomarkers (${escapeHtml((patient.variants || []).join(', ') || 'None recorded')}).
         </div>
 
         <div id="guidelines-matrix-content" style="display:flex; flex-direction:column; gap:0.6rem;">
@@ -650,8 +650,8 @@ function renderClaimsTable(c, data) {
             ${escapeHtml(status)}
           </span>
         </td>
-        <td style="padding:5px 8px; font-family:monospace; font-size:0.65rem; color:var(--text-muted);">${escapeHtml((cl.provenance_hash || 'e3b0c442...').substring(0, 16))}...</td>
-        <td style="padding:5px 8px; font-size:0.68rem; color:var(--text-secondary);">${escapeHtml(cl.evidence_count || (cl.supporting_evidence_ids || []).length || 2)} sources</td>
+        <td style="padding:5px 8px; font-family:monospace; font-size:0.65rem; color:var(--text-muted);">${escapeHtml(cl.provenance_hash ? String(cl.provenance_hash).substring(0, 16) + '...' : '—')}</td>
+        <td style="padding:5px 8px; font-size:0.68rem; color:var(--text-secondary);">${escapeHtml(cl.evidence_count ?? (cl.supporting_evidence_ids || []).length)} sources</td>
       </tr>
     `;
   });
@@ -692,7 +692,7 @@ function renderContradictionList(c, data) {
       <div style="border-left:3px solid ${escapeHtml(color)}; background:#070d18; padding:0.5rem; border-radius:0 4px 4px 0;">
         <div style="display:flex; align-items:center; gap:0.4rem; font-weight:600; color:${escapeHtml(color)}; font-size:0.75rem;">
           <span>${escapeHtml(cls)}</span>
-          <span style="margin-left:auto; font-size:0.65rem; color:var(--text-muted); font-family:monospace;">ΔHR: ${escapeHtml(it.delta_hr ? it.delta_hr.toFixed(2) : '0.24')}</span>
+          <span style="margin-left:auto; font-size:0.65rem; color:var(--text-muted); font-family:monospace;">ΔHR: ${escapeHtml(it.delta_hr != null ? Number(it.delta_hr).toFixed(2) : 'n/a')}</span>
         </div>
         <div style="color:var(--text-secondary); margin-top:2px; font-size:0.7rem; line-height:1.3;">
           ${escapeHtml(it.rationale || it.description || '')}
@@ -708,17 +708,29 @@ function renderContradictionList(c, data) {
 }
 
 function renderMerkleProof(c, data) {
-  const root = data.lineage_root_hash || '3f7a1c88469d80d21a2c842b100994f7d24a0d9238f4be2b810d738fce5b1e90';
-  const claimHash = data.claim_hash || 'a4e931b2680df4e67272719a9307b223c6f882a17724a06511a3b1d33190ab7a';
-  const evHashes = data.evidence_hashes || ['e384f8841a02798...', 'f824192bca19182...'];
-  const srcHashes = data.source_hashes || ['8f12b07e841288...', '5294ea1082cba9...'];
+  const root = data.lineage_root_hash || null;
+  const claimHash = data.claim_hash || null;
+  const evHashes = data.evidence_hashes || [];
+  const srcHashes = data.source_hashes || [];
+
+  if (!root) {
+    c.innerHTML = `
+      <div style="color:var(--text-muted); font-size:0.72rem; padding:0.5rem 0;">
+        No cryptographic lineage proof returned yet. Run the provenance inspection against an active SCR instance to compute SHA-256 Merkle hashes.
+      </div>
+      <div style="margin-top:6px; padding-top:6px; border-top:1px solid rgba(255,255,255,0.08); color:var(--text-muted); font-size:0.62rem;">
+        Tamper-evident verification status: <strong style="color:var(--amber);">NOT COMPUTED</strong>
+      </div>
+    `;
+    return;
+  }
 
   c.innerHTML = `
     <div style="color:#4ade80; font-weight:700; margin-bottom:4px;">LINEAGE_ROOT_HASH:</div>
     <div style="color:var(--cyan); word-break:break-all; margin-bottom:8px;">${escapeHtml(root)}</div>
 
     <div style="color:var(--text-secondary); margin-left:8px;">├─ CLAIM_PROVENANCE_HASH:</div>
-    <div style="color:#cbd5e1; word-break:break-all; margin-left:16px; margin-bottom:6px;">${escapeHtml(claimHash)}</div>
+    <div style="color:#cbd5e1; word-break:break-all; margin-left:16px; margin-bottom:6px;">${escapeHtml(claimHash || '—')}</div>
 
     <div style="color:var(--text-secondary); margin-left:8px;">├─ EVIDENCE_ITEM_HASHES (${escapeHtml(evHashes.length)}):</div>
     ${evHashes.map(h => `<div style="color:#94a3b8; word-break:break-all; margin-left:20px;">• ${escapeHtml(h)}</div>`).join('')}

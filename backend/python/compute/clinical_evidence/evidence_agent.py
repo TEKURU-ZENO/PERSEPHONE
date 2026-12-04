@@ -82,7 +82,8 @@ class LlmCallError(RuntimeError):
 
 def _gemini_structured(model: str, system: str, prompt: str, schema: Type[BaseModel]) -> BaseModel:
     from google import genai
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY"))
+    from backend.python.compute.ai_runtime.registry.providers import ProviderRegistry
+    client = genai.Client(api_key=ProviderRegistry.resolve_api_key("gemini"))
     response = client.models.generate_content(
         model=model,
         contents=prompt,
@@ -98,7 +99,9 @@ def _gemini_structured(model: str, system: str, prompt: str, schema: Type[BaseMo
 
 def _openai_structured(model: str, system: str, prompt: str, schema: Type[BaseModel]) -> BaseModel:
     import openai
-    client = openai.OpenAI()
+    from backend.python.compute.ai_runtime.registry.providers import ProviderRegistry
+    in_mem_key = ProviderRegistry.get_api_key("openai")
+    client = openai.OpenAI(api_key=in_mem_key) if in_mem_key else openai.OpenAI()
     response = client.beta.chat.completions.parse(
         model=model,
         messages=[
@@ -116,7 +119,9 @@ def _openai_structured(model: str, system: str, prompt: str, schema: Type[BaseMo
 
 def _anthropic_structured(model: str, system: str, prompt: str, schema: Type[BaseModel]) -> BaseModel:
     import anthropic
-    client = anthropic.Anthropic()
+    from backend.python.compute.ai_runtime.registry.providers import ProviderRegistry
+    in_mem_key = ProviderRegistry.get_api_key("anthropic")
+    client = anthropic.Anthropic(api_key=in_mem_key) if in_mem_key else anthropic.Anthropic()
     response = client.messages.parse(
         model=model,
         max_tokens=16000,
@@ -186,10 +191,18 @@ class EvidenceAgent:
         recommendation: Optional[EvidenceRecommendation] = None
         llm_failure: Optional[str] = None
 
-        # 1. Attempt live LLM execution if valid key exists
-        provider = next((name for name in PROVIDER_ORDER if any(os.getenv(key) for key in PROVIDER_KEYS[name])), None)
-        if self.preferred_provider and any(os.getenv(key) for key in PROVIDER_KEYS.get(self.preferred_provider, ())):
-            provider = self.preferred_provider
+        # 1. Attempt live LLM execution if valid key exists (unified across env + ProviderRegistry)
+        from backend.python.compute.ai_runtime.registry.providers import ProviderRegistry
+        cand = self.preferred_provider or ProviderRegistry.get_active_provider_name()
+        provider = None
+        if cand and cand != "test-double" and cand in PROVIDER_KEYS:
+            if any(os.getenv(key) for key in PROVIDER_KEYS[cand]) or ProviderRegistry.is_provider_configured(cand):
+                provider = cand
+        if provider is None:
+            provider = next(
+                (name for name in PROVIDER_ORDER if any(os.getenv(key) for key in PROVIDER_KEYS[name]) or ProviderRegistry.is_provider_configured(name)),
+                None,
+            )
         if provider:
             try:
                 recommendation = self.call_llm(provider, profile, target_drug_or_query)

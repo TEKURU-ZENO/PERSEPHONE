@@ -1,18 +1,20 @@
 """
-OS Event Bus Module for PERSEPHONE OS.
-Implements the in-memory reactive event stream ("What just happened?").
-Maintains a rolling event log for live streaming to the OS Cockpit.
+OS Event Bus Module for PERSEPHONE OS v2.0.
+Implements thread-safe reactive event dispatch indexed by `run_id` with explicit
+subscriber exception capture and recovery (no silent exception swallowing).
 """
-from typing import Dict, List, Any, Callable
+from typing import Dict, List, Any, Callable, Optional
 from collections import deque
 import threading
+import time
 from backend.python.compute.os.contracts.events import EventContract
 
 
 class OSEventBus:
     """
     Reactive Event Bus for PERSEPHONE OS.
-    Dispatches asynchronous state change events across planes and streams them to the UI.
+    Dispatches state-change events across planes, indexes by `run_id`, and records
+    any subscriber callback errors rather than silently discarding them.
     """
     _instance = None
     _lock = threading.Lock()
@@ -22,7 +24,8 @@ class OSEventBus:
             if cls._instance is None:
                 cls._instance = super(OSEventBus, cls).__new__(cls)
                 cls._instance._subscribers = []
-                cls._instance._event_log = deque(maxlen=2000)
+                cls._instance._event_log = deque(maxlen=4000)
+                cls._instance._subscriber_errors = deque(maxlen=500)
             return cls._instance
 
     def subscribe(self, callback: Callable[[EventContract], None]):
@@ -30,6 +33,12 @@ class OSEventBus:
         with self._lock:
             if callback not in self._subscribers:
                 self._subscribers.append(callback)
+
+    def unsubscribe(self, callback: Callable[[EventContract], None]):
+        """Removes a previously registered subscriber callback."""
+        with self._lock:
+            if callback in self._subscribers:
+                self._subscribers.remove(callback)
 
     def publish_event(
         self,
@@ -40,15 +49,15 @@ class OSEventBus:
         run_id: str = "RUN-DEFAULT",
         parent_event_id: str = None
     ) -> EventContract:
-        """Publishes an event and dispatches it to all subscribers."""
-        plane_val = plane.value if hasattr(plane, 'value') else str(plane)
+        """Publishes an event, dispatches it to subscribers, and records any subscriber errors."""
+        plane_val = plane.value if hasattr(plane, "value") else str(plane)
         event = EventContract(
             run_id=run_id,
             event_type=event_type,
             plane=plane_val,
             agent_name=agent_name,
             payload=payload,
-            parent_event_id=parent_event_id
+            parent_event_id=parent_event_id,
         )
 
         with self._lock:
@@ -59,7 +68,17 @@ class OSEventBus:
             try:
                 sub(event)
             except Exception as err:
-                pass  # Avoid subscriber exceptions from bubbling into kernel
+                err_record = {
+                    "run_id": run_id,
+                    "event_id": event.event_id,
+                    "event_type": event_type,
+                    "subscriber": getattr(sub, "__name__", repr(sub)),
+                    "error_type": type(err).__name__,
+                    "message": str(err),
+                    "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                }
+                with self._lock:
+                    self._subscriber_errors.append(err_record)
 
         return event
 
@@ -79,7 +98,7 @@ class OSEventBus:
             agent_name=agent_name,
             payload=payload,
             run_id=run_id,
-            parent_event_id=parent_event_id
+            parent_event_id=parent_event_id,
         )
 
     def get_events(self, run_id: str = None, limit: int = 100) -> List[Dict[str, Any]]:
@@ -92,7 +111,16 @@ class OSEventBus:
 
         return [e.to_dict() for e in events[-limit:]]
 
+    def get_subscriber_errors(self, run_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """Returns recorded subscriber callback exceptions (optionally filtered by run_id)."""
+        with self._lock:
+            errs = list(self._subscriber_errors)
+        if run_id:
+            errs = [e for e in errs if e["run_id"] == run_id]
+        return errs
+
     def clear(self):
-        """Clears in-memory event logs (useful for test isolation)."""
+        """Clears in-memory event logs and recorded subscriber errors."""
         with self._lock:
             self._event_log.clear()
+            self._subscriber_errors.clear()

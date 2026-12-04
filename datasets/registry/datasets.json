@@ -1,19 +1,166 @@
 {
-  "registryId": "REG-2026",
+  "registryId": "PERSEPHONE-REAL-DATA-REG-v2.0",
+  "policy": "REAL_WORLD_EVIDENCE_ONLY_NO_SYNTHETIC_CLINICAL_RECORDS",
+  "populations": [
+    "HUMAN_CLINICAL_COHORT",
+    "EXPERIMENTAL_CANCER_MODEL",
+    "MOLECULAR_GENOMIC_REFERENCE",
+    "RADIOLOGY_PATHOLOGY_COLLECTION"
+  ],
   "datasets": {
     "TCGA": {
-      "version": "2026.01",
-      "tumors": ["OV", "LUAD"],
-      "samples": 614
+      "name": "TCGA Pan-Cancer Clinical Data Resource & MC3 Somatic Atlas",
+      "population_category": "HUMAN_CLINICAL_COHORT",
+      "version": "GDC-PanCanAtlas-2018",
+      "tumors": [
+        "OV",
+        "LUAD",
+        "LUSC",
+        "BRCA",
+        "COAD",
+        "READ",
+        "PRAD",
+        "PAAD",
+        "KIRC",
+        "SKCM",
+        "BLCA",
+        "HNSC",
+        "UCEC",
+        "GBM"
+      ],
+      "samples": 11160,
+      "ovarian_extract_samples": 584,
+      "sha256": "a5e704158bb5c51cded8a368accd999dfb259d428e88bbb0c4386078c5df9617",
+      "mc3_sha256": "50f6301defc8468fb4bdb7407236d75545edaade3bb73778da3c4bb954485cc6",
+      "source_url": "https://gdc.cancer.gov/about-data/publications/pancanatlas",
+      "license": "NCI GDC Open-Access Tier",
+      "permitted_use": "Clinical survival, somatic genomics, and cancer typing validation"
+    },
+    "IAS_PROSTATE": {
+      "name": "Canadian Intermittent Androgen Suppression (IAS) Cohort (Bruchovsky & Shaw)",
+      "population_category": "HUMAN_CLINICAL_COHORT",
+      "version": "Bruchovsky-2006-Tanaka-2010",
+      "tumors": [
+        "PRAD"
+      ],
+      "samples": 90,
+      "centers": {
+        "Vancouver_Bruchovsky": 72,
+        "Winnipeg_Shaw": 18
+      },
+      "sha256": "8db703a4a8290b49535ce1975f67922334e1a1118a9b56618bcd635d4b4c87c6",
+      "source_url": "http://www.nicholasbruchovsky.com/clinicalResearch.html",
+      "license": "Public academic clinical research deposit",
+      "permitted_use": "Longitudinal PSA & testosterone mechanistic/hybrid forecasting"
+    },
+    "LALEH_RECIST": {
+      "name": "Ghaffari Laleh et al. 2022 Multi-Trial Solid Tumour RECIST Cohort",
+      "population_category": "HUMAN_CLINICAL_COHORT",
+      "version": "PLOS-Comput-Biol-2022-S1",
+      "tumors": [
+        "NSCLC",
+        "BLCA"
+      ],
+      "trials": [
+        "OAK",
+        "POPLAR",
+        "BIRCH",
+        "FIR",
+        "IMvigor210"
+      ],
+      "samples": 1472,
+      "sha256": "ffca72e8b9a54129d2245c315ba89d8169e63dbd2c971119a63f454e5fe63e3d",
+      "source_url": "https://doi.org/10.1371/journal.pcbi.1009822.s006",
+      "license": "CC BY 4.0",
+      "permitted_use": "Longitudinal CT target-lesion RECIST forecasting and early response modelling"
     },
     "CCLE": {
-      "version": "2025.08",
-      "cellLines": 128
+      "name": "Broad DepMap 24Q4 Cancer Cell Line Encyclopedia Transcriptomics",
+      "population_category": "EXPERIMENTAL_CANCER_MODEL",
+      "version": "24Q4",
+      "cellLines": 2105,
+      "referenceExtractLines": 12,
+      "sha256": "b97570d8b87ad2efada44d6ea38275b07eac24eea921c0fe1a34bba35fb8bb93",
+      "source_url": "https://depmap.org/portal/data_page/",
+      "license": "CC BY 4.0",
+      "permitted_use": "Experimental cell-line transcriptomic feature modelling (never human clinical outcomes)"
     },
     "GDSC": {
-      "version": "2025.12",
-      "samples": 128
+      "name": "Sanger Genomics of Drug Sensitivity in Cancer (GDSC2 Release 8.4)",
+      "population_category": "EXPERIMENTAL_CANCER_MODEL",
+      "version": "8.4-24Jul22",
+      "samples": 242036,
+      "cellLines": 969,
+      "compounds": 286,
+      "sha256": "9d6dc82b9a072bb00b6139dcd6c4c11de1e047f210382fb726e92ab8dd0eae2a",
+      "mobem_sha256": "01c6498524aff992b21e8aa1e86dda2911d240f97489c05920662e53ff2b0168",
+      "source_url": "https://www.cancerrxgene.org/downloads/bulk_download",
+      "license": "Sanger Open Research Terms",
+      "permitted_use": "In-vitro dose-response IC50/AUC drug-sensitivity benchmarking"
+    },
+    "NOVARTIS_PDXE": {
+      "name": "Gao et al. 2015 Nature Medicine Patient-Derived Xenograft Encyclopedia",
+      "population_category": "EXPERIMENTAL_CANCER_MODEL",
+      "version": "NatMed-2015-S2",
+      "tumors": [
+        "GC",
+        "CRC",
+        "BRCA",
+        "PDAC",
+        "NSCLC",
+        "CM"
+      ],
+      "models": 277,
+      "curves": 4705,
+      "sha256": "c4b9a6903a4d1f76e3ddca4199039776d56bb99970aa5b7abe4f3abd732a0c6d",
+      "source_url": "https://doi.org/10.1038/nm.3954",
+      "license": "Publisher academic supplement terms (downloaded locally, not redistributed)",
+      "permitted_use": "Preclinical xenograft clonal growth and treatment-response modelling"
+    },
+    "TAHOE_100M": {
+      "name": "Tahoe-100M Single-Cell Perturbation Reference & Metadata",
+      "population_category": "EXPERIMENTAL_CANCER_MODEL",
+      "version": "2025.1",
+      "compounds": 379,
+      "cellLines": 50,
+      "sha256": "7a04c7a6611e74c92253163b994ff0a47191928ee7511f1c2ca508cee0e79f28",
+      "source_url": "https://huggingface.co/datasets/tahoebio/Tahoe-100M",
+      "license": "Apache-2.0 / CC BY 4.0",
+      "permitted_use": "CellGemma native single-cell perturbation validation and drug-overlap audit"
+    },
+    "COSMIC_SBS96": {
+      "name": "COSMIC Mutational Signatures v3.4 GRCh38 Reference",
+      "population_category": "MOLECULAR_GENOMIC_REFERENCE",
+      "version": "3.4-GRCh38",
+      "signatures": 86,
+      "channels": 96,
+      "sha256": "f9150fe1f39ee695c215d171255c1d8ab893634c03e7e8f16b3e73cdedc91de4",
+      "source_url": "https://cancer.sanger.ac.uk/signatures/downloads/",
+      "license": "COSMIC Academic / Non-Commercial Reference",
+      "permitted_use": "Trinucleotide mutational signature NNLS deconvolution"
+    },
+    "CIVIC_MOALMANAC_CGI": {
+      "name": "Curated Clinical Actionability Snapshots (CIViC, MOAlmanac, CGI)",
+      "population_category": "MOLECULAR_GENOMIC_REFERENCE",
+      "version": "2026-Locked-Snapshots",
+      "civic_sha256": "01d1a115839043a3ead0a8a9ce404f6bbc7229de84a6d511b579e450a1f78ef4",
+      "moalmanac_sha256": "d016bc2879d21b26584ca48e6efbe98bad99f702b65a614d20d88961dc549306",
+      "cgi_sha256": "60492681959c54f0f980dc73459b142df9ba0067139986259577256777407d01",
+      "source_url": "https://civicdb.org | https://moalmanac.org | https://www.cancergenomeinterpreter.org",
+      "license": "CC0 1.0 (CIViC & CGI) / CC BY 4.0 (MOAlmanac)",
+      "permitted_use": "Retrieval-grounded evidence synthesis and non-overlapping held-out benchmarks"
+    },
+    "WDBC_HPA_PATHOLOGY": {
+      "name": "UCI Breast Cytopathology Morphometry (WDBC) & Human Protein Atlas v25 IHC",
+      "population_category": "RADIOLOGY_PATHOLOGY_COLLECTION",
+      "version": "UCI-WDBC-1995+HPA-v25",
+      "samples": 569,
+      "wdbc_sha256": "d606af411f3e5be8a317a5a8b652b425aaf0ff38ca683d5327ffff94c3695f4a",
+      "hpa_ihc_sha256": "fa2315e5a53ecffd9427a5bfe219c8cc41b54089ef6f6be7b5d79b5455e0677f",
+      "source_url": "https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic | https://www.proteinatlas.org",
+      "license": "CC BY 4.0",
+      "permitted_use": "Cytopathology nuclear morphometry and immunohistochemistry tissue validation"
     }
   },
-  "timestamp": "2026-06-29T22:32:45Z"
+  "timestamp": "2026-12-04T06:44:43Z"
 }

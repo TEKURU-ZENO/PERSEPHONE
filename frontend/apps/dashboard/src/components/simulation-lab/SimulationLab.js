@@ -37,6 +37,9 @@ export function initSimulationLab(containerEl) {
   function renderLayout() {
     containerEl.innerHTML = `
       <div class="sim-lab-layout">
+        <div id="sim-epistemic-banner" style="padding:0.45rem 0.65rem; margin-bottom:0.6rem; border-radius:4px; font-size:0.7rem; background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.3); color:var(--amber);">
+          <strong>SANDBOX SIMULATION HYPOTHESIS:</strong> Mechanistic ODE curves under uncalibrated parameters illustrate theoretical clonal competition only and do not predict clinical patient outcomes.
+        </div>
         <!-- TOP CONTROLS ROW -->
         <div class="sim-controls-panel">
           <div class="sliders-col">
@@ -61,10 +64,14 @@ export function initSimulationLab(containerEl) {
               <input type="range" id="resistance-ratio-slider" min="0" max="50" step="0.5" value="${escapeHtml(resistanceRatio)}">
             </div>
 
-            <div style="margin-top: 0.75rem;">
+            <div style="margin-top: 0.75rem; display:flex; flex-direction:column; gap:0.35rem;">
               <button id="btn-toggle-benchmark-preset" class="btn-secondary-action" type="button" style="width: 100%; font-size: 0.75rem; padding: 4px 8px;">
                 <i data-lucide="database"></i> <span>Load Benchmark Parameters (Bruchovsky Patient #1)</span>
               </button>
+              <button id="btn-fit-calibrated-twin" class="btn-secondary-action" type="button" style="width: 100%; font-size: 0.75rem; padding: 4px 8px;">
+                <i data-lucide="activity"></i> <span>Calibrate Patient Twin (&ge;3 Serial Visits)</span>
+              </button>
+              <div id="calibrated-twin-status" style="font-size:0.68rem; color:var(--text-secondary);"></div>
             </div>
           </div>
 
@@ -175,6 +182,33 @@ export function initSimulationLab(containerEl) {
         }
         if (typeof lucide !== 'undefined') lucide.createIcons();
         runSimulation();
+      });
+    }
+
+    const btnCalibTwin = containerEl.querySelector('#btn-fit-calibrated-twin');
+    if (btnCalibTwin) {
+      btnCalibTwin.addEventListener('click', async () => {
+        const statusEl = containerEl.querySelector('#calibrated-twin-status');
+        const obs = (activePatient.serialMeasurements || activePatient.observations || []).filter(o => o && o.value != null);
+        statusEl.textContent = 'Calibrating serial observations via SCR...';
+        try {
+          const resp = await fetch('/api/v1/python/twin/calibrate-forecast', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ observations: obs, modality: activePatient.modality || 'psa', horizon_days_ahead: 84 })
+          });
+          const payload = await resp.json();
+          const res = payload.result || {};
+          if (res.status !== 'CALIBRATED') {
+            statusEl.textContent = res.reason || 'Calibration refused: >= 3 serial longitudinal measurements required.';
+            return;
+          }
+          const badge = document.getElementById('simulator-epistemic-badge');
+          if (badge) badge.textContent = 'Calibrated Twin';
+          statusEl.textContent = `Calibrated (${res.selected_model?.name || 'model'}) on ${res.n_observations} visits; identifiability: ${res.identifiability?.status || 'checked'}.`;
+        } catch (err) {
+          statusEl.textContent = 'Calibrated twin service unreachable.';
+        }
       });
     }
   }

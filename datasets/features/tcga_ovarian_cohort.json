@@ -1,38 +1,84 @@
 {
   "cohortId": "tcga-ov",
-  "name": "TCGA Ovarian Serous Cystadenocarcinoma (TCGA-OV)",
+  "name": "TCGA Ovarian Serous Cystadenocarcinoma (TCGA-OV, Pan-Cancer CDR)",
   "disease": "Ovarian Cancer",
-  "patientCount": 8,
+  "population_category": "HUMAN_CLINICAL_COHORT",
+  "patientCount": 584,
+  "evaluableSurvivalCount": 579,
+  "eventsCount": 349,
   "stageDistribution": {
-    "Stage IIIC": 5,
-    "Stage IV": 2,
-    "Stage IIIB": 1
+    "Stage IIIC": 411,
+    "Stage IV": 88,
+    "Stage IIIB": 25,
+    "Stage IIC": 21,
+    "Stage IC": 11,
+    "Stage IIIA": 8,
+    "Not Recorded": 5,
+    "Stage IIB": 5,
+    "Stage IIA": 4,
+    "Stage IB": 3,
+    "Stage IA": 3
   },
   "survivalCurve": [
     {
       "timeDays": 0.0,
-      "survivalRate": 1.0
+      "survivalRate": 1.0,
+      "atRisk": 579
     },
     {
       "timeDays": 180.0,
-      "survivalRate": 0.875
+      "survivalRate": 0.9475,
+      "atRisk": 513
     },
     {
-      "timeDays": 360.0,
-      "survivalRate": 0.625
+      "timeDays": 365.0,
+      "survivalRate": 0.9012,
+      "atRisk": 458
     },
     {
       "timeDays": 540.0,
-      "survivalRate": 0.375
+      "survivalRate": 0.851,
+      "atRisk": 418
     },
     {
-      "timeDays": 720.0,
-      "survivalRate": 0.375
+      "timeDays": 730.0,
+      "survivalRate": 0.7739,
+      "atRisk": 362
     },
     {
-      "timeDays": 900.0,
-      "survivalRate": 0.125
+      "timeDays": 1095.0,
+      "survivalRate": 0.6265,
+      "atRisk": 263
+    },
+    {
+      "timeDays": 1460.0,
+      "survivalRate": 0.4705,
+      "atRisk": 180
+    },
+    {
+      "timeDays": 1825.0,
+      "survivalRate": 0.3384,
+      "atRisk": 120
     }
   ],
-  "timestamp": "2026-06-29T17:22:48.155629Z"
+  "provenance": {
+    "record_origin": "HUMAN_CLINICAL_COHORT",
+    "source_dataset": "TCGA Pan-Cancer Clinical Data Resource (Liu et al., Cell 2018) + MC3 Somatic Calls",
+    "source_record_id": "TCGA-OV",
+    "source_version": "GDC-PanCanAtlas-2018",
+    "source_file_hash": "a5e704158bb5c51cded8a368accd999dfb259d428e88bbb0c4386078c5df9617",
+    "secondary_source_file_hash": "50f6301defc8468fb4bdb7407236d75545edaade3bb73778da3c4bb954485cc6",
+    "license_and_access": "NCI GDC Open-Access Tier (de-identified human clinical cohort)",
+    "measurement_method": "Clinical follow-up registry + Whole-Exome Sequencing (MC3)",
+    "collection_time": "2018-04-05T00:00:00Z",
+    "processing_history": [
+      "filter_cancer_type_OV",
+      "deduplicate_by_patient_barcode",
+      "kaplan_meier_product_limit_OS",
+      "join_mc3_nonsilent_driver_genes"
+    ],
+    "missingness_status": "PARTIAL_WITH_EXPLICIT_MISSING",
+    "validation_status": "SOURCE_VERIFIED"
+  },
+  "timestamp": "2026-12-04T06:44:43Z"
 }

@@ -1,7 +1,10 @@
 {
-  "rowsProcessed": 12,
+  "dataset": "DepMap 24Q4 CCLE Expression Reference Extract",
+  "population_category": "EXPERIMENTAL_CANCER_MODEL",
+  "rowsProcessed": 144,
   "rowsRejected": 0,
   "duplicates": 0,
-  "missingGenes": 0,
-  "timestamp": "2026-06-29T17:22:48.160312Z"
+  "source_sha256": "b97570d8b87ad2efada44d6ea38275b07eac24eea921c0fe1a34bba35fb8bb93",
+  "validation_status": "QUALITY_CONTROLLED",
+  "timestamp": "2026-12-04T06:44:43Z"
 }

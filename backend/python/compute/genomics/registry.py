@@ -4,61 +4,72 @@ from backend.python.compute.genomics.pathway_enrichment import PathwayEnrichment
 from backend.python.compute.genomics.biomarker_scorer import BiomarkerScorer
 from backend.python.compute.genomics.signature_classifier import MutationSignatureClassifier
 
+
 class GenomicsRegistry:
     """
-    Orchestrates the entire genomic intelligence pipeline for PERSEPHONE.
-    Processes patient variant profiles through annotation, pathway enrichment,
-    biomarker scoring, and signature classification.
+    Orchestrates the genomic intelligence pipeline for PERSEPHONE.
+    Processes somatic/germline variants, CNVs, fusions, pathway enrichment,
+    AMP/ASCO/CAP actionability scoring, and COSMIC v3.4 signature deconvolution.
+    Never invents TMB, MSI, or mutational signatures when unmeasured.
     """
 
     @staticmethod
     def run_genomic_pipeline(patient_variants):
-        """
-        Executes the genomic pipeline.
-        
-        Args:
-            patient_variants (dict): Contains 'genes', 'variant_count', 'microsatellite_loci'.
-            
-        Returns:
-            dict: Comprehensive genomic report.
-        """
         start_time = time.time()
-        
-        genes = patient_variants.get("genes", [])
+
+        raw_genes_input = patient_variants.get("genes", [])
         variant_count = patient_variants.get("variant_count")
+        exome_size_mb = float(patient_variants.get("exome_size_mb") or 30.0)
         msi_loci = patient_variants.get("microsatellite_loci")
-        
+        tumor_purity = patient_variants.get("tumor_purity")
+
         raw_variants = patient_variants.get("variants")
+        gene_symbols = []
         if not raw_variants:
             raw_variants = []
-            for g in genes:
+            for g in raw_genes_input:
                 if isinstance(g, dict):
                     raw_variants.append(g)
+                    if g.get("gene"):
+                        gene_symbols.append(str(g["gene"]).split()[0].upper())
                 elif isinstance(g, (list, tuple)) and len(g) == 2:
                     raw_variants.append({"gene": g[0], "hgvsc": g[1]})
+                    gene_symbols.append(str(g[0]).upper())
                 else:
-                    raw_variants.append({"gene": str(g), "hgvsc": "c.unknown"})
+                    text = str(g).strip()
+                    if " " in text:
+                        sym, alt = text.split(None, 1)
+                        raw_variants.append({"gene": sym, "hgvsc": alt.strip()})
+                        gene_symbols.append(sym.upper())
+                    else:
+                        raw_variants.append({"gene": text, "hgvsc": "c.unknown"})
+                        if text:
+                            gene_symbols.append(text.upper())
+        else:
+            for item in raw_variants:
+                if isinstance(item, dict) and item.get("gene"):
+                    gene_symbols.append(str(item["gene"]).upper())
+                elif isinstance(item, (list, tuple)) and len(item) >= 1:
+                    gene_symbols.append(str(item[0]).upper())
 
-        # 1. Annotate
         annotated_variants = VariantAnnotator.annotate_panel(raw_variants)
-        
-        # 2. Enrich pathways
-        pathway_enrichment = PathwayEnrichmentEngine.enrich_variants(genes)
-        pathway_impact = PathwayEnrichmentEngine.compute_pathway_impact_score(pathway_enrichment.get("enriched_pathways", []))
-        
-        # 3. Score & Rank Biomarkers
+        pathway_enrichment = PathwayEnrichmentEngine.enrich_variants(gene_symbols)
+        pathway_impact = PathwayEnrichmentEngine.compute_pathway_impact_score(
+            pathway_enrichment.get("enriched_pathways", [])
+        )
         ranked_biomarkers = BiomarkerScorer.rank_biomarkers(annotated_variants)
-        
-        # 4. Classify Signatures, TMB, MSI
+
         counts_96 = patient_variants.get("counts_96") or patient_variants.get("trinucleotide_counts")
-        # Each of these needs its own measurement. Without one the answer is None.
         mutation_signature = MutationSignatureClassifier.classify_signature(counts_96) if counts_96 is not None else None
-        tmb = MutationSignatureClassifier.compute_tmb(variant_count) if variant_count is not None else None
+        tmb = MutationSignatureClassifier.compute_tmb(variant_count, exome_size_mb=exome_size_mb) if variant_count is not None else None
         msi = MutationSignatureClassifier.compute_msi_score(msi_loci) if msi_loci else None
 
-        end_time = time.time()
-        processing_time_ms = int((end_time - start_time) * 1000)
-        
+        quality_warnings = []
+        if tumor_purity is not None and float(tumor_purity) < 0.20:
+            quality_warnings.append(f"Low tumour purity ({float(tumor_purity):.0%} < 20%): interpret copy-number losses cautiously.")
+
+        processing_time_ms = int((time.time() - start_time) * 1000)
+
         return {
             "annotated_variants": annotated_variants,
             "pathway_enrichment": pathway_enrichment,
@@ -66,6 +77,8 @@ class GenomicsRegistry:
             "mutation_signature": mutation_signature,
             "tmb": tmb,
             "msi": msi,
+            "tumor_purity": float(tumor_purity) if tumor_purity is not None else None,
+            "quality_warnings": quality_warnings,
             "pathway_impact_score": pathway_impact,
-            "processing_time_ms": processing_time_ms
+            "processing_time_ms": processing_time_ms,
         }

@@ -83,15 +83,13 @@ class OSRegistry:
 
     @classmethod
     def generate_manifest(cls, data: Dict[str, Any]) -> Dict[str, Any]:
-        """Generates an ExperimentManifest and computes its SHA-256 seal."""
+        """Executes deterministic case context, generates ExperimentManifest, and computes its SHA-256 seal."""
         start = time.perf_counter()
         patient = data.get("patient") or data.get("case") or data
-        context = ClinicalCaseContext(
-            case_id=str(patient.get("id")),
-            patient_twin=patient,
-            inputs=data
-        )
-        manifest = ExperimentManifestEngine.generate_manifest(context)
+        seed = int(data.get("seed", 42)) if isinstance(data, dict) else 42
+        drug = data.get("drug") if isinstance(data, dict) else None
+        context = cls._kernel.execute_case(patient, case_id=str(patient.get("id")), seed=seed, drug=drug)
+        manifest = ExperimentManifestEngine.create_manifest(context, seed=seed)
         metrics = profile_compute(start, algorithm="OS_Manifest_Generation")
         return {
             "result": manifest,
@@ -101,20 +99,18 @@ class OSRegistry:
 
     @classmethod
     def replay_case(cls, data: Dict[str, Any]) -> Dict[str, Any]:
-        """Executes deterministic case replay and validates mathematical parity."""
+        """Executes deterministic case replay and validates mathematical, provenance, and decision parity."""
         start = time.perf_counter()
         manifest = data.get("manifest")
+        clean_inputs = {k: v for k, v in data.items() if k != "manifest"} if isinstance(data, dict) else {}
         if not manifest:
-            # Generate a baseline manifest if not explicitly provided
-            patient = data.get("patient") or data.get("case") or data
-            context = ClinicalCaseContext(
-                case_id=str(patient.get("id")),
-                patient_twin=patient,
-                inputs=data
-            )
-            manifest = ExperimentManifestEngine.generate_manifest(context)
+            patient = clean_inputs.get("patient") or clean_inputs.get("case") or clean_inputs
+            seed = int(clean_inputs.get("seed", 42))
+            drug = clean_inputs.get("drug")
+            context = cls._kernel.execute_case(patient, case_id=str(patient.get("id")), seed=seed, drug=drug)
+            manifest = ExperimentManifestEngine.create_manifest(context, seed=seed)
 
-        replay_result = CaseReplayEngine.replay_case(manifest, raw_inputs=data)
+        replay_result = CaseReplayEngine.replay_case(manifest, raw_inputs=clean_inputs if clean_inputs else None)
         metrics = profile_compute(start, algorithm="OS_Case_Replay")
         return {
             "result": replay_result,

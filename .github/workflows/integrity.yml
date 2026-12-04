@@ -58,8 +58,8 @@ jobs:
           python-version: "3.12"
       - name: Install Python dependencies
         run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -r backend/python/requirements.txt
+          pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r backend/python/requirements.lock
       - name: Rerun the full validation
         run: python scripts/run_phase3.py
       - name: Fail if the README no longer matches the rerun

@@ -15,20 +15,21 @@ class PharmacogenomicsRegistry:
         """Runs the comprehensive pharmacogenomics analysis pipeline."""
         start_time = time.time()
         
+        gene_symbols = [str(g).strip().split()[0].upper() for g in (gene_variants or []) if str(g).strip()]
         # Discover drugs if none provided
         if drug_candidates is None:
             drug_candidates = set()
-            for gene in gene_variants:
-                interactions = DrugGeneResolver.resolve_interactions(gene)
+            for gene_sym in gene_symbols:
+                interactions = DrugGeneResolver.resolve_interactions(gene_sym)
                 for interaction in interactions:
                     drug_candidates.add(interaction["drug"])
             drug_candidates = list(drug_candidates)
             
         interactions_list = []
-        for gene in gene_variants:
-            interactions_list.extend(DrugGeneResolver.resolve_interactions(gene))
+        for gene_sym in gene_symbols:
+            interactions_list.extend(DrugGeneResolver.resolve_interactions(gene_sym))
             
-        contraindications = DrugGeneResolver.get_contraindications(gene_variants)
+        contraindications = DrugGeneResolver.get_contraindications(gene_symbols)
         
         predictions = SensitivityPredictor.predict_sensitivity(gene_variants, drug_candidates)
         ranked_drugs = SensitivityPredictor.rank_drugs(predictions)

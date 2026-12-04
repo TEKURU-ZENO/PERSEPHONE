@@ -1,4 +1,23 @@
 {
+  "schema_version": "2.0",
+  "policy": "SEPARATE_EMPIRICAL_PRIORS_FROM_SANDBOX_ASSUMPTIONS",
+  "empirically_estimated_population_priors": {
+    "ias_prostate_cohort_v1": {
+      "population_category": "HUMAN_CLINICAL_COHORT",
+      "source_dataset": "Canadian IAS Prostate Cancer Cohort (Bruchovsky 2006; Tanaka 2010)",
+      "evaluable_patients": 89,
+      "source_result_file": "research/results/ias_benchmark_summary.json",
+      "fixed_population_parameter": {
+        "f_R": {
+          "value": 0.01,
+          "rule": "Fixed at population value because f_R and aRS are collinear (r=1.000) from PSA alone"
+        }
+      },
+      "identifiability_status": "PARTIALLY_UNIDENTIFIABLE_FROM_PSA_ALONE",
+      "allow_patient_prediction_without_serial_fit": false,
+      "minimum_serial_observations_for_patient_fit": 3
+    }
+  },
   "alpha1": {
     "symbol": "α₁",
     "name": "Sensitive Clone Proliferation Rate",
@@ -6,8 +25,11 @@
     "range": [0.01, 0.15],
     "unit": "day⁻¹",
     "source_type": "assumed",
-    "conceptual_reference": "Gatenby RA, et al. Cancer Res, 2009 (PMID: 19487300) - Adaptive therapy concept; numerical value calibrated for in silico simulations.",
-    "description": "Intrinsic growth rate of drug-sensitive tumor populations under abundant resource levels."
+    "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+    "sandbox_simulation_only": true,
+    "allow_patient_prediction": false,
+    "conceptual_reference": "Gatenby RA, et al. Cancer Res, 2009 (PMID: 19487300) - Conceptual adaptive therapy illustration; never substituted as a measured patient rate.",
+    "description": "In-silico sandbox growth rate of drug-sensitive tumor subpopulation."
   },
   "alpha2": {
     "symbol": "α₂",
@@ -16,8 +38,11 @@
     "range": [0.01, 0.12],
     "unit": "day⁻¹",
     "source_type": "assumed",
-    "conceptual_reference": "Evolutionary cost of resistance model (Silva AS, Gatenby RA. Biol Direct, 2010; PMID: 20406443; Enriquez-Navas PM, et al. Sci Transl Med, 2016; PMID: 26912903) - Assumes resistant clone proliferation penalty (α₂ < α₁); numerical value calibrated for in silico simulations.",
-    "description": "Growth speed of resistant clones incorporating the evolutionary fitness cost penalty (α₂ < α₁)."
+    "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+    "sandbox_simulation_only": true,
+    "allow_patient_prediction": false,
+    "conceptual_reference": "Silva AS, Gatenby RA. Biol Direct, 2010 (PMID: 20406443); Enriquez-Navas PM, et al. Sci Transl Med, 2016 (PMID: 26912903).",
+    "description": "In-silico sandbox growth rate of resistant clones under assumed fitness cost (α₂ < α₁)."
   },
   "ES": {
     "symbol": "E_S",
@@ -26,8 +51,11 @@
     "range": [0.05, 0.25],
     "unit": "day⁻¹ · conc⁻¹",
     "source_type": "assumed",
-    "conceptual_reference": "Garnett MJ, et al. Nature, 2012 (PMID: 22460902) - Drug sensitivity screens; sensitive kill coefficient is an assumed parameter (no dose-response fitting from IC50 to day⁻¹ rate).",
-    "description": "Chemotherapy efficacy constant targeting sensitive cells."
+    "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+    "sandbox_simulation_only": true,
+    "allow_patient_prediction": false,
+    "conceptual_reference": "Garnett MJ, et al. Nature, 2012 (PMID: 22460902) - Conceptual screen reference; in-vitro IC50 does not directly equal in-vivo day⁻¹ kill rate.",
+    "description": "In-silico sandbox kill coefficient for sensitive cells."
   },
   "ER": {
     "symbol": "E_R",
@@ -36,18 +64,24 @@
     "range": [0.0, 0.05],
     "unit": "day⁻¹ · conc⁻¹",
     "source_type": "assumed",
-    "conceptual_reference": "Engelman JA, et al. Science, 2007 (PMID: 17463250) - MET amplification resistance concept; resistant kill rate coefficient is an assumed parameter.",
-    "description": "Efficacy constant for resistant clones under active drug concentration."
+    "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+    "sandbox_simulation_only": true,
+    "allow_patient_prediction": false,
+    "conceptual_reference": "Engelman JA, et al. Science, 2007 (PMID: 17463250) - Conceptual resistance reference.",
+    "description": "In-silico sandbox efficacy constant for resistant clones."
   },
   "K": {
     "symbol": "K",
     "name": "TME Carrying Capacity",
-    "value": 200,
-    "range": [50, 500],
+    "value": 200.0,
+    "range": [50.0, 500.0],
     "unit": "cm³",
     "source_type": "assumed",
-    "conceptual_reference": "Michor F, et al. Nat Rev Cancer, 2004 (PMID: 14993901) - Mathematical modeling in oncology; solid tumor carrying capacity is an assumed physiological boundary.",
-    "description": "Maximum tumor volume supported by microenvironmental boundaries and oxygen diffusion capacity."
+    "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+    "sandbox_simulation_only": true,
+    "allow_patient_prediction": false,
+    "conceptual_reference": "Michor F, et al. Nat Rev Cancer, 2004 (PMID: 14993901).",
+    "description": "In-silico sandbox carrying capacity; unobservable from single baseline clinical measurements."
   },
   "ke": {
     "symbol": "k_e",
@@ -56,7 +90,10 @@
     "range": [0.05, 0.50],
     "unit": "day⁻¹",
     "source_type": "assumed",
-    "description": "Nominal plasma clearance rate for in silico models. Note: True clinical osimertinib t_1/2 is ~48 hours (k_e ≈ 0.35 day⁻¹)."
+    "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+    "sandbox_simulation_only": true,
+    "allow_patient_prediction": false,
+    "description": "Nominal 1-compartment clearance constant for sandbox ODE scenarios."
   },
   "beta": {
     "symbol": "β",
@@ -65,7 +102,10 @@
     "range": [0.05, 0.80],
     "unit": "day⁻¹ · conc⁻¹",
     "source_type": "assumed",
-    "description": "Toxicity accumulation coefficient relative to active drug concentration."
+    "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+    "sandbox_simulation_only": true,
+    "allow_patient_prediction": false,
+    "description": "Nominal toxicity accumulation coefficient for sandbox ODE scenarios."
   },
   "gamma": {
     "symbol": "γ",
@@ -74,6 +114,9 @@
     "range": [0.02, 0.30],
     "unit": "day⁻¹",
     "source_type": "assumed",
-    "description": "Systemic clearance rate of side-effects under cellular repair cycles."
+    "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+    "sandbox_simulation_only": true,
+    "allow_patient_prediction": false,
+    "description": "Nominal toxicity recovery rate constant for sandbox ODE scenarios."
   }
 }

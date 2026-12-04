@@ -206,7 +206,8 @@ def benchmark_patient_cycle2(
     t_nadir_score_obs, _ = _evaluate_progression_time(t_c2_score, psa_c2_score, c2_duration)
 
     V0_c2 = max(1e-2, float(psa_c2_obs[0]))
-    K_val = max(200.0, 2.5 * float(np.max(psa_c2_obs)))
+    c1_max_psa = float(np.max([m.psa for m in c1_valid]))
+    K_val = max(200.0, 2.5 * max(c1_max_psa, V0_c2))
 
     # 1. Fit Lotka-Volterra Model on Cycle 1
     fit_c1 = fit_ias_patient(

@@ -17,10 +17,24 @@ export function renderClinicalValidation(containerEl) {
     containerEl.innerHTML = `
       <div class="validation-workspace-container">
         <!-- HEADER CONTROLS -->
-        <div class="val-header-bar">
+        <div class="val-header-bar" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button id="btn-load-master-portfolio" class="btn-secondary-action">
+            <i data-lucide="award"></i> <span>Load Master Benchmark Registry (14 Subsystems)</span>
+          </button>
           <button id="btn-load-ias-benchmark" class="btn-secondary-action">
             <i data-lucide="database"></i> <span>Prostate Cancer IAS Benchmark (Bruchovsky 2006, Patient #1)</span>
           </button>
+        </div>
+
+        <!-- MASTER BENCHMARK PORTFOLIO -->
+        <div class="val-section-card" id="master-portfolio-card" style="margin-top: 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <h5><i data-lucide="shield-check"></i> Unified External Validation &amp; Benchmark Portfolio (v2.0)</h5>
+            <span class="badge" style="background: rgba(6, 182, 212, 0.15); color: #06b6d4; border: 1px solid rgba(6, 182, 212, 0.4); padding: 2px 8px; border-radius: 4px; font-size: 0.72rem;">SHA-256 Locked</span>
+          </div>
+          <div id="master-portfolio-workspace">
+            <div class="empty-terminal-prompt">Click 'Load Master Benchmark Registry' to inspect all 14 preregistered benchmarks, population categories, verdicts, and promotion gates.</div>
+          </div>
         </div>
 
         <!-- REAL BENCHMARK SECTION: BRUCHOVSKY 2006 / TANAKA 2010 -->
@@ -40,6 +54,51 @@ export function renderClinicalValidation(containerEl) {
 
     // Bind triggers
     containerEl.querySelector('#btn-load-ias-benchmark').addEventListener('click', loadIASBenchmark);
+    containerEl.querySelector('#btn-load-master-portfolio').addEventListener('click', loadMasterPortfolio);
+  }
+
+  async function loadMasterPortfolio() {
+    const ws = containerEl.querySelector('#master-portfolio-workspace');
+    if (!ws) return;
+    ws.innerHTML = `<div class="loading-spinner">Fetching locked 14-benchmark portfolio from SCR...</div>`;
+    try {
+      const resp = await fetch('/api/v1/python/validation/benchmark-registry');
+      if (!resp.ok) throw new Error('Failed to load benchmark registry.');
+      const payload = await resp.json();
+      const port = payload.result || {};
+      const items = port.benchmarks || [];
+      ws.innerHTML = `
+        <div style="font-size:0.7rem; color:var(--text-secondary); margin-bottom:0.5rem;">
+          Commit: <code>${escapeHtml(port.git_commit || '—')}</code> · Preregistration SHA-256: <code>${escapeHtml(String(port.preregistration_sha256 || '').slice(0, 16))}...</code>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="val-ablation-table text-small" style="width:100%; font-size:0.72rem;">
+            <thead>
+              <tr>
+                <th>Benchmark ID</th>
+                <th>Subsystem</th>
+                <th>Population</th>
+                <th>Verdict</th>
+                <th>Promotion</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${items.map(b => `
+                <tr>
+                  <td><code>${escapeHtml(b.benchmark_id)}</code></td>
+                  <td>${escapeHtml(b.subsystem)}</td>
+                  <td><code>${escapeHtml(b.population_category)}</code></td>
+                  <td><strong>${escapeHtml(b.verdict)}</strong></td>
+                  <td><code>${escapeHtml(b.promotion_decision)}</code></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    } catch (err) {
+      ws.innerHTML = `<div class="text-red">Error loading benchmark registry: ${escapeHtml(err.message)}</div>`;
+    }
   }
 
   async function loadIASBenchmark() {

@@ -30,30 +30,35 @@ class ClinicalTrialsRegistry:
         # 1. Ingest clinical trials
         all_trials = TrialRegistry.get_all_trials()
 
-        # Check if online enrichment is explicitly requested
+        # Check if online enrichment is explicitly requested and patient actually has a variant/diagnosis query
         if patient_profile.get("query_online"):
-            primary_var = (patient_profile.get("variants") or ["BRCA1"])[0]
-            if isinstance(primary_var, dict):
-                primary_var = primary_var.get("gene", "BRCA1")
-            online_res = TrialRegistry.fetch_online_trials(primary_var, max_results=3)
-            if online_res.get("online"):
-                existing_ids = set([t.get("trialId") for t in all_trials])
-                for ot in online_res.get("trials", []):
-                    if ot.get("trialId") not in existing_ids:
-                        all_trials.append(ot)
+            raw_vars = patient_profile.get("variants") or []
+            query_term = None
+            if raw_vars:
+                first_v = raw_vars[0]
+                query_term = first_v.get("gene") if isinstance(first_v, dict) else str(first_v).split()[0]
+            elif patient_profile.get("diagnosis") or patient_profile.get("cancer_type"):
+                query_term = patient_profile.get("diagnosis") or patient_profile.get("cancer_type")
+            if query_term:
+                online_res = TrialRegistry.fetch_online_trials(query_term, max_results=3)
+                if online_res.get("online"):
+                    existing_ids = set([t.get("trialId") for t in all_trials])
+                    for ot in online_res.get("trials", []):
+                        if ot.get("trialId") not in existing_ids:
+                            all_trials.append(ot)
 
         # 2. Match patient against trial protocols
         matched_results = TrialMatcher.match_patient_to_trials(patient_profile, all_trials)
 
         # 3. Composite clinical priority ranking
         genomic_context = {
-            "actionability_tier": patient_profile.get("biomarker_tier", "Tier I-A")
+            "actionability_tier": patient_profile.get("biomarker_tier") or None
         }
         ranked_trials = TrialRanker.rank_trials(matched_results, genomic_context=genomic_context)
 
-        # 4. Geographic distance and feasibility tagging
-        patient_country = patient_profile.get("country", "United States")
-        patient_city = patient_profile.get("city", "New York")
+        # 4. Geographic distance and feasibility tagging (no invented city when omitted)
+        patient_country = patient_profile.get("country") or "United States"
+        patient_city = patient_profile.get("city") or ""
         geo_annotated = GeographicFilter.annotate_geography(
             ranked_trials,
             patient_country=patient_country,

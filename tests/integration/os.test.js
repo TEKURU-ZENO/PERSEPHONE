@@ -5,11 +5,11 @@ export async function run() {
 
   const patientNormal = {
     patient: {
-      id: 'patient-a',
-      name: 'Elena Rostova',
+      id: 'CASE-OV-INT-01',
+      name: 'Subject OV-INT-01',
       cancer_type: 'High-Grade Serous Ovarian Carcinoma',
       stage: 'Stage IIIC',
-      variants: ['BRCA1 c.5266dupC'],
+      variants: ['BRCA1 c.1961delA'],
       labs: {
         eGFR: 75.0,
         AST_ALT_xULN: 1.0,
@@ -129,10 +129,23 @@ export async function run() {
     assert.strictEqual(res.status, 200, 'OS replay endpoint must return status 200');
     const replayData = await res.json();
     const replay = replayData.replay || replayData.result || {};
-    assert.strictEqual(replay.reproducible, true, 'Case must be reproducible');
+    assert.strictEqual(replay.reproducible, true, `Case must be reproducible (${JSON.stringify(replay.divergence_reasons || replay)})`);
     assert.strictEqual(replay.provenance_equivalence, true, 'Provenance hash equivalence must be confirmed');
     assert.strictEqual(replay.decision_agreement, true, 'Decision agreement must be confirmed');
     assert.ok(replay.scientific_parity && replay.scientific_parity.rmse < 0.0001, 'Scientific parity RMSE must be < 1e-4');
+
+    // Verify deliberate tampering fails replay
+    const tamperedManifest = JSON.parse(JSON.stringify(manifestData.manifest || manifestData.result));
+    tamperedManifest.governance.decision_status = 'ABSTAIN';
+    const resTampered = await fetch('http://127.0.0.1:3000/api/v1/python/os/replay', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...patientNormal, manifest: tamperedManifest })
+    });
+    const tamperedData = await resTampered.json();
+    const tamperedReplay = tamperedData.replay || tamperedData.result || {};
+    assert.strictEqual(tamperedReplay.reproducible, false, 'Tampered manifest must fail replay verification');
+    assert.strictEqual(tamperedReplay.status, 'REPLAY_DIVERGENCE_DETECTED', 'Tampered replay must report divergence');
   } catch (err) {
     throw new Error(`POST /os/replay failed: ${err.message}`);
   }

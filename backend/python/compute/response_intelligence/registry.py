@@ -14,6 +14,7 @@ from backend.python.compute.response_intelligence.response.predictor import Trea
 from backend.python.compute.response_intelligence.response.kinetics import ResponseKineticsModeler
 from backend.python.compute.response_intelligence.resistance.detector import ResistanceMechanismDetector
 from backend.python.compute.response_intelligence.resistance.predictor import ResistanceEscapePredictor
+from backend.python.compute.response_intelligence.outcome_models import ValidatedOutcomeEngine
 
 class ResponseIntelligenceRegistry:
     """
@@ -100,5 +101,15 @@ class ResponseIntelligenceRegistry:
             "biomarkers": biomarkers,
             "response": response,
             "resistance": resistance,
+            "processingTimeMs": elapsed
+        }
+
+    @classmethod
+    def predict_validated_outcomes(cls, patient_data=None):
+        start = time.perf_counter()
+        outcomes = ValidatedOutcomeEngine.predict_outcomes(patient_data or {})
+        elapsed = round((time.perf_counter() - start) * 1000, 2)
+        return {
+            "outcomes": outcomes,
             "processingTimeMs": elapsed
         }

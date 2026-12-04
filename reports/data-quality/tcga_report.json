@@ -1,7 +1,10 @@
 {
-  "rowsProcessed": 8,
+  "dataset": "TCGA-OV (GDC PanCanAtlas CDR + MC3)",
+  "population_category": "HUMAN_CLINICAL_COHORT",
+  "rowsProcessed": 584,
   "rowsRejected": 0,
   "duplicates": 0,
-  "missingGenes": 0,
-  "timestamp": "2026-06-29T17:22:48.157397Z"
+  "source_sha256": "a5e704158bb5c51cded8a368accd999dfb259d428e88bbb0c4386078c5df9617",
+  "validation_status": "QUALITY_CONTROLLED",
+  "timestamp": "2026-12-04T06:44:43Z"
 }

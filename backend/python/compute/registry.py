@@ -89,10 +89,19 @@ class ComputeRegistry:
     result = simulate_trajectory(request.patient, request.strategy, request.control_params)
     logger.info(f"SCR: Trajectory simulation completed. TTP = {result.time_to_progression} days")
 
+    from backend.python.compute.simulation.params import get_parameter_provenance
     metrics = profile_compute(start, algorithm="RK4_LotkaVolterra")
+    merged_overrides = {**(request.patient.model_params or {}), **(request.control_params or {})}
 
     return {
       "result": result.to_json(),
+      "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+      "parameter_provenance": get_parameter_provenance(merged_overrides),
+      "simulation_notice": (
+        "Sandbox simulation only: Lotka-Volterra trajectories under uncalibrated parameters "
+        "do not predict individual clinical outcomes. Use /twin/calibrate-forecast when >= 3 "
+        "serial patient measurements are available."
+      ),
       "metadata": metrics
     }
 
@@ -974,6 +983,162 @@ class ComputeRegistry:
     Classifies a breast mass from fine-needle-aspirate nuclear features.
     """
     return TumorIntelligenceRegistry.classify_mass(data)
+
+  # =========================================================================
+  # Multimodal Ingestion, Calibrated Twin, Outcomes, Imaging & CellGemma Gates
+  # =========================================================================
+
+  @staticmethod
+  def run_fhir_ingest(data):
+    start = time.perf_counter()
+    from backend.python.compute.ingestion.fhir_mcode import ingest_fhir_bundle
+    bundle = data.get("bundle") or data
+    source_ds = data.get("source_dataset", "FHIR_R4_BUNDLE")
+    case_record = ingest_fhir_bundle(bundle, source_dataset=source_ds)
+    return {"result": case_record, "case": case_record, "metadata": profile_compute(start, algorithm="FHIR_R4_mCODE_Ingest")}
+
+  @staticmethod
+  def run_fhir_export(data):
+    start = time.perf_counter()
+    from backend.python.compute.ingestion.fhir_mcode import export_case_to_fhir_bundle
+    case_data = data.get("patient") or data.get("case") or data
+    gov = data.get("governance")
+    bundle = export_case_to_fhir_bundle(case_data, governance_decision=gov)
+    return {"result": bundle, "bundle": bundle, "metadata": profile_compute(start, algorithm="FHIR_R4_Export")}
+
+  @staticmethod
+  def run_calibrated_twin_forecast(data):
+    start = time.perf_counter()
+    from backend.python.compute.simulation.calibrated_twin import calibrate_and_forecast_patient
+    res = calibrate_and_forecast_patient(data)
+    return {"result": res, "metadata": profile_compute(start, algorithm="Patient_Calibrated_Twin")}
+
+  @staticmethod
+  def run_validated_outcomes(data):
+    start = time.perf_counter()
+    res = ResponseIntelligenceRegistry.predict_validated_outcomes(data)
+    return {"result": res, "metadata": profile_compute(start, algorithm="Validated_Outcome_Engine")}
+
+  @staticmethod
+  def run_imaging_dicom(data):
+    start = time.perf_counter()
+    from backend.python.compute.imaging.dicom_engine import RadiologyRegistry
+    res = RadiologyRegistry.analyze_dicom(data)
+    return {"result": res, "metadata": profile_compute(start, algorithm="DICOM_Lesion_Segmentation")}
+
+  @staticmethod
+  def run_imaging_recist(data):
+    start = time.perf_counter()
+    from backend.python.compute.imaging.dicom_engine import RadiologyRegistry
+    res = RadiologyRegistry.evaluate_longitudinal_recist(data)
+    return {"result": res, "metadata": profile_compute(start, algorithm="RECIST_1_1_Longitudinal")}
+
+  @staticmethod
+  def run_pathology_tile(data):
+    start = time.perf_counter()
+    from backend.python.compute.pathology.wsi_engine import PathologyRegistry
+    res = PathologyRegistry.analyze_slide_tile(data)
+    return {"result": res, "metadata": profile_compute(start, algorithm="Pathology_HE_Deconvolution")}
+
+  @staticmethod
+  def run_evidence_freshness():
+    start = time.perf_counter()
+    from backend.python.compute.evidence_rag.freshness import EvidenceFreshnessMonitor
+    res = EvidenceFreshnessMonitor.get_snapshot_status()
+    return {"result": res, "metadata": profile_compute(start, algorithm="Evidence_Freshness_Audit")}
+
+  @staticmethod
+  def run_cellgemma_gates():
+    start = time.perf_counter()
+    from backend.python.compute.cell_response.gates import evaluate_all_cellgemma_gates
+    res = evaluate_all_cellgemma_gates()
+    return {"result": res, "metadata": profile_compute(start, algorithm="CellGemma_6Gate_Audit")}
+
+  @staticmethod
+  def run_benchmark_registry():
+    start = time.perf_counter()
+    from backend.python.compute.clinical_validation.benchmark_registry import BenchmarkRegistry
+    res = BenchmarkRegistry.load_portfolio()
+    return {"result": res, "metadata": profile_compute(start, algorithm="Benchmark_Registry_Load")}
+
+  # =========================================================================
+  # Security, RBAC & Encrypted Case Store Endpoints (Workstream N)
+  # =========================================================================
+
+  @staticmethod
+  def run_security_status():
+    import os
+    start = time.perf_counter()
+    from backend.python.compute.security.auth_rbac import ROLE_PERMISSIONS
+    from backend.python.compute.security.case_store import EncryptedCaseStore
+    store = EncryptedCaseStore()
+    intact, audit_entries = store.verify_audit_chain()
+    return {
+      "result": {
+        "encryption_at_rest": "AES-256-GCM (PBKDF2-HMAC-SHA256, 200k iterations)",
+        "require_auth_strict": os.getenv("PERSEPHONE_REQUIRE_AUTH", "0").strip() in ("1", "true", "TRUE", "yes"),
+        "roles_supported": sorted(ROLE_PERMISSIONS.keys()),
+        "audit_chain_intact": intact,
+        "audit_log_entries": audit_entries,
+        "deidentification_gate": "HIPAA_SAFE_HARBOR_ACTIVE",
+      },
+      "metadata": profile_compute(start, algorithm="Security_Status_Check"),
+    }
+
+  @staticmethod
+  def run_security_issue_token(data):
+    start = time.perf_counter()
+    from backend.python.compute.security.auth_rbac import SecurityTokenManager
+    issued = SecurityTokenManager.issue_token(
+      actor_id=data.get("actor_id") or data.get("user") or "workstation-user",
+      role=data.get("role", "researcher"),
+      case_scopes=data.get("scopes"),
+      ttl_seconds=int(data.get("ttl_seconds", 3600)),
+    )
+    return {"result": issued, "metadata": profile_compute(start, algorithm="RBAC_Issue_Token")}
+
+  @staticmethod
+  def run_cases_list():
+    start = time.perf_counter()
+    from backend.python.compute.security.case_store import EncryptedCaseStore
+    store = EncryptedCaseStore()
+    cases = store.list_cases()
+    return {"result": {"cases": cases, "count": len(cases)}, "metadata": profile_compute(start, algorithm="Encrypted_Case_List")}
+
+  @staticmethod
+  def run_cases_save(data):
+    start = time.perf_counter()
+    from backend.python.compute.security.case_store import EncryptedCaseStore
+    store = EncryptedCaseStore()
+    case_obj = data.get("patient") or data.get("case") or data
+    actor_id = str(data.get("_actor_id") or "local-loopback-dev")
+    actor_role = str(data.get("_actor_role") or "researcher")
+    saved = store.save_case(case_obj, actor_id=actor_id, actor_role=actor_role)
+    return {"result": saved, "metadata": profile_compute(start, algorithm="Encrypted_Case_Save")}
+
+  @staticmethod
+  def run_cases_get(data):
+    start = time.perf_counter()
+    from backend.python.compute.security.case_store import EncryptedCaseStore
+    store = EncryptedCaseStore()
+    cid = data.get("id") or data.get("case_id")
+    actor_id = str(data.get("_actor_id") or "local-loopback-dev")
+    actor_role = str(data.get("_actor_role") or "researcher")
+    found = store.get_case(cid, actor_id=actor_id, actor_role=actor_role)
+    if found is None:
+      raise ValueError(f"Case '{cid}' not found in encrypted store.")
+    return {"result": found, "patient": found, "metadata": profile_compute(start, algorithm="Encrypted_Case_Read")}
+
+  @staticmethod
+  def run_cases_delete(data):
+    start = time.perf_counter()
+    from backend.python.compute.security.case_store import EncryptedCaseStore
+    store = EncryptedCaseStore()
+    cid = data.get("id") or data.get("case_id")
+    actor_id = str(data.get("_actor_id") or "local-loopback-dev")
+    actor_role = str(data.get("_actor_role") or "admin")
+    deleted = store.delete_case(cid, actor_id=actor_id, actor_role=actor_role, reason=str(data.get("reason") or "user_delete"))
+    return {"result": deleted, "metadata": profile_compute(start, algorithm="Encrypted_Case_Delete")}
 
 
 

@@ -26,7 +26,7 @@ export function renderPersephoneOSCockpit(container) {
             </div>
             <div>
               <div style="font-weight:700; font-size:1rem; letter-spacing:0.04em; color:#fff; display:flex; align-items:center; gap:6px;">
-                PERSEPHONE OS <span style="font-size:0.7rem; color:var(--cyan); font-weight:600;">v1.0 RUNTIME</span>
+                PERSEPHONE OS <span style="font-size:0.7rem; color:var(--cyan); font-weight:600;">v2.0 RUNTIME</span>
               </div>
               <div style="font-size:0.7rem; color:var(--text-muted); font-family:monospace;" id="os-case-meta">
                 CASE: ${escapeHtml(patient.id.toUpperCase())} · RUN: ACTIVE · CONTEXT: LOADED
@@ -436,7 +436,12 @@ Click 'Inspect Manifest' or 'Replay Case' to generate and verify manifest JSON.
         body: JSON.stringify({ patient: patient })
       });
       const data = await res.json();
-      manifestViewer.textContent = JSON.stringify(data.result || {}, null, 2);
+      const man = data.result || {};
+      const sealBadge = c.querySelector('#manifest-seal-badge');
+      if (sealBadge && man.seal_sha256) {
+        sealBadge.textContent = `SHA-256 SEAL: ${String(man.seal_sha256).slice(0, 16)}...`;
+      }
+      manifestViewer.textContent = JSON.stringify(man, null, 2);
     } catch (err) {
       console.error(err);
     }
@@ -453,6 +458,7 @@ Click 'Inspect Manifest' or 'Replay Case' to generate and verify manifest JSON.
       const replay = data.result || {};
 
       c.querySelector('#disp-sci-parity').textContent = `RMSE ${replay.scientific_parity?.rmse ?? '—'}`;
+      c.querySelector('#disp-prov-equiv').textContent = replay.seal_verified ? 'SEAL INTACT' : 'TAMPERED';
       c.querySelector('#disp-dec-concord').textContent = replay.decision_parity?.matched ? 'IDENTICAL' : 'DIVERGED';
       manifestViewer.textContent = JSON.stringify(replay, null, 2);
     } catch (err) {

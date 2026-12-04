@@ -98,29 +98,29 @@ async function renderAbstentionView(c, patient) {
       <!-- Main Decision Gate Showcase -->
       <div style="display:grid; grid-template-columns: 1.3fr 1fr; gap:0.75rem;">
         <!-- Left: Decision Card -->
-        <div class="panel-card" id="decision-gate-card" style="padding:1rem; border-left:4px solid #22c55e;">
+        <div class="panel-card" id="decision-gate-card" style="padding:1rem; border-left:4px solid #64748b;">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.75rem;">
             <div>
               <span style="font-size:0.65rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted);">Governance Verdict</span>
-              <div id="gate-verdict-title" style="font-size:1.35rem; font-weight:700; color:#22c55e; margin-top:2px;">APPROVED</div>
+              <div id="gate-verdict-title" style="font-size:1.35rem; font-weight:700; color:var(--text-secondary); margin-top:2px;">AWAITING EVALUATION</div>
             </div>
-            <div id="gate-verdict-code" style="font-family:monospace; font-size:0.75rem; padding:3px 8px; border-radius:4px; background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.3); color:#22c55e;">
-              GATE_CLEAR
+            <div id="gate-verdict-code" style="font-family:monospace; font-size:0.75rem; padding:3px 8px; border-radius:4px; background:rgba(148,163,184,0.1); border:1px solid rgba(148,163,184,0.3); color:#94a3b8;">
+              NOT_EVALUATED
             </div>
           </div>
 
           <div style="font-size:0.8rem; line-height:1.4; color:var(--text-secondary); margin-bottom:1rem;" id="gate-rationale-text">
-            All multimodal clinical parameters (genomic sensitivity, radiologic volume response, and longitudinal velocity) are concordant. Organ clearances satisfy KDIGO Stage G2 and CTCAE Grade 1 boundaries.
+            Select a candidate therapy and click 'Evaluate Gate' to run deterministic organ-function, CPIC pharmacogenomic, and multimodal concordance checks.
           </div>
 
           <!-- Calibrated Confidence Gauge -->
           <div style="margin-bottom:1rem; padding:0.6rem; border-radius:6px; background:rgba(0,0,0,0.25); border:1px solid rgba(255,255,255,0.06);">
             <div style="display:flex; justify-content:space-between; font-size:0.72rem; margin-bottom:4px;">
               <span>Rule-based score (not a probability)</span>
-              <span id="gate-confidence-val" style="font-weight:600; color:#22c55e;">—</span>
+              <span id="gate-confidence-val" style="font-weight:600; color:var(--text-secondary);">—</span>
             </div>
             <div style="height:8px; border-radius:4px; background:#1e293b; overflow:hidden; position:relative;">
-              <div id="gate-confidence-bar" style="height:100%; width:87%; background:linear-gradient(90deg, #3b82f6, #22c55e); border-radius:4px; transition:width 0.4s ease;"></div>
+              <div id="gate-confidence-bar" style="height:100%; width:0%; background:linear-gradient(90deg, #3b82f6, #22c55e); border-radius:4px; transition:width 0.4s ease;"></div>
               <div style="position:absolute; top:0; bottom:0; left:70%; width:2px; background:#ef4444;" title="Abstention Cutoff (0.70)"></div>
             </div>
             <div style="display:flex; justify-content:space-between; font-size:0.65rem; color:var(--text-muted); margin-top:3px;">
@@ -134,11 +134,11 @@ async function renderAbstentionView(c, patient) {
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem; margin-bottom:1rem; font-size:0.72rem;">
             <div style="padding:0.5rem; background:rgba(0,0,0,0.2); border-radius:4px; border:1px solid rgba(255,255,255,0.05);">
               <span class="text-muted">Epistemic Uncertainty:</span>
-              <div id="unc-epistemic" style="font-weight:600; color:var(--cyan); margin-top:2px;">0.09 (Model / Data Sparsity)</div>
+              <div id="unc-epistemic" style="font-weight:600; color:var(--cyan); margin-top:2px;">Not measured</div>
             </div>
             <div style="padding:0.5rem; background:rgba(0,0,0,0.2); border-radius:4px; border:1px solid rgba(255,255,255,0.05);">
               <span class="text-muted">Aleatoric Uncertainty:</span>
-              <div id="unc-aleatoric" style="font-weight:600; color:var(--amber); margin-top:2px;">0.14 (Biological Noise)</div>
+              <div id="unc-aleatoric" style="font-weight:600; color:var(--amber); margin-top:2px;">Not measured</div>
             </div>
           </div>
 

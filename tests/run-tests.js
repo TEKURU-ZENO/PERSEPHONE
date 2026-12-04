@@ -118,11 +118,11 @@ async function main() {
       return {
         ok: true,
         json: async () => ({
-          registryId: "REG-TEST",
+          registryId: "PERSEPHONE-REAL-DATA-REG-v2.0",
           datasets: {
-            "TCGA": { "version": "2026.01-test", "samples": 8 },
-            "CCLE": { "version": "2025.08-test", "cellLines": 4 },
-            "GDSC": { "version": "2025.12-test", "samples": 4 }
+            "TCGA": { "version": "GDC-PanCanAtlas-2018", "samples": 11160 },
+            "CCLE": { "version": "24Q4", "cellLines": 1959 },
+            "GDSC": { "version": "8.4-24Jul22", "samples": 242036 }
           }
         })
       };
@@ -132,11 +132,11 @@ async function main() {
         ok: true,
         json: async () => [
           {
-            cellLineId: "MCF7",
+            cellLineId: "MDA-MB-436",
             tissueOrigin: "breast",
-            mutations: ["BRCA1"],
-            expression: { "BRCA1": 3.75 },
-            drugSensitivity: { "Olaparib": 0.05 }
+            mutations: ["BRCA1", "RB1", "TP53"],
+            expression: { "BRCA1": 2.91 },
+            drugSensitivity: { "Olaparib": 14.82 }
           }
         ]
       };

@@ -73,8 +73,10 @@ export const TwinBuilderService = {
         expressionProfile: activeMatch ? activeMatch.expression : {}
       },
       pharmacology: {
+        epistemicClass: 'SANDBOX_SIMULATION_HYPOTHESIS',
+        populationCategory: 'EXPERIMENTAL_CANCER_MODEL',
         referenceSensitivities: activeMatch ? activeMatch.drugSensitivity : {},
-        // Expose calibrated parameter overrides for the RK4 simulator
+        // Preclinical GDSC2 sandbox scaling only — never patient-calibrated clinical efficacy
         calibratedEfficacies: this.calculateCalibratedEfficacies(activeMatch)
       },
       provenance: {

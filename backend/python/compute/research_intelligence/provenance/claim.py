@@ -32,7 +32,7 @@ class ClinicalClaim:
         self.evidence_ids = evidence_ids or []
         self.source_ids = source_ids or []
         self.generating_agent = generating_agent
-        self.confidence = float(confidence)
+        self.confidence = float(confidence) if confidence is not None else None
         self.evidence_level = evidence_level
         self.recommendation_category = recommendation_category
         self.created_at = created_at or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

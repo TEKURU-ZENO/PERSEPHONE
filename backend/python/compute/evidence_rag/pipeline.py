@@ -136,10 +136,20 @@ class _State:
 
 
 def select_provider(preferred: Optional[str] = None) -> Optional[str]:
-    """The configured provider, or None. Nothing is assumed about a model that was not chosen."""
-    if preferred and any(os.getenv(key) for key in PROVIDER_KEYS.get(preferred, ())):
-        return preferred
-    return next((name for name in PROVIDER_ORDER if any(os.getenv(key) for key in PROVIDER_KEYS[name])), None)
+    """The configured provider across both env vars and CAIR ProviderRegistry, or None."""
+    from backend.python.compute.ai_runtime.registry.providers import ProviderRegistry
+
+    candidate = preferred or ProviderRegistry.get_active_provider_name()
+    if candidate and candidate != "test-double":
+        if candidate in PROVIDER_KEYS and (
+            any(os.getenv(key) for key in PROVIDER_KEYS[candidate])
+            or ProviderRegistry.is_provider_configured(candidate)
+        ):
+            return candidate
+    for name in PROVIDER_ORDER:
+        if any(os.getenv(key) for key in PROVIDER_KEYS[name]) or ProviderRegistry.is_provider_configured(name):
+            return name
+    return None
 
 
 def _abstention(reason: str, explanation: str, notes: Sequence[str] = ()) -> EvidenceRecommendation:

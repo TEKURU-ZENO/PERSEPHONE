@@ -78,7 +78,7 @@ def run_agents(blackboard: BlackboardMemory, names: List[str], provider: Optiona
         agent = agent_class()
         output, error, gate_blocked = None, None, False
         try:
-            if name == "evidence" and provider and required:
+            if name == "evidence" and provider and provider != "test-double" and required:
                 output = _evidence_through_pipeline(blackboard, patient, required)
                 gate_blocked = not output.get("safety_gate_passed", True)
                 status = COMPLETED

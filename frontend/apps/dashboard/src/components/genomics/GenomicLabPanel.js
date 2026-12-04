@@ -164,17 +164,18 @@ function renderPharma(c) {
       const contras = res.contraindications || [];
       const out = c.querySelector('#pharma-results');
       out.innerHTML = `
-        <div style="font-size:0.75rem; font-weight:600; color:var(--cyan); margin-bottom:0.4rem;">Drug Sensitivity Predictions</div>
+        <div style="font-size:0.75rem; font-weight:600; color:var(--cyan); margin-bottom:0.2rem;">Empirical Preclinical GDSC2 Drug Sensitivity (In Vitro Cell Lines)</div>
+        <div style="font-size:0.65rem; color:var(--text-muted); margin-bottom:0.4rem;">Source: Sanger GDSC2 Release 8.4 — Experimental cell-line IC50s (µM), not clinical patient predictions.</div>
         <table style="width:100%; font-size:0.72rem; border-collapse:collapse; margin-bottom:0.75rem;">
           <tr style="color:var(--text-secondary); border-bottom:1px solid rgba(0,255,255,0.1);">
-            <th style="text-align:left; padding:4px;">Drug</th><th>Gene</th><th>IC50 (nM)</th><th>Sensitivity</th><th>Confidence</th>
+            <th style="text-align:left; padding:4px;">Drug</th><th>Gene</th><th>GDSC2 Median IC50 (µM)</th><th>Sensitivity</th><th>Confidence</th>
           </tr>
           ${drugs.slice(0,6).map(d => `<tr style="border-bottom:1px solid rgba(255,255,255,0.03);">
             <td style="padding:4px; color:var(--cyan); font-weight:600;">${escapeHtml(d.drug||'')}</td>
             <td style="padding:4px;">${escapeHtml(d.gene||'')}</td>
-            <td style="padding:4px;">${escapeHtml((d.predicted_ic50||0).toFixed(2))}</td>
-            <td style="padding:4px;"><span style="color:${escapeHtml(d.sensitivity_class==='sensitive'?'#4ade80':d.sensitivity_class==='resistant'?'#f87171':'#fbbf24')}">${escapeHtml(d.sensitivity_class||'?')}</span></td>
-            <td style="padding:4px;">${escapeHtml(((d.confidence||0)*100).toFixed(0))}%</td>
+            <td style="padding:4px;">${escapeHtml(d.predicted_ic50 != null ? Number(d.predicted_ic50).toFixed(3) : 'Not in GDSC2')}</td>
+            <td style="padding:4px;"><span style="color:${escapeHtml(d.sensitivity_class==='sensitive'?'#4ade80':d.sensitivity_class==='resistant'?'#f87171':'#fbbf24')}">${escapeHtml(d.sensitivity_class||'unclassified')}</span></td>
+            <td style="padding:4px;">${escapeHtml(d.confidence != null ? (d.confidence*100).toFixed(0) + '%' : 'Empirical')}</td>
           </tr>`).join('')}
         </table>
         ${resist.length ? `<div style="font-size:0.75rem; font-weight:600; color:var(--amber); margin-bottom:0.3rem;">Resistance Mechanisms</div>
@@ -297,24 +298,37 @@ function renderSignatures(c) {
       if (sig.dominant_signature != null) {
         c.querySelector('#sig-dom').textContent = sig.dominant_signature;
         c.querySelector('#sig-dom-name').textContent = sig.dominant_signature === 'SBS3' ? 'HRD Signature' : 'Mutational Signature';
-        c.querySelector('#sig-dom-conf').textContent = `Confidence: ${Math.round((sig.confidence || 0.92) * 100)}%`;
+        c.querySelector('#sig-dom-conf').textContent = sig.confidence != null ? `Cosine: ${Number(sig.confidence).toFixed(3)}` : 'Deconvolved (NNLS)';
+      } else {
+        c.querySelector('#sig-dom').textContent = 'Not Available';
+        c.querySelector('#sig-dom-name').textContent = '96-channel SBS spectrum required';
+        c.querySelector('#sig-dom-conf').textContent = 'Refused on gene-only list';
       }
 
-      const dist = sig.distribution || { SBS3: 0.72, SBS1: 0.20, SBS5: 0.08 };
+      const dist = sig.distribution || null;
       const contrib = c.querySelector('#sig-contrib-container');
-      contrib.innerHTML = `
-        <div style="font-size:0.75rem; font-weight:600; color:var(--cyan); margin-bottom:0.3rem;">Contributing Signatures</div>
-        <div style="display:flex; gap:0.5rem; font-size:0.7rem;">
-          ${Object.entries(dist).map(([k, val]) => `
-            <div style="flex:1;">
-              <span style="color:var(--cyan);">${escapeHtml(k)}</span>
-              <div style="height:6px; background:rgba(0,255,255,0.1); border-radius:3px; margin-top:3px;">
-                <div style="height:100%; width:${escapeHtml((val * 100).toFixed(0))}%; background:var(--cyan); border-radius:3px;"></div>
+      if (!dist || !Object.keys(dist).length) {
+        contrib.innerHTML = `
+          <div style="font-size:0.75rem; font-weight:600; color:var(--cyan); margin-bottom:0.3rem;">Contributing Signatures</div>
+          <div style="font-size:0.7rem; color:var(--text-muted);">
+            COSMIC v3.4 NNLS deconvolution requires a 96-channel somatic trinucleotide spectrum (VCF with reference build context). Gene-symbol lists alone cannot estimate SBS3/HRD exposure.
+          </div>
+        `;
+      } else {
+        contrib.innerHTML = `
+          <div style="font-size:0.75rem; font-weight:600; color:var(--cyan); margin-bottom:0.3rem;">Contributing Signatures</div>
+          <div style="display:flex; gap:0.5rem; font-size:0.7rem;">
+            ${Object.entries(dist).map(([k, val]) => `
+              <div style="flex:1;">
+                <span style="color:var(--cyan);">${escapeHtml(k)}</span>
+                <div style="height:6px; background:rgba(0,255,255,0.1); border-radius:3px; margin-top:3px;">
+                  <div style="height:100%; width:${escapeHtml((val * 100).toFixed(0))}%; background:var(--cyan); border-radius:3px;"></div>
+                </div>
               </div>
-            </div>
-          `).join('')}
-        </div>
-      `;
+            `).join('')}
+          </div>
+        `;
+      }
     } catch(e) {
       console.error('[SIGNATURES ERROR]', e);
     } finally {

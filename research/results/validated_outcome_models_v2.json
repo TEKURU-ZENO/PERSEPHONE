@@ -1,0 +1,206 @@
+{
+  "generated_utc": "2026-12-04T11:49:26.235081+00:00",
+  "survival_cohorts_summary": {
+    "BLCA": {
+      "n_train": 285,
+      "n_test": 123,
+      "events_test": 52,
+      "c_index_age_only": 0.6436,
+      "c_index_stage_only": 0.5803,
+      "c_index_penalised_cox": 0.6273,
+      "brier_3y": 0.2505,
+      "mean_observed_3y_survival": 0.3333,
+      "mean_predicted_3y_survival": 0.5011,
+      "age_range": [
+        37.0,
+        90.0
+      ],
+      "promoted": false,
+      "cdr_sha256": "a5e704158bb5c51cded8a368accd999dfb259d428e88bbb0c4386078c5df9617"
+    },
+    "BRCA": {
+      "n_train": 748,
+      "n_test": 311,
+      "events_test": 39,
+      "c_index_age_only": 0.6264,
+      "c_index_stage_only": 0.7392,
+      "c_index_penalised_cox": 0.7807,
+      "brier_3y": 0.109,
+      "mean_observed_3y_survival": 0.8497,
+      "mean_predicted_3y_survival": 0.9036,
+      "age_range": [
+        26.0,
+        90.0
+      ],
+      "promoted": true,
+      "cdr_sha256": "a5e704158bb5c51cded8a368accd999dfb259d428e88bbb0c4386078c5df9617"
+    },
+    "COAD": {
+      "n_train": 307,
+      "n_test": 123,
+      "events_test": 27,
+      "c_index_age_only": 0.5676,
+      "c_index_stage_only": 0.7435,
+      "c_index_penalised_cox": 0.7796,
+      "brier_3y": 0.1703,
+      "mean_observed_3y_survival": 0.6923,
+      "mean_predicted_3y_survival": 0.7428,
+      "age_range": [
+        34.0,
+        90.0
+      ],
+      "promoted": true,
+      "cdr_sha256": "a5e704158bb5c51cded8a368accd999dfb259d428e88bbb0c4386078c5df9617"
+    },
+    "HNSC": {
+      "n_train": 356,
+      "n_test": 167,
+      "events_test": 66,
+      "c_index_age_only": 0.5442,
+      "c_index_stage_only": 0.5749,
+      "c_index_penalised_cox": 0.5959,
+      "brier_3y": 0.26,
+      "mean_observed_3y_survival": 0.4184,
+      "mean_predicted_3y_survival": 0.5664,
+      "age_range": [
+        24.0,
+        90.0
+      ],
+      "promoted": false,
+      "cdr_sha256": "a5e704158bb5c51cded8a368accd999dfb259d428e88bbb0c4386078c5df9617"
+    },
+    "KIRC": {
+      "n_train": 381,
+      "n_test": 150,
+      "events_test": 46,
+      "c_index_age_only": 0.6374,
+      "c_index_stage_only": 0.8255,
+      "c_index_penalised_cox": 0.8357,
+      "brier_3y": 0.146,
+      "mean_observed_3y_survival": 0.6944,
+      "mean_predicted_3y_survival": 0.7443,
+      "age_range": [
+        26.0,
+        90.0
+      ],
+      "promoted": true,
+      "cdr_sha256": "a5e704158bb5c51cded8a368accd999dfb259d428e88bbb0c4386078c5df9617"
+    },
+    "LUAD": {
+      "n_train": 342,
+      "n_test": 146,
+      "events_test": 51,
+      "c_index_age_only": 0.5027,
+      "c_index_stage_only": 0.6779,
+      "c_index_penalised_cox": 0.6901,
+      "brier_3y": 0.2124,
+      "mean_observed_3y_survival": 0.5065,
+      "mean_predicted_3y_survival": 0.5846,
+      "age_range": [
+        33.0,
+        87.0
+      ],
+      "promoted": true,
+      "cdr_sha256": "a5e704158bb5c51cded8a368accd999dfb259d428e88bbb0c4386078c5df9617"
+    },
+    "LUSC": {
+      "n_train": 345,
+      "n_test": 143,
+      "events_test": 64,
+      "c_index_age_only": 0.5494,
+      "c_index_stage_only": 0.6017,
+      "c_index_penalised_cox": 0.625,
+      "brier_3y": 0.2386,
+      "mean_observed_3y_survival": 0.5,
+      "mean_predicted_3y_survival": 0.5484,
+      "age_range": [
+        39.0,
+        84.0
+      ],
+      "promoted": true,
+      "cdr_sha256": "a5e704158bb5c51cded8a368accd999dfb259d428e88bbb0c4386078c5df9617"
+    },
+    "OV": {
+      "n_train": 414,
+      "n_test": 161,
+      "events_test": 94,
+      "c_index_age_only": 0.6031,
+      "c_index_stage_only": 0.5717,
+      "c_index_penalised_cox": 0.64,
+      "brier_3y": 0.212,
+      "mean_observed_3y_survival": 0.6446,
+      "mean_predicted_3y_survival": 0.5775,
+      "age_range": [
+        26.0,
+        89.0
+      ],
+      "promoted": true,
+      "cdr_sha256": "a5e704158bb5c51cded8a368accd999dfb259d428e88bbb0c4386078c5df9617"
+    },
+    "PAAD": {
+      "n_train": 130,
+      "n_test": 51,
+      "events_test": 31,
+      "c_index_age_only": 0.5118,
+      "c_index_stage_only": 0.4645,
+      "c_index_penalised_cox": 0.4775,
+      "brier_3y": 0.1593,
+      "mean_observed_3y_survival": 0.1667,
+      "mean_predicted_3y_survival": 0.3403,
+      "age_range": [
+        35.0,
+        88.0
+      ],
+      "promoted": false,
+      "cdr_sha256": "a5e704158bb5c51cded8a368accd999dfb259d428e88bbb0c4386078c5df9617"
+    },
+    "SKCM": {
+      "n_train": 292,
+      "n_test": 116,
+      "events_test": 52,
+      "c_index_age_only": 0.5337,
+      "c_index_stage_only": 0.6267,
+      "c_index_penalised_cox": 0.5861,
+      "brier_3y": 0.198,
+      "mean_observed_3y_survival": 0.675,
+      "mean_predicted_3y_survival": 0.6702,
+      "age_range": [
+        15.0,
+        90.0
+      ],
+      "promoted": false,
+      "cdr_sha256": "a5e704158bb5c51cded8a368accd999dfb259d428e88bbb0c4386078c5df9617"
+    },
+    "UCEC": {
+      "n_train": 382,
+      "n_test": 161,
+      "events_test": 24,
+      "c_index_age_only": 0.4643,
+      "c_index_stage_only": 0.7542,
+      "c_index_penalised_cox": 0.72,
+      "brier_3y": 0.1542,
+      "mean_observed_3y_survival": 0.7625,
+      "mean_predicted_3y_survival": 0.8198,
+      "age_range": [
+        31.0,
+        90.0
+      ],
+      "promoted": true,
+      "cdr_sha256": "a5e704158bb5c51cded8a368accd999dfb259d428e88bbb0c4386078c5df9617"
+    }
+  },
+  "early_orr_summary": {
+    "n_train": 476,
+    "n_external_oak": 493,
+    "n_external_imvigor210": 93,
+    "oak_auroc_baseline_clinical": 0.5205,
+    "oak_auroc_logistic_l2": 0.8468,
+    "oak_auroc_random_forest": 0.8242,
+    "oak_auroc_gradient_boosting": 0.826,
+    "oak_auprc_logistic_l2": 0.7862,
+    "oak_brier_logistic_l2": 0.137,
+    "imvigor210_external_auroc": 0.8712,
+    "promoted": true,
+    "laleh_sha256": "ffca72e8b9a54129d2245c315ba89d8169e63dbd2c971119a63f454e5fe63e3d"
+  }
+}

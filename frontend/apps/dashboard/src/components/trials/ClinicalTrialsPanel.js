@@ -167,7 +167,8 @@ function renderMatched(c, patient) {
           <span>Compute: <strong>${escapeHtml(data.result.processingTimeMs)} ms</strong></span>
         </div>
         <div style="display:flex; flex-direction:column; gap:0.5rem;">
-          ${trials.slice(0, 6).map(t => {
+          ${trials.slice(0, 6).map((t, idx) => {
+            const isTop = idx === 0 && Boolean(t.isEligible);
             const statusText = (t.eligibility && t.enrollment)
               ? (t.eligibility === 'eligible' && t.enrollment === 'recruiting'
                   ? 'eligible'
@@ -321,30 +322,32 @@ function renderDetails(c, patient) {
 
 // ── Geography & Filters ────────────────────────────────────────────────────
 function renderFilters(c, patient) {
+  const userLoc = patient.location || patient.country || 'Not provided on case record';
+  const matchedCount = (patient.trials || []).length;
   c.innerHTML = `
     <div class="panel-card" style="padding:0.75rem;">
       <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
         <i data-lucide="map-pin" style="width:14px; height:14px; color:var(--cyan);"></i>
-        <span style="font-weight:600; font-size:0.85rem;">Geographic Feasibility & Site Allocation: <span style="color:var(--cyan);">${escapeHtml(patient.diagnosis || 'Active Condition')}</span></span>
+        <span style="font-weight:600; font-size:0.85rem;">Geographic Feasibility &amp; Site Allocation: <span style="color:var(--cyan);">${escapeHtml(patient.diagnosis || 'Active Condition')}</span></span>
       </div>
       <p class="text-muted" style="font-size:0.72rem; margin-bottom:0.6rem;">
-        Trial sites mapped across proximity tiers: Local (commutable < 50 mi), Regional/National, and International academic centers.
+        Recorded patient location: <strong>${escapeHtml(userLoc)}</strong>. Site proximity is computed strictly from verified ClinicalTrials.gov protocol locations; no institution names are assumed when location is absent.
       </p>
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.5rem; margin-bottom:0.75rem;">
         <div style="border:1px solid rgba(74,222,128,0.2); border-radius:6px; padding:0.5rem; text-align:center;">
-          <div style="font-size:0.68rem; color:var(--text-secondary);">Local Sites (< 50 mi)</div>
-          <div style="font-size:1.2rem; font-weight:700; color:#4ade80;">Active Centers</div>
-          <div style="font-size:0.65rem; color:var(--text-secondary);">MSKCC, Weill Cornell, Columbia</div>
+          <div style="font-size:0.68rem; color:var(--text-secondary);">Patient Location</div>
+          <div style="font-size:0.95rem; font-weight:700; color:#4ade80;">${escapeHtml(patient.city || patient.country || 'Unspecified')}</div>
+          <div style="font-size:0.65rem; color:var(--text-secondary);">Proximity filter requires patient city/country</div>
         </div>
         <div style="border:1px solid rgba(0,255,255,0.2); border-radius:6px; padding:0.5rem; text-align:center;">
-          <div style="font-size:0.68rem; color:var(--text-secondary);">National Sites (US)</div>
-          <div style="font-size:1.2rem; font-weight:700; color:var(--cyan);">Network Centers</div>
-          <div style="font-size:0.65rem; color:var(--text-secondary);">MD Anderson, Dana-Farber, NIH Clinical Center</div>
+          <div style="font-size:0.68rem; color:var(--text-secondary);">Linked NCT Protocols</div>
+          <div style="font-size:1.1rem; font-weight:700; color:var(--cyan);">${escapeHtml(matchedCount)}</div>
+          <div style="font-size:0.65rem; color:var(--text-secondary);">Verified against datasets/knowledge/verified_trials.json</div>
         </div>
         <div style="border:1px solid rgba(251,191,36,0.2); border-radius:6px; padding:0.5rem; text-align:center;">
-          <div style="font-size:0.68rem; color:var(--text-secondary);">International</div>
-          <div style="font-size:1.2rem; font-weight:700; color:var(--amber);">Global Consortium</div>
-          <div style="font-size:0.65rem; color:var(--text-secondary);">Royal Marsden, Gustave Roussy</div>
+          <div style="font-size:0.68rem; color:var(--text-secondary);">Recruitment Gate</div>
+          <div style="font-size:0.95rem; font-weight:700; color:var(--amber);">Recruiting Preferred</div>
+          <div style="font-size:0.65rem; color:var(--text-secondary);">Active, not recruiting down-weighted (0.15)</div>
         </div>
       </div>
     </div>

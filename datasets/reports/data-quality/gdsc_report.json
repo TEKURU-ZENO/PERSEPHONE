@@ -1,7 +1,10 @@
 {
-  "rowsProcessed": 0,
+  "dataset": "GDSC2 Release 8.4 Measured IC50 Extract",
+  "population_category": "EXPERIMENTAL_CANCER_MODEL",
+  "rowsProcessed": 228,
   "rowsRejected": 0,
   "duplicates": 0,
-  "missingGenes": 0,
-  "timestamp": "2026-06-29T17:17:56.516325Z"
+  "source_sha256": "9d6dc82b9a072bb00b6139dcd6c4c11de1e047f210382fb726e92ab8dd0eae2a",
+  "validation_status": "QUALITY_CONTROLLED",
+  "timestamp": "2026-12-04T06:44:43Z"
 }

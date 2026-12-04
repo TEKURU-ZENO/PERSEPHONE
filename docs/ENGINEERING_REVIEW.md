@@ -281,3 +281,17 @@ These are beyond code changes, and mostly beyond what one developer can do alone
 - **Node:** 35 of 35 suites pass, with both servers running. This includes the new gateway security and dashboard escaping suites.
 - **Dashboard:** checked in the browser.
 - **Nothing committed.**
+
+---
+
+## Addendum (2026-12-04): Master Implementation & Completion Pass (v2.0)
+
+In the v2.0 completion pass (`docs/PROJECT_ROADMAP.md`, `research/results/master_benchmark_portfolio.md`), the remaining engineering and scientific gaps identified above were addressed:
+
+1. **Real-Data Provenance & Purge (`provenance_contract.py`):** Replaced all synthetic/toy CSVs and JSONs in `datasets/` with SHA-256-verified TCGA-OV (`N=584`) and GDSC2+DepMap (`12` cell lines, `228` IC50s) extracts; removed fake ClinVar/DrugBank entries; purged the SHA-256 hash-fabricated IC50 generator in `sensitivity_predictor.py`; separated sandbox simulation parameters from serial patient calibration.
+2. **OS Kernel & Tamper-Sensitive Replay (`compute/os/`):** Replaced singleton global `BlackboardMemory`/`OSEventBus`/`ProvenanceLedger` state with per-run isolation (`run_state.py`), topological wave parallelism (`DAGScheduler`), post-pipeline `evaluate_authoritative_governance` (including `DeterministicSafetyGate`), and a real `CaseReplayEngine` achieving `100%` tamper recall (`40/40`) and `0%` clean false divergence (`BM-14`).
+3. **Multimodal Ingestion, Imaging & Pathology:** Added HL7 FHIR R4 + mCODE ingestion/export (`fhir_mcode.py`), GRCh37/38 build-locked VCF parsing + somatic/germline separation (`BM-06`), calibrated Explicit/Implicit-VR DICOM Part 10 + RECIST 1.1 (`BM-10`), and Ruifrok–Johnston H&E stain deconvolution + OOD glass refusal (`BM-11`).
+4. **Validated Outcome Models & Calibrated Twin:** Added `< 3` visit refusal (`calibrated_twin.py`), Visit-2 RECIST 1.1 Early ORR validated externally on held-out `Study_4` (`AUROC 0.8468` vs `0.5205`, `BM-03`), and Pan-Cancer Age+Stage Penalised Cox OS across `7/11` promoted TCGA cohorts (`BM-04`).
+5. **Fresh Held-Out Safety Benchmark (`independent_benchmark_v6`):** Created a 40-case non-overlapping CGI/CPIC/organ-trap benchmark (`0%` overlap with `v1..v5`), achieving `0.0%` unsafe rate vs `20.0%` ungated baseline (`BM-12`).
+6. **Security & Workstation UI (`compute/security/`):** Added HMAC-SHA256 RBAC bearer tokens (`researcher`, `clinician_reviewer`, `admin`), AES-256-GCM SQLite case encryption at rest with HIPAA Safe-Harbor identifier checks and hash-chained audit logs, unified CAIR/Evidence-RAG provider routing, mounted Panel `2.0`, and removed all remaining UI mock fallbacks (`957/957` HTML template interpolations verified escaped).
+7. **Remaining External Gate (`docs/CLINICIAN_REVIEW_FREEZE.md`):** Independent multi-specialist human clinician review (`N >= 200` cases) is frozen and packaged for external board-certified oncology reviewers.

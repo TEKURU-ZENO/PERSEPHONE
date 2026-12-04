@@ -1,38 +1,54 @@
-# PERSEPHONE Development Roadmap
+# PERSEPHONE Master Implementation Roadmap & 15-Point Acceptance Contract
 
-This roadmap tracks the development lifecycle of the PERSEPHONE Precision Oncology Platform across all 20 completed engineering and scientific phases.
+This document records the engineering and scientific status of PERSEPHONE under the **Master Implementation & Completion Plan (v2.0)**. Rather than marking subsystems "complete" by UI presence alone, every workstream is tracked against real-data provenance, locked external benchmarks (`research/results/master_benchmark_portfolio.json`), and explicit epistemic boundaries (`docs/PRODUCT_SPECIFICATION.md`).
 
 ---
 
-## 20-Phase Architectural Roadmap
+## 1. Non-Negotiable Scientific Principles
 
-| Phase | Subsystem / Milestone | Status | Key Deliverables & Clinical Capabilities |
+1. **Real-World Evidence Only:** Zero synthetic patient records, fabricated clinical outcomes, or hash-invented measurements in active datasets, calibration, or benchmarks (`RecordOriginContract` in `backend/python/compute/common/provenance_contract.py`).
+2. **Independent Locked Benchmarks:** Every promoted capability is backed by a SHA-256-locked dataset, preregistered split, external/statistical baselines, and reproducible results (`BM-01` through `BM-14`).
+3. **Scientific Honesty:** Negative and null external findings are preserved (`BM-01` inter-center PSA transfer, `BM-02` solid-tumour CT RECIST LVCF parity, ICGC transcriptomic survival retirement, CellGemma bulk RNA-seq gate rejection).
+4. **Clinician Review Last:** Technical, external validation, and security/privacy gates are complete and frozen; live human clinician scoring (`docs/CLINICIAN_REVIEW_FREEZE.md`) awaits external board-certified specialists.
+
+---
+
+## 2. Workstream Status Matrix (Workstreams A – O)
+
+| Workstream | Scope | Status | Epistemic Class & External Benchmark Evidence |
 | :---: | :--- | :---: | :--- |
-| **01** | **Simulation Profile Operating Environment (DTOE)** | ✅ Complete | Palantir-style mission control header, observable patient state store (`patient.store.js`), stochastic IoT biometric simulation, CA-125 kinetics, and histopathology scan viewer. |
-| **02** | **Tumor Dynamics Simulator & Scenario Projections** | ✅ Complete | Coupled 4th-order Runge-Kutta (RK4) numerical ODE solver, Lotka-Volterra clonal competition ($S_S$ vs $S_R$), resistance fitness cost ($\alpha_2 < \alpha_1$), single-compartment PK, toxicity PD, and Regimen Scenario Simulator. |
-| **03** | **Biomedical Knowledge Graph Explorer** | ✅ Complete | Zero-dependency HTML5 Canvas 2D force-directed layout engine, depth-first causal path tracing, mutation-to-drug-to-trial relational mapping, and parameter tooltip evidence grounding. |
-| **04** | **Deterministic 5-Agent Tumor Board DAG** | ✅ Complete | Stateful 5-agent sequential debate (`Evolution` $\to$ `Planning` $\to$ `Evidence` $\to$ `Safety` $\to$ `Consensus`), typewriter console logs, 0–100 Evidence Strength Score, and persistent recommendation snapshots. |
-| **05** | **Clinical Memory Workspace & Graph-Linking** | ✅ Complete | In-memory semantic indexing, TF-IDF concept parsing, multi-factor ranking matrix, audit trail persistence (`audit/recommendations/`), and visual graph node dispatching. |
-| **06** | **Multi-Omics Dataset Ingestion & Feature Store** | ✅ Complete | Canonical schemas and ETL quality control pipelines for TCGA ovarian cohort, CCLE reference cell lines, GDSC IC50 drug sensitivities, ClinVar, DrugBank, and Reactome pathways. |
-| **07** | **Scientific Compute Runtime (SCR) & Parity Engine** | ✅ Complete | High-performance Python backend (Port 5000) coupled with Node API gateway (Port 3000), cross-language RK4 simulation parity (RMSE < 1e-4), graph pathfinding parity, and latency benchmarking. |
-| **08** | **Graph-RAG v2 Hybrid Reasoning Engine** | ✅ Complete | Multi-hop clinical retrieval combining biomedical vector similarity search with structured graph traversal, entity resolution, and clinical grounding gate enforcement. |
-| **09** | **Reinforcement Learning Dosing Policy Optimization** | ✅ Complete | Gym-compatible oncology dosing environment (`OncologyGymEnv`), Deep Q-Network (DQN) training loops, continuous/discretized Actor-Critic evaluation, experience replay buffer, and treatment holiday scheduling. |
-| **10** | **Clinical Model Calibration & Uncertainty Bands** | ✅ Complete | Model parameter evaluation against clinical benchmark ranges, parametric bootstrap uncertainty quantification, and 95% confidence intervals for tumor volume trajectories. |
-| **11** | **Clinical AI Runtime (CAIR) & Collaborative Council** | ✅ Complete | Enterprise runtime infrastructure with execution context scoping, provider middleware, health check daemons, and foundational 14-agent council coordination. |
-| **12** | **Multimodal Imaging Intelligence Platform** | ❌ Removed | The segmentation and retrieval code returned made-up output, so it was deleted. Imaging needs real models and data before it returns. |
-| **13** | **Genomic Intelligence & Pharmacogenomics Platform** | ✅ Complete | Somatic variant annotator, authentic COSMIC v3.4 SBS 96×86 mutational signature fitting via Non-Negative Least Squares (NNLS), drug-gene interaction resolver, secondary resistance mapping, and combination synergy prediction. |
-| **14** | **Clinical Trials Intelligence Platform** | ✅ Complete | Real ClinicalTrials.gov registry enforcement (16 verified trials, strict Parity test), structured eligibility criteria extraction, organ lineage and biomarker matching, protein change normalization (`p.Gly12Asp` $\to$ `G12D`), and negative screening enforcement. |
-| **15** | **Clinical Monitoring & Longitudinal Intelligence** | ✅ Complete | Longitudinal time-series biomarker tracking, RECIST 1.1 radiographic tumor burden kinetics, molecular lead-time forecasting (ctDNA detection prior to imaging), and clinical escalation trigger rules. |
-| **16** | **Response Intelligence & Digital Biomarkers Platform** | ✅ Complete | Multimodal response classification, RECIST response kinetic modeling, composite digital biomarker synthesis, resistance escape velocity prediction, and multimodal feature fusion. |
-| **17** | **Synthetic Cohort & Regimen Scenario Simulation Lab** | ✅ Complete | 21st Council Agent (`CounterfactualResearchAgent`), multi-arm RK4 cohort simulation, statistical power analysis, and Scenario Simulation Assumption Manifest documenting coupled Lotka-Volterra ODE dynamics under uncalibrated parameters. |
-| **18** | **Clinical Knowledge & Research Intelligence Platform** | ✅ Complete | Council Agent (`ResearchIntelligenceAgent`), automated guideline parsing (NCCN, ASCO, ESMO), temporal guideline validity tracking, contradiction detection, SHA-256 hash chain cryptographic citation lineage, and clinical Grounding Gate. |
-| **19** | **Clinical Safety, Governance & Validation Platform** | ✅ Complete | 23rd Council Agent (`GovernanceAgent`), deterministic rule engines for KDIGO 2024 (renal), CTCAE v5.0 (toxicity), and CPIC (pharmacogenomics), Clinical Abstention Engine with 4 strict reason codes, Multimodal Discordance Index, and ECE/Brier calibration. |
-| **20** | **PERSEPHONE OS Capstone Integration Layer** | ✅ Complete | Unification of the 20 Council Agents across 5 Intelligence Planes, `ClinicalCaseContext` execution unit, `PersephoneKernel` DAG scheduler with 3-tier failure containment, `ExperimentManifest` (Schema v1.0, SHA-256 seal), `CaseReplayEngine` (RMSE < 1e-4), and PERSEPHONE OS Cockpit. |
+| **A** | **Product Specification & Population Separation** | ✅ Verified | `docs/PRODUCT_SPECIFICATION.md`; 4 non-pooled population classes (`HUMAN_CLINICAL_COHORT`, `EXPERIMENTAL_CANCER_MODEL`, `MOLECULAR_GENOMIC_REFERENCE`, `RADIOLOGY_PATHOLOGY_COLLECTION`). |
+| **B** | **Synthetic Purge & Provenance Enforcement** | ✅ Verified | 11-field `RecordOriginContract`; verified TCGA-OV (`N=584`) + GDSC2/DepMap (`12` lines, `228` IC50s) extracts; `require_calibrated_patient_params()` blocks uncalibrated predictions. |
+| **C** | **PERSEPHONE OS Kernel, DAG & Replay** | ✅ Verified | Run-scoped Blackboard/EventBus/Merkle Ledger, wave-parallel `DAGScheduler`, post-pipeline `evaluate_authoritative_governance`, `100%` replay tamper sensitivity (`BM-14`). |
+| **D** | **Unified 14-Benchmark Registry** | ✅ Verified | `BenchmarkRegistry` (`BM-01`..`BM-14`): `10` superiority, `1` non-inferiority, `2` retained baselines, `1` gated experimental. |
+| **E** | **Longitudinal Calibrated Digital Twin** | ✅ Verified | Refuses `< 3` visits; stacked PSA forecasting (`next_cycle.md`: `-0.45` RMSE on Cycle 3; `BM-01` inter-center parity); `LVCF` retained on CT diameters (`BM-02`); preclinical PDX (`BM-05`: `84/99` beat LVCF). |
+| **F** | **Validated Clinical Outcome Modelling** | ✅ Verified | Visit-2 RECIST 1.1 Early ORR (`BM-03`: external `Study_4` AUROC `0.8468` vs `0.5205` baseline); Pan-Cancer Age+Stage Penalised Cox (`BM-04`: `7/11` cohorts promoted); transcriptomic risk retired. |
+| **G** | **Genomics, Signatures & Pharmacogenomics** | ✅ Verified | Raw/annotated VCF (GRCh37/38, CNVs/fusions, CCF clonality), somatic vs germline separation (`BM-06`: `90%` vs `65%` gene-only), COSMIC v3.4 NNLS (`BM-07`), empirical GDSC2 IC50s (`BM-08`). |
+| **H** | **CellGemma & Experimental Cell Perturbation** | ✅ Verified | 6-gate validator (`cell_response/gates.py`, `BM-09`): bulk RNA-seq rejected (`r=0.367 < 0.405`), Tahoe-100M exposure audited, quarantined from clinical twin. |
+| **I** | **Evidence Intelligence & Safety Gate** | ✅ Verified | Retrieval-first DAG + DeBERTa entailment + FDA/DailyMed interaction check + unclear-fusion rule; CGI v5 (`2.0%` vs `39.2%` unsafe) + fresh non-overlapping v6 (`BM-12`: `0.0%` vs `20.0%` unsafe). |
+| **J** | **Clinical Trial Matching & Eligibility** | ✅ Verified | Criterion-level allele, lineage, recruitment (`Active, not recruiting` down-weighted to `0.15`), ECOG, CNS, and renal exclusion checks (`BM-13`: `100%` vs `72.9%` keyword baseline). |
+| **K** | **Radiology DICOM & RECIST 1.1** | ✅ Verified | Pure-Python Explicit/Implicit-VR DICOM Part 10 parser, HIPAA PHI gate, sub-millimeter Feret calibration, longitudinal RECIST 1.1 preventing `73` false PD calls on `1,470` CT series (`BM-10`). |
+| **L** | **Digital Pathology & Cytopathology** | ✅ Verified | Ruifrok–Johnston H&E optical density deconvolution + OOD glass refusal, HPA v25 IHC verification, WDBC (`AUROC 0.9960`), PCAWG tissue v2 (`+23.6` pts, metastatic BRCA refused) (`BM-11`). |
+| **M** | **Clinical Data Interoperability (FHIR/mCODE)** | ✅ Verified | Standards-based FHIR R4 + mCODE bundle ingestion and `DiagnosticReport` provenance export (`fhir_mcode.py`). |
+| **N** | **Security, RBAC, Privacy & Encrypted Store** | ✅ Verified | HMAC-SHA256 scoped bearer tokens, AES-256-GCM SQLite `EncryptedCaseStore`, HIPAA Safe-Harbor identifier gate, SHA-256 hash-chained audit & erasure logs. |
+| **O** | **Independent Multi-Specialist Clinician Review** | ⏸️ Frozen / Ready | Technical freeze complete (`docs/CLINICIAN_REVIEW_FREEZE.md`, `tests/clinician_benchmark/`); awaiting external board-certified clinicians (`N >= 200` cases). |
 
 ---
 
-## Technical Verification Summary
-- **Python Scientific Unit Tests**: 179 / 179 tests passing (`backend/python/tests/scientific`)
-- **Node Integration & Reproducibility Suite**: 37 / 37 suites passing (`tests/run-tests.js`)
-- **Verified Clinical Trials Registry**: 100% parity enforced across 16 authentic ClinicalTrials.gov protocols
-- **Mutational Signature Engine**: Authentic COSMIC v3.4 96×86 reference matrix with canonical LF SHA-256 hash
+## 3. 15-Item Master Completion Contract Checklist
+
+- [x] **1. Zero synthetic contamination** in active research/clinical datasets, calibration, and benchmarks
+- [x] **2. Dataset provenance & SHA-256 registry** across all 4 population categories
+- [x] **3. Calibrated vs sandbox parameter separation** (`require_calibrated_patient_params`)
+- [x] **4. Run-scoped PERSEPHONE OS kernel**, wave-parallel DAG scheduler, and tamper-sensitive `CaseReplayEngine`
+- [x] **5. Unified 14-benchmark `BenchmarkRegistry`** with preregistered SHA-256 locks and baseline comparisons
+- [x] **6. Standards-based FHIR R4 / mCODE clinical ingestion** and explicit missingness reporting
+- [x] **7. Build-checked VCF genomic pipeline**, somatic/germline separation, and COSMIC v3.4 bootstrap CIs
+- [x] **8. Empirical GDSC2 pharmacogenomics** and 6-gate CellGemma quarantine
+- [x] **9. Calibrated longitudinal twin** (`>= 3` visits) with honest baseline retention (`LVCF` on CT diameters)
+- [x] **10. Externally validated outcome models** (`BM-03` Early ORR, `BM-04` Clinical Cox OS) with domain-shift abstention
+- [x] **11. DICOM Part 10 + RECIST 1.1 radiology** and Ruifrok–Johnston H&E pathology with OOD refusal gates
+- [x] **12. Fresh non-overlapping v6 clinical safety benchmark** and criterion-level trial eligibility engine
+- [x] **13. HMAC-SHA256 RBAC, AES-256-GCM encrypted case store**, and HIPAA Safe-Harbor de-identification
+- [x] **14. Honest Workstation UI** (`957/957` escaped HTML interpolations, zero fabricated fallbacks)
+- [ ] **15. Live Human Independent Clinician Review (`N >= 200`)** — *Frozen & packaged in [`CLINICIAN_REVIEW_FREEZE.md`](./CLINICIAN_REVIEW_FREEZE.md); requires external clinicians.*
