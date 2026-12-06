@@ -2,7 +2,7 @@ name: PERSEPHONE Test Verification Suite
 
 on:
   push:
-    branches: [ main, dev ]
+    branches: [ main, dev, 'evidence/**' ]
   pull_request:
     branches: [ main ]
 
@@ -25,7 +25,7 @@ jobs:
         run: python -m pytest backend/python/tests -q
       - name: Verify dataset SHA-256 provenance & unified benchmark registry
         run: |
-          python -c "from backend.python.compute.clinical_validation.benchmark_registry import BenchmarkRegistry; p = BenchmarkRegistry.load_portfolio(); assert p['summary']['total_benchmarks'] == 14"
+          python -c "from backend.python.compute.clinical_validation.benchmark_registry import BenchmarkRegistry; p = BenchmarkRegistry.load_portfolio(); assert p['summary']['total_benchmarks'] == 14; p2 = BenchmarkRegistry.load_evidence_portfolio(); assert len(p2['benchmarks']) == 14"
       - name: Start Python SCR and Node gateway
         run: |
           # Training and case-store writes during suites go to temporary folders, never tracked dirs.

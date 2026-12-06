@@ -154,30 +154,45 @@ class PersephoneKernel:
                 msg = cau.get("message") or str(cau) if isinstance(cau, dict) else str(cau)
                 warnings.append({"category": "organ_dose_caution", "drug": resolved_drug, "detail": msg})
 
-        if explicit_drug:
+        if resolved_drug:
             from backend.python.compute.clinical_evidence.safety_gate import DeterministicSafetyGate
             from backend.python.compute.clinical_evidence.schemas import EvidenceRecommendation, PatientClinicalProfile
+            from backend.python.compute.trials.eligibility_extractor import EligibilityExtractor
+
+            def _norm_mut_entry(item: Any) -> str:
+                if isinstance(item, dict):
+                    g = str(item.get("gene") or "").strip().upper()
+                    alt = EligibilityExtractor.normalize_protein_change(
+                        item.get("alteration") or item.get("variant") or item.get("effect") or ""
+                    )
+                    return f"{g} {alt}".strip() if g else str(alt)
+                raw_s = str(item).strip()
+                parts = raw_s.split()
+                if len(parts) == 2 and parts[1].startswith("p."):
+                    return f"{parts[0].upper()} {EligibilityExtractor.normalize_protein_change(parts[1])}"
+                return raw_s
+
             somatic_muts = list(patient.get("somatic_mutations") or patient.get("variants") or (patient.get("genomics") or {}).get("variants") or [])
             germline_muts = list(patient.get("germline_variants") or [])
             prof = PatientClinicalProfile(
                 patient_id=str(patient.get("id") or "os-case"),
                 cancer_type=str(cancer_type or ""),
                 stage=str(stage or ""),
-                somatic_mutations=[str(m) for m in somatic_muts],
-                germline_variants=[str(g) for g in germline_muts],
+                somatic_mutations=[_norm_mut_entry(m) for m in somatic_muts],
+                germline_variants=[_norm_mut_entry(g) for g in germline_muts],
                 prior_therapies=[str(t) for t in (patient.get("prior_therapies") or [])],
                 allergies_hypersensitivities=[str(a) for a in (patient.get("allergies_hypersensitivities") or patient.get("allergies") or [])],
                 organ_function=labs,
                 current_medications=[str(m) for m in (patient.get("current_medications") or [])],
             )
-            gate_check = DeterministicSafetyGate.evaluate(prof, EvidenceRecommendation(recommendation=str(explicit_drug)), offer_alternative=False)
+            gate_check = DeterministicSafetyGate.evaluate(prof, EvidenceRecommendation(recommendation=str(resolved_drug)), offer_alternative=False)
             if not gate_check.passed:
                 for viol in gate_check.violations:
-                    blocking_findings.append({"category": "deterministic_safety_gate", "drug": explicit_drug, "detail": viol})
+                    blocking_findings.append({"category": "deterministic_safety_gate", "drug": resolved_drug, "detail": viol})
                     if viol not in reasons:
                         reasons.append(viol)
             elif gate_check.requires_override and gate_check.override_reason:
-                warnings.append({"category": "deterministic_safety_override", "drug": explicit_drug, "detail": gate_check.override_reason})
+                warnings.append({"category": "deterministic_safety_override", "drug": resolved_drug, "detail": gate_check.override_reason})
 
         # 5. Evidence DAG safety gate, resistance, unclear variant type, and label interactions
         discordance_score = 0.0

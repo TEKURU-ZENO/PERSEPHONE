@@ -1,0 +1,2857 @@
+{
+  "schema_version": "1.0",
+  "source": "Human Protein Atlas v25 normal_tissue.tsv.zip",
+  "source_zip_sha256": "fa2315e5a53ecffd9427a5bfe219c8cc41b54089ef6f6be7b5d79b5455e0677f",
+  "genes": {
+    "ERBB2": [
+      {
+        "gene": "ERBB2",
+        "tissue": "Adipose tissue",
+        "cell_type": "adipocytes",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Adrenal gland",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Appendix",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Appendix",
+        "cell_type": "lymphoid tissue",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Bone marrow",
+        "cell_type": "hematopoietic cells",
+        "level": "Low",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Breast",
+        "cell_type": "adipocytes",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Breast",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Breast",
+        "cell_type": "myoepithelial cells",
+        "level": "Medium",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Bronchus",
+        "cell_type": "basal cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (cell body)",
+        "level": "Low",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (cilia axoneme)",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (ciliary rootlets)",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (tip of cilia)",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Bronchus",
+        "cell_type": "goblet cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Caudate",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Caudate",
+        "cell_type": "neuronal cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in granular layer",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in molecular layer",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Cerebellum",
+        "cell_type": "Purkinje cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Cerebral cortex",
+        "cell_type": "endothelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Cerebral cortex",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuronal cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuropil",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Cervix",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ERBB2",
+        "tissue": "Cervix",
+        "cell_type": "squamous epithelial cells",
+        "level": "Low",
+        "reliability": "Enhanced"
+      }
+    ],
+    "EGFR": [
+      {
+        "gene": "EGFR",
+        "tissue": "Adipose tissue",
+        "cell_type": "adipocytes",
+        "level": "Low",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Adrenal gland",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Appendix",
+        "cell_type": "glandular cells",
+        "level": "Low",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Appendix",
+        "cell_type": "lymphoid tissue",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Bone marrow",
+        "cell_type": "hematopoietic cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Breast",
+        "cell_type": "adipocytes",
+        "level": "Low",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Breast",
+        "cell_type": "glandular cells",
+        "level": "Low",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Breast",
+        "cell_type": "myoepithelial cells",
+        "level": "Low",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Bronchus",
+        "cell_type": "basal cells",
+        "level": "High",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (cell body)",
+        "level": "Medium",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (cilia axoneme)",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (ciliary rootlets)",
+        "level": "Medium",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (tip of cilia)",
+        "level": "Low",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Bronchus",
+        "cell_type": "goblet cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Caudate",
+        "cell_type": "glial cells",
+        "level": "Low",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Caudate",
+        "cell_type": "neuronal cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in granular layer",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in molecular layer",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Cerebellum",
+        "cell_type": "Purkinje cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Cerebral cortex",
+        "cell_type": "endothelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Cerebral cortex",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuronal cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuropil",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Cervix",
+        "cell_type": "glandular cells",
+        "level": "Low",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "EGFR",
+        "tissue": "Cervix",
+        "cell_type": "squamous epithelial cells",
+        "level": "Medium",
+        "reliability": "Enhanced"
+      }
+    ],
+    "MET": [
+      {
+        "gene": "MET",
+        "tissue": "Adipose tissue",
+        "cell_type": "adipocytes",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Adrenal gland",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Appendix",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Appendix",
+        "cell_type": "lymphoid tissue",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Bone marrow",
+        "cell_type": "hematopoietic cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Breast",
+        "cell_type": "adipocytes",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Breast",
+        "cell_type": "glandular cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Breast",
+        "cell_type": "myoepithelial cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Bronchus",
+        "cell_type": "respiratory epithelial cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Caudate",
+        "cell_type": "glial cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Caudate",
+        "cell_type": "neuronal cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in granular layer",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in molecular layer",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Cerebellum",
+        "cell_type": "Purkinje cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Cerebral cortex",
+        "cell_type": "endothelial cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Cerebral cortex",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuronal cells",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuropil",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Cervix",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Cervix",
+        "cell_type": "squamous epithelial cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Colon",
+        "cell_type": "endothelial cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Colon",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Colon",
+        "cell_type": "peripheral nerve/ganglion",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Duodenum",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "MET",
+        "tissue": "Endometrium",
+        "cell_type": "cells in endometrial stroma",
+        "level": "Not detected",
+        "reliability": "Approved"
+      }
+    ],
+    "ALK": [
+      {
+        "gene": "ALK",
+        "tissue": "Adipose tissue",
+        "cell_type": "adipocytes",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Adrenal gland",
+        "cell_type": "glandular cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Appendix",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Appendix",
+        "cell_type": "lymphoid tissue",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Bone marrow",
+        "cell_type": "hematopoietic cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Breast",
+        "cell_type": "adipocytes",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Breast",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Breast",
+        "cell_type": "myoepithelial cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Bronchus",
+        "cell_type": "respiratory epithelial cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Caudate",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Caudate",
+        "cell_type": "neuronal cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in granular layer",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in molecular layer",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Cerebellum",
+        "cell_type": "Purkinje cells",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Cerebral cortex",
+        "cell_type": "endothelial cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Cerebral cortex",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuronal cells",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuropil",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Cervix",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Cervix",
+        "cell_type": "squamous epithelial cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Colon",
+        "cell_type": "endothelial cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Colon",
+        "cell_type": "glandular cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Colon",
+        "cell_type": "peripheral nerve/ganglion",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Duodenum",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "ALK",
+        "tissue": "Endometrium",
+        "cell_type": "cells in endometrial stroma",
+        "level": "Low",
+        "reliability": "Approved"
+      }
+    ],
+    "ROS1": [
+      {
+        "gene": "ROS1",
+        "tissue": "N/A",
+        "cell_type": "N/A",
+        "level": "N/A",
+        "reliability": "Uncertain"
+      }
+    ],
+    "CD274": [
+      {
+        "gene": "CD274",
+        "tissue": "Adipose tissue",
+        "cell_type": "adipocytes",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Adrenal gland",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Appendix",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Appendix",
+        "cell_type": "lymphoid tissue",
+        "level": "Medium",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Bone marrow",
+        "cell_type": "hematopoietic cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Breast",
+        "cell_type": "adipocytes",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Breast",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Breast",
+        "cell_type": "myoepithelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Caudate",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Caudate",
+        "cell_type": "neuronal cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in granular layer",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in molecular layer",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Cerebellum",
+        "cell_type": "Purkinje cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Cerebral cortex",
+        "cell_type": "endothelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Cerebral cortex",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuronal cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuropil",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Cervix",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Cervix",
+        "cell_type": "squamous epithelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Colon",
+        "cell_type": "endothelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Colon",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Colon",
+        "cell_type": "peripheral nerve/ganglion",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Duodenum",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Endometrium",
+        "cell_type": "cells in endometrial stroma",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "CD274",
+        "tissue": "Endometrium",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      }
+    ],
+    "BRCA1": [
+      {
+        "gene": "BRCA1",
+        "tissue": "Adipose tissue",
+        "cell_type": "adipocytes",
+        "level": "Low",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Adrenal gland",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Appendix",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Appendix",
+        "cell_type": "lymphoid tissue",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Bone marrow",
+        "cell_type": "hematopoietic cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Breast",
+        "cell_type": "adipocytes",
+        "level": "Low",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Breast",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Breast",
+        "cell_type": "myoepithelial cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Bronchus",
+        "cell_type": "basal cells",
+        "level": "Not detected",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (cell body)",
+        "level": "Not detected",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (cilia axoneme)",
+        "level": "Not detected",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (ciliary rootlets)",
+        "level": "Not detected",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (tip of cilia)",
+        "level": "Not detected",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Bronchus",
+        "cell_type": "goblet cells",
+        "level": "Not detected",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Caudate",
+        "cell_type": "glial cells",
+        "level": "Low",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Caudate",
+        "cell_type": "neuronal cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in granular layer",
+        "level": "Low",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in molecular layer",
+        "level": "Low",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Cerebellum",
+        "cell_type": "Purkinje cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Cerebral cortex",
+        "cell_type": "endothelial cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Cerebral cortex",
+        "cell_type": "glial cells",
+        "level": "Low",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuronal cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuropil",
+        "level": "Low",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Cervix",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRCA1",
+        "tissue": "Cervix",
+        "cell_type": "squamous epithelial cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      }
+    ],
+    "BRCA2": [
+      {
+        "gene": "BRCA2",
+        "tissue": "N/A",
+        "cell_type": "N/A",
+        "level": "N/A",
+        "reliability": "Uncertain"
+      }
+    ],
+    "KRAS": [
+      {
+        "gene": "KRAS",
+        "tissue": "Adipose tissue",
+        "cell_type": "adipocytes",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Adrenal gland",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Appendix",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Appendix",
+        "cell_type": "lymphoid tissue",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Bone marrow",
+        "cell_type": "hematopoietic cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Breast",
+        "cell_type": "adipocytes",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Breast",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Breast",
+        "cell_type": "myoepithelial cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Bronchus",
+        "cell_type": "respiratory epithelial cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Caudate",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Caudate",
+        "cell_type": "neuronal cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in granular layer",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in molecular layer",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Cerebellum",
+        "cell_type": "Purkinje cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Cerebral cortex",
+        "cell_type": "endothelial cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Cerebral cortex",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuronal cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuropil",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Cervix",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Cervix",
+        "cell_type": "squamous epithelial cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Colon",
+        "cell_type": "endothelial cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Colon",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Colon",
+        "cell_type": "peripheral nerve/ganglion",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Duodenum",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "KRAS",
+        "tissue": "Endometrium",
+        "cell_type": "cells in endometrial stroma",
+        "level": "Not detected",
+        "reliability": "Approved"
+      }
+    ],
+    "BRAF": [
+      {
+        "gene": "BRAF",
+        "tissue": "Adipose tissue",
+        "cell_type": "adipocytes",
+        "level": "Low",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Adrenal gland",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Appendix",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Appendix",
+        "cell_type": "lymphoid tissue",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Bone marrow",
+        "cell_type": "hematopoietic cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Breast",
+        "cell_type": "adipocytes",
+        "level": "Not detected",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Breast",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Breast",
+        "cell_type": "myoepithelial cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Bronchus",
+        "cell_type": "respiratory epithelial cells",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Caudate",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Caudate",
+        "cell_type": "neuronal cells",
+        "level": "Low",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in granular layer",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in molecular layer",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Cerebellum",
+        "cell_type": "Purkinje cells",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Cerebral cortex",
+        "cell_type": "endothelial cells",
+        "level": "Low",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Cerebral cortex",
+        "cell_type": "glial cells",
+        "level": "Low",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuronal cells",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuropil",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Cervix",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Cervix",
+        "cell_type": "squamous epithelial cells",
+        "level": "Low",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Colon",
+        "cell_type": "endothelial cells",
+        "level": "Not detected",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Colon",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Colon",
+        "cell_type": "peripheral nerve/ganglion",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Duodenum",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "BRAF",
+        "tissue": "Endometrium",
+        "cell_type": "cells in endometrial stroma",
+        "level": "Medium",
+        "reliability": "Supported"
+      }
+    ],
+    "PIK3CA": [
+      {
+        "gene": "PIK3CA",
+        "tissue": "Adipose tissue",
+        "cell_type": "adipocytes",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Adrenal gland",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Appendix",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Appendix",
+        "cell_type": "lymphoid tissue",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Bone marrow",
+        "cell_type": "hematopoietic cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Breast",
+        "cell_type": "adipocytes",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Breast",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Breast",
+        "cell_type": "myoepithelial cells",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Bronchus",
+        "cell_type": "basal cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (cell body)",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (cilia axoneme)",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (ciliary rootlets)",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (tip of cilia)",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Bronchus",
+        "cell_type": "goblet cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Caudate",
+        "cell_type": "glial cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Caudate",
+        "cell_type": "neuronal cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in granular layer",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in molecular layer",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Cerebellum",
+        "cell_type": "Purkinje cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Cerebral cortex",
+        "cell_type": "endothelial cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Cerebral cortex",
+        "cell_type": "glial cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuronal cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuropil",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Cervix",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PIK3CA",
+        "tissue": "Cervix",
+        "cell_type": "squamous epithelial cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      }
+    ],
+    "ESR1": [
+      {
+        "gene": "ESR1",
+        "tissue": "Adipose tissue",
+        "cell_type": "adipocytes",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Adrenal gland",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Appendix",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Appendix",
+        "cell_type": "lymphoid tissue",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Bone marrow",
+        "cell_type": "hematopoietic cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Breast",
+        "cell_type": "adipocytes",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Breast",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Breast",
+        "cell_type": "myoepithelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Bronchus",
+        "cell_type": "basal cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (cell body)",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (cilia axoneme)",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (ciliary rootlets)",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (tip of cilia)",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Bronchus",
+        "cell_type": "goblet cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Caudate",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Caudate",
+        "cell_type": "neuronal cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in granular layer",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in molecular layer",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Cerebellum",
+        "cell_type": "Purkinje cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Cerebral cortex",
+        "cell_type": "endothelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Cerebral cortex",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuronal cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuropil",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Cervix",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "ESR1",
+        "tissue": "Cervix",
+        "cell_type": "squamous epithelial cells",
+        "level": "High",
+        "reliability": "Enhanced"
+      }
+    ],
+    "PGR": [
+      {
+        "gene": "PGR",
+        "tissue": "Adipose tissue",
+        "cell_type": "adipocytes",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Adrenal gland",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Appendix",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Appendix",
+        "cell_type": "lymphoid tissue",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Bone marrow",
+        "cell_type": "hematopoietic cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Breast",
+        "cell_type": "adipocytes",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Breast",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Breast",
+        "cell_type": "myoepithelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Bronchus",
+        "cell_type": "basal cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (cell body)",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (cilia axoneme)",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (ciliary rootlets)",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (tip of cilia)",
+        "level": "Low",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Bronchus",
+        "cell_type": "goblet cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Caudate",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Caudate",
+        "cell_type": "neuronal cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in granular layer",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in molecular layer",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Cerebellum",
+        "cell_type": "Purkinje cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Cerebral cortex",
+        "cell_type": "endothelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Cerebral cortex",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuronal cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuropil",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Cervix",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "PGR",
+        "tissue": "Cervix",
+        "cell_type": "squamous epithelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      }
+    ],
+    "AR": [
+      {
+        "gene": "AR",
+        "tissue": "Adipose tissue",
+        "cell_type": "adipocytes",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Adrenal gland",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Appendix",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Appendix",
+        "cell_type": "lymphoid tissue",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Bone marrow",
+        "cell_type": "hematopoietic cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Breast",
+        "cell_type": "adipocytes",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Breast",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Breast",
+        "cell_type": "myoepithelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Bronchus",
+        "cell_type": "respiratory epithelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Caudate",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Caudate",
+        "cell_type": "neuronal cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in granular layer",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in molecular layer",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Cerebellum",
+        "cell_type": "Purkinje cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Cerebral cortex",
+        "cell_type": "endothelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Cerebral cortex",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuronal cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuropil",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Cervix",
+        "cell_type": "glandular cells",
+        "level": "Low",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Cervix",
+        "cell_type": "squamous epithelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Colon",
+        "cell_type": "endothelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Colon",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Colon",
+        "cell_type": "peripheral nerve/ganglion",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Duodenum",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "AR",
+        "tissue": "Endometrium",
+        "cell_type": "cells in endometrial stroma",
+        "level": "Medium",
+        "reliability": "Enhanced"
+      }
+    ],
+    "MLH1": [
+      {
+        "gene": "MLH1",
+        "tissue": "Adipose tissue",
+        "cell_type": "adipocytes",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Adrenal gland",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Appendix",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Appendix",
+        "cell_type": "lymphoid tissue",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Bone marrow",
+        "cell_type": "hematopoietic cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Breast",
+        "cell_type": "adipocytes",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Breast",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Breast",
+        "cell_type": "myoepithelial cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Bronchus",
+        "cell_type": "basal cells",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (cell body)",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (cilia axoneme)",
+        "level": "Not detected",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (ciliary rootlets)",
+        "level": "Not detected",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Bronchus",
+        "cell_type": "ciliated cells (tip of cilia)",
+        "level": "Not detected",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Bronchus",
+        "cell_type": "goblet cells",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Caudate",
+        "cell_type": "glial cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Caudate",
+        "cell_type": "neuronal cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in granular layer",
+        "level": "Low",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in molecular layer",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Cerebellum",
+        "cell_type": "Purkinje cells",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Cerebral cortex",
+        "cell_type": "endothelial cells",
+        "level": "Low",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Cerebral cortex",
+        "cell_type": "glial cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuronal cells",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuropil",
+        "level": "Not detected",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Cervix",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MLH1",
+        "tissue": "Cervix",
+        "cell_type": "squamous epithelial cells",
+        "level": "High",
+        "reliability": "Supported"
+      }
+    ],
+    "MSH2": [
+      {
+        "gene": "MSH2",
+        "tissue": "Adipose tissue",
+        "cell_type": "adipocytes",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Adrenal gland",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Appendix",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Appendix",
+        "cell_type": "lymphoid tissue",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Bone marrow",
+        "cell_type": "hematopoietic cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Breast",
+        "cell_type": "adipocytes",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Breast",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Breast",
+        "cell_type": "myoepithelial cells",
+        "level": "Low",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Bronchus",
+        "cell_type": "respiratory epithelial cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Caudate",
+        "cell_type": "glial cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Caudate",
+        "cell_type": "neuronal cells",
+        "level": "Not detected",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in granular layer",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in molecular layer",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Cerebellum",
+        "cell_type": "Purkinje cells",
+        "level": "Not detected",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Cerebral cortex",
+        "cell_type": "endothelial cells",
+        "level": "Low",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Cerebral cortex",
+        "cell_type": "glial cells",
+        "level": "High",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuronal cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuropil",
+        "level": "Not detected",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Cervix",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Cervix",
+        "cell_type": "squamous epithelial cells",
+        "level": "Low",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Colon",
+        "cell_type": "endothelial cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Colon",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Colon",
+        "cell_type": "peripheral nerve/ganglion",
+        "level": "Not detected",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Duodenum",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Supported"
+      },
+      {
+        "gene": "MSH2",
+        "tissue": "Endometrium",
+        "cell_type": "cells in endometrial stroma",
+        "level": "Low",
+        "reliability": "Supported"
+      }
+    ],
+    "TP53": [
+      {
+        "gene": "TP53",
+        "tissue": "Adipose tissue",
+        "cell_type": "adipocytes",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Adrenal gland",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Appendix",
+        "cell_type": "endocrine cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Appendix",
+        "cell_type": "enterocytes",
+        "level": "Low",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Appendix",
+        "cell_type": "enterocytes - Microvilli",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Appendix",
+        "cell_type": "germinal center cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Appendix",
+        "cell_type": "goblet cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Appendix",
+        "cell_type": "non-germinal center cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Bone marrow",
+        "cell_type": "hematopoietic cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Breast",
+        "cell_type": "adipocytes",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Breast",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Breast",
+        "cell_type": "myoepithelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Bronchus",
+        "cell_type": "respiratory epithelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Caudate",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Caudate",
+        "cell_type": "neuronal cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in granular layer",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in molecular layer",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Cerebellum",
+        "cell_type": "Purkinje cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Cerebral cortex",
+        "cell_type": "endothelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Cerebral cortex",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuronal cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuropil",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Cervix",
+        "cell_type": "glandular cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Cervix",
+        "cell_type": "squamous epithelial cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      },
+      {
+        "gene": "TP53",
+        "tissue": "Colon",
+        "cell_type": "endocrine cells",
+        "level": "Not detected",
+        "reliability": "Enhanced"
+      }
+    ],
+    "PTEN": [
+      {
+        "gene": "PTEN",
+        "tissue": "Adipose tissue",
+        "cell_type": "adipocytes",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Adrenal gland",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Appendix",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Appendix",
+        "cell_type": "lymphoid tissue",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Bone marrow",
+        "cell_type": "hematopoietic cells",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Breast",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Breast",
+        "cell_type": "myoepithelial cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Bronchus",
+        "cell_type": "respiratory epithelial cells",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Caudate",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Caudate",
+        "cell_type": "neuronal cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in granular layer",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Cerebellum",
+        "cell_type": "cells in molecular layer",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Cerebellum",
+        "cell_type": "Purkinje cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Cerebral cortex",
+        "cell_type": "endothelial cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Cerebral cortex",
+        "cell_type": "glial cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuronal cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Cerebral cortex",
+        "cell_type": "neuropil",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Cervix",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Cervix",
+        "cell_type": "squamous epithelial cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Colon",
+        "cell_type": "endothelial cells",
+        "level": "Not detected",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Colon",
+        "cell_type": "glandular cells",
+        "level": "High",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Duodenum",
+        "cell_type": "glandular cells",
+        "level": "Medium",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Endometrium",
+        "cell_type": "cells in endometrial stroma",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Endometrium",
+        "cell_type": "glandular cells",
+        "level": "Low",
+        "reliability": "Approved"
+      },
+      {
+        "gene": "PTEN",
+        "tissue": "Endometrium",
+        "cell_type": "cells in endometrial stroma",
+        "level": "Not detected",
+        "reliability": "Approved"
+      }
+    ]
+  }
+}

@@ -2,7 +2,7 @@ name: PERSEPHONE Code Quality & Lint
 
 on:
   push:
-    branches: [ main, dev ]
+    branches: [ main, dev, 'evidence/**' ]
   pull_request:
     branches: [ main ]
 

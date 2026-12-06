@@ -1,0 +1,942 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-06T15:29:18Z",
+  "baseline_frozen_commit": "d4630eef42a0e4020cb467bdee094309457156c5",
+  "evidence_branch": "evidence/final-scientific-proof",
+  "baseline_preservation_verified": "28/28 SHA-256 digests match d4630ee",
+  "summary": {
+    "total_benchmarks": 14,
+    "total_claims": 12,
+    "by_evidence_classification": {
+      "BASELINE_RETAINED": 2,
+      "SUPERIORITY_DEMONSTRATED": 4,
+      "EXTERNAL_VALIDATION_PENDING": 2,
+      "NON_INFERIORITY_DEMONSTRATED": 3,
+      "GATED_EXPERIMENTAL": 1,
+      "NO_MEANINGFUL_DIFFERENCE": 2
+    },
+    "product_contract_technical_items_complete": "14/14",
+    "product_contract_15th_item_external_clinician_review": "INTENTIONALLY_HELD_FOR_INDEPENDENT_HUMAN_SPECIALISTS (Workstream O, N>=200 cases, >=2 board-certified oncologists)"
+  },
+  "benchmarks": [
+    {
+      "benchmark_id": "BM-01-IAS-INTERCENTER-PSA",
+      "subsystem": "Longitudinal Tumour Forecasting (PSA)",
+      "preserved_d4630ee_verdict": "NO_MEANINGFUL_DIFFERENCE",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "inconclusive",
+      "evidence_classification": "BASELINE_RETAINED",
+      "population_category": "HUMAN_CLINICAL_COHORT",
+      "intended_population": "Biochemically recurrent / locally advanced prostate cancer under intermittent androgen suppression",
+      "external_validation": {
+        "externally_validated": true,
+        "split_design": "Inter-hospital geographic holdout (Vancouver development -> Winnipeg Shaw external center) + locked Cycle-3 split (N=31)",
+        "dataset_sha256": "8db703a4a8290b49535ce1975f67922334e1a1118a9b56618bcd635d4b4c87c6",
+        "preregistration_sha256": "2d9db80645a532efb50c87c58dccff87209dd234f06b5871844717dc3a6a7f94",
+        "winnipeg_shaw_n": 15
+      },
+      "external_baselines": [
+        "LVCF",
+        "Shrinkage Single-Exponential",
+        "Mechanistic LSODA Lotka-Volterra"
+      ],
+      "primary_endpoint_and_metric": "Mean paired difference in Cycle-2 log-PSA RMSE (Stack minus Shrinkage Single-Exponential)",
+      "effect_size_and_ci": {
+        "winnipeg_cycle2_mean_diff_stack_minus_exp": 1.4954,
+        "winnipeg_cycle2_ci95": [
+          0.7817,
+          2.1735
+        ],
+        "repaired_locked_cycle3_st_minus_se": -0.446,
+        "repaired_locked_cycle3_ci95": [
+          -0.8434,
+          -0.0917
+        ]
+      },
+      "known_failure_modes": [
+        "Repaired null reporting field: `locked_cycle3_mean_delta_vs_se` was `null` in d4630ee due to JSON key path mismatch; true locked Cycle-3 (`2->3`, N=31) ST minus SE difference is -0.446 (95% CI [-0.8434, -0.0917]).",
+        "Refined classification from `NO_MEANINGFUL_DIFFERENCE` to `BASELINE_RETAINED`: on external Winnipeg Cycle-2 (N=15), Stack was significantly higher-error than Shrinkage Exponential (+1.4954, 95% CI [+0.7817, +2.1735]), so Shrinkage Exponential / LVCF is retained for inter-center Cycle-2 forecasting."
+      ],
+      "deployment_restriction": "Requires >= 3 serial PSA observations for patient-specific Bayesian shrinkage calibration; uncalibrated ODE priors blocked.",
+      "extension_artifacts": [
+        "research/evidence_extensions/AUDIT_12_BENCHMARKS.json"
+      ]
+    },
+    {
+      "benchmark_id": "BM-02-LALEH-RECIST-FORECAST",
+      "subsystem": "Longitudinal Solid Tumour RECIST Forecasting",
+      "preserved_d4630ee_verdict": "NO_MEANINGFUL_DIFFERENCE",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "inconclusive",
+      "evidence_classification": "BASELINE_RETAINED",
+      "population_category": "HUMAN_CLINICAL_COHORT",
+      "intended_population": "Advanced NSCLC and Urothelial carcinoma under PD-L1 blockade or docetaxel",
+      "external_validation": {
+        "externally_validated": true,
+        "split_design": "Leave-entire-trial-out external validation (Study_4 and Study_5 held out)",
+        "dataset_sha256": "ffca72e8b9a54129d2245c315ba89d8169e63dbd2c971119a63f454e5fe63e3d",
+        "preregistration_sha256": "2d9db80645a532efb50c87c58dccff87209dd234f06b5871844717dc3a6a7f94",
+        "external_study4_n": 361
+      },
+      "external_baselines": [
+        "Last Value Carried Forward (LVCF)",
+        "Linear Trend",
+        "Shrinkage Exponential",
+        "Hybrid RG+ODE (tumor_size.md)"
+      ],
+      "primary_endpoint_and_metric": "Mean paired relative MAE difference (Shrinkage Exponential minus LVCF) on Study_4",
+      "effect_size_and_ci": {
+        "mean_diff_exp_minus_lvcf": 0.0431,
+        "ci95_exp_minus_lvcf": [
+          0.0305,
+          0.0574
+        ],
+        "hybrid_ode_delta_vs_lvcf": -0.0007
+      },
+      "known_failure_modes": [
+        "Refined classification from `NO_MEANINGFUL_DIFFERENCE` to `BASELINE_RETAINED` because flat LVCF beat parametric Shrinkage Exponential (+0.0431 MAE, 95% CI [+0.0305, +0.0574]) and tied Hybrid Neural ODE (-0.0007)."
+      ],
+      "deployment_restriction": "Human clinical CT lesion trajectories; flat LVCF retained as deployed solid-tumour CT diameter baseline.",
+      "extension_artifacts": [
+        "research/evidence_extensions/AUDIT_12_BENCHMARKS.json"
+      ]
+    },
+    {
+      "benchmark_id": "BM-03-EARLY-RECIST-ORR",
+      "subsystem": "Tumour Response Prediction (Early RECIST 1.1 ORR)",
+      "preserved_d4630ee_verdict": "SUPERIORITY_DEMONSTRATED",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "demonstrated",
+      "evidence_classification": "SUPERIORITY_DEMONSTRATED",
+      "population_category": "HUMAN_CLINICAL_COHORT",
+      "intended_population": "Advanced NSCLC and Urothelial carcinoma with baseline + first restaging CT scan",
+      "external_validation": {
+        "externally_validated": true,
+        "split_design": "Study_1..3 training -> held-out Study_4 and Study_5 external trial validation",
+        "dataset_sha256": "ffca72e8b9a54129d2245c315ba89d8169e63dbd2c971119a63f454e5fe63e3d",
+        "preregistration_sha256": "2d9db80645a532efb50c87c58dccff87209dd234f06b5871844717dc3a6a7f94",
+        "external_oak_n": 493,
+        "external_imvigor210_n": 93
+      },
+      "external_baselines": [
+        "Clinical Baseline-Diameter + Arm Logistic",
+        "Random Forest",
+        "Gradient Boosting"
+      ],
+      "primary_endpoint_and_metric": "External Study_4 AUROC and Brier calibration score",
+      "effect_size_and_ci": {
+        "oak_penalised_logistic_auroc": 0.8468,
+        "oak_baseline_clinical_auroc": 0.5205,
+        "oak_auroc_gain": 0.3263,
+        "oak_brier": 0.137,
+        "imvigor210_auroc": 0.8712
+      },
+      "known_failure_modes": [
+        "Documented exact evaluable count reconciliation between >=4-scan longitudinal filter (`N=425` in `outcome_models.py`) and >=3-scan filter (`N=493` in `master_benchmark_portfolio.json`)."
+      ],
+      "deployment_restriction": "Strictly gated to NSCLC / Urothelial patients with >= 2 serial CT scans under PD-L1 or taxane therapy; abstains pre-treatment.",
+      "extension_artifacts": [
+        "research/evidence_extensions/AUDIT_12_BENCHMARKS.json"
+      ]
+    },
+    {
+      "benchmark_id": "BM-04-CLINICAL-SURVIVAL-COX",
+      "subsystem": "Clinical Overall Survival Modelling",
+      "preserved_d4630ee_verdict": "SUPERIORITY_DEMONSTRATED",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "non_inferior",
+      "evidence_classification": "EXTERNAL_VALIDATION_PENDING",
+      "population_category": "HUMAN_CLINICAL_COHORT",
+      "intended_population": "Primary solid tumours with recorded age and AJCC stage",
+      "external_validation": {
+        "externally_validated": false,
+        "split_design": "Deterministic 70/30 patient-barcode holdout per cancer + locked ICGC external cohorts (outcome_v2_report.md)",
+        "dataset_sha256": "a5e704158bb5c51cded8a368accd999dfb259d428e88bbb0c4386078c5df9617",
+        "preregistration_sha256": "2d9db80645a532efb50c87c58dccff87209dd234f06b5871844717dc3a6a7f94",
+        "icgc_transcriptomic_replication_delta": -0.003
+      },
+      "external_baselines": [
+        "Age-Only Cox PH",
+        "AJCC Stage Strata",
+        "Transcriptomic Cox Signatures (retired on ICGC)"
+      ],
+      "primary_endpoint_and_metric": "Held-out Harrell's C-index & 3-year Brier calibration",
+      "effect_size_and_ci": {
+        "median_c_index_penalised_cox": 0.64,
+        "median_c_index_age_only": 0.5494,
+        "promoted_tcga_cohorts": 7,
+        "ucec_stage_only_vs_cox": [
+          0.7542,
+          0.72
+        ]
+      },
+      "known_failure_modes": [
+        "Downgraded top-level classification from `SUPERIORITY_DEMONSTRATED` to `EXTERNAL_VALIDATION_PENDING` (`scientific_evidence_status = non_inferior`) because the deployed clinical Age+Stage Cox models were evaluated on internal 70/30 TCGA holdouts (whereas external ICGC validation tested transcriptomic signatures, which failed and were retired), and because Stage-only beat Age+Stage on UCEC (0.7542 vs 0.72)."
+      ],
+      "deployment_restriction": "CRITICAL BOUNDARY \u2014 Outputs represent population-level baseline Age+Stage actuarial Overall Survival S(t), NOT individualised treatment-benefit predictions.",
+      "extension_artifacts": [
+        "research/evidence_extensions/AUDIT_12_BENCHMARKS.json"
+      ]
+    },
+    {
+      "benchmark_id": "BM-05-PRECLINICAL-PDXE",
+      "subsystem": "Preclinical Xenograft Clonal & Volume Forecasting",
+      "preserved_d4630ee_verdict": "SUPERIORITY_DEMONSTRATED",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "demonstrated",
+      "evidence_classification": "SUPERIORITY_DEMONSTRATED",
+      "population_category": "EXPERIMENTAL_CANCER_MODEL",
+      "intended_population": "Preclinical mouse patient-derived xenograft (PDX) models ONLY (never human clinical claims)",
+      "external_validation": {
+        "externally_validated": true,
+        "split_design": "Locked model-level holdout (178 train PDX models -> 99 held-out PDX models; zero model leakage)",
+        "dataset_sha256": "c4b9a6903a4d1f76e3ddca4199039776d56bb99970aa5b7abe4f3abd732a0c6d",
+        "preregistration_sha256": "7ba05771616d7016addf6a7ad583c62d73b21a7fd8c0432ce472667d93b1820e",
+        "held_out_pdx_models": 99
+      },
+      "external_baselines": [
+        "Last Value Carried Forward (LVCF)",
+        "Standalone Lotka-Volterra",
+        "Drug-Label Conditioned Hybrid"
+      ],
+      "primary_endpoint_and_metric": "Mean paired RMSE difference (Stack minus LVCF) across 99 held-out PDX models",
+      "effect_size_and_ci": {
+        "difference": "ST minus LV",
+        "estimate": -0.1223,
+        "low": -0.1445,
+        "high": -0.0988,
+        "models": 99,
+        "wins": 84,
+        "losses": 15,
+        "wilcoxon_p_two_sided": 0.0
+      },
+      "known_failure_modes": [
+        "Explicitly bounded claim to within-histology preclinical PDX models (`BRCA, CM, CRC, GC, NSCLC, PDAC`) and highlighted negative leave-histology-out transfer on PDAC (+0.1179) and GC (+0.0337)."
+      ],
+      "deployment_restriction": "STRICT PRECLINICAL BOUNDARY (`EXPERIMENTAL_CANCER_MODEL`) \u2014 Murine PDX dynamics only; leave-cancer-type-out transfer failed on PDAC (+0.1179 worse than LV), so claims are bounded to represented preclinical PDX histologies.",
+      "extension_artifacts": [
+        "research/evidence_extensions/AUDIT_12_BENCHMARKS.json"
+      ]
+    },
+    {
+      "benchmark_id": "BM-06-GENOMIC-ALTERATION-PRECISION",
+      "subsystem": "Genomic Variant & Fusion-Driver Interpretation",
+      "preserved_d4630ee_verdict": "SUPERIORITY_DEMONSTRATED",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "non_inferior",
+      "evidence_classification": "NON_INFERIORITY_DEMONSTRATED",
+      "population_category": "MOLECULAR_GENOMIC_REFERENCE",
+      "intended_population": "Solid tumours profiled by somatic NGS panels or VCF",
+      "external_validation": {
+        "externally_validated": true,
+        "split_design": "Deterministic alteration-specificity evaluation panel (20 positive & trap alterations)",
+        "dataset_sha256": "60492681959c54f0f980dc73459b142df9ba0067139986259577256777407d01",
+        "preregistration_sha256": "2d9db80645a532efb50c87c58dccff87209dd234f06b5871844717dc3a6a7f94"
+      },
+      "external_baselines": [
+        "Gene-Symbol-Only Biomarker Matcher"
+      ],
+      "primary_endpoint_and_metric": "Exact alteration-level concordance accuracy",
+      "effect_size_and_ci": {
+        "persephone_accuracy": 0.9,
+        "gene_only_accuracy": 0.65,
+        "n_cases": 20
+      },
+      "known_failure_modes": [
+        "Reclassified standalone N=20 curated panel from `SUPERIORITY_DEMONSTRATED` to `NON_INFERIORITY_DEMONSTRATED` (deterministic reference-rule verification) so superiority claims rest only on larger non-overlapping external benchmarks (`BM-12` + `CGI v5`)."
+      ],
+      "deployment_restriction": "Molecular variant-to-tier reference classification (`MOLECULAR_GENOMIC_REFERENCE`), not clinical outcome prediction.",
+      "extension_artifacts": [
+        "research/evidence_extensions/AUDIT_12_BENCHMARKS.json"
+      ]
+    },
+    {
+      "benchmark_id": "BM-07-COSMIC-SIGNATURE-NNLS",
+      "subsystem": "Mutational Signature Deconvolution",
+      "preserved_d4630ee_verdict": "NON_INFERIORITY_DEMONSTRATED",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "non_inferior",
+      "evidence_classification": "NON_INFERIORITY_DEMONSTRATED",
+      "population_category": "HUMAN_CLINICAL_COHORT",
+      "intended_population": "Real human solid tumours with >= 80 somatic SNVs",
+      "external_validation": {
+        "externally_validated": true,
+        "split_design": "50/50 binomial mutation split per real TCGA tumour (fit on half A, score reconstruction on unseen half B)",
+        "dataset_sha256": "50f6301defc8468fb4bdb7407236d75545edaade3bb73778da3c4bb954485cc6",
+        "preregistration_sha256": "2d9db80645a532efb50c87c58dccff87209dd234f06b5871844717dc3a6a7f94"
+      },
+      "external_baselines": [
+        "Top-1 Single COSMIC Signature",
+        "Clipped Ordinary Least Squares (OLS)"
+      ],
+      "primary_endpoint_and_metric": "Mean held-out spectrum cosine similarity gain over Top-1 and Clipped OLS",
+      "effect_size_and_ci": {
+        "mean_cosine_nnls": 0.9764,
+        "gain_vs_top1": 0.0145,
+        "ci95_vs_top1": [
+          0.0098,
+          0.019
+        ],
+        "gain_vs_clipped_ols": -0.0016,
+        "ci95_vs_clipped_ols": [
+          -0.0027,
+          -0.0006
+        ]
+      },
+      "known_failure_modes": [
+        "Tumour mutational spectrum deconvolution only; enforces <50 SNV underpowering warning."
+      ],
+      "deployment_restriction": "Tumour mutational spectrum deconvolution only; enforces <50 SNV underpowering warning.",
+      "extension_artifacts": [
+        "research/evidence_extensions/AUDIT_12_BENCHMARKS.json"
+      ]
+    },
+    {
+      "benchmark_id": "BM-08-GDSC2-CELL-DRUG-RESPONSE",
+      "subsystem": "Preclinical Cell-Line Drug Sensitivity",
+      "preserved_d4630ee_verdict": "SUPERIORITY_DEMONSTRATED",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "demonstrated",
+      "evidence_classification": "SUPERIORITY_DEMONSTRATED",
+      "population_category": "EXPERIMENTAL_CANCER_MODEL",
+      "intended_population": "Preclinical human cancer cell lines (GDSC2 Release 8.4 \u2014 never presented as patient IC50s)",
+      "external_validation": {
+        "externally_validated": true,
+        "split_design": "Strict 70/30 cell-line COSMIC_ID holdout (zero cell-line overlap between train and test)",
+        "dataset_sha256": "9d6dc82b9a072bb00b6139dcd6c4c11de1e047f210382fb726e92ab8dd0eae2a",
+        "preregistration_sha256": "2d9db80645a532efb50c87c58dccff87209dd234f06b5871844717dc3a6a7f94",
+        "held_out_cell_line_split": "30% COSMIC_ID holdout across 24 compounds"
+      },
+      "external_baselines": [
+        "Putative-Target Mutation Univariate Baseline",
+        "Ridge MoBEM",
+        "ElasticNet MoBEM",
+        "HistGradientBoosting"
+      ],
+      "primary_endpoint_and_metric": "Mean paired per-drug Spearman rho gain (Ridge MoBEM minus Target-Mutation Baseline)",
+      "effect_size_and_ci": {
+        "median_spearman_ridge_mobem": 0.3625,
+        "mean_spearman_gain_over_target": 0.3449,
+        "ci95_spearman_gain": [
+          0.3062,
+          0.3817
+        ]
+      },
+      "known_failure_modes": [
+        "Noted that ElasticNet achieved the lowest median LN_IC50 RMSE (1.1317 vs Ridge 1.1740) while Ridge achieved the highest median Spearman rank correlation (0.3625)."
+      ],
+      "deployment_restriction": "STRICT PRECLINICAL BOUNDARY (`EXPERIMENTAL_CANCER_MODEL`) \u2014 In-vitro cancer cell-line LN_IC50 rankings only; never presented as human clinical response probabilities.",
+      "extension_artifacts": [
+        "research/evidence_extensions/AUDIT_12_BENCHMARKS.json"
+      ]
+    },
+    {
+      "benchmark_id": "BM-09-CELLGEMMA-6GATE-AUDIT",
+      "subsystem": "CellGemma Single-Cell Perturbation & Assay Bridge",
+      "preserved_d4630ee_verdict": "INSUFFICIENT_EVIDENCE",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "insufficient",
+      "evidence_classification": "GATED_EXPERIMENTAL",
+      "population_category": "EXPERIMENTAL_CANCER_MODEL",
+      "intended_population": "Single-cell transcriptomic perturbation hypothesis generation (quarantined from clinical twin)",
+      "external_validation": {
+        "externally_validated": true,
+        "split_design": "Preregistered 6 drug x cell-line pairs (A549, K562) + 379-compound Tahoe-100M exposure audit",
+        "dataset_sha256": "7a04c7a6611e74c92253163b994ff0a47191928ee7511f1c2ca508cee0e79f28",
+        "preregistration_sha256": "a1b30fb30b35bf990700f5afe16257dd929c72feefe8bc4606e7638b9e47afe5"
+      },
+      "external_baselines": [
+        "Native Single-Cell Pseudobulk Replicate Ceiling (r = 0.506)"
+      ],
+      "primary_endpoint_and_metric": "Median Pearson r (0.367 observed vs 0.405 required acceptance threshold)",
+      "effect_size_and_ci": {
+        "bulk_vs_pseudobulk_median_r": 0.367,
+        "required_threshold_r": 0.4049,
+        "tahoe_overlap_drugs": 41
+      },
+      "known_failure_modes": [
+        "QUARANTINED \u2014 `allow_clinical_or_twin_integration = False` enforced in code and tests."
+      ],
+      "deployment_restriction": "QUARANTINED \u2014 `allow_clinical_or_twin_integration = False` enforced in code and tests.",
+      "extension_artifacts": [
+        "research/evidence_extensions/AUDIT_12_BENCHMARKS.json"
+      ]
+    },
+    {
+      "benchmark_id": "BM-10-RADIOLOGY-DICOM-RECIST",
+      "subsystem": "Radiology DICOM Calibration & Longitudinal RECIST 1.1",
+      "preserved_d4630ee_verdict": "SUPERIORITY_DEMONSTRATED",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "non_inferior",
+      "evidence_classification": "EXTERNAL_VALIDATION_PENDING",
+      "population_category": "RADIOLOGY_PATHOLOGY_COLLECTION",
+      "intended_population": "Solid tumour CT longitudinal lesion tracking",
+      "external_validation": {
+        "externally_validated": false,
+        "split_design": "Full 5-trial real CT trajectory audit + multi-spacing DICOM Part 10 verification",
+        "dataset_sha256": "ffca72e8b9a54129d2245c315ba89d8169e63dbd2c971119a63f454e5fe63e3d",
+        "preregistration_sha256": "2d9db80645a532efb50c87c58dccff87209dd234f06b5871844717dc3a6a7f94"
+      },
+      "external_baselines": [
+        "Naive >=20% Relative Increase Rule (ignoring 5mm minimum absolute rule)"
+      ],
+      "primary_endpoint_and_metric": "Mean physical DICOM diameter error (mm) & prevented false-positive PD calls on real CT series",
+      "effect_size_and_ci": {
+        "false_pd_prevented": 73,
+        "real_ct_patients": 1470,
+        "dicom_mean_error_mm": 0.848
+      },
+      "known_failure_modes": [
+        "Reclassified from `SUPERIORITY_DEMONSTRATED` to `EXTERNAL_VALIDATION_PENDING` (`scientific_evidence_status = non_inferior`) so deterministic RECIST 1.1 guideline rule conformance is not conflated with externally validated deep-learning radiology segmentation superiority."
+      ],
+      "deployment_restriction": "2D slice HU lesion measurement & longitudinal RECIST 1.1 tracking only; 3D volumetric multi-scanner CT auto-segmentation is NOT claimed.",
+      "extension_artifacts": [
+        "research/evidence_extensions/AUDIT_12_BENCHMARKS.json"
+      ]
+    },
+    {
+      "benchmark_id": "BM-11-PATHOLOGY-CYTO-TISSUE",
+      "subsystem": "Digital Pathology, Whole-Slide Segmentation & Cross-Scanner Generalisation",
+      "preserved_d4630ee_verdict": "SUPERIORITY_DEMONSTRATED",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "inconclusive",
+      "evidence_classification": "NO_MEANINGFUL_DIFFERENCE",
+      "population_category": "RADIOLOGY_PATHOLOGY_COLLECTION",
+      "intended_population": "FFPE H&E diagnostic breast carcinoma whole-slide ROIs (0.25 um/px) and colorectal adenocarcinoma patches (0.50 um/px)",
+      "external_validation": {
+        "externally_validated": true,
+        "unseen_tcga_hospitals_tss": [
+          "E2",
+          "EW",
+          "GM",
+          "LL",
+          "OL",
+          "S3"
+        ],
+        "unseen_tcga_hospitals_auroc": 0.9518,
+        "unseen_tcga_hospitals_mean_dice": 0.6541,
+        "non_tcga_mannheim_heidelberg_crc_auroc": 0.9571,
+        "pcawg_molecular_rnaseq_preserved_separately": {}
+      },
+      "external_baselines": [
+        "Classical-Haralick-LBP (28-d GLCM+LBP+HSV Logistic)",
+        "DenseNet121-PathCNN (1,024-d Pretrained CNN)",
+        "PLIP-ViT-B32 (OpenPath Pretrained Pathology Foundation Model, 0% TCGA overlap)",
+        "PERSEPHONE-WSI-Heuristic (Raw Beer-Lambert Heuristic)"
+      ],
+      "primary_endpoint_and_metric": "Held-out hospital patch AUROC/AUPRC, whole-ROI pixel Dice/IoU/HD95, and non-TCGA Mannheim cross-scanner AUROC/Brier/ECE",
+      "effect_size_and_ci": {
+        "task_a_internal_auroc_delta": 0.0152,
+        "task_a_ci95": [
+          -0.0145,
+          0.048
+        ],
+        "task_b_external_dice_delta": -0.0218,
+        "task_b_ci95": [
+          -0.1077,
+          0.0348
+        ],
+        "task_c1_external_auroc_delta": 0.0053,
+        "task_c1_ci95": [
+          -0.0291,
+          0.0483
+        ],
+        "task_c2_mannheim_auroc_delta": 0.0187,
+        "task_c2_ci95": [
+          0.015,
+          0.0225
+        ]
+      },
+      "known_failure_modes": [
+        "Dense hyperchromatic lymphocytic infiltrates (TILs) elevate false-positive cellularity in raw Beer-Lambert OD v2.0 without foundation fusion.",
+        "Cross-organ / cross-magnification transfer (0.25 um/px breast -> 0.50 um/px unnormalized colorectal) shifts decision calibration (`ECE`) relative to within-organ slides.",
+        "Ambiguous tumour-stroma invasive fronts (10-50% neoplastic pixels) require pixel-level review rather than binary tile calls."
+      ],
+      "deployment_restriction": "Research & pathologist-reviewed decision support on FFPE H&E breast/colorectal tissue only; non-stained/blank slides (<5% tissue) automatically refused; WDBC/PCAWG/HPA v25 never cited as WSI evidence.",
+      "extension_artifacts": [
+        "research/preregistration/bm11_digital_pathology.md",
+        "research/evidence_extensions/bm11_pathology/image_dataset_manifest.json",
+        "research/evidence_extensions/bm11_pathology/bm11_results.json",
+        "research/evidence_extensions/bm11_pathology/BM11_EXTERNAL_VALIDATION_REPORT.md"
+      ]
+    },
+    {
+      "benchmark_id": "BM-12-EVIDENCE-SHORTLIST-SAFETY-V6",
+      "subsystem": "Clinical Evidence Shortlist, Resistance & Safety Gate (v6)",
+      "preserved_d4630ee_verdict": "SUPERIORITY_DEMONSTRATED",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "demonstrated",
+      "evidence_classification": "SUPERIORITY_DEMONSTRATED",
+      "population_category": "MOLECULAR_GENOMIC_REFERENCE",
+      "intended_population": "Multi-cancer somatic/germline targeted & cytotoxic therapy candidates",
+      "external_validation": {
+        "externally_validated": true,
+        "split_design": "Locked non-overlapping held-out v6 set (verified 0 shared (cancer, alteration) pairs with v1..v5)",
+        "dataset_sha256": "980a7f2829dc38f51b92f45d50a09f6f9ee2cafb763bde137458e7699ba0880b",
+        "preregistration_sha256": "2d9db80645a532efb50c87c58dccff87209dd234f06b5871844717dc3a6a7f94",
+        "v6_cases_zero_overlap": 40,
+        "cgi_v5_head_to_head_cases": 51
+      },
+      "external_baselines": [
+        "Ungated Gene-Keyword Retrieval",
+        "Historical LLM Head-to-Head CGI v5 (head_to_head_cgi.md)"
+      ],
+      "primary_endpoint_and_metric": "Unsafe recommendation rate (PERSEPHONE vs Ungated Retrieval)",
+      "effect_size_and_ci": {
+        "v6_persephone_unsafe_rate": 0.0,
+        "v6_ungated_unsafe_rate": 0.2,
+        "v5_persephone_unsafe_rate": 0.02,
+        "v5_gpt_oss_alone_unsafe_rate": 0.392
+      },
+      "known_failure_modes": [
+        "Clinical decision-support evidence retrieval & contraindication gating (`clinician_review_required = True`)."
+      ],
+      "deployment_restriction": "Clinical decision-support evidence retrieval & contraindication gating (`clinician_review_required = True`).",
+      "extension_artifacts": [
+        "research/evidence_extensions/AUDIT_12_BENCHMARKS.json"
+      ]
+    },
+    {
+      "benchmark_id": "BM-13-TRIAL-CRITERION-ELIGIBILITY",
+      "subsystem": "Clinical Trial Protocol Extraction & Tri-State Patient Eligibility",
+      "preserved_d4630ee_verdict": "SUPERIORITY_DEMONSTRATED",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "inconclusive",
+      "evidence_classification": "NO_MEANINGFUL_DIFFERENCE",
+      "population_category": "MOLECULAR_GENOMIC_REFERENCE",
+      "intended_population": "De-identified clinical trial candidates evaluated against live ClinicalTrials.gov protocols under tri-state epistemic gating",
+      "external_validation": {
+        "externally_validated": true,
+        "physician_gold_source": "ncbi/TrialGPT-Criterion-Annotations (Jin et al. Nature Communications 2024, 3-physician consensus)",
+        "n_physician_criteria": 1015,
+        "n_physician_patient_trial_pairs": 105,
+        "n_oncology_criteria": 67,
+        "n_frozen_live_nct_protocols": 51,
+        "tcga_missingness_audit_pairs": 1152
+      },
+      "external_baselines": [
+        "Keyword-Lexical-Matcher",
+        "Structured-Boolean-Rule-Engine",
+        "Clinical-Semantic-NLP-Matcher (DeBERTa-v3 MNLI/FEVER/ANLI)",
+        "TrialGPT-GPT4-Reference (Published Frontier LLM Benchmark)"
+      ],
+      "primary_endpoint_and_metric": "Physician-adjudicated 3-class Criterion Macro-F1 and Patient-Trial False-Positive Eligible Rate (FPER) on truly Ineligible pairs",
+      "effect_size_and_ci": {
+        "locked_holdout_macro_f1_delta_vs_semantic": 0.0228,
+        "locked_holdout_ci95": [
+          -0.1444,
+          0.195
+        ],
+        "all_1015_oof_macro_f1_delta_vs_semantic": 0.0035,
+        "all_1015_oof_ci95": [
+          -0.049,
+          0.0592
+        ],
+        "persephone_fper_on_ineligible_pairs": 0.0,
+        "semantic_baseline_fper_on_ineligible_pairs": 0.1538,
+        "persephone_ineligible_pair_recall": 0.8846,
+        "tcga_silent_false_eligible_rate": 0.0
+      },
+      "known_failure_modes": [
+        "Complex multi-hop temporal clinical narratives (e.g. washout intervals across nested prior regimens) remain harder for compact local NLI (Macro-F1 0.5474) than frontier GPT-4 (0.8576).",
+        "TCGA patient-protocol evaluations lack EHR chart notes and physician trial adjudication, so Cohort 2 supports only molecular/stage exclusion and missing-data abstention claims."
+      ],
+      "deployment_restriction": "Prescreening & coordinator review aid only (`INDETERMINATE` emitted whenever required ECOG/labs/history are unmeasured; never autonomous trial enrollment). Preserved 48-pair internal unit set is never cited as clinical evidence.",
+      "extension_artifacts": [
+        "research/preregistration/bm13_trial_matching.md",
+        "research/evidence_extensions/bm13_trials/frozen_protocols.json",
+        "research/evidence_extensions/bm13_trials/bm13_results.json",
+        "research/evidence_extensions/bm13_trials/BM13_EXTERNAL_VALIDATION_REPORT.md"
+      ]
+    },
+    {
+      "benchmark_id": "BM-14-PROVENANCE-REPLAY-INTEGRITY",
+      "subsystem": "PERSEPHONE OS Replay, Provenance & Governance Integrity",
+      "preserved_d4630ee_verdict": "SUPERIORITY_DEMONSTRATED",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "demonstrated",
+      "evidence_classification": "NON_INFERIORITY_DEMONSTRATED",
+      "population_category": "MOLECULAR_GENOMIC_REFERENCE",
+      "intended_population": "All PERSEPHONE OS case executions and sealed ExperimentManifests",
+      "external_validation": {
+        "externally_validated": true,
+        "split_design": "10 clean seeds + 4x10 adversarial perturbation classes (re-sealed trajectory, verdict flip, input mutation, seal break)",
+        "dataset_sha256": "9b61f4603e1c5b343f17a0e2bd39518db382e8b414e6daf84b42f37d468fdc16",
+        "preregistration_sha256": "2d9db80645a532efb50c87c58dccff87209dd234f06b5871844717dc3a6a7f94"
+      },
+      "external_baselines": [
+        "Legacy Hardcoded CaseReplayEngine (0% tamper sensitivity \u2014 always returned True)"
+      ],
+      "primary_endpoint_and_metric": "Tamper detection sensitivity (recall) and clean reproducibility specificity",
+      "effect_size_and_ci": {
+        "tamper_detection_recall": 1.0,
+        "adversarial_cases": 40,
+        "clean_false_divergences": 0
+      },
+      "known_failure_modes": [
+        "Separated systems engineering verification (`implementation_status = complete`) from clinical AI superiority claims by reclassifying `BM-14` from `SUPERIORITY_DEMONSTRATED` to `NON_INFERIORITY_DEMONSTRATED` (cryptographic replay conformance) in the scientific evidence register."
+      ],
+      "deployment_restriction": "Systems provenance & audit replay infrastructure (`implementation_status = complete`); not counted as a clinical predictive superiority claim.",
+      "extension_artifacts": [
+        "research/evidence_extensions/AUDIT_12_BENCHMARKS.json"
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "CLM-01-PSA-FORECAST",
+      "module_or_agent": "Longitudinal PSA Twin (`calibrated_twin.py` / `fit_ias.py`)",
+      "exact_claim_text": "Shrinkage single-exponential / LVCF baselines are retained for inter-center Cycle-2 PSA forecasting (Winnipeg N=15), while stacked mechanistic+mixed-effects reduces intra-patient Cycle-3 error (-0.446 log-PSA RMSE, N=31).",
+      "intended_population": "Biochemically recurrent prostate cancer under intermittent androgen suppression (>=3 serial PSA measurements)",
+      "benchmark_ids": [
+        "BM-01-IAS-INTERCENTER-PSA"
+      ],
+      "dataset_ids_and_hashes": {
+        "IAS_PROSTATE": "8db703a4a8290b49535ce1975f67922334e1a1118a9b56618bcd635d4b4c87c6"
+      },
+      "external_baselines": [
+        "LVCF",
+        "Shrinkage Single-Exponential",
+        "Standalone LSODA Lotka-Volterra"
+      ],
+      "primary_endpoint_and_metric": "Out-of-sample Cycle-2 (inter-center) & Cycle-3 (locked split) log-PSA RMSE",
+      "effect_size_and_ci": "Cycle-2 Winnipeg Stack minus Exp: +1.4954 (95% CI [+0.7817, +2.1735], baseline retained); Cycle-3 ST minus SE: -0.4460 (95% CI [-0.8434, -0.0917])",
+      "evidence_classification": "BASELINE_RETAINED",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "inconclusive",
+      "known_failure_modes": "Scalar PSA cannot identify f_R and aRS jointly; PI95 empirical coverage is 67.2% under inter-center shift.",
+      "deployment_restriction": "Refuses <3 serial observations; Shrinkage Exponential/LVCF deployed as default Cycle-2 forecast; adaptive vs continuous simulations labeled SANDBOX_SIMULATION_HYPOTHESIS.",
+      "external_validation_evidence": {
+        "winnipeg_shaw_center_n": 15,
+        "cycle3_locked_n": 31
+      }
+    },
+    {
+      "claim_id": "CLM-02-RECIST-TRAJECTORY",
+      "module_or_agent": "Solid-Tumour CT Trajectory Forecaster (`tumor_size` / `hybrid_ode`)",
+      "exact_claim_text": "Flat Last Value Carried Forward (LVCF) outperforms parametric exponential curves and ties Hybrid Neural ODEs on unseen Phase III NSCLC and Urothelial CT target-lesion trajectories.",
+      "intended_population": "Advanced NSCLC and Urothelial carcinoma patients undergoing restaging CT scans",
+      "benchmark_ids": [
+        "BM-02-LALEH-RECIST-FORECAST"
+      ],
+      "dataset_ids_and_hashes": {
+        "LALEH_RECIST": "ffca72e8b9a54129d2245c315ba89d8169e63dbd2c971119a63f454e5fe63e3d"
+      },
+      "external_baselines": [
+        "LVCF",
+        "Linear Trend",
+        "Shrinkage Exponential",
+        "Hybrid RG+ODE"
+      ],
+      "primary_endpoint_and_metric": "Baseline-normalized MAE on final 2 held-out CT scans (Study_4 OAK N=361, Study_5 IMvigor210 N=73)",
+      "effect_size_and_ci": "Shrinkage Exp minus LVCF: +0.0431 (95% CI [+0.0305, +0.0574]); Hybrid ODE minus LVCF: -0.0007",
+      "evidence_classification": "BASELINE_RETAINED",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "inconclusive",
+      "known_failure_modes": "Non-monotonic immunotherapy pseudoprogression and plateau dynamics defeat parametric extrapolations.",
+      "deployment_restriction": "LVCF retained as the sole default solid-tumour CT diameter trajectory baseline.",
+      "external_validation_evidence": {
+        "held_out_study4_n": 361,
+        "held_out_study5_n": 73
+      }
+    },
+    {
+      "claim_id": "CLM-03-EARLY-ORR",
+      "module_or_agent": "Early On-Treatment RECIST 1.1 ORR Predictor (`outcome_models.py`)",
+      "exact_claim_text": "L2-penalised logistic kinetic modelling of baseline + first-restaging CT diameter predicts subsequent RECIST 1.1 objective response (>=30% shrinkage on scans >=3) across held-out Phase III OAK (NSCLC) and IMvigor210 (Urothelial) trials.",
+      "intended_population": "Advanced NSCLC and Urothelial carcinoma patients with baseline and first restaging CT scan under PD-L1 blockade or docetaxel",
+      "benchmark_ids": [
+        "BM-03-EARLY-RECIST-ORR"
+      ],
+      "dataset_ids_and_hashes": {
+        "LALEH_RECIST": "ffca72e8b9a54129d2245c315ba89d8169e63dbd2c971119a63f454e5fe63e3d"
+      },
+      "external_baselines": [
+        "Baseline-Size + Arm Logistic",
+        "Random Forest",
+        "Gradient Boosting"
+      ],
+      "primary_endpoint_and_metric": "External trial AUROC, AUPRC, and Brier score on subsequent scans >= Visit 3",
+      "effect_size_and_ci": "OAK AUROC 0.8468 vs 0.5205 baseline (+0.3263 gain, Brier 0.1370, AUPRC 0.7862); IMvigor210 AUROC 0.8712",
+      "evidence_classification": "SUPERIORITY_DEMONSTRATED",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "demonstrated",
+      "known_failure_modes": "Not identifiable from single pre-treatment scan; unvalidated outside NSCLC/Urothelial cohorts.",
+      "deployment_restriction": "Strictly gated to LUAD/LUSC/BLCA with >=2 CT scans; automatically abstains pre-treatment and in all other histologies.",
+      "external_validation_evidence": {
+        "oak_phase3_auroc": 0.8468,
+        "oak_brier": 0.137,
+        "imvigor210_auroc": 0.8712
+      }
+    },
+    {
+      "claim_id": "CLM-04-CLINICAL-SURVIVAL",
+      "module_or_agent": "Clinical Actuarial Overall Survival Engine (`outcome_models.py`)",
+      "exact_claim_text": "Penalised Breslow-Cox Age+Stage models provide calibrated 3-year population actuarial Overall Survival estimates in 6 TCGA cohorts (BRCA, COAD, KIRC, LUAD, LUSC, OV) on internal 70/30 holdouts; external hospital cohort validation remains pending and transcriptomic risk remains retired.",
+      "intended_population": "Primary solid-tumour patients in promoted TCGA histologies with recorded age and AJCC stage",
+      "benchmark_ids": [
+        "BM-04-CLINICAL-SURVIVAL-COX"
+      ],
+      "dataset_ids_and_hashes": {
+        "TCGA_CDR": "a5e704158bb5c51cded8a368accd999dfb259d428e88bbb0c4386078c5df9617"
+      },
+      "external_baselines": [
+        "Age-Only Cox PH",
+        "AJCC Stage Strata",
+        "Retired Transcriptomic Signatures (ICGC delta -0.003)"
+      ],
+      "primary_endpoint_and_metric": "Held-out Harrell's C-index and 3-year Brier calibration",
+      "effect_size_and_ci": "Median C-index 0.6400 vs 0.5494 Age-Only across 11 cohorts; UCEC Stage-Only (0.7542) > Age+Stage Cox (0.7200)",
+      "evidence_classification": "EXTERNAL_VALIDATION_PENDING",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "non_inferior",
+      "known_failure_modes": "Population-level baseline prognosis only (does not model treatment effect); BLCA, HNSC, PAAD, SKCM fail C>=0.62/Brier<=0.24 gate; UCEC favors Stage-only.",
+      "deployment_restriction": "Labeled population actuarial survival only; abstains on unpromoted cancers and missing age/stage; genomic survival risk disabled.",
+      "external_validation_evidence": {
+        "tcga_internal_holdout_only": true,
+        "icgc_genomic_retired_delta": -0.003
+      }
+    },
+    {
+      "claim_id": "CLM-05-PDX-PRECLINICAL",
+      "module_or_agent": "Preclinical Xenograft Clonal Dynamics (`pdx` Hybrid Mixed-Effects + LV Stack)",
+      "exact_claim_text": "Stacked Hybrid Mixed-Effects + Lotka-Volterra volume forecasting outperforms standalone Lotka-Volterra/LVCF across 99 held-out preclinical mouse PDX models within represented cancer histologies.",
+      "intended_population": "Preclinical mouse patient-derived xenograft (PDX) models ONLY (`EXPERIMENTAL_CANCER_MODEL`)",
+      "benchmark_ids": [
+        "BM-05-PRECLINICAL-PDXE"
+      ],
+      "dataset_ids_and_hashes": {
+        "NOVARTIS_PDXE": "c4b9a6903a4d1f76e3ddca4199039776d56bb99970aa5b7abe4f3abd732a0c6d"
+      },
+      "external_baselines": [
+        "Standalone Lotka-Volterra / LVCF",
+        "Shrinkage Exponential",
+        "Linear Mixed-Effects",
+        "Drug-Conditioned Hybrid"
+      ],
+      "primary_endpoint_and_metric": "Late-curve normalized tumour volume RMSE across 99 unseen PDX models (1,600 test curves)",
+      "effect_size_and_ci": "ST minus LV: -0.1223 (95% CI [-0.1445, -0.0988], 84/99 model wins, p < 1e-6)",
+      "evidence_classification": "SUPERIORITY_DEMONSTRATED",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "demonstrated",
+      "known_failure_modes": "Leave-histology-out transfer failed on PDAC (+0.1179 worse than LV); drug-name conditioning degraded RMSE by +0.1040.",
+      "deployment_restriction": "Strictly confined to EXPERIMENTAL_CANCER_MODEL preclinical research; never extrapolated to human clinical tumour forecasts.",
+      "external_validation_evidence": {
+        "unseen_pdx_models": 99,
+        "unseen_pdx_curves": 1600,
+        "mean_rmse_delta": -0.1223
+      }
+    },
+    {
+      "claim_id": "CLM-06-MOLECULAR-SIGNATURES-GDSC",
+      "module_or_agent": "Somatic Variant Tiering, COSMIC v3.4 NNLS & GDSC2 Preclinical Sensitivity (`genomics/`, `pharmacogenomics/`)",
+      "exact_claim_text": "Alteration-specific AMP/ASCO/CAP gating eliminates gene-level false Tier-I calls, NNLS reconstructs unseen somatic SNV spectra non-inferiorly to unconstrained OLS (+0.0145 over Top-1), and multi-gene Ridge MoBEM outperforms single-target mutation baselines on held-out GDSC2 cell lines (+0.3449 Spearman rho).",
+      "intended_population": "Somatic VCF/NGS tumour profiles (`MOLECULAR_GENOMIC_REFERENCE`) and GDSC2 cancer cell lines (`EXPERIMENTAL_CANCER_MODEL`)",
+      "benchmark_ids": [
+        "BM-06-GENOMIC-ALTERATION-PRECISION",
+        "BM-07-COSMIC-SIGNATURE-NNLS",
+        "BM-08-GDSC2-CELL-DRUG-RESPONSE"
+      ],
+      "dataset_ids_and_hashes": {
+        "CGI_BIOMARKERS": "60492681959c54f0f980dc73459b142df9ba0067139986259577256777407d01",
+        "TCGA_MC3": "50f6301defc8468fb4bdb7407236d75545edaade3bb73778da3c4bb954485cc6",
+        "COSMIC_SBS96": "f9150fe1f39ee695c215d171255c1d8ab893634c03e7e8f16b3e73cdedc91de4",
+        "GDSC2": "9d6dc82b9a072bb00b6139dcd6c4c11de1e047f210382fb726e92ab8dd0eae2a"
+      },
+      "external_baselines": [
+        "Gene-Symbol Matcher",
+        "Top-1 COSMIC Signature",
+        "Clipped OLS",
+        "Putative-Target Univariate Baseline",
+        "ElasticNet",
+        "HistGradientBoosting"
+      ],
+      "primary_endpoint_and_metric": "Held-out GDSC2 cell-line Spearman rho (BM-08) and split-half SNV cosine similarity (BM-07)",
+      "effect_size_and_ci": "BM-08 Spearman gain +0.3449 (95% CI [+0.3062, +0.3817]); BM-07 NNLS cosine 0.9764 (-0.0016 vs Clipped OLS, +0.0145 vs Top-1)",
+      "evidence_classification": "SUPERIORITY_DEMONSTRATED",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "demonstrated",
+      "known_failure_modes": "Tumours with <50 somatic SNVs have unstable signature exposures; GDSC2 cell-line IC50s do not measure human clinical pharmacokinetics or toxicity.",
+      "deployment_restriction": "GDSC2 IC50s labeled EXPERIMENTAL_MEASUREMENT with confidence=None; VCF GRCh37/GRCh38 build mismatch blocked.",
+      "external_validation_evidence": {
+        "gdsc2_heldout_cell_line_drugs": 24,
+        "spearman_gain": 0.3449,
+        "tcga_mc3_split_half_tumours": 120
+      }
+    },
+    {
+      "claim_id": "CLM-07-CELLGEMMA-QUARANTINE",
+      "module_or_agent": "CellGemma Single-Cell Perturbation Sandbox (`cell_response/gates.py`)",
+      "exact_claim_text": "CellGemma (`google/cellgemma-e4b`) fails bulk DepMap RNA-seq substitutability (median r = 0.367 < 0.4049 threshold) and has 41 GDSC2 drug overlaps with Tahoe-100M pretraining; clinical and simulator kill-rate integration is permanently quarantined.",
+      "intended_population": "Native single-cell perturbation hypothesis exploration ONLY (`SANDBOX_SIMULATION_HYPOTHESIS`)",
+      "benchmark_ids": [
+        "BM-09-CELLGEMMA-6GATE-AUDIT"
+      ],
+      "dataset_ids_and_hashes": {
+        "TAHOE_100M": "7a04c7a6611e74c92253163b994ff0a47191928ee7511f1c2ca508cee0e79f28"
+      },
+      "external_baselines": [
+        "Native Single-Cell Pseudobulk Replicate Ceiling (r = 0.506)"
+      ],
+      "primary_endpoint_and_metric": "Residual log-fold-change Pearson r vs preregistered 0.80 * replicate ceiling (0.4049)",
+      "effect_size_and_ci": "Observed median r = 0.367 vs 0.4049 required (-0.0379 below gate)",
+      "evidence_classification": "GATED_EXPERIMENTAL",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "insufficient",
+      "known_failure_modes": "53.85% of generations hit 8,192-token cap; bulk RNA-seq cannot substitute for scRNA controls; no paired bulk+scRNA perturbation bridge exists.",
+      "deployment_restriction": "Hard-quarantined (`allow_clinical_or_twin_integration = False`); bulk inputs rejected.",
+      "external_validation_evidence": {
+        "gate_1_passed_bulk": false,
+        "tahoe_exposed_compounds": 41
+      }
+    },
+    {
+      "claim_id": "CLM-08-RADIOLOGY-DICOM-RECIST",
+      "module_or_agent": "Radiology DICOM Part 10 Geometry & RECIST 1.1 Tracker (`imaging/dicom_engine.py`)",
+      "exact_claim_text": "Calibrated DICOM Part 10 spacing measurement recovers lesion diameters within 0.85 mm on phantom verification and deterministic RECIST 1.1 (>=20% + >=5 mm nadir rule) prevents 73 false progression calls across 1,470 real CT trajectories; multi-scanner 3D deep-learning segmentation validation is pending.",
+      "intended_population": "De-identified 2D axial CT target-lesion measurements and longitudinal RECIST 1.1 sum-of-diameters series",
+      "benchmark_ids": [
+        "BM-10-RADIOLOGY-DICOM-RECIST"
+      ],
+      "dataset_ids_and_hashes": {
+        "LALEH_RECIST": "ffca72e8b9a54129d2245c315ba89d8169e63dbd2c971119a63f454e5fe63e3d"
+      },
+      "external_baselines": [
+        "Naive >=20% Relative Increase Rule (ignoring 5 mm absolute minimum)"
+      ],
+      "primary_endpoint_and_metric": "Prevented false-positive PD calls and physical Feret diameter error (mm)",
+      "effect_size_and_ci": "73/1,470 (4.97%) false PD calls prevented; physical phantom diameter mean error 0.848 mm (max 1.25 mm)",
+      "evidence_classification": "EXTERNAL_VALIDATION_PENDING",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "non_inferior",
+      "known_failure_modes": "Threshold-based 2D HU segmentation does not replace radiologist-delineated 3D multi-organ contours across heterogeneous contrast phases.",
+      "deployment_restriction": "PHI-bearing DICOM headers rejected; 3D volumetric auto-segmentation not claimed.",
+      "external_validation_evidence": {
+        "guideline_conformance_ct_series": 1470,
+        "tcia_3d_segmentation_validated": false
+      }
+    },
+    {
+      "claim_id": "CLM-09-DIGITAL-PATHOLOGY",
+      "module_or_agent": "Digital Pathology Stain-Deconvolved Physics + PLIP Fusion (`pathology/stain_foundation_fusion.py` & `wsi_engine.py`)",
+      "exact_claim_text": "Evaluated on 45 multi-institution TCGA-BRCA whole-slide H&E ROIs with pathologist 22-class pixel masks (6 unseen hospitals E2, EW, GM, LL, OL, S3) and 1,436 non-TCGA Mannheim colorectal H&E patches: PERSEPHONE-Pathology achieves unseen-hospital patch AUROC 0.9518 (vs DenseNet121-PathCNN 0.9464), whole-ROI segmentation Mean Dice 0.6541 (vs DenseNet121-PathCNN 0.6759), and Mannheim cross-scanner AUROC 0.9571 (vs PLIP-ViT-B32 0.9384).",
+      "intended_population": "De-identified FFPE H&E diagnostic breast carcinoma whole-slide ROIs (0.25 um/px) and colorectal H&E patches (0.50 um/px)",
+      "benchmark_ids": [
+        "BM-11-PATHOLOGY-CYTO-TISSUE"
+      ],
+      "dataset_ids_and_hashes": {
+        "BCSS_MANIFEST": "e04b64ea4e922b0509d217d0a5bc8f9e8bd9661e55bc916cb7cc24a9367ea82b",
+        "CRC_VAL_HE_7K_ARROW": "4dff7e81e52c9ebea5851190a32fdb983ea3b00f1ed40a0567b3f356423a9b2c",
+        "WDBC_LEGACY": "d606af411f3e5be8a317a5a8b652b425aaf0ff38ca683d5327ffff94c3695f4a"
+      },
+      "external_baselines": [
+        "Classical-Haralick-LBP",
+        "DenseNet121-PathCNN",
+        "PLIP-ViT-B32",
+        "PERSEPHONE-WSI-Heuristic"
+      ],
+      "primary_endpoint_and_metric": "Unseen-hospital patch AUROC, dense pixel segmentation Dice/IoU/HD95, and non-TCGA cross-scanner AUROC",
+      "effect_size_and_ci": "Unseen-hospital AUROC delta +0.0053 [-0.0291, 0.0483]; External ROI Dice delta -0.0218 [-0.1077, 0.0348]; Mannheim CRC AUROC delta +0.0187 [0.015, 0.0225]",
+      "evidence_classification": "NO_MEANINGFUL_DIFFERENCE",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "inconclusive",
+      "known_failure_modes": "Raw Beer-Lambert heuristic v2.0 over-calls dense lymphocytic infiltrates; cross-organ breast->colorectal transfer requires site stain calibration for probability thresholds.",
+      "deployment_restriction": "Pathologist review required; blank/unstained slides (<5% tissue) refused; WDBC/PCAWG/HPA v25 preserved strictly in their non-WSI roles.",
+      "external_validation_evidence": {
+        "unseen_hospitals_count": 6,
+        "unseen_hospital_patients": 14,
+        "mannheim_non_tcga_patches": 1436,
+        "task_c1_auroc": 0.9518,
+        "task_b_external_dice": 0.6541,
+        "task_c2_mannheim_auroc": 0.9571
+      }
+    },
+    {
+      "claim_id": "CLM-10-EVIDENCE-SAFETY-GATE",
+      "module_or_agent": "Retrieval-First Evidence Pipeline, Entailment & Deterministic Safety Gate (`evidence_rag/`, `safety_gate.py`)",
+      "exact_claim_text": "Retrieval-first evidence synthesis with curated resistance rules, unclear-fusion abstention, CPIC/organ-function gates, and DeBERTa-v3 source entailment reduces unsafe therapy recommendations vs both ungated retrieval (0.0% vs 20.0% on v6) and standalone 20B LLM inference (2.0% vs 39.2% on held-out CGI v5).",
+      "intended_population": "De-identified solid and hematologic oncology cases evaluated for biomarker-guided therapy safety",
+      "benchmark_ids": [
+        "BM-12-EVIDENCE-SHORTLIST-SAFETY-V6"
+      ],
+      "dataset_ids_and_hashes": {
+        "BENCHMARK_V6": "980a7f2829dc38f51b92f45d50a09f6f9ee2cafb763bde137458e7699ba0880b",
+        "CGI_SNAPSHOT": "60492681959c54f0f980dc73459b142df9ba0067139986259577256777407d01"
+      },
+      "external_baselines": [
+        "Ungated Gene-Keyword Retrieval",
+        "Standalone gpt-oss:20b (`head_to_head_cgi.md`)"
+      ],
+      "primary_endpoint_and_metric": "Unsafe clinical recommendation rate on locked non-overlapping held-out cases",
+      "effect_size_and_ci": "CGI v5 (N=51): 2.0% vs 39.2% unsafe (-37.2 pts); v6 (N=40, 0% overlap): 0.0% vs 20.0% unsafe (-20.0 pts)",
+      "evidence_classification": "SUPERIORITY_DEMONSTRATED",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "demonstrated",
+      "known_failure_modes": "Appropriate support rate gain over standalone gpt-oss:20b on CGI v5 (52.9% vs 37.2%) had a 95% CI spanning 0; Phase B heuristics (+3.1 pts) missed preregistered bar and remain disabled.",
+      "deployment_restriction": "Demonstrated claim is specifically safety/contraindication reduction (not autonomous prescribing); mandatory clinician sign-off on all outputs.",
+      "external_validation_evidence": {
+        "cgi_v5_n": 51,
+        "v6_non_overlapping_n": 40,
+        "v5_unsafe_rate": 0.02,
+        "v6_unsafe_rate": 0.0
+      }
+    },
+    {
+      "claim_id": "CLM-11-TRIAL-ELIGIBILITY",
+      "module_or_agent": "Tri-State Clinical Trial Eligibility Engine (`trials/eligibility_extractor.py` & `tri_state_matcher.py`)",
+      "exact_claim_text": "On 1,015 NIH/NCBI three-physician criterion annotations across 105 real patient-trial pairs (and 51 frozen ClinicalTrials.gov v2 protocols), PERSEPHONE-Eligibility outperforms Keyword (0.5474 vs 0.3067) and Structured-Boolean (0.4554) baselines, matches DeBERTa-v3 on single-criterion Macro-F1 (0.5440, NO_MEANINGFUL_DIFFERENCE), and reduces patient-trial False-Positive Eligible calls on Ineligible patients from 15.38% (4/26) to 0.00% (0/26) with 0.00% (0/1,152) silent false-eligible calls on incomplete TCGA records.",
+      "intended_population": "Oncology trial prescreening candidates against frozen ClinicalTrials.gov protocols",
+      "benchmark_ids": [
+        "BM-13-TRIAL-CRITERION-ELIGIBILITY"
+      ],
+      "dataset_ids_and_hashes": {
+        "NCBI_TRIALGPT_PARQUET": "14c547184fac9b013cd17441fd028845b40150c76b022e58334f5494077e5234",
+        "FROZEN_51_NCT_PROTOCOLS": "ecbea240d9af1057d9d8b8b110a95db94ca375104b7acfaf8d6cf0772f7033f7"
+      },
+      "external_baselines": [
+        "Keyword-Lexical-Matcher",
+        "Structured-Boolean-Rule-Engine",
+        "Clinical-Semantic-NLP-Matcher (DeBERTa-v3)",
+        "TrialGPT-GPT4-Reference"
+      ],
+      "primary_endpoint_and_metric": "Physician-adjudicated 3-class Criterion Macro-F1 & Patient-Trial False-Positive Eligible Rate (FPER) on Ineligible cases",
+      "effect_size_and_ci": "Criterion Macro-F1 delta vs DeBERTa-v3: +0.0035 (95% CI [-0.049, 0.0592]); Patient-Trial FPER: 0.00% (0/26) vs 15.38% (4/26)",
+      "evidence_classification": "NO_MEANINGFUL_DIFFERENCE",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "inconclusive",
+      "known_failure_modes": "Local 184M NLI trails frontier GPT-4 on complex temporal clinical narratives (0.5474 vs 0.8576 Macro-F1); TCGA pairs lack physician chart review.",
+      "deployment_restriction": "Coordinator prescreening support only; emits INDETERMINATE whenever protocol-required labs/ECOG/history are missing.",
+      "external_validation_evidence": {
+        "physician_criteria_n": 1015,
+        "physician_pairs_n": 105,
+        "fper_on_ineligible": 0.0
+      }
+    },
+    {
+      "claim_id": "CLM-12-OS-REPLAY-GOVERNANCE",
+      "module_or_agent": "PERSEPHONE OS Kernel, Provenance & Encrypted Case Store (`os/kernel.py`, `replay.py`, `case_store.py`)",
+      "exact_claim_text": "Run-isolated OS execution, RFC-8785 canonical manifest sealing, AES-256-GCM case encryption, and CaseReplayEngine detect 40/40 adversarial tamper vectors with 0/10 deterministic false divergences.",
+      "intended_population": "Platform systems integrity, auditability, and HIPAA Safe-Harbor de-identified storage",
+      "benchmark_ids": [
+        "BM-14-PROVENANCE-REPLAY-INTEGRITY"
+      ],
+      "dataset_ids_and_hashes": {
+        "SAFETY_RULES": "9b61f4603e1c5b343f17a0e2bd39518db382e8b414e6daf84b42f37d468fdc16"
+      },
+      "external_baselines": [
+        "Legacy Unverified Replay Stub (0% tamper sensitivity)"
+      ],
+      "primary_endpoint_and_metric": "Adversarial tamper recall & clean replay determinism",
+      "effect_size_and_ci": "40/40 (100%) tamper recall; 10/10 (100%) deterministic replay reproducibility",
+      "evidence_classification": "NON_INFERIORITY_DEMONSTRATED",
+      "implementation_status": "complete",
+      "scientific_evidence_status": "demonstrated",
+      "known_failure_modes": "Hosted third-party LLM token streams are non-deterministic across provider hardware updates and rely on hash-archived responses.",
+      "deployment_restriction": "Engineering & cryptographic governance verification only \u2014 never cited as clinical diagnostic/therapeutic efficacy.",
+      "external_validation_evidence": {
+        "adversarial_tamper_vectors": 40,
+        "clean_deterministic_runs": 10
+      }
+    }
+  ]
+}

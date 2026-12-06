@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[4]
 CDR_PATH = ROOT / "data" / "tumor_intelligence" / "genomics" / "cdr.tsv"
 LALEH_PATH = ROOT / "data" / "tumor_growth_laleh" / "pcbi.1009822.s006.xlsx"
 SAVED_OUTCOME_METRICS = ROOT / "research" / "results" / "validated_outcome_models_v2.json"
+PORTABLE_OUTCOME_COEFS = ROOT / "datasets" / "reference" / "validated_outcome_coefficients.json"
 
 STAGE_MAP = {
     "I": 1.0, "STAGE I": 1.0, "STAGE IA": 1.0, "STAGE IB": 1.0,
@@ -202,6 +203,21 @@ def _load_or_fit_clinical_survival_models() -> Dict[str, Any]:
     """
     models: Dict[str, Any] = {}
     if not CDR_PATH.is_file():
+        if PORTABLE_OUTCOME_COEFS.is_file():
+            doc = json.loads(PORTABLE_OUTCOME_COEFS.read_text(encoding="utf-8"))
+            for code, entry in (doc.get("survival_cohorts") or {}).items():
+                cp = entry.get("fitted_cox_params") or {}
+                m = PenalisedCoxPH(l2_penalty=float(cp.get("l2_penalty", 1.0)))
+                m.beta_ = np.asarray(cp["beta"], dtype=np.float64)
+                m.mean_ = np.asarray(cp["mean"], dtype=np.float64)
+                m.std_ = np.asarray(cp["std"], dtype=np.float64)
+                m.cov_beta_ = np.asarray(cp["cov_beta"], dtype=np.float64)
+                m.unique_times_ = np.asarray(cp["unique_times"], dtype=np.float64)
+                m.cum_base_hazard_ = np.asarray(cp["cum_base_hazard"], dtype=np.float64)
+                rec = {k: v for k, v in entry.items() if k != "fitted_cox_params"}
+                rec["model"] = m
+                models[code] = rec
+            return models
         if SAVED_OUTCOME_METRICS.is_file():
             return json.loads(SAVED_OUTCOME_METRICS.read_text(encoding="utf-8")).get("survival_cohorts", {})
         return {}
@@ -293,6 +309,18 @@ def _load_or_fit_laleh_early_response_model() -> Optional[Dict[str, Any]]:
     `IMvigor210` Urothelial cohort!
     """
     if not LALEH_PATH.is_file():
+        if PORTABLE_OUTCOME_COEFS.is_file():
+            doc = json.loads(PORTABLE_OUTCOME_COEFS.read_text(encoding="utf-8"))
+            eo = doc.get("early_recist_orr")
+            if eo and "fitted_logistic_params" in eo:
+                lp = eo["fitted_logistic_params"]
+                clf = LogisticRegression(C=1.0, max_iter=500)
+                clf.coef_ = np.asarray(lp["coef"], dtype=np.float64)
+                clf.intercept_ = np.asarray(lp["intercept"], dtype=np.float64)
+                clf.classes_ = np.asarray(lp["classes"], dtype=int)
+                rec = {k: v for k, v in eo.items() if k != "fitted_logistic_params"}
+                rec["model"] = clf
+                return rec
         return None
 
     from backend.python.compute.clinical_validation.calibration.tumor_size_loader import load_tumor_series

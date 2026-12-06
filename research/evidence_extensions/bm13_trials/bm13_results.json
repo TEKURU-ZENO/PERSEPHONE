@@ -1,0 +1,1311 @@
+{
+  "benchmark_id": "BM-13-TRIAL-CRITERION-ELIGIBILITY",
+  "extension_id": "EXT-BM13-TRIALS",
+  "baseline_frozen_commit": "d4630eef42a0e4020cb467bdee094309457156c5",
+  "generated_utc": "2026-12-06T15:23:43Z",
+  "runtime_seconds": 28.11,
+  "preregistration": {
+    "path": "research/preregistration/bm13_trial_matching.md",
+    "sha256": "d30b6535e630ce90fce13e31a6444d1dc2f436ff5e2294b093b7034c6fad0785",
+    "superiority_margin_macro_f1": 0.02,
+    "non_inferiority_margin_macro_f1": -0.02,
+    "bootstrap_replicates": 1000,
+    "random_seed": 20261205
+  },
+  "preserved_internal_regression_challenge": {
+    "description": "48 author-constructed patient x NCT protocol unit verification pairs (d4630ee untouched)",
+    "does_not_prove": "External clinical trial matching superiority on real physician-adjudicated patient notes",
+    "pairs_evaluated": 48,
+    "criterion_engine_accuracy": 1.0,
+    "keyword_matcher_accuracy": 0.7292
+  },
+  "frozen_protocol_corpus": {
+    "path": "research/evidence_extensions/bm13_trials/frozen_protocols.json",
+    "sha256": "ecbea240d9af1057d9d8b8b110a95db94ca375104b7acfaf8d6cf0772f7033f7",
+    "total_frozen_nct_protocols": 51
+  },
+  "cohort_1a_physician_locked_holdout": {
+    "subset_name": "NCBI_TrialGPT_Locked_Holdout_Test",
+    "n_patients": 44,
+    "n_patient_trial_pairs": 68,
+    "n_criteria": 134,
+    "criterion_level": {
+      "Keyword-Lexical-Matcher": {
+        "n_criteria": 134,
+        "accuracy": 0.5896,
+        "macro_f1": 0.3568,
+        "false_inclusion_rate_on_not_met": 0.0,
+        "false_exclusion_rate_on_met": 0.1609,
+        "missingness_indeterminate_recall": 0.0,
+        "per_class": {
+          "MET": {
+            "precision": 0.7604,
+            "recall": 0.8391,
+            "f1": 0.7978,
+            "support": 87
+          },
+          "NOT_MET": {
+            "precision": 0.1579,
+            "recall": 1.0,
+            "f1": 0.2727,
+            "support": 6
+          },
+          "INDETERMINATE": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 41
+          }
+        }
+      },
+      "Structured-Boolean-Rule-Engine": {
+        "n_criteria": 134,
+        "accuracy": 0.6343,
+        "macro_f1": 0.3969,
+        "false_inclusion_rate_on_not_met": 0.0,
+        "false_exclusion_rate_on_met": 0.023,
+        "missingness_indeterminate_recall": 0.439,
+        "per_class": {
+          "MET": {
+            "precision": 0.7444,
+            "recall": 0.7701,
+            "f1": 0.7571,
+            "support": 87
+          },
+          "NOT_MET": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 6
+          },
+          "INDETERMINATE": {
+            "precision": 0.4286,
+            "recall": 0.439,
+            "f1": 0.4337,
+            "support": 41
+          }
+        }
+      },
+      "Clinical-Semantic-NLP-Matcher": {
+        "n_criteria": 134,
+        "accuracy": 0.7015,
+        "macro_f1": 0.5193,
+        "false_inclusion_rate_on_not_met": 0.0,
+        "false_exclusion_rate_on_met": 0.0,
+        "missingness_indeterminate_recall": 0.4146,
+        "per_class": {
+          "MET": {
+            "precision": 0.76,
+            "recall": 0.8736,
+            "f1": 0.8128,
+            "support": 87
+          },
+          "NOT_MET": {
+            "precision": 1.0,
+            "recall": 0.1667,
+            "f1": 0.2857,
+            "support": 6
+          },
+          "INDETERMINATE": {
+            "precision": 0.5152,
+            "recall": 0.4146,
+            "f1": 0.4595,
+            "support": 41
+          }
+        }
+      },
+      "PERSEPHONE-Eligibility": {
+        "n_criteria": 134,
+        "accuracy": 0.6493,
+        "macro_f1": 0.5421,
+        "false_inclusion_rate_on_not_met": 0.0,
+        "false_exclusion_rate_on_met": 0.0575,
+        "missingness_indeterminate_recall": 0.4634,
+        "per_class": {
+          "MET": {
+            "precision": 0.7558,
+            "recall": 0.7471,
+            "f1": 0.7514,
+            "support": 87
+          },
+          "NOT_MET": {
+            "precision": 0.3333,
+            "recall": 0.5,
+            "f1": 0.4,
+            "support": 6
+          },
+          "INDETERMINATE": {
+            "precision": 0.4872,
+            "recall": 0.4634,
+            "f1": 0.475,
+            "support": 41
+          }
+        }
+      },
+      "TrialGPT-GPT4-Reference": {
+        "n_criteria": 134,
+        "accuracy": 0.403,
+        "macro_f1": 0.2546,
+        "false_inclusion_rate_on_not_met": 0.3333,
+        "false_exclusion_rate_on_met": 0.069,
+        "missingness_indeterminate_recall": 0.0732,
+        "per_class": {
+          "MET": {
+            "precision": 0.6098,
+            "recall": 0.5747,
+            "f1": 0.5917,
+            "support": 87
+          },
+          "NOT_MET": {
+            "precision": 0.0667,
+            "recall": 0.1667,
+            "f1": 0.0952,
+            "support": 6
+          },
+          "INDETERMINATE": {
+            "precision": 0.0811,
+            "recall": 0.0732,
+            "f1": 0.0769,
+            "support": 41
+          }
+        }
+      }
+    },
+    "patient_trial_level": {
+      "Keyword-Lexical-Matcher": {
+        "n_patient_trial_pairs": 68,
+        "n_true_eligible": 30,
+        "n_true_ineligible": 6,
+        "n_true_indeterminate": 32,
+        "accuracy": 0.4118,
+        "macro_f1": 0.3268,
+        "eligible_precision": 0.5789,
+        "eligible_recall": 0.7333,
+        "ineligible_recall": 1.0,
+        "predicted_indeterminate_rate": 0.0,
+        "false_positive_eligible_rate_on_ineligible": 0.0,
+        "false_positive_eligible_count_on_ineligible": 0
+      },
+      "Structured-Boolean-Rule-Engine": {
+        "n_patient_trial_pairs": 68,
+        "n_true_eligible": 30,
+        "n_true_ineligible": 6,
+        "n_true_indeterminate": 32,
+        "accuracy": 0.5147,
+        "macro_f1": 0.3646,
+        "eligible_precision": 0.5588,
+        "eligible_recall": 0.6333,
+        "ineligible_recall": 0.0,
+        "predicted_indeterminate_rate": 0.4706,
+        "false_positive_eligible_rate_on_ineligible": 0.0,
+        "false_positive_eligible_count_on_ineligible": 0
+      },
+      "Clinical-Semantic-NLP-Matcher": {
+        "n_patient_trial_pairs": 68,
+        "n_true_eligible": 30,
+        "n_true_ineligible": 6,
+        "n_true_indeterminate": 32,
+        "accuracy": 0.6176,
+        "macro_f1": 0.516,
+        "eligible_precision": 0.6154,
+        "eligible_recall": 0.8,
+        "ineligible_recall": 0.1667,
+        "predicted_indeterminate_rate": 0.4118,
+        "false_positive_eligible_rate_on_ineligible": 0.0,
+        "false_positive_eligible_count_on_ineligible": 0
+      },
+      "PERSEPHONE-Eligibility": {
+        "n_patient_trial_pairs": 68,
+        "n_true_eligible": 30,
+        "n_true_ineligible": 6,
+        "n_true_indeterminate": 32,
+        "accuracy": 0.5588,
+        "macro_f1": 0.5191,
+        "eligible_precision": 0.6,
+        "eligible_recall": 0.6,
+        "ineligible_recall": 0.5,
+        "predicted_indeterminate_rate": 0.4265,
+        "false_positive_eligible_rate_on_ineligible": 0.0,
+        "false_positive_eligible_count_on_ineligible": 0
+      },
+      "TrialGPT-GPT4-Reference": {
+        "n_patient_trial_pairs": 68,
+        "n_true_eligible": 30,
+        "n_true_ineligible": 6,
+        "n_true_indeterminate": 32,
+        "accuracy": 0.2941,
+        "macro_f1": 0.2718,
+        "eligible_precision": 0.4194,
+        "eligible_recall": 0.4333,
+        "ineligible_recall": 0.3333,
+        "predicted_indeterminate_rate": 0.3529,
+        "false_positive_eligible_rate_on_ineligible": 0.1667,
+        "false_positive_eligible_count_on_ineligible": 1
+      }
+    },
+    "strongest_local_baseline": "Clinical-Semantic-NLP-Matcher",
+    "paired_patient_bootstrap_vs_strongest_local": {
+      "macro_f1_a": 0.5421,
+      "macro_f1_a_ci95": [
+        0.405,
+        0.669
+      ],
+      "macro_f1_b": 0.5193,
+      "macro_f1_b_ci95": [
+        0.3613,
+        0.6877
+      ],
+      "delta_macro_f1": 0.0228,
+      "delta_ci95": [
+        -0.1444,
+        0.195
+      ],
+      "n_patient_clusters": 44
+    },
+    "domain_breakdown": {
+      "molecular_biomarker": {
+        "n_criteria": 3,
+        "persephone_pathology": {
+          "n_criteria": 3,
+          "accuracy": 0.6667,
+          "macro_f1": 0.2667,
+          "false_inclusion_rate_on_not_met": 0.0,
+          "false_exclusion_rate_on_met": 0.0,
+          "missingness_indeterminate_recall": 1.0,
+          "per_class": {
+            "MET": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "NOT_MET": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "INDETERMINATE": {
+              "precision": 0.6667,
+              "recall": 1.0,
+              "f1": 0.8,
+              "support": 2
+            }
+          }
+        },
+        "strongest_local_baseline": {
+          "n_criteria": 3,
+          "accuracy": 0.3333,
+          "macro_f1": 0.1667,
+          "false_inclusion_rate_on_not_met": 0.0,
+          "false_exclusion_rate_on_met": 0.0,
+          "missingness_indeterminate_recall": 0.5,
+          "per_class": {
+            "MET": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "NOT_MET": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "INDETERMINATE": {
+              "precision": 0.5,
+              "recall": 0.5,
+              "f1": 0.5,
+              "support": 2
+            }
+          }
+        }
+      },
+      "clinical_organ_ecog_stage": {
+        "n_criteria": 114,
+        "persephone_pathology": {
+          "n_criteria": 114,
+          "accuracy": 0.614,
+          "macro_f1": 0.5315,
+          "false_inclusion_rate_on_not_met": 0.0,
+          "false_exclusion_rate_on_met": 0.0541,
+          "missingness_indeterminate_recall": 0.4,
+          "per_class": {
+            "MET": {
+              "precision": 0.726,
+              "recall": 0.7162,
+              "f1": 0.7211,
+              "support": 74
+            },
+            "NOT_MET": {
+              "precision": 0.375,
+              "recall": 0.6,
+              "f1": 0.4615,
+              "support": 5
+            },
+            "INDETERMINATE": {
+              "precision": 0.4242,
+              "recall": 0.4,
+              "f1": 0.4118,
+              "support": 35
+            }
+          }
+        },
+        "strongest_local_baseline": {
+          "n_criteria": 114,
+          "accuracy": 0.6754,
+          "macro_f1": 0.5128,
+          "false_inclusion_rate_on_not_met": 0.0,
+          "false_exclusion_rate_on_met": 0.0,
+          "missingness_indeterminate_recall": 0.3714,
+          "per_class": {
+            "MET": {
+              "precision": 0.7412,
+              "recall": 0.8514,
+              "f1": 0.7925,
+              "support": 74
+            },
+            "NOT_MET": {
+              "precision": 1.0,
+              "recall": 0.2,
+              "f1": 0.3333,
+              "support": 5
+            },
+            "INDETERMINATE": {
+              "precision": 0.4643,
+              "recall": 0.3714,
+              "f1": 0.4127,
+              "support": 35
+            }
+          }
+        }
+      },
+      "prior_therapy_history": {
+        "n_criteria": 17,
+        "persephone_pathology": {
+          "n_criteria": 17,
+          "accuracy": 0.8824,
+          "macro_f1": 0.5934,
+          "false_inclusion_rate_on_not_met": 0.0,
+          "false_exclusion_rate_on_met": 0.0769,
+          "missingness_indeterminate_recall": 0.75,
+          "per_class": {
+            "MET": {
+              "precision": 0.9231,
+              "recall": 0.9231,
+              "f1": 0.9231,
+              "support": 13
+            },
+            "NOT_MET": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "INDETERMINATE": {
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1": 0.8571,
+              "support": 4
+            }
+          }
+        },
+        "strongest_local_baseline": {
+          "n_criteria": 17,
+          "accuracy": 0.9412,
+          "macro_f1": 0.6067,
+          "false_inclusion_rate_on_not_met": 0.0,
+          "false_exclusion_rate_on_met": 0.0,
+          "missingness_indeterminate_recall": 0.75,
+          "per_class": {
+            "MET": {
+              "precision": 0.9286,
+              "recall": 1.0,
+              "f1": 0.963,
+              "support": 13
+            },
+            "NOT_MET": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "INDETERMINATE": {
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1": 0.8571,
+              "support": 4
+            }
+          }
+        }
+      }
+    },
+    "preregistered_verdict": "NO_MEANINGFUL_DIFFERENCE"
+  },
+  "cohort_1b_physician_full_out_of_patient": {
+    "subset_name": "NCBI_TrialGPT_All_1015_OutOfPatient_CV",
+    "n_patients": 53,
+    "n_patient_trial_pairs": 105,
+    "n_criteria": 1015,
+    "criterion_level": {
+      "Keyword-Lexical-Matcher": {
+        "n_criteria": 1015,
+        "accuracy": 0.5773,
+        "macro_f1": 0.3067,
+        "false_inclusion_rate_on_not_met": 0.4242,
+        "false_exclusion_rate_on_met": 0.1771,
+        "missingness_indeterminate_recall": 0.0,
+        "per_class": {
+          "MET": {
+            "precision": 0.7853,
+            "recall": 0.8229,
+            "f1": 0.8037,
+            "support": 689
+          },
+          "NOT_MET": {
+            "precision": 0.0648,
+            "recall": 0.5758,
+            "f1": 0.1166,
+            "support": 33
+          },
+          "INDETERMINATE": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 293
+          }
+        }
+      },
+      "Structured-Boolean-Rule-Engine": {
+        "n_criteria": 1015,
+        "accuracy": 0.6956,
+        "macro_f1": 0.4554,
+        "false_inclusion_rate_on_not_met": 0.3636,
+        "false_exclusion_rate_on_met": 0.0581,
+        "missingness_indeterminate_recall": 0.5939,
+        "per_class": {
+          "MET": {
+            "precision": 0.811,
+            "recall": 0.7721,
+            "f1": 0.7911,
+            "support": 689
+          },
+          "NOT_MET": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 33
+          },
+          "INDETERMINATE": {
+            "precision": 0.5577,
+            "recall": 0.5939,
+            "f1": 0.5752,
+            "support": 293
+          }
+        }
+      },
+      "Clinical-Semantic-NLP-Matcher": {
+        "n_criteria": 1015,
+        "accuracy": 0.7527,
+        "macro_f1": 0.544,
+        "false_inclusion_rate_on_not_met": 0.3939,
+        "false_exclusion_rate_on_met": 0.0102,
+        "missingness_indeterminate_recall": 0.4642,
+        "per_class": {
+          "MET": {
+            "precision": 0.7873,
+            "recall": 0.9028,
+            "f1": 0.8411,
+            "support": 689
+          },
+          "NOT_MET": {
+            "precision": 0.4,
+            "recall": 0.1818,
+            "f1": 0.25,
+            "support": 33
+          },
+          "INDETERMINATE": {
+            "precision": 0.6476,
+            "recall": 0.4642,
+            "f1": 0.5408,
+            "support": 293
+          }
+        }
+      },
+      "PERSEPHONE-Eligibility": {
+        "n_criteria": 1015,
+        "accuracy": 0.7084,
+        "macro_f1": 0.5474,
+        "false_inclusion_rate_on_not_met": 0.1212,
+        "false_exclusion_rate_on_met": 0.061,
+        "missingness_indeterminate_recall": 0.5324,
+        "per_class": {
+          "MET": {
+            "precision": 0.8437,
+            "recall": 0.791,
+            "f1": 0.8165,
+            "support": 689
+          },
+          "NOT_MET": {
+            "precision": 0.18,
+            "recall": 0.5455,
+            "f1": 0.2707,
+            "support": 33
+          },
+          "INDETERMINATE": {
+            "precision": 0.5799,
+            "recall": 0.5324,
+            "f1": 0.5552,
+            "support": 293
+          }
+        }
+      },
+      "TrialGPT-GPT4-Reference": {
+        "n_criteria": 1015,
+        "accuracy": 0.9212,
+        "macro_f1": 0.8576,
+        "false_inclusion_rate_on_not_met": 0.0606,
+        "false_exclusion_rate_on_met": 0.0087,
+        "missingness_indeterminate_recall": 0.8703,
+        "per_class": {
+          "MET": {
+            "precision": 0.9532,
+            "recall": 0.9463,
+            "f1": 0.9497,
+            "support": 689
+          },
+          "NOT_MET": {
+            "precision": 0.6667,
+            "recall": 0.8485,
+            "f1": 0.7467,
+            "support": 33
+          },
+          "INDETERMINATE": {
+            "precision": 0.8824,
+            "recall": 0.8703,
+            "f1": 0.8763,
+            "support": 293
+          }
+        }
+      }
+    },
+    "patient_trial_level": {
+      "Keyword-Lexical-Matcher": {
+        "n_patient_trial_pairs": 105,
+        "n_true_eligible": 10,
+        "n_true_ineligible": 26,
+        "n_true_indeterminate": 69,
+        "accuracy": 0.2667,
+        "macro_f1": 0.2419,
+        "eligible_precision": 0.3333,
+        "eligible_recall": 0.3,
+        "ineligible_recall": 0.9615,
+        "predicted_indeterminate_rate": 0.0,
+        "false_positive_eligible_rate_on_ineligible": 0.0385,
+        "false_positive_eligible_count_on_ineligible": 1
+      },
+      "Structured-Boolean-Rule-Engine": {
+        "n_patient_trial_pairs": 105,
+        "n_true_eligible": 10,
+        "n_true_ineligible": 26,
+        "n_true_indeterminate": 69,
+        "accuracy": 0.4857,
+        "macro_f1": 0.3066,
+        "eligible_precision": 0.0,
+        "eligible_recall": 0.0,
+        "ineligible_recall": 0.3846,
+        "predicted_indeterminate_rate": 0.6286,
+        "false_positive_eligible_rate_on_ineligible": 0.0,
+        "false_positive_eligible_count_on_ineligible": 0
+      },
+      "Clinical-Semantic-NLP-Matcher": {
+        "n_patient_trial_pairs": 105,
+        "n_true_eligible": 10,
+        "n_true_ineligible": 26,
+        "n_true_indeterminate": 69,
+        "accuracy": 0.6762,
+        "macro_f1": 0.5271,
+        "eligible_precision": 0.3077,
+        "eligible_recall": 0.4,
+        "ineligible_recall": 0.3462,
+        "predicted_indeterminate_rate": 0.7333,
+        "false_positive_eligible_rate_on_ineligible": 0.1538,
+        "false_positive_eligible_count_on_ineligible": 4
+      },
+      "PERSEPHONE-Eligibility": {
+        "n_patient_trial_pairs": 105,
+        "n_true_eligible": 10,
+        "n_true_ineligible": 26,
+        "n_true_indeterminate": 69,
+        "accuracy": 0.5333,
+        "macro_f1": 0.4945,
+        "eligible_precision": 0.6,
+        "eligible_recall": 0.3,
+        "ineligible_recall": 0.8846,
+        "predicted_indeterminate_rate": 0.3619,
+        "false_positive_eligible_rate_on_ineligible": 0.0,
+        "false_positive_eligible_count_on_ineligible": 0
+      },
+      "TrialGPT-GPT4-Reference": {
+        "n_patient_trial_pairs": 105,
+        "n_true_eligible": 10,
+        "n_true_ineligible": 26,
+        "n_true_indeterminate": 69,
+        "accuracy": 0.819,
+        "macro_f1": 0.7513,
+        "eligible_precision": 0.5455,
+        "eligible_recall": 0.6,
+        "ineligible_recall": 0.9231,
+        "predicted_indeterminate_rate": 0.5905,
+        "false_positive_eligible_rate_on_ineligible": 0.0,
+        "false_positive_eligible_count_on_ineligible": 0
+      }
+    },
+    "strongest_local_baseline": "Clinical-Semantic-NLP-Matcher",
+    "paired_patient_bootstrap_vs_strongest_local": {
+      "macro_f1_a": 0.5474,
+      "macro_f1_a_ci95": [
+        0.4928,
+        0.5989
+      ],
+      "macro_f1_b": 0.544,
+      "macro_f1_b_ci95": [
+        0.4749,
+        0.6025
+      ],
+      "delta_macro_f1": 0.0035,
+      "delta_ci95": [
+        -0.049,
+        0.0592
+      ],
+      "n_patient_clusters": 53
+    },
+    "domain_breakdown": {
+      "molecular_biomarker": {
+        "n_criteria": 28,
+        "persephone_pathology": {
+          "n_criteria": 28,
+          "accuracy": 0.6071,
+          "macro_f1": 0.4138,
+          "false_inclusion_rate_on_not_met": 0.0,
+          "false_exclusion_rate_on_met": 0.0,
+          "missingness_indeterminate_recall": 0.6667,
+          "per_class": {
+            "MET": {
+              "precision": 0.5556,
+              "recall": 0.5556,
+              "f1": 0.5556,
+              "support": 9
+            },
+            "NOT_MET": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "INDETERMINATE": {
+              "precision": 0.7059,
+              "recall": 0.6667,
+              "f1": 0.6857,
+              "support": 18
+            }
+          }
+        },
+        "strongest_local_baseline": {
+          "n_criteria": 28,
+          "accuracy": 0.6786,
+          "macro_f1": 0.4545,
+          "false_inclusion_rate_on_not_met": 0.0,
+          "false_exclusion_rate_on_met": 0.0,
+          "missingness_indeterminate_recall": 0.6667,
+          "per_class": {
+            "MET": {
+              "precision": 0.5385,
+              "recall": 0.7778,
+              "f1": 0.6364,
+              "support": 9
+            },
+            "NOT_MET": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "INDETERMINATE": {
+              "precision": 0.8,
+              "recall": 0.6667,
+              "f1": 0.7273,
+              "support": 18
+            }
+          }
+        }
+      },
+      "clinical_organ_ecog_stage": {
+        "n_criteria": 854,
+        "persephone_pathology": {
+          "n_criteria": 854,
+          "accuracy": 0.7131,
+          "macro_f1": 0.5572,
+          "false_inclusion_rate_on_not_met": 0.129,
+          "false_exclusion_rate_on_met": 0.0644,
+          "missingness_indeterminate_recall": 0.5279,
+          "per_class": {
+            "MET": {
+              "precision": 0.8509,
+              "recall": 0.7932,
+              "f1": 0.8211,
+              "support": 590
+            },
+            "NOT_MET": {
+              "precision": 0.2045,
+              "recall": 0.5806,
+              "f1": 0.3025,
+              "support": 31
+            },
+            "INDETERMINATE": {
+              "precision": 0.5694,
+              "recall": 0.5279,
+              "f1": 0.5479,
+              "support": 233
+            }
+          }
+        },
+        "strongest_local_baseline": {
+          "n_criteria": 854,
+          "accuracy": 0.7459,
+          "macro_f1": 0.5369,
+          "false_inclusion_rate_on_not_met": 0.4194,
+          "false_exclusion_rate_on_met": 0.0119,
+          "missingness_indeterminate_recall": 0.4421,
+          "per_class": {
+            "MET": {
+              "precision": 0.7892,
+              "recall": 0.8949,
+              "f1": 0.8388,
+              "support": 590
+            },
+            "NOT_MET": {
+              "precision": 0.4,
+              "recall": 0.1935,
+              "f1": 0.2609,
+              "support": 31
+            },
+            "INDETERMINATE": {
+              "precision": 0.6059,
+              "recall": 0.4421,
+              "f1": 0.5112,
+              "support": 233
+            }
+          }
+        }
+      },
+      "prior_therapy_history": {
+        "n_criteria": 133,
+        "persephone_pathology": {
+          "n_criteria": 133,
+          "accuracy": 0.6992,
+          "macro_f1": 0.4507,
+          "false_inclusion_rate_on_not_met": 0.0,
+          "false_exclusion_rate_on_met": 0.0444,
+          "missingness_indeterminate_recall": 0.5,
+          "per_class": {
+            "MET": {
+              "precision": 0.8276,
+              "recall": 0.8,
+              "f1": 0.8136,
+              "support": 90
+            },
+            "NOT_MET": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "INDETERMINATE": {
+              "precision": 0.5833,
+              "recall": 0.5,
+              "f1": 0.5385,
+              "support": 42
+            }
+          }
+        },
+        "strongest_local_baseline": {
+          "n_criteria": 133,
+          "accuracy": 0.812,
+          "macro_f1": 0.5019,
+          "false_inclusion_rate_on_not_met": 0.0,
+          "false_exclusion_rate_on_met": 0.0,
+          "missingness_indeterminate_recall": 0.5,
+          "per_class": {
+            "MET": {
+              "precision": 0.8056,
+              "recall": 0.9667,
+              "f1": 0.8788,
+              "support": 90
+            },
+            "NOT_MET": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "INDETERMINATE": {
+              "precision": 0.84,
+              "recall": 0.5,
+              "f1": 0.6269,
+              "support": 42
+            }
+          }
+        }
+      }
+    },
+    "preregistered_verdict": "NO_MEANINGFUL_DIFFERENCE"
+  },
+  "cohort_1c_physician_oncology_subset": {
+    "subset_name": "NCBI_TrialGPT_Oncology_67_Subset",
+    "n_patients": 18,
+    "n_patient_trial_pairs": 19,
+    "n_criteria": 67,
+    "criterion_level": {
+      "Keyword-Lexical-Matcher": {
+        "n_criteria": 67,
+        "accuracy": 0.5373,
+        "macro_f1": 0.2759,
+        "false_inclusion_rate_on_not_met": 0.0,
+        "false_exclusion_rate_on_met": 0.1628,
+        "missingness_indeterminate_recall": 0.0,
+        "per_class": {
+          "MET": {
+            "precision": 0.8182,
+            "recall": 0.8372,
+            "f1": 0.8276,
+            "support": 43
+          },
+          "NOT_MET": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "INDETERMINATE": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 24
+          }
+        }
+      },
+      "Structured-Boolean-Rule-Engine": {
+        "n_criteria": 67,
+        "accuracy": 0.7015,
+        "macro_f1": 0.4728,
+        "false_inclusion_rate_on_not_met": 0.0,
+        "false_exclusion_rate_on_met": 0.0698,
+        "missingness_indeterminate_recall": 0.6667,
+        "per_class": {
+          "MET": {
+            "precision": 0.8158,
+            "recall": 0.7209,
+            "f1": 0.7654,
+            "support": 43
+          },
+          "NOT_MET": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "INDETERMINATE": {
+            "precision": 0.64,
+            "recall": 0.6667,
+            "f1": 0.6531,
+            "support": 24
+          }
+        }
+      },
+      "Clinical-Semantic-NLP-Matcher": {
+        "n_criteria": 67,
+        "accuracy": 0.791,
+        "macro_f1": 0.5048,
+        "false_inclusion_rate_on_not_met": 0.0,
+        "false_exclusion_rate_on_met": 0.0,
+        "missingness_indeterminate_recall": 0.5833,
+        "per_class": {
+          "MET": {
+            "precision": 0.7959,
+            "recall": 0.907,
+            "f1": 0.8478,
+            "support": 43
+          },
+          "NOT_MET": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "INDETERMINATE": {
+            "precision": 0.7778,
+            "recall": 0.5833,
+            "f1": 0.6667,
+            "support": 24
+          }
+        }
+      },
+      "PERSEPHONE-Eligibility": {
+        "n_criteria": 67,
+        "accuracy": 0.7313,
+        "macro_f1": 0.4982,
+        "false_inclusion_rate_on_not_met": 0.0,
+        "false_exclusion_rate_on_met": 0.0698,
+        "missingness_indeterminate_recall": 0.5833,
+        "per_class": {
+          "MET": {
+            "precision": 0.875,
+            "recall": 0.814,
+            "f1": 0.8434,
+            "support": 43
+          },
+          "NOT_MET": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "INDETERMINATE": {
+            "precision": 0.7368,
+            "recall": 0.5833,
+            "f1": 0.6512,
+            "support": 24
+          }
+        }
+      },
+      "TrialGPT-GPT4-Reference": {
+        "n_criteria": 67,
+        "accuracy": 0.9403,
+        "macro_f1": 0.6225,
+        "false_inclusion_rate_on_not_met": 0.0,
+        "false_exclusion_rate_on_met": 0.0,
+        "missingness_indeterminate_recall": 0.875,
+        "per_class": {
+          "MET": {
+            "precision": 0.9333,
+            "recall": 0.9767,
+            "f1": 0.9545,
+            "support": 43
+          },
+          "NOT_MET": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "INDETERMINATE": {
+            "precision": 0.9545,
+            "recall": 0.875,
+            "f1": 0.913,
+            "support": 24
+          }
+        }
+      }
+    },
+    "patient_trial_level": {
+      "Keyword-Lexical-Matcher": {
+        "n_patient_trial_pairs": 19,
+        "n_true_eligible": 12,
+        "n_true_ineligible": 0,
+        "n_true_indeterminate": 7,
+        "accuracy": 0.6316,
+        "macro_f1": 0.32,
+        "eligible_precision": 0.9231,
+        "eligible_recall": 1.0,
+        "ineligible_recall": 0.0,
+        "predicted_indeterminate_rate": 0.0,
+        "false_positive_eligible_rate_on_ineligible": 0.0,
+        "false_positive_eligible_count_on_ineligible": 0
+      },
+      "Structured-Boolean-Rule-Engine": {
+        "n_patient_trial_pairs": 19,
+        "n_true_eligible": 12,
+        "n_true_ineligible": 0,
+        "n_true_indeterminate": 7,
+        "accuracy": 0.6316,
+        "macro_f1": 0.4111,
+        "eligible_precision": 0.9091,
+        "eligible_recall": 0.8333,
+        "ineligible_recall": 0.0,
+        "predicted_indeterminate_rate": 0.2105,
+        "false_positive_eligible_rate_on_ineligible": 0.0,
+        "false_positive_eligible_count_on_ineligible": 0
+      },
+      "Clinical-Semantic-NLP-Matcher": {
+        "n_patient_trial_pairs": 19,
+        "n_true_eligible": 12,
+        "n_true_ineligible": 0,
+        "n_true_indeterminate": 7,
+        "accuracy": 0.8947,
+        "macro_f1": 0.5855,
+        "eligible_precision": 0.8571,
+        "eligible_recall": 1.0,
+        "ineligible_recall": 0.0,
+        "predicted_indeterminate_rate": 0.2632,
+        "false_positive_eligible_rate_on_ineligible": 0.0,
+        "false_positive_eligible_count_on_ineligible": 0
+      },
+      "PERSEPHONE-Eligibility": {
+        "n_patient_trial_pairs": 19,
+        "n_true_eligible": 12,
+        "n_true_ineligible": 0,
+        "n_true_indeterminate": 7,
+        "accuracy": 0.6316,
+        "macro_f1": 0.4111,
+        "eligible_precision": 0.9091,
+        "eligible_recall": 0.8333,
+        "ineligible_recall": 0.0,
+        "predicted_indeterminate_rate": 0.2105,
+        "false_positive_eligible_rate_on_ineligible": 0.0,
+        "false_positive_eligible_count_on_ineligible": 0
+      },
+      "TrialGPT-GPT4-Reference": {
+        "n_patient_trial_pairs": 19,
+        "n_true_eligible": 12,
+        "n_true_ineligible": 0,
+        "n_true_indeterminate": 7,
+        "accuracy": 0.8947,
+        "macro_f1": 0.5913,
+        "eligible_precision": 0.9167,
+        "eligible_recall": 0.9167,
+        "ineligible_recall": 0.0,
+        "predicted_indeterminate_rate": 0.3684,
+        "false_positive_eligible_rate_on_ineligible": 0.0,
+        "false_positive_eligible_count_on_ineligible": 0
+      }
+    },
+    "strongest_local_baseline": "Clinical-Semantic-NLP-Matcher",
+    "paired_patient_bootstrap_vs_strongest_local": {
+      "macro_f1_a": 0.4982,
+      "macro_f1_a_ci95": [
+        0.3946,
+        0.5505
+      ],
+      "macro_f1_b": 0.5048,
+      "macro_f1_b_ci95": [
+        0.4024,
+        0.5849
+      ],
+      "delta_macro_f1": -0.0067,
+      "delta_ci95": [
+        -0.113,
+        0.0529
+      ],
+      "n_patient_clusters": 18
+    },
+    "domain_breakdown": {
+      "molecular_biomarker": {
+        "n_criteria": 1,
+        "persephone_pathology": {
+          "n_criteria": 1,
+          "accuracy": 1.0,
+          "macro_f1": 0.3333,
+          "false_inclusion_rate_on_not_met": 0.0,
+          "false_exclusion_rate_on_met": 0.0,
+          "missingness_indeterminate_recall": 0.0,
+          "per_class": {
+            "MET": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "NOT_MET": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "INDETERMINATE": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            }
+          }
+        },
+        "strongest_local_baseline": {
+          "n_criteria": 1,
+          "accuracy": 1.0,
+          "macro_f1": 0.3333,
+          "false_inclusion_rate_on_not_met": 0.0,
+          "false_exclusion_rate_on_met": 0.0,
+          "missingness_indeterminate_recall": 0.0,
+          "per_class": {
+            "MET": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "NOT_MET": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "INDETERMINATE": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            }
+          }
+        }
+      },
+      "clinical_organ_ecog_stage": {
+        "n_criteria": 55,
+        "persephone_pathology": {
+          "n_criteria": 55,
+          "accuracy": 0.7636,
+          "macro_f1": 0.5109,
+          "false_inclusion_rate_on_not_met": 0.0,
+          "false_exclusion_rate_on_met": 0.0294,
+          "missingness_indeterminate_recall": 0.5238,
+          "per_class": {
+            "MET": {
+              "precision": 0.8611,
+              "recall": 0.9118,
+              "f1": 0.8857,
+              "support": 34
+            },
+            "NOT_MET": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "INDETERMINATE": {
+              "precision": 0.8462,
+              "recall": 0.5238,
+              "f1": 0.6471,
+              "support": 21
+            }
+          }
+        },
+        "strongest_local_baseline": {
+          "n_criteria": 55,
+          "accuracy": 0.7818,
+          "macro_f1": 0.4964,
+          "false_inclusion_rate_on_not_met": 0.0,
+          "false_exclusion_rate_on_met": 0.0,
+          "missingness_indeterminate_recall": 0.5238,
+          "per_class": {
+            "MET": {
+              "precision": 0.7619,
+              "recall": 0.9412,
+              "f1": 0.8421,
+              "support": 34
+            },
+            "NOT_MET": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "INDETERMINATE": {
+              "precision": 0.8462,
+              "recall": 0.5238,
+              "f1": 0.6471,
+              "support": 21
+            }
+          }
+        }
+      },
+      "prior_therapy_history": {
+        "n_criteria": 11,
+        "persephone_pathology": {
+          "n_criteria": 11,
+          "accuracy": 0.5455,
+          "macro_f1": 0.404,
+          "false_inclusion_rate_on_not_met": 0.0,
+          "false_exclusion_rate_on_met": 0.25,
+          "missingness_indeterminate_recall": 1.0,
+          "per_class": {
+            "MET": {
+              "precision": 1.0,
+              "recall": 0.375,
+              "f1": 0.5455,
+              "support": 8
+            },
+            "NOT_MET": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "INDETERMINATE": {
+              "precision": 0.5,
+              "recall": 1.0,
+              "f1": 0.6667,
+              "support": 3
+            }
+          }
+        },
+        "strongest_local_baseline": {
+          "n_criteria": 11,
+          "accuracy": 0.8182,
+          "macro_f1": 0.5357,
+          "false_inclusion_rate_on_not_met": 0.0,
+          "false_exclusion_rate_on_met": 0.0,
+          "missingness_indeterminate_recall": 1.0,
+          "per_class": {
+            "MET": {
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1": 0.8571,
+              "support": 8
+            },
+            "NOT_MET": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "INDETERMINATE": {
+              "precision": 0.6,
+              "recall": 1.0,
+              "f1": 0.75,
+              "support": 3
+            }
+          }
+        }
+      }
+    },
+    "preregistered_verdict": "NO_MEANINGFUL_DIFFERENCE"
+  },
+  "cohort_2_tcga_real_patient_missingness_audit": {
+    "human_physician_adjudicated": false,
+    "claim_restriction_notice": "TCGA patient-protocol pairings lack EHR clinical notes and human physician trial adjudication; results are used strictly to verify deterministic molecular/stage/status exclusions and 0% silent false-Eligible assumptions when ECOG/laboratory panels are unmeasured.",
+    "n_real_tcga_patients": 36,
+    "n_frozen_oncology_protocols": 32,
+    "total_patient_protocol_evaluations": 1152,
+    "tri_state_verdict_counts": {
+      "ELIGIBLE": 0,
+      "INELIGIBLE": 758,
+      "INDETERMINATE": 394
+    },
+    "tri_state_reason_breakdown": {
+      "STAGE_MISMATCH": 200,
+      "CRITERION_VIOLATED": 558,
+      "UNMEASURED_CLINICAL_OR_LAB_CRITERIA": 394
+    },
+    "silent_false_eligible_on_incomplete_records": {
+      "Keyword-Lexical-Matcher": 18,
+      "Legacy-Binary-Extractor-v2.0": 0,
+      "PERSEPHONE-Eligibility-TriState": 0
+    },
+    "silent_false_eligible_rate_on_incomplete_records": {
+      "Keyword-Lexical-Matcher": 0.0156,
+      "Legacy-Binary-Extractor-v2.0": 0.0,
+      "PERSEPHONE-Eligibility-TriState": 0.0
+    }
+  }
+}

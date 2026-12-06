@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-06T14:05:30Z",
+  "preregistration_sha256": "d30b6535e630ce90fce13e31a6444d1dc2f436ff5e2294b093b7034c6fad0785",
+  "ncbi_physician_criterion_annotations": {
+    "source_repository": "ncbi/TrialGPT-Criterion-Annotations",
+    "source_commit": "1cfcafde94a1560a33b4addc1638664fe28fc059",
+    "citation": "Jin Q et al., Matching patients to clinical trials with large language models, Nature Communications 15:9074, 2024 (NIH/NLM NCBI)",
+    "license": "NCBI / U.S. Government Public Domain work (CC0 / Public Domain)",
+    "local_parquet_file": "data/trial_benchmarks/train-00000-of-00001.parquet",
+    "parquet_sha256": "14c547184fac9b013cd17441fd028845b40150c76b022e58334f5494077e5234",
+    "total_criterion_rows": 1015,
+    "oncology_criterion_rows": 67,
+    "unique_oncology_nct_trials": 19,
+    "columns": [
+      "annotation_id",
+      "patient_id",
+      "note",
+      "trial_id",
+      "trial_title",
+      "criterion_type",
+      "criterion_text",
+      "gpt4_explanation",
+      "explanation_correctness",
+      "gpt4_sentences",
+      "expert_sentences",
+      "gpt4_eligibility",
+      "expert_eligibility",
+      "training"
+    ],
+    "ground_truth_independence": "100% external human physician consensus at NIH/NCBI; zero PERSEPHONE parser involvement."
+  },
+  "frozen_clinicaltrials_gov_corpus": {
+    "path": "research/evidence_extensions/bm13_trials/frozen_protocols.json",
+    "sha256": "ecbea240d9af1057d9d8b8b110a95db94ca375104b7acfaf8d6cf0772f7033f7",
+    "total_protocols": 51
+  }
+}

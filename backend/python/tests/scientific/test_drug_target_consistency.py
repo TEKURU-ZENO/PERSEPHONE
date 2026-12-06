@@ -384,6 +384,21 @@ class TestDrugTargetConsistency(unittest.TestCase):
         evidence_responses.add(os.path.abspath(os.path.join(self.root, "tests", "independent_benchmark_v5", "cgi_biomarkers_snapshot.tsv")))
         # The claim support sheet copies source text from those same runs, for a person to judge.
         evidence_responses.add(os.path.abspath(os.path.join(self.root, "research", "review", "claim_support_sheet.csv")))
+        # Frozen live ClinicalTrials.gov v2 API protocol corpus for BM-13 external validation (each record carries raw API SHA-256).
+        frozen_protocols_path = os.path.abspath(
+            os.path.join(self.root, "research", "evidence_extensions", "bm13_trials", "frozen_protocols.json")
+        )
+        if os.path.isfile(frozen_protocols_path):
+            with open(frozen_protocols_path, "r", encoding="utf-8") as fp_f:
+                frozen_doc = json.load(fp_f)
+            for f_nct, f_rec in (frozen_doc.get("protocols") or {}).items():
+                self.assertNotIn(f_nct, known_invalid, f"Forbidden known_invalid trial {f_nct} in frozen_protocols.json")
+                self.assertTrue(
+                    str(f_rec.get("source_url", "")).startswith("https://clinicaltrials.gov/api/v2/studies/"),
+                    f"{f_nct} in frozen_protocols.json must originate from ClinicalTrials.gov v2 API",
+                )
+                self.assertEqual(len(str(f_rec.get("raw_api_response_sha256", ""))), 64)
+            evidence_responses.add(frozen_protocols_path)
 
         for root, dirs, files in os.walk(self.root):
             dirs[:] = [d for d in dirs if d not in ("evidence_cache", ".git", "node_modules", "__pycache__", ".vscode", "dist", "build", "data")]

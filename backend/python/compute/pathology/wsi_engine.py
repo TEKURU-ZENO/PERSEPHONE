@@ -17,6 +17,7 @@ import csv
 from functools import lru_cache
 import hashlib
 import io
+import json
 import zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -25,6 +26,7 @@ from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parents[4]
 HPA_IHC_ZIP = ROOT / "data" / "tumor_intelligence" / "genomics" / "hpa_v25_normal_ihc.zip"
+HPA_IHC_EXTRACT_JSON = ROOT / "datasets" / "reference" / "hpa_v25_oncology_ihc_extract.json"
 
 # Ruifrok & Johnston (Anal Quant Cytol Histol 2001) normalized H&E optical density matrix
 _HE_MATRIX = np.array([
@@ -155,7 +157,12 @@ def analyze_he_tile_rgb(
 def lookup_hpa_normal_ihc(gene_symbol: str) -> List[Dict[str, str]]:
     """Reads verified Human Protein Atlas v25 Immunohistochemistry calls for `gene_symbol`."""
     sym = str(gene_symbol or "").strip().upper()
-    if not sym or not HPA_IHC_ZIP.is_file():
+    if not sym:
+        return []
+    if not HPA_IHC_ZIP.is_file():
+        if HPA_IHC_EXTRACT_JSON.is_file():
+            doc = json.loads(HPA_IHC_EXTRACT_JSON.read_text(encoding="utf-8"))
+            return list((doc.get("genes") or {}).get(sym, []))
         return []
     matches: List[Dict[str, str]] = []
     with zipfile.ZipFile(HPA_IHC_ZIP, "r") as zf:

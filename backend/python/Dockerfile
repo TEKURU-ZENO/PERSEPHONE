@@ -14,8 +14,8 @@ COPY datasets datasets
 COPY schemas schemas
 COPY research research
 
-RUN useradd --create-home --uid 10001 persephone && mkdir -p datasets/evidence_cache backend/python/experiments/runs backend/python/checkpoints backend/python/logs \
- && chown -R persephone datasets/evidence_cache backend/python/experiments backend/python/checkpoints backend/python/logs
+RUN useradd --create-home --uid 10001 persephone && mkdir -p datasets/evidence_cache backend/python/experiments/runs backend/python/checkpoints backend/python/logs backend/python/security_store \
+ && chown -R persephone datasets/evidence_cache backend/python/experiments backend/python/checkpoints backend/python/logs backend/python/security_store
 USER persephone
 
 EXPOSE 5000

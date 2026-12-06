@@ -177,7 +177,7 @@ class EligibilityExtractor:
         and honest status label ('eligible', 'possibly eligible', 'biomarker match, not enrolling').
         """
         # Parse patient variants
-        raw_variants = patient.get("variants", [])
+        raw_variants = patient.get("variants") or []
         patient_genes = set()
         patient_mutations = set()
         gene_to_mutations = {}
@@ -212,7 +212,7 @@ class EligibilityExtractor:
         p_stage = patient.get("stage") or ""
         p_age = patient.get("age")
         p_ecog = patient.get("ecog")
-        p_prior = [str(t).lower() for t in patient.get("prior_therapies", [])]
+        p_prior = [str(t).lower() for t in (patient.get("prior_therapies") or [])]
         p_prior_therapies = p_prior
 
         # Resolve patient cancer type
@@ -366,7 +366,7 @@ class EligibilityExtractor:
                 violations.append("Exclusion: Active central nervous system metastases")
             if k == "autoimmune" and patient.get("has_autoimmune_disease", False):
                 violations.append("Exclusion: Active autoimmune disorder")
-            if k == "prior parp" and "Olaparib" in patient.get("prior_therapies", []) and patient.get("is_parp_resistant", False):
+            if k == "prior parp" and "Olaparib" in (patient.get("prior_therapies") or []) and patient.get("is_parp_resistant", False):
                 violations.append("Exclusion: Documented acquired resistance to PARP inhibition")
 
         # 10. Excluded prior therapies audit
@@ -458,4 +458,124 @@ class EligibilityExtractor:
             "unmatched_criteria": missing,
             "violations": violations,
             "criterion_evaluations": criterion_evaluations,
+        }
+
+    @classmethod
+    def evaluate_eligibility_tri_state(cls, patient, criteria, protocol_text=""):
+        """
+        Strict Clinical-Validation Tri-State Eligibility Evaluator (`ELIGIBLE`, `INELIGIBLE`, `INDETERMINATE`).
+        Never silently assumes unmeasured clinical variables (ECOG, organ-function labs, stage,
+        prior therapy lines, or somatic molecular profiling) are satisfied.
+        """
+        base = cls.evaluate_eligibility(patient, criteria)
+        violations = list(base.get("violations", []))
+        missing_required = []
+        txt_up = (protocol_text or "").upper()
+
+        # 1. Explicit violations or non-recruiting status -> INELIGIBLE for active enrollment
+        if violations:
+            return {
+                "tri_state_verdict": "INELIGIBLE",
+                "reason_category": "CRITERION_VIOLATED",
+                "violations": violations,
+                "unmeasured_requirements": [],
+                "base_evaluation": base,
+            }
+
+        # 2. Required somatic genes / alterations when patient lacks somatic profiling
+        req_genes = criteria.get("required_genes", [])
+        raw_variants = patient.get("variants")
+        if req_genes and not raw_variants:
+            missing_required.append(f"Unmeasured somatic variant profile (protocol requires {req_genes})")
+        elif req_genes and base["unmatched_criteria"]:
+            # Patient HAS variant profiling and lacks the required gene -> INELIGIBLE
+            gene_unmet = [u for u in base["unmatched_criteria"] if u.startswith("Target genes required:")]
+            if gene_unmet:
+                return {
+                    "tri_state_verdict": "INELIGIBLE",
+                    "reason_category": "MOLECULAR_BIOMARKER_ABSENT",
+                    "violations": gene_unmet,
+                    "unmeasured_requirements": [],
+                    "base_evaluation": base,
+                }
+
+        # 3. Disease stage check: missing stage -> INDETERMINATE; incompatible observed stage -> INELIGIBLE
+        t_stages = criteria.get("stages", [])
+        p_stage = (patient.get("stage") or "").strip()
+        if t_stages:
+            if not p_stage or p_stage.lower() in ("unspecified", "unknown", "not available", "[not available]"):
+                missing_required.append(f"Unmeasured AJCC/FIGO clinical stage (protocol requires {t_stages})")
+            elif not any(p_stage.lower() in s.lower() or s.lower() in p_stage.lower() for s in t_stages):
+                return {
+                    "tri_state_verdict": "INELIGIBLE",
+                    "reason_category": "STAGE_MISMATCH",
+                    "violations": [f"Observed stage '{p_stage}' outside protocol stages {t_stages}"],
+                    "unmeasured_requirements": [],
+                    "base_evaluation": base,
+                }
+
+        # 4. Prior therapy lines: if protocol requires prior therapy and prior_therapies is unrecorded (None) -> INDETERMINATE
+        req_prior = criteria.get("required_prior_therapies", [])
+        if req_prior or any(k in txt_up for k in ("PRIOR PLATINUM", "PROGRESSED ON", "PRIOR SYSTEMIC", "PREVIOUSLY TREATED")):
+            if "prior_therapies" not in patient or patient.get("prior_therapies") is None:
+                missing_required.append("Unmeasured prior systemic therapy history")
+            elif any("Prior therapy requirement not met" in u for u in base.get("unmatched_criteria", [])):
+                return {
+                    "tri_state_verdict": "INELIGIBLE",
+                    "reason_category": "PRIOR_THERAPY_NOT_MET",
+                    "violations": [u for u in base["unmatched_criteria"] if "Prior therapy" in u],
+                    "unmeasured_requirements": [],
+                    "base_evaluation": base,
+                }
+
+        # 5. ECOG performance status check
+        ecog_mentioned = ("ECOG" in txt_up or "KARNOFSKY" in txt_up or "PERFORMANCE STATUS" in txt_up or "max_ecog" in criteria)
+        if ecog_mentioned and patient.get("ecog") is None:
+            missing_required.append(f"Unmeasured ECOG performance status (protocol ceiling <= {criteria.get('max_ecog', 2)})")
+
+        # 6. Organ-function laboratory panel check
+        labs = patient.get("labs") or patient.get("organ_function") or {}
+        needs_labs = (
+            any(k in txt_up for k in ("CREATININE", "EGFR", "BILIRUBIN", "NEUTROPHIL", "ANC", "PLATELET", "HEMOGLOBIN", "ORGAN FUNCTION", "AST", "ALT"))
+            or any(k in criteria for k in ("min_egfr", "min_anc", "min_platelets", "max_bilirubin_xuln"))
+        )
+        if needs_labs:
+            for lab_key, label in (
+                ("eGFR", "renal eGFR / creatinine clearance"),
+                ("ANC", "absolute neutrophil count (ANC)"),
+                ("platelets", "platelet count"),
+                ("bilirubin_xULN", "total bilirubin"),
+            ):
+                if labs.get(lab_key) is None:
+                    missing_required.append(f"Unmeasured laboratory value: {label}")
+
+        # 7. CNS metastasis imaging check if protocol excludes active brain metastases
+        if any(ex.get("key") == "brain metastases" for ex in criteria.get("exclusions", [])) or "BRAIN METASTAS" in txt_up:
+            if "has_active_cns_metastases" not in patient or patient.get("has_active_cns_metastases") is None:
+                missing_required.append("Unverified CNS / brain metastasis status")
+
+        if missing_required:
+            return {
+                "tri_state_verdict": "INDETERMINATE",
+                "reason_category": "UNMEASURED_CLINICAL_OR_LAB_CRITERIA",
+                "violations": [],
+                "unmeasured_requirements": missing_required,
+                "base_evaluation": base,
+            }
+
+        if base.get("enrollment") != "recruiting":
+            return {
+                "tri_state_verdict": "INELIGIBLE",
+                "reason_category": "PROTOCOL_NOT_ACTIVELY_RECRUITING",
+                "violations": [f"Trial status '{base.get('recruitment_status')}' is not actively recruiting"],
+                "unmeasured_requirements": [],
+                "base_evaluation": base,
+            }
+
+        return {
+            "tri_state_verdict": "ELIGIBLE",
+            "reason_category": "ALL_OBSERVED_AND_REQUIRED_CRITERIA_MET",
+            "violations": [],
+            "unmeasured_requirements": [],
+            "base_evaluation": base,
         }
