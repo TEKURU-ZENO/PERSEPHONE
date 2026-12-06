@@ -150,5 +150,25 @@ export async function run() {
     throw new Error(`POST /os/replay failed: ${err.message}`);
   }
 
-  console.log('    ✓ PERSEPHONE OS Runtime & Control Plane integration tests passed (6/6 suites verified).');
+  // 7. Test GET /api/v1/python/mosaic/status & POST /api/v1/python/mosaic/evaluate
+  try {
+    const mStatRes = await fetch('http://127.0.0.1:3000/api/v1/python/mosaic/status');
+    assert.strictEqual(mStatRes.status, 200, 'MOSAIC status endpoint must return 200');
+    const mStat = (await mStatRes.json()).result;
+    assert.strictEqual(mStat.immune_concepts_count, 44, 'MOSAIC must expose 44 immune concepts');
+
+    const mEvalRes = await fetch('http://127.0.0.1:3000/api/v1/python/mosaic/evaluate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patientNormal)
+    });
+    assert.strictEqual(mEvalRes.status, 200, 'MOSAIC evaluate endpoint must return 200');
+    const mEval = (await mEvalRes.json()).result;
+    assert.strictEqual(mEval.human_review_required, true, 'MOSAIC evaluate must require human review');
+    assert.ok(mEval.execution_stages && mEval.execution_stages.safety_and_governance, 'MOSAIC must emit governance stage');
+  } catch (err) {
+    throw new Error(`MOSAIC endpoints failed: ${err.message}`);
+  }
+
+  console.log('    ✓ PERSEPHONE OS Runtime & Control Plane integration tests passed (7/7 suites verified).');
 }

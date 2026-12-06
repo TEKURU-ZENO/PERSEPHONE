@@ -724,7 +724,29 @@ def main() -> int:
         "",
         "---",
         "",
-        "## 4. Summary of External Validation Across Remaining Benchmarks",
+        "## 4. PERSEPHONE MOSAIC Integrated Methodology & Real-Cohort Ablation",
+        "",
+        "- **Full Operational Report:** `research/evidence_extensions/mosaic/MOSAIC_INTEGRATED_EVALUATION_REPORT.md`",
+    ])
+    mosaic_eval_path = ROOT / "research" / "evidence_extensions" / "mosaic" / "mosaic_evaluation_results.json"
+    if mosaic_eval_path.is_file():
+        ms = json.loads(mosaic_eval_path.read_text(encoding="utf-8"))
+        ab = ms.get("mosaic_four_config_ablation_oak", {})
+        c1m = ab.get("Config_1_Clinical_Baseline", {})
+        c2m = ab.get("Config_2_Specialist_Early_Kinetics", {})
+        c3m = ab.get("Config_3_MOSAIC_Without_Twin", {})
+        c4m = ab.get("Config_4_Full_MOSAIC", {})
+        po = ms.get("causal_target_trial_aipw", {}).get("poplar_oak_aipw_rct", {})
+        evr_lines.extend([
+            f"- **4-Config Integrated Ablation (`OAK` Phase III NSCLC, `N={c4m.get('n_oak_test')}`):** Clinical Baseline `AUROC={c1m.get('oak_auroc')}` (`Brier={c1m.get('oak_brier')}`) -> Best Specialist `AUROC={c2m.get('oak_auroc')}` -> MOSAIC w/o Twin `AUROC={c3m.get('oak_auroc')}` -> **Full MOSAIC `AUROC={c4m.get('oak_auroc')}` (`Brier={c4m.get('oak_brier')}`, `ECE={c4m.get('oak_ece_10bin')}`)**.",
+            f"- **Target-Trial Emulation & Cross-Fitted `AIPW` (`POPLAR+OAK` RCT):** `ATE={po.get('causal_estimand', {}).get('ate_aipw')}` (95% CI `{po.get('causal_estimand', {}).get('ate_ci95')}`), `E-value={po.get('positivity_and_confounding', {}).get('e_value_point_estimate')}`, positivity abstention verified (`ABSTAINED_POSITIVITY_VIOLATION`).",
+            "- **Honest Retained Baselines:** `LVCF` remains retained on future CT lesion trajectories and `DenseNet121` (`0.6759` vs `0.6541` Dice) remains retained on external hospital segmentation; unseen-drug GDSC2 perturbation fails both `Zo-1` and `Ridge` (`r < 0`), confirming strict abstention.",
+        ])
+    evr_lines.extend([
+        "",
+        "---",
+        "",
+        "## 5. Summary of External Validation Across Remaining Benchmarks",
         "",
         "- **`BM-03` (Early RECIST ORR):** Externally validated on unseen Phase III `OAK` (`N=493`, AUROC `0.8468` vs `0.5205`) and `IMvigor210` (`N=93`, AUROC `0.8712`).",
         "- **`BM-01` & `BM-02` (Longitudinal PSA & CT Forecasting):** Externally validated on Winnipeg `Shaw` (`N=15`) and Phase III `Study_4`/`Study_5` (`N=361`/`73`); negative inter-center / parametric findings preserved (`BASELINE_RETAINED`).",
@@ -869,6 +891,9 @@ def main() -> int:
         "research/evidence_extensions/bm13_trials/BM13_EXTERNAL_VALIDATION_REPORT.md",
         "research/evidence_extensions/live_trials/live_connector_eval_results.json",
         "research/evidence_extensions/live_trials/LIVE_CONNECTOR_EVALUATION_REPORT.md",
+        "research/preregistration/mosaic_integrated_programme.md",
+        "research/evidence_extensions/mosaic/mosaic_evaluation_results.json",
+        "research/evidence_extensions/mosaic/MOSAIC_INTEGRATED_EVALUATION_REPORT.md",
         "datasets/reference/validated_outcome_coefficients.json",
         "datasets/reference/hpa_v25_oncology_ihc_extract.json",
     ]
@@ -921,6 +946,7 @@ def main() -> int:
             "fetch_bm13_data": "python scripts/fetch_bm13_trial_data.py",
             "run_bm13_eval": "python scripts/run_bm13_trial_evaluation.py",
             "eval_live_trials_connector": "python -u scripts/evaluate_live_trials_connector.py",
+            "run_mosaic_integrated_eval": "python -u scripts/run_mosaic_integrated_evaluation.py",
             "audit_12_benchmarks": "python scripts/audit_remaining_12_benchmarks.py",
             "build_evidence_package": "python scripts/build_scientific_evidence_package.py",
             "python_test_suite": "python -m pytest backend/python/tests -q",

@@ -72,6 +72,7 @@ def run_pipeline(
     seed: int = 42,
     benchmark_patients: Optional[int] = None,
     trial_patients: Optional[int] = None,
+    output_dir: Optional[Path] = None,
 ) -> Path:
     start_time = time.time()
     commit_hash = get_git_commit()
@@ -131,7 +132,7 @@ def run_pipeline(
     elapsed_sec = round(time.time() - start_time, 2)
 
     # Save results artifacts
-    results_dir = ROOT_DIR / "research" / "results"
+    results_dir = Path(output_dir) if output_dir else (ROOT_DIR / "research" / "results")
     results_dir.mkdir(parents=True, exist_ok=True)
 
     summary_payload = {
@@ -304,6 +305,7 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=42, help="Random seed (default: 42).")
     parser.add_argument("--benchmark-patients", type=int, default=None, help="Limit benchmark patients, for quick testing only (default: all).")
     parser.add_argument("--trial-patients", type=int, default=None, help="Limit trial patients, for quick testing only (default: all).")
+    parser.add_argument("--output-dir", type=Path, default=None, help="Optional directory to write phase3 artifacts instead of overwriting research/results/.")
 
     args = parser.parse_args()
     try:
@@ -312,6 +314,7 @@ def main() -> int:
             seed=args.seed,
             benchmark_patients=args.benchmark_patients,
             trial_patients=args.trial_patients,
+            output_dir=args.output_dir,
         )
         return 0
     except Exception as e:

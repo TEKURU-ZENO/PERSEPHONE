@@ -27,6 +27,7 @@ from backend.python.compute.ai_runtime.router.router import ModelRouter
 from backend.python.compute.clinical_evidence.lab_units import require_valid_labs
 from backend.python.compute.clinical_evidence.patient_input import raw_patient_variants, required_patient_fields
 from backend.python.compute.common.provenance_contract import (
+    ProvenanceViolationError,
     inspect_for_synthetic_contamination,
     summarize_explicit_missingness,
 )
@@ -321,6 +322,9 @@ class PersephoneKernel:
         case_id: Optional[str] = None,
         seed: int = 42,
         drug: Optional[str] = None,
+        *,
+        strict_scientific_mode: Optional[bool] = None,
+        execution_mode: str = "workstation",
     ) -> ClinicalCaseContext:
         """
         Executes a complete clinical case through ONE canonical ClinicalCaseContext,
@@ -334,7 +338,21 @@ class PersephoneKernel:
 
         # Refuse implausible lab units immediately before any plane runs
         labs = require_valid_labs(case_data.get("labs") or case_data.get("organ_function") or case_data.get("organFunction"))
-        provenance_audit = inspect_for_synthetic_contamination(case_data, strict_scientific_mode=False)
+        mode_l = str(execution_mode or case_data.get("execution_mode") or "workstation").strip().lower()
+        enforce_strict = (
+            bool(strict_scientific_mode)
+            if strict_scientific_mode is not None
+            else (mode_l in ("scientific", "research", "benchmark", "training"))
+        )
+        provenance_audit = inspect_for_synthetic_contamination(case_data, strict_scientific_mode=enforce_strict)
+        if provenance_audit.get("is_legacy_or_synthetic_fixture") or not provenance_audit.get("valid_for_scientific_pipeline", True):
+            raise ProvenanceViolationError(
+                f"Prohibited synthetic/demo record blocked from execution (markers={provenance_audit.get('synthetic_markers')})."
+            )
+        contract_with_scope = dict(provenance_audit["contract"])
+        contract_with_scope["eligible_for_scientific_benchmark"] = (
+            contract_with_scope.get("validation_status") != "CLINICIAN_ENTERED_UNVERIFIED"
+        )
         missingness_map = summarize_explicit_missingness(case_data, required_labs=REQUIRED_LABS)
 
         run_meta = ExecutionRunMetadata(case_id=cid)
@@ -343,12 +361,12 @@ class PersephoneKernel:
             case_id=cid,
             run_id=run_id,
             patient_twin=case_data,
-            inputs={"case": case_data, "drug": drug, "seed": seed},
+            inputs={"case": case_data, "drug": drug, "seed": seed, "execution_mode": mode_l},
             blackboard=RunScopedBlackboard(run_id),
             event_bus=RunScopedEventBus(run_id, global_bus=self.event_bus),
             provenance_ledger=RunScopedProvenanceLedger(run_id, global_ledger=self.provenance_ledger),
             observability=RunScopedObservability(run_id, global_monitor=self.observability),
-            record_provenance=provenance_audit["contract"],
+            record_provenance=contract_with_scope,
             missingness_map=missingness_map,
             idempotency_key=run_meta.idempotency_key,
         )
@@ -476,8 +494,9 @@ class PersephoneKernel:
         patient_data = case_payload.get("patient") or case_payload.get("case") or case_payload
         drug = case_payload.get("drug") or case_payload.get("proposed_drug")
         seed = int(case_payload.get("seed", 42))
+        exec_mode = str(case_payload.get("execution_mode") or "workstation")
 
-        context = self.execute_case(patient_data, seed=seed, drug=drug)
+        context = self.execute_case(patient_data, seed=seed, drug=drug, execution_mode=exec_mode)
         agent_execs = context.agent_executions
         total_elapsed = round((time.perf_counter() - start_time) * 1000.0, 2)
 

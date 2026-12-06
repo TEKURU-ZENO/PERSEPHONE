@@ -1,0 +1,353 @@
+{
+  "programme_id": "PERSEPHONE-MOSAIC-INTEGRATED-V1",
+  "generated_utc": "2026-12-06T21:14:17Z",
+  "runtime_seconds": 296.71,
+  "preregistration": "research/preregistration/mosaic_integrated_programme.md",
+  "bayesian_longitudinal_state_estimator": {
+    "ias_prostate_cycle2_forecast": {
+      "evaluable_patients": 86,
+      "bayesian_median_log_psa_rmse": 2.0837,
+      "lvcf_median_log_psa_rmse": 1.4592,
+      "bayesian_win_rate_vs_lvcf": 0.2209,
+      "pi80_empirical_coverage": 0.1526,
+      "pi95_empirical_coverage": 0.2731,
+      "identifiable_patients_count": 80,
+      "shaw_external_n": 15,
+      "shaw_external_bayesian_median_rmse": 1.3635,
+      "shaw_external_lvcf_median_rmse": 1.1182
+    },
+    "oak_ct_solid_tumor_future_visits": {
+      "evaluable_patients": 150,
+      "lvcf_mean_rel_mae": 0.7535,
+      "bayesian_mean_rel_mae": 5.7657,
+      "pi95_empirical_coverage": 0.8533,
+      "honest_verdict": "BASELINE_RETAINED (LVCF remains equal or stronger on solid-tumour CT lesion diameter)"
+    },
+    "under_3_visits_abstention_enforced": true
+  },
+  "causal_target_trial_aipw": {
+    "poplar_oak_aipw_rct": {
+      "status": "IDENTIFIED_AIPW_ESTIMATE",
+      "sample_sizes": {
+        "total": 859,
+        "treated_A1": 399,
+        "control_A0": 460
+      },
+      "prognostic_separation": {
+        "mean_marginal_risk_P_Y_given_X": 0.2528,
+        "std_marginal_risk": 0.0311,
+        "note": "Prognostic P(Y|X) is strictly separated from causal treatment contrast E[Y(1)-Y(0)|X]."
+      },
+      "causal_estimand": {
+        "ate_aipw": 0.03477,
+        "ate_se": 0.03005,
+        "ate_ci95": [
+          -0.02412,
+          0.09366
+        ],
+        "adjusted_treated_mean": 0.2721,
+        "adjusted_control_mean": 0.2373,
+        "naive_unadjusted_diff": 0.03623
+      },
+      "positivity_and_confounding": {
+        "overlap_fraction_in_0.05_0.95": 1.0,
+        "min_propensity": 0.0819,
+        "max_propensity": 0.5133,
+        "positivity_gate_passed": true,
+        "e_value_point_estimate": 1.556,
+        "negative_control_check": {
+          "negative_control_outcome": "Baseline tumour diameter above cohort median (>55 mm)",
+          "nc_ate": -0.01408,
+          "nc_se": 0.00915,
+          "null_effect_consistent": true
+        }
+      }
+    },
+    "positivity_abstention_verification": {
+      "skewed_n": 430,
+      "overlap_fraction": 0.293,
+      "abstained": true,
+      "status": "ABSTAINED_POSITIVITY_VIOLATION"
+    }
+  },
+  "immune_concept_bottleneck_tcga": {
+    "endpoint": "2-Year Progression-Free Interval (PFI >= 730d)",
+    "cohorts_evaluated": 5,
+    "per_cohort": {
+      "BLCA": {
+        "n_train": 183,
+        "n_test": 92,
+        "active_concepts_used": 41,
+        "clinical_only_auroc": 0.7138,
+        "pdl1_only_auroc": 0.5518,
+        "immune_concepts_auroc": 0.7173,
+        "clinical_only_brier": 0.2123,
+        "immune_concepts_brier": 0.2119,
+        "delta_auroc_vs_clinical": 0.0035
+      },
+      "SKCM": {
+        "n_train": 238,
+        "n_test": 101,
+        "active_concepts_used": 41,
+        "clinical_only_auroc": 0.7375,
+        "pdl1_only_auroc": 0.5307,
+        "immune_concepts_auroc": 0.59,
+        "clinical_only_brier": 0.2088,
+        "immune_concepts_brier": 0.2685,
+        "delta_auroc_vs_clinical": -0.1475
+      },
+      "LUAD": {
+        "n_train": 291,
+        "n_test": 111,
+        "active_concepts_used": 41,
+        "clinical_only_auroc": 0.6214,
+        "pdl1_only_auroc": 0.4974,
+        "immune_concepts_auroc": 0.5484,
+        "clinical_only_brier": 0.2391,
+        "immune_concepts_brier": 0.2592,
+        "delta_auroc_vs_clinical": -0.0731
+      },
+      "LUSC": {
+        "n_train": 245,
+        "n_test": 123,
+        "active_concepts_used": 41,
+        "clinical_only_auroc": 0.6789,
+        "pdl1_only_auroc": 0.4764,
+        "immune_concepts_auroc": 0.6635,
+        "clinical_only_brier": 0.2175,
+        "immune_concepts_brier": 0.2188,
+        "delta_auroc_vs_clinical": -0.0154
+      },
+      "KIRC": {
+        "n_train": 513,
+        "n_test": 247,
+        "active_concepts_used": 41,
+        "clinical_only_auroc": 0.882,
+        "pdl1_only_auroc": 0.6112,
+        "immune_concepts_auroc": 0.8445,
+        "clinical_only_brier": 0.1255,
+        "immune_concepts_brier": 0.1499,
+        "delta_auroc_vs_clinical": -0.0375
+      }
+    }
+  },
+  "mosaic_four_config_ablation_oak": {
+    "Config_1_Clinical_Baseline": {
+      "n_train": 385,
+      "n_oak_test": 361,
+      "oak_auroc": 0.5129,
+      "oak_brier": 0.24,
+      "oak_ece_10bin": 0.0951
+    },
+    "Config_2_Specialist_Early_Kinetics": {
+      "n_train": 385,
+      "n_oak_test": 361,
+      "oak_auroc": 0.8241,
+      "oak_brier": 0.156,
+      "oak_ece_10bin": 0.0672
+    },
+    "Config_3_MOSAIC_Without_Twin": {
+      "n_train": 385,
+      "n_oak_test": 361,
+      "oak_auroc": 0.9148,
+      "oak_brier": 0.1005,
+      "oak_ece_10bin": 0.076
+    },
+    "Config_4_Full_MOSAIC": {
+      "n_train": 385,
+      "n_oak_test": 361,
+      "oak_auroc": 0.9159,
+      "oak_brier": 0.0991,
+      "oak_ece_10bin": 0.0677
+    }
+  },
+  "zo1_perturbation_gdsc2": {
+    "epistemic_class": "EXPERIMENTAL_CANCER_MODEL",
+    "regime_a_known_drugs_unseen_cell_lines": {
+      "n_test_pairs": 8879,
+      "zo1_rmse": 1.687,
+      "zo1_pearson_r": 0.851,
+      "ridge_mobem_rmse": 1.6853,
+      "ridge_mobem_pearson_r": 0.8505,
+      "zo1_abstain_rate": 0.0
+    },
+    "regime_b_unseen_drugs_known_cell_lines": {
+      "n_test_pairs": 7151,
+      "zo1_rmse": 5.2594,
+      "zo1_pearson_r": -0.2992,
+      "ridge_mobem_rmse": 5.2302,
+      "ridge_mobem_pearson_r": -0.3788,
+      "zo1_abstain_rate": 0.4588
+    },
+    "regime_c_tahoe_exposure_quarantine": {
+      "exposed_gdsc_drugs_count": 41,
+      "strictly_unseen_in_tahoe_count": 501,
+      "cellgemma_bulk_quarantine_preserved": true
+    }
+  },
+  "pathology_and_stair_retrieval": {
+    "bm11_hierarchy_audit": {
+      "model_catalog": {
+        "PERSEPHONE-Pathology": {
+          "architecture": "Ruifrok-Johnston Beer-Lambert 20-d physics + vinid/plip ViT-B/32 (512-d) + spatial boundary",
+          "local_weights_available": true,
+          "pinned_revision": "67ade53ddd32",
+          "tcga_pretraining_overlap": "0%",
+          "status": "ACTIVE_BENCHMARKED"
+        },
+        "DenseNet121-PathCNN": {
+          "architecture": "torchvision DenseNet121 ImageNet-1K frozen backbone + linear probe",
+          "local_weights_available": true,
+          "pinned_revision": "IMAGENET1K_V1",
+          "tcga_pretraining_overlap": "0%",
+          "status": "ACTIVE_STRONG_BASELINE"
+        },
+        "vinid/plip": {
+          "architecture": "OpenPath ViT-B/32 vision-language pathology encoder",
+          "local_weights_available": true,
+          "pinned_revision": "67ade53ddd32",
+          "tcga_pretraining_overlap": "0%",
+          "status": "ACTIVE_FOUNDATION_BASELINE"
+        },
+        "THREADS-NatureCancer-2026": {
+          "architecture": "Slide-level H&E + genomic/transcriptomic multimodal foundation encoder (47k sections)",
+          "local_weights_available": false,
+          "pinned_revision": null,
+          "status": "WEIGHTS_UNAVAILABLE_EXTERNAL_REFERENCE_ONLY",
+          "note": "Published comparator target (Nature Cancer Nov 2026); external weights not bundled locally, so no scores are fabricated."
+        },
+        "PRISM2-NatureMedicine-2026": {
+          "architecture": "Slide-level H&E representation trained on 2.3M WSIs + 14M report QA pairs",
+          "local_weights_available": false,
+          "pinned_revision": null,
+          "status": "WEIGHTS_UNAVAILABLE_EXTERNAL_REFERENCE_ONLY",
+          "note": "Published comparator target (Nature Medicine Jul 2026); external weights not bundled locally, so no scores are fabricated."
+        }
+      },
+      "hierarchy_clustering": {
+        "patient_clustered_external_patch": {
+          "auroc_a": 0.9518,
+          "auroc_a_ci95": [
+            0.9048,
+            0.9884
+          ],
+          "auroc_b": 0.9464,
+          "auroc_b_ci95": [
+            0.907,
+            0.9785
+          ],
+          "delta_auroc": 0.0053,
+          "delta_ci95": [
+            -0.0291,
+            0.0483
+          ],
+          "n_clusters": 14,
+          "bootstrap_valid_reps": 1000
+        },
+        "slide_clustered_external_segmentation": {
+          "persephone_mean_dice": 0.6541,
+          "strongest_baseline": "DenseNet121-PathCNN",
+          "strongest_baseline_mean_dice": 0.6759,
+          "verdict": "NO_MEANINGFUL_DIFFERENCE",
+          "paired_slide_bootstrap": {
+            "mean_dice_a": 0.6541,
+            "dice_a_ci95": [
+              0.5583,
+              0.7397
+            ],
+            "mean_dice_b": 0.6759,
+            "dice_b_ci95": [
+              0.5893,
+              0.7441
+            ],
+            "delta_dice": -0.0218,
+            "delta_ci95": [
+              -0.1077,
+              0.0348
+            ],
+            "n_patient_slides": 14
+          }
+        },
+        "hospital_clustered_external_patch": {
+          "n_hospitals": 6,
+          "mean_hospital_auroc_persephone": 0.9777,
+          "mean_hospital_auroc_baseline": 0.9616,
+          "hospital_mean_delta_ci95": [
+            -0.0028,
+            0.0412
+          ],
+          "hospitals": [
+            {
+              "hospital_tss": "E2",
+              "institution_name": "Roswell Park Comprehensive Cancer Center",
+              "n_patients": 4,
+              "n_tiles": 318,
+              "persephone_auroc": 0.9473,
+              "baseline_auroc": 0.9433,
+              "delta_auroc": 0.004
+            },
+            {
+              "hospital_tss": "EW",
+              "institution_name": "University of Miami",
+              "n_patients": 1,
+              "n_tiles": 43,
+              "persephone_auroc": 0.95,
+              "baseline_auroc": 0.9667,
+              "delta_auroc": -0.0167
+            },
+            {
+              "hospital_tss": "GM",
+              "institution_name": "MD Anderson Cancer Center",
+              "n_patients": 1,
+              "n_tiles": 12,
+              "persephone_auroc": 1.0,
+              "baseline_auroc": 0.9259,
+              "delta_auroc": 0.0741
+            },
+            {
+              "hospital_tss": "LL",
+              "institution_name": "Candler General Hospital",
+              "n_patients": 3,
+              "n_tiles": 247,
+              "persephone_auroc": 0.9897,
+              "baseline_auroc": 0.9852,
+              "delta_auroc": 0.0045
+            },
+            {
+              "hospital_tss": "OL",
+              "institution_name": "University of Chicago",
+              "n_patients": 4,
+              "n_tiles": 210,
+              "persephone_auroc": 0.9791,
+              "baseline_auroc": 0.9644,
+              "delta_auroc": 0.0147
+            },
+            {
+              "hospital_tss": "S3",
+              "institution_name": "MetroHealth Medical Center",
+              "n_patients": 1,
+              "n_tiles": 66,
+              "persephone_auroc": 1.0,
+              "baseline_auroc": 0.9842,
+              "delta_auroc": 0.0158
+            }
+          ]
+        }
+      }
+    },
+    "brca_matched_multimodal_audit": {
+      "status": "MATCHED_CLINICAL_PATHOLOGY_AUDIT_COMPLETE",
+      "bcss_slides_matched_to_tcga_cdr": 45,
+      "external_hospital_slides_matched": 14,
+      "stage_coverage_rate": 0.9778,
+      "pfi_events_observed": 4,
+      "limitation_note": "Only 45 patients with 4 PFI events exist in BCSS TCGA-BRCA ROI subset, which is underpowered for standalone survival model training; therefore MOSAIC performs multimodal survival fusion on larger matched TCGA cohorts (`N>=100` per cancer) rather than overfitting 45 WSI cases."
+    },
+    "stair_hierarchical_retriever": {
+      "indexed_protocols": 51,
+      "indexed_section_nodes": 1272,
+      "top_hit_section_path": "NCT02000622 > Eligibility Criteria > Exclusion Criteria > EXC-04",
+      "top_hit_score": 1.0
+    }
+  }
+}

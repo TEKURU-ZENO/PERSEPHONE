@@ -52,7 +52,7 @@ class CaseReplayEngine:
 
         computed_patient_hash = hashlib.sha256(canonical_json_bytes(patient)).hexdigest()
         recorded_patient_hash = case_info.get("patient_twin_hash")
-        input_hash_matched = (recorded_patient_hash is None) or (computed_patient_hash == recorded_patient_hash)
+        input_hash_matched = bool(recorded_patient_hash) and (computed_patient_hash == recorded_patient_hash)
 
         drug = (
             (raw_inputs.get("drug") if isinstance(raw_inputs, dict) else None)
@@ -100,12 +100,17 @@ class CaseReplayEngine:
             abs_diffs = [abs(float(a) - float(b)) for a, b in zip(replayed_volumes, baseline_volumes)]
             rmse_sim = math.sqrt(sum(sq_diffs) / len(sq_diffs))
             max_delta = max(abs_diffs) if abs_diffs else 0.0
-            ttp_diff = abs(replayed_ttp - float(baseline_ttp)) if baseline_ttp is not None else 0.0
-            trajectory_passed = (rmse_sim < cls.RMSE_THRESHOLD) and (ttp_diff < cls.RMSE_THRESHOLD)
-            if not trajectory_passed:
-                divergence_reasons.append(
-                    f"Trajectory divergence: RMSE={rmse_sim:.6g}, max_delta={max_delta:.6g}, dTTP={ttp_diff:.6g}."
-                )
+            if baseline_ttp is None:
+                ttp_diff = float("inf")
+                trajectory_passed = False
+                divergence_reasons.append("Manifest lacks required baseline ttp_days.")
+            else:
+                ttp_diff = abs(replayed_ttp - float(baseline_ttp))
+                trajectory_passed = (rmse_sim < cls.RMSE_THRESHOLD) and (ttp_diff < cls.RMSE_THRESHOLD)
+                if not trajectory_passed:
+                    divergence_reasons.append(
+                        f"Trajectory divergence: RMSE={rmse_sim:.6g}, max_delta={max_delta:.6g}, dTTP={ttp_diff:.6g}."
+                    )
 
         # 4. Re-execute authoritative deterministic governance and compare against stored verdict
         from backend.python.compute.os.kernel import PersephoneKernel
@@ -131,7 +136,9 @@ class CaseReplayEngine:
 
         if not seal_valid:
             divergence_reasons.append("Manifest SHA-256 cryptographic seal verification failed.")
-        if not input_hash_matched:
+        if not recorded_patient_hash:
+            divergence_reasons.append("Manifest lacks required patient_twin_hash.")
+        elif not input_hash_matched:
             divergence_reasons.append("Supplied patient input SHA-256 does not match manifest patient_twin_hash.")
 
         provenance_matched = bool(seal_valid and input_hash_matched)

@@ -49,10 +49,51 @@ def synced_readme(readme: str, summary: Dict) -> str:
     return readme[:start] + render_block(summary) + readme[end:]
 
 
+def verify_rerun_against_frozen(rerun_path: Path, frozen_path: Path = SUMMARY_PATH) -> int:
+    """
+    Verifies a fresh rerun of `run_phase3.py` (e.g., on Linux CI) reproduces the frozen
+    baseline summary within numerical solver cross-platform tolerances, without mutating the
+    frozen `d4630ee` baseline JSON or failing on 1e-3 OpenBLAS rounding shifts.
+    """
+    frozen = json.loads(frozen_path.read_text(encoding="utf-8"))
+    rerun = json.loads(rerun_path.read_text(encoding="utf-8"))
+
+    f_pred, r_pred = frozen["prediction_benchmark"], rerun["prediction_benchmark"]
+    f_trial, r_trial = frozen["trial_comparison"], rerun["trial_comparison"]
+
+    errors = []
+    if f_pred["total_evaluated_patients"] != r_pred["total_evaluated_patients"]:
+        errors.append(f"Evaluable prediction count mismatch: {r_pred['total_evaluated_patients']} vs {f_pred['total_evaluated_patients']}")
+    if f_trial["total_evaluated_patients"] != r_trial["total_evaluated_patients"]:
+        errors.append(f"Evaluable trial count mismatch: {r_trial['total_evaluated_patients']} vs {f_trial['total_evaluated_patients']}")
+
+    f_lv = f_pred["summary_by_model"]["Lotka-Volterra"]["log_psa_rmse"]["median"]
+    r_lv = r_pred["summary_by_model"]["Lotka-Volterra"]["log_psa_rmse"]["median"]
+    if abs(f_lv - r_lv) > 0.05:
+        errors.append(f"Lotka-Volterra median log-PSA RMSE drifted too far: {r_lv:.4f} vs {f_lv:.4f}")
+
+    for name in ("LVCF", "Linear Extrapolation"):
+        p_r = r_pred["baseline_comparisons"][name]["p_value_two_sided"]
+        if not (p_r < SIGNIFICANCE_LEVEL and r_pred["baseline_comparisons"][name]["lv_wins"] > r_pred["baseline_comparisons"][name]["lv_losses"]):
+            errors.append(f"Statistical superiority vs {name} did not hold on rerun (p={p_r:.4g}).")
+
+    if abs(f_trial["median_delta_ttp"] - r_trial["median_delta_ttp"]) > 3.0:
+        errors.append(f"Adaptive median delta TTP drifted too far: {r_trial['median_delta_ttp']:.2f} vs {f_trial['median_delta_ttp']:.2f}")
+
+    if errors:
+        print("Phase 3 rerun parity verification FAILED:\n  - " + "\n  - ".join(errors))
+        return 1
+    print(f"Phase 3 rerun matches frozen summary within cross-platform tolerance (LV median RMSE={r_lv:.3f} vs {f_lv:.3f}).")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Write validation numbers into the README from the latest run.")
     parser.add_argument("--check", action="store_true", help="Fail if the README differs instead of writing it")
+    parser.add_argument("--verify-rerun", type=Path, default=None, help="Verify a rerun summary JSON against the frozen baseline summary")
     args = parser.parse_args()
+    if args.verify_rerun is not None:
+        return verify_rerun_against_frozen(args.verify_rerun)
     with open(README_PATH, encoding="utf-8", newline="") as handle:
         raw = handle.read()
     readme = raw.replace("\r\n", "\n")

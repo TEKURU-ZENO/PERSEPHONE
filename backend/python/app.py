@@ -55,6 +55,7 @@ GET_ROUTES: Dict[str, Callable[[], Any]] = {
   '/cases': R.run_cases_list,
   '/trials/live/version': R.run_trials_live_version,
   '/trials/live/status': R.run_trials_live_status,
+  '/mosaic/status': R.run_mosaic_status,
 }
 
 # path -> function of the request body
@@ -79,6 +80,7 @@ POST_ROUTES: Dict[str, Callable[[dict], Any]] = {
   '/trials/live/sync': R.run_trials_live_sync,
   '/trials/live/search': R.run_trials_live_search,
   '/trials/live/match': R.run_trials_live_match,
+  '/mosaic/evaluate': R.run_mosaic_evaluate,
   '/monitoring/timeline': R.run_monitoring_timeline,
   '/monitoring/response': R.run_monitoring_response,
   '/monitoring/alerts': R.run_monitoring_alerts,

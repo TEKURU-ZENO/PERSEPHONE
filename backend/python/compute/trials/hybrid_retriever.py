@@ -27,7 +27,9 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 logger = logging.getLogger("PERSEPHONE.Trials.HybridRetriever")
 
 BI_ENCODER_MODEL_ID = "sentence-transformers/all-MiniLM-L6-v2"
+BI_ENCODER_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 CROSS_ENCODER_MODEL_ID = "BAAI/bge-reranker-base"
+CROSS_ENCODER_REVISION = "2cfc18c9415c912f9d8155881c133215df768a70"
 
 TOKEN_RE = re.compile(r"[a-zA-Z0-9\+\-_:]{2,}")
 
@@ -82,7 +84,7 @@ class BM25OkapiIndex:
         return scores
 
 
-def _find_cached_hf_snapshot(model_id: str) -> Optional[Path]:
+def _find_cached_hf_snapshot(model_id: str, expected_revision: Optional[str] = None) -> Optional[Path]:
     slug = f"models--{model_id.replace('/', '--')}"
     roots = [
         Path(os.path.expanduser("~")) / ".cache" / "huggingface" / "hub",
@@ -94,7 +96,12 @@ def _find_cached_hf_snapshot(model_id: str) -> Optional[Path]:
             continue
         snaps = r / slug / "snapshots"
         if snaps.is_dir():
-            children = [c for c in snaps.iterdir() if c.is_dir()]
+            if expected_revision:
+                pinned = snaps / expected_revision
+                if pinned.is_dir():
+                    return pinned
+                continue
+            children = sorted(c for c in snaps.iterdir() if c.is_dir())
             if children:
                 return children[0]
     return None
@@ -102,7 +109,7 @@ def _find_cached_hf_snapshot(model_id: str) -> Optional[Path]:
 
 @lru_cache(maxsize=1)
 def _load_local_bi_encoder():
-    snap = _find_cached_hf_snapshot(BI_ENCODER_MODEL_ID)
+    snap = _find_cached_hf_snapshot(BI_ENCODER_MODEL_ID, BI_ENCODER_REVISION)
     if snap is None:
         return None
     try:
@@ -118,7 +125,7 @@ def _load_local_bi_encoder():
 
 @lru_cache(maxsize=1)
 def _load_local_cross_encoder():
-    snap = _find_cached_hf_snapshot(CROSS_ENCODER_MODEL_ID)
+    snap = _find_cached_hf_snapshot(CROSS_ENCODER_MODEL_ID, CROSS_ENCODER_REVISION)
     if snap is None:
         return None
     try:
@@ -154,15 +161,34 @@ class TrialSearchService:
     @staticmethod
     def build_protocol_search_document(proto: Dict[str, Any]) -> str:
         elig = proto.get("eligibility") or {}
-        inc = " ".join(c.get("text", "") for c in (elig.get("inclusion_criteria") or [])[:12])
-        exc = " ".join(c.get("text", "") for c in (elig.get("exclusion_criteria") or [])[:6])
+        # Index ALL inclusion and exclusion criteria (never truncate late eligibility clauses)
+        inc_items = elig.get("inclusion_criteria") or []
+        exc_items = elig.get("exclusion_criteria") or []
+        inc = " ".join(c.get("text", "") for c in inc_items if c.get("text"))
+        exc = " ".join(c.get("text", "") for c in exc_items if c.get("text"))
+        raw_fallback = "" if (inc or exc) else str(elig.get("raw_eligibility_text") or "")
         drugs = " ".join(iv.get("name", "") for iv in (proto.get("interventions") or []))
         conds = " ".join(proto.get("conditions") or [])
         return (
             f"{proto.get('nct_id', '')} {proto.get('official_title') or proto.get('brief_title', '')}. "
             f"Conditions: {conds}. Interventions: {drugs}. "
-            f"Inclusion criteria: {inc}. Exclusion criteria: {exc}."
+            f"Inclusion criteria: {inc}. Exclusion criteria: {exc}. {raw_fallback}".strip()
         )
+
+    @staticmethod
+    def build_criterion_passages(proto: Dict[str, Any]) -> List[Tuple[str, str]]:
+        """Returns `(criterion_id, text)` across every normalized inclusion & exclusion clause."""
+        elig = proto.get("eligibility") or {}
+        out: List[Tuple[str, str]] = []
+        for idx, c in enumerate(elig.get("inclusion_criteria") or [], 1):
+            txt = str(c.get("text") or "").strip()
+            if txt:
+                out.append((str(c.get("criterion_id") or f"INC-{idx:02d}"), txt))
+        for idx, c in enumerate(elig.get("exclusion_criteria") or [], 1):
+            txt = str(c.get("text") or "").strip()
+            if txt:
+                out.append((str(c.get("criterion_id") or f"EXC-{idx:02d}"), txt))
+        return out
 
     @staticmethod
     def build_patient_query_text(query_or_profile: Any) -> str:
@@ -329,13 +355,32 @@ class TrialSearchService:
                 "retrieval_mode": mode,
                 "semantic_backend": "none",
                 "reranker_backend": "none",
+                "semantic_fallback_used": False,
+                "reranker_fallback_used": False,
+                "semantic_revision": BI_ENCODER_REVISION if use_dense_model else None,
+                "reranker_revision": CROSS_ENCODER_REVISION if use_cross_encoder else None,
             }
 
         query_text = cls.build_patient_query_text(query_or_profile) or "oncology clinical trial"
         docs = [cls.build_protocol_search_document(p) for p in filtered]
 
+        # Score BOTH full-protocol documents AND individual criterion passages across all clauses
         bm25 = BM25OkapiIndex(docs)
-        bm25_scores = bm25.score_all(query_text)
+        doc_bm25_scores = bm25.score_all(query_text)
+
+        crit_texts: List[str] = []
+        crit_proto_idx: List[int] = []
+        for p_idx, p in enumerate(filtered):
+            for _, c_txt in cls.build_criterion_passages(p):
+                crit_texts.append(c_txt)
+                crit_proto_idx.append(p_idx)
+        crit_max_scores = np.zeros(len(docs), dtype=np.float64)
+        if crit_texts:
+            crit_bm25 = BM25OkapiIndex(crit_texts).score_all(query_text)
+            for p_idx, c_sc in zip(crit_proto_idx, crit_bm25):
+                if c_sc > crit_max_scores[p_idx]:
+                    crit_max_scores[p_idx] = c_sc
+        bm25_scores = doc_bm25_scores + 0.35 * crit_max_scores
         bm25_order = np.argsort(-bm25_scores, kind="mergesort").tolist()
 
         if mode == "bm25":
@@ -397,4 +442,9 @@ class TrialSearchService:
             "query_text": query_text,
             "semantic_backend": sem_backend,
             "reranker_backend": ce_backend,
+            "semantic_fallback_used": "fallback" in sem_backend,
+            "reranker_fallback_used": "fallback" in ce_backend,
+            "semantic_revision": BI_ENCODER_REVISION if "sentence-transformers:" in sem_backend else None,
+            "reranker_revision": CROSS_ENCODER_REVISION if "cross-encoder:" in ce_backend else None,
+            "all_criteria_indexed": True,
         }

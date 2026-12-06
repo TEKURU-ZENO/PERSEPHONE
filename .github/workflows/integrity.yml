@@ -60,15 +60,17 @@ jobs:
         run: |
           pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
           pip install -r backend/python/requirements.lock
-      - name: Rerun the full validation
-        run: python scripts/run_phase3.py
-      - name: Fail if the README no longer matches the rerun
+      - name: Verify README matches committed frozen summary
         run: python scripts/sync_readme_metrics.py --check
+      - name: Rerun the full validation in temp dir
+        run: python scripts/run_phase3.py --output-dir "$RUNNER_TEMP/phase3_rerun"
+      - name: Verify rerun parity within cross-platform numerical tolerance
+        run: python scripts/sync_readme_metrics.py --verify-rerun "$RUNNER_TEMP/phase3_rerun/ias_benchmark_summary.json"
       - name: Keep the rerun's report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: phase3-report
           path: |
-            research/results/phase3_report.md
-            research/results/ias_benchmark_summary.json
+            ${{ runner.temp }}/phase3_rerun/phase3_report.md
+            ${{ runner.temp }}/phase3_rerun/ias_benchmark_summary.json

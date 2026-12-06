@@ -1243,6 +1243,34 @@ class ComputeRegistry:
     )
     return {"result": res, "metadata": profile_compute(start, algorithm="ClinicalTrials_Live_TriState_Match")}
 
+  @staticmethod
+  def run_mosaic_status():
+    start = time.perf_counter()
+    from backend.python.compute.mosaic.pathology_comparator import PATHOLOGY_FOUNDATION_CATALOG
+    from backend.python.compute.mosaic.immune_concepts import IMMUNE_CONCEPT_NAMES
+    return {
+      "result": {
+        "methodology": "MOSAIC (Multimodal Oncology State, Adaptive Intervention & Causal Intelligence)",
+        "project": "PERSEPHONE",
+        "three_graphs": ["PatientStateGraph", "BiologicalEvidenceGraph", "MosaicExecutionDAG"],
+        "immune_concepts_count": len(IMMUNE_CONCEPT_NAMES),
+        "pathology_catalog": PATHOLOGY_FOUNDATION_CATALOG,
+      },
+      "metadata": profile_compute(start, algorithm="MOSAIC_Status"),
+    }
+
+  @staticmethod
+  def run_mosaic_evaluate(data):
+    start = time.perf_counter()
+    from backend.python.compute.mosaic.pipeline import MosaicOrchestrator
+    patient = data.get("patient") if isinstance(data.get("patient"), dict) else data
+    res = MosaicOrchestrator.run(
+      patient,
+      strict_scientific_mode=bool(data.get("strict_scientific_mode", False)),
+      drug=data.get("drug") or data.get("proposedDrug"),
+    )
+    return {"result": res, "metadata": profile_compute(start, algorithm="MOSAIC_EndToEnd_Pipeline")}
+
 
 
 

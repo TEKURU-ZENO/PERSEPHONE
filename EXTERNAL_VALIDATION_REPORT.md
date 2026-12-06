@@ -42,7 +42,16 @@
 
 ---
 
-## 4. Summary of External Validation Across Remaining Benchmarks
+## 4. PERSEPHONE MOSAIC Integrated Methodology & Real-Cohort Ablation
+
+- **Full Operational Report:** `research/evidence_extensions/mosaic/MOSAIC_INTEGRATED_EVALUATION_REPORT.md`
+- **4-Config Integrated Ablation (`OAK` Phase III NSCLC, `N=361`):** Clinical Baseline `AUROC=0.5129` (`Brier=0.24`) -> Best Specialist `AUROC=0.8241` -> MOSAIC w/o Twin `AUROC=0.9148` -> **Full MOSAIC `AUROC=0.9159` (`Brier=0.0991`, `ECE=0.0677`)**.
+- **Target-Trial Emulation & Cross-Fitted `AIPW` (`POPLAR+OAK` RCT):** `ATE=0.03477` (95% CI `[-0.02412, 0.09366]`), `E-value=1.556`, positivity abstention verified (`ABSTAINED_POSITIVITY_VIOLATION`).
+- **Honest Retained Baselines:** `LVCF` remains retained on future CT lesion trajectories and `DenseNet121` (`0.6759` vs `0.6541` Dice) remains retained on external hospital segmentation; unseen-drug GDSC2 perturbation fails both `Zo-1` and `Ridge` (`r < 0`), confirming strict abstention.
+
+---
+
+## 5. Summary of External Validation Across Remaining Benchmarks
 
 - **`BM-03` (Early RECIST ORR):** Externally validated on unseen Phase III `OAK` (`N=493`, AUROC `0.8468` vs `0.5205`) and `IMvigor210` (`N=93`, AUROC `0.8712`).
 - **`BM-01` & `BM-02` (Longitudinal PSA & CT Forecasting):** Externally validated on Winnipeg `Shaw` (`N=15`) and Phase III `Study_4`/`Study_5` (`N=361`/`73`); negative inter-center / parametric findings preserved (`BASELINE_RETAINED`).
