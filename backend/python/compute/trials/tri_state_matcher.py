@@ -23,7 +23,11 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GroupKFold
 from sklearn.preprocessing import StandardScaler
 import torch
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
+try:
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+except ImportError:  # pragma: no cover - optional extra in lightweight CI/Docker containers
+    AutoModelForSequenceClassification = None
+    AutoTokenizer = None
 
 from backend.python.compute.trials.eligibility_extractor import EligibilityExtractor
 
@@ -306,6 +310,8 @@ class DeBERTaClinicalNLIBackbone:
     """GPU/CPU batched wrapper around `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli`."""
 
     def __init__(self):
+        if AutoTokenizer is None or AutoModelForSequenceClassification is None:
+            raise RuntimeError("transformers package is required for DeBERTaClinicalNLIBackbone")
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         snap_dir = TRIAL_HF_CACHE / f"models--{NLI_MODEL_ID.replace('/', '--')}" / "snapshots" / NLI_REVISION
         if snap_dir.is_dir():
