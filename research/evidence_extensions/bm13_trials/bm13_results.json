@@ -2,8 +2,8 @@
   "benchmark_id": "BM-13-TRIAL-CRITERION-ELIGIBILITY",
   "extension_id": "EXT-BM13-TRIALS",
   "baseline_frozen_commit": "d4630eef42a0e4020cb467bdee094309457156c5",
-  "generated_utc": "2026-12-06T15:23:43Z",
-  "runtime_seconds": 28.11,
+  "generated_utc": "2026-12-06T16:27:13Z",
+  "runtime_seconds": 19.4,
   "preregistration": {
     "path": "research/preregistration/bm13_trial_matching.md",
     "sha256": "d30b6535e630ce90fce13e31a6444d1dc2f436ff5e2294b093b7034c6fad0785",

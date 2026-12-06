@@ -9,7 +9,7 @@ Guided by the programme principle — *turn an overclaim into an advantage by pr
    - **Outcome:** Task A (`NON_INFERIORITY_DEMONSTRATED`), Task B External Segmentation (`NO_MEANINGFUL_DIFFERENCE`), Task C1 Unseen Hospitals (`NO_MEANINGFUL_DIFFERENCE`), Task C2 Mannheim Cross-Scanner (`NON_INFERIORITY_DEMONSTRATED`).
 
 2. **`BM-13-TRIAL-CRITERION-ELIGIBILITY` (`d4630ee`: `SUPERIORITY_DEMONSTRATED` on 48 author-constructed pairs -> PERSEPHONE: `NO_MEANINGFUL_DIFFERENCE` on 1,015 NIH/NCBI physician criterion annotations + 51 frozen NCT protocols):**
-   - **What changed:** Demoted the 48 internal pairs to a unit regression test. Evaluated 4 systems on `1,015` three-physician annotations (`105` patient-trial pairs) and `1,152` genuine TCGA incomplete-record pairs.
+   - **What changed:** Demoted the 48 internal pairs to a unit regression test. Evaluated 4 systems on `1,015` three-physician annotations (`105` SIGIR idealised clinical vignettes; noting TrialGPT's 183-patient evaluation includes synthetic TREC cases) and `1,152` TCGA incomplete-record missing-data safety checks (strictly bounded to abstention & molecular exclusion safety, not referral accuracy).
    - **Outcome:** `PERSEPHONE-Eligibility` decisively beat `Keyword` (`0.5474` vs `0.3067`) and `Structured-Boolean` (`0.4554`), matched `DeBERTa-v3` on single-criterion F1 (`0.5440`, `NO_MEANINGFUL_DIFFERENCE`), and **eliminated patient-trial False-Positive Eligible calls on Ineligible patients (`0/26 = 0.00%` vs `4/26 = 15.38%` for raw DeBERTa-v3)** while maintaining `0/1,152` silent false-eligible calls on incomplete TCGA records.
 
 ## 2. Overclaim Downgrades & Negative Results Preserved

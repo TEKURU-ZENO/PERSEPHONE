@@ -1,4 +1,5 @@
 from backend.python.compute.ai_runtime.agents.instances.base import BaseClinicalAgent
+from backend.python.compute.trials.live_intelligence import LiveClinicalTrialsIntelligence
 from backend.python.compute.trials.registry import ClinicalTrialsRegistry
 
 class ClinicalTrialsAgent(BaseClinicalAgent):
@@ -14,14 +15,17 @@ class ClinicalTrialsAgent(BaseClinicalAgent):
     super().__init__("Clinical Trials Agent", "Clinical")
     self.data_sources = [
       "TrialRegistry", "EligibilityExtractor",
-      "TrialMatcher", "TrialRanker", "GeographicFilter"
+      "TrialMatcher", "TrialRanker", "GeographicFilter",
+      "ClinicalTrialsGovLiveConnector", "HybridTrialRetriever"
     ]
+    self.live_shortlist = None
 
   def initialize(self, blackboard):
     self.patient_data = blackboard.read("patient_twin") or {}
     self.genomic_intel = blackboard.read("genomic_intelligence") or {}
     self.pharma_data = blackboard.read("pharmacogenomic_profile") or {}
     self.trial_results = None
+    self.live_shortlist = None
 
   def plan(self, blackboard):
     """
@@ -42,14 +46,27 @@ class ClinicalTrialsAgent(BaseClinicalAgent):
       "microsatellite_status": self.patient_data.get("microsatellite_status", ""),
       "age": self.patient_data.get("age"),
       "ecog": self.patient_data.get("ecog"),
+      "labs": self.patient_data.get("labs") or self.patient_data.get("organ_function") or {},
       "country": self.patient_data.get("country", "United States"),
       "city": self.patient_data.get("city", ""),
-      "prior_therapies": self.patient_data.get("prior_therapies", []),
+      "prior_therapies": self.patient_data.get("prior_therapies"),
+      "has_active_cns_metastases": self.patient_data.get("has_active_cns_metastases"),
       "contraindications": blackboard.read("CONTRAINDICATIONS") or []
     }
 
   def execute(self, blackboard):
     self.trial_results = ClinicalTrialsRegistry.run_trial_matching_pipeline(self.profile)
+    # Run non-destructive operational live shortlist against versioned store (never touches frozen BM-13)
+    try:
+      live_engine = LiveClinicalTrialsIntelligence()
+      self.live_shortlist = live_engine.match_patient_live(
+        self.profile,
+        top_k_retrieve=15,
+        top_k_shortlist=6,
+        sync_live=bool(self.patient_data.get("sync_live_trials", False)),
+      )
+    except Exception:
+      self.live_shortlist = None
 
   def reflect(self, blackboard):
     """
@@ -62,6 +79,8 @@ class ClinicalTrialsAgent(BaseClinicalAgent):
 
   def publish(self, blackboard):
     blackboard.write("trial_intelligence", self.trial_results)
+    if self.live_shortlist is not None:
+      blackboard.write("LIVE_CLINICALTRIALS_SHORTLIST", self.live_shortlist)
 
     if self.trial_results:
       matched_trials = self.trial_results.get("matchedTrials", [])

@@ -401,7 +401,7 @@ class TestDrugTargetConsistency(unittest.TestCase):
             evidence_responses.add(frozen_protocols_path)
 
         for root, dirs, files in os.walk(self.root):
-            dirs[:] = [d for d in dirs if d not in ("evidence_cache", ".git", "node_modules", "__pycache__", ".vscode", "dist", "build", "data")]
+            dirs[:] = [d for d in dirs if d not in ("evidence_cache", "security_store", ".git", "node_modules", "__pycache__", ".vscode", "dist", "build", "data")]
             for file in files:
                 file_path = os.path.abspath(os.path.join(root, file))
                 if file_path in (registry_file, this_test_file, llm_responses) or file_path in evidence_responses:

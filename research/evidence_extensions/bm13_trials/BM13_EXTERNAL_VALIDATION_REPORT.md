@@ -3,7 +3,7 @@
 - **Baseline Frozen Commit:** `d4630eef42a0e4020cb467bdee094309457156c5` (untouched)
 - **Preregistration:** `research/preregistration/bm13_trial_matching.md` (`SHA-256: d30b6535e630ce90fce13e31a6444d1dc2f436ff5e2294b093b7034c6fad0785`)
 - **Frozen `ClinicalTrials.gov` Corpus:** `51` live v2 API protocols (`SHA-256: ecbea240d9af1057d9d8b8b110a95db94ca375104b7acfaf8d6cf0772f7033f7`)
-- **Independent Physician Gold Standard:** NIH/NCBI `TrialGPT-Criterion-Annotations` (`1,015` physician-annotated criteria across `105` real patient-trial pairs; `67` oncology-specific criteria across `19` oncology `NCT` protocols; **0% PERSEPHONE involvement**)
+- **Independent Physician Gold Standard:** NIH/NCBI `TrialGPT-Criterion-Annotations` (`1,015` three-physician criterion annotations from `105` SIGIR idealised clinical vignettes across `19` oncology `NCT` protocols; **0% PERSEPHONE involvement**; note Jin et al. 2024's full 183-patient TrialGPT benchmark also includes synthetic TREC cohorts)
 
 ## 1. Preserved Internal Regression Challenge vs External Physician Validation
 
@@ -38,7 +38,7 @@
 
 ## 3. Cohort 2 — Genuine TCGA Multi-Cancer Patient Audit on 28 Frozen Oncology Protocols (`1,008` Evaluations)
 
-> **Claim Restriction:** TCGA patient-protocol pairings lack EHR clinical notes and human physician trial adjudication; results are used strictly to verify deterministic molecular/stage/status exclusions and 0% silent false-Eligible assumptions when ECOG/laboratory panels are unmeasured.
+> **Claim Restriction & Provenance Scope:** TCGA patient-protocol pairings lack EHR clinical notes and human physician trial adjudication; results are used strictly to verify deterministic molecular/stage/status exclusions and 0% silent false-Eligible assumptions when ECOG/laboratory panels are unmeasured.
 
 - **Real TCGA Patients (`cdr.tsv` + `mc3.tsv.gz`):** `36` patients (`LUAD, BRCA, OV, COAD, PRAD, SKCM`) × `32` frozen oncology protocols = `1152` pairs.
 - **PERSEPHONE Tri-State Verdicts:** `{'ELIGIBLE': 0, 'INELIGIBLE': 758, 'INDETERMINATE': 394}`

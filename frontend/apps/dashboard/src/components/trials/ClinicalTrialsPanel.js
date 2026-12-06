@@ -91,13 +91,16 @@ function renderMatched(c, patient) {
 
   c.innerHTML = `
     <div class="panel-card" style="padding:0.75rem;">
-      <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
+      <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem; flex-wrap:wrap;">
         <i data-lucide="search" style="width:14px; height:14px; color:var(--cyan);"></i>
         <span style="font-weight:600; font-size:0.85rem;">Patient Protocol Affinity Matching: <span style="color:var(--cyan);">${escapeHtml(patient.name || 'Active Patient')}</span></span>
-        <button id="btn-run-trials-match" class="btn-sm" style="margin-left:auto;"><i data-lucide="play" style="width:11px; height:11px;"></i> Run Protocol Search</button>
+        <div style="display:flex; gap:0.4rem; margin-left:auto; flex-wrap:wrap;">
+          <button id="btn-run-live-ctgov" class="btn-sm" style="border-color:var(--cyan);"><i data-lucide="globe" style="width:11px; height:11px;"></i> Live ClinicalTrials.gov Search</button>
+          <button id="btn-run-trials-match" class="btn-sm"><i data-lucide="play" style="width:11px; height:11px;"></i> Run Protocol Search</button>
+        </div>
       </div>
       <p class="text-muted" style="font-size:0.72rem; margin-bottom:0.75rem;">
-        Evaluates somatic variants (${escapeHtml((patient.genomics?.variants || []).map(v => v.gene).join(', ') || 'N/A')}), histology (${escapeHtml(patient.diagnosis || 'N/A')}), stage, and line of therapy against grounded protocols.
+        Evaluates somatic variants (${escapeHtml((patient.genomics?.variants || []).map(v => v.gene).join(', ') || 'N/A')}), histology (${escapeHtml(patient.diagnosis || 'N/A')}), stage, and missing clinical labs against grounded and live ClinicalTrials.gov v2 protocols.
       </p>
 
       <div id="matched-trials-container">
@@ -105,6 +108,106 @@ function renderMatched(c, patient) {
       </div>
     </div>
   `;
+
+  c.querySelector('#btn-run-live-ctgov')?.addEventListener('click', async function() {
+    const out = c.querySelector('#matched-trials-container');
+    this.disabled = true;
+    this.textContent = 'Querying ClinicalTrials.gov v2...';
+    try {
+      const variants = (patient.genomics?.variants || []).map(v => {
+        const rawAlt = v.effect || v.variant || '';
+        return {
+          gene: v.gene,
+          alteration: normalizeProteinChange(rawAlt),
+          tier: v.tier || ''
+        };
+      });
+      const res = await fetch('/api/v1/python/trials/live/match', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          patientId: patient.id,
+          cancerType: patient.cancerType || '',
+          diagnosis: patient.diagnosis || '',
+          stage: patient.stage || '',
+          microsatelliteStatus: patient.genomics?.microsatelliteStatus || '',
+          priorTherapies: patient.priorTherapies,
+          variants,
+          age: patient.age,
+          sex: patient.sex || patient.gender,
+          ecog: patient.ecog,
+          labs: patient.labs || patient.organFunction || {},
+          has_active_cns_metastases: patient.has_active_cns_metastases,
+          country: patient.country || 'United States',
+          city: patient.city || '',
+          sync_live: true,
+          top_k_shortlist: 8
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        out.innerHTML = `<div style="color:#f87171; font-size:0.74rem;">${escapeHtml(data.error || 'Live trial query failed')}</div>`;
+        return;
+      }
+      const r = data.result || {};
+      const list = r.shortlist || [];
+      const syncInfo = r.sync_info || {};
+      const counts = r.candidate_counts || {};
+      out.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; gap:0.75rem; font-size:0.7rem; color:var(--text-secondary); margin-bottom:0.6rem; padding-bottom:0.4rem; border-bottom:1px solid rgba(0,255,255,0.12);">
+          <span>Store Protocols: <strong style="color:var(--cyan);">${escapeHtml(r.total_protocols_in_live_store || 0)}</strong></span>
+          <span>Eligible: <strong style="color:#4ade80;">${escapeHtml(counts.ELIGIBLE || 0)}</strong></span>
+          <span>Indeterminate: <strong style="color:var(--amber);">${escapeHtml(counts.INDETERMINATE || 0)}</strong></span>
+          <span>Ineligible: <strong style="color:#f87171;">${escapeHtml(counts.INELIGIBLE || 0)}</strong></span>
+          <span>API Data Timestamp: <strong>${escapeHtml(syncInfo.source_data_timestamp || (syncInfo.registry_state && syncInfo.registry_state.source_data_timestamp) || 'Local Versioned Store')}</strong></span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:0.55rem;">
+          ${list.map(t => {
+            const eColor = t.eligibility === 'ELIGIBLE' ? '#4ade80' : (t.eligibility === 'INELIGIBLE' ? '#f87171' : 'var(--amber)');
+            const eBg = t.eligibility === 'ELIGIBLE' ? 'rgba(74,222,128,0.12)' : (t.eligibility === 'INELIGIBLE' ? 'rgba(239,68,68,0.12)' : 'rgba(251,191,36,0.12)');
+            const rColor = t.recruitment_eligible ? '#4ade80' : '#94a3b8';
+            return `
+              <div style="border:1px solid rgba(0,255,255,0.16); border-radius:6px; padding:0.6rem; background:rgba(0,255,255,0.02);">
+                <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.25rem;">
+                  <a href="https://clinicaltrials.gov/study/${encodeURIComponent(t.nct_id)}" target="_blank" style="font-weight:700; color:var(--cyan); font-family:monospace; font-size:0.78rem; text-decoration:none;">
+                    #${escapeHtml(t.rank)} ${escapeHtml(t.nct_id)} ↗
+                  </a>
+                  <span style="font-size:0.64rem; padding:1px 6px; border-radius:3px; background:${escapeHtml(eBg)}; color:${escapeHtml(eColor)}; font-weight:600;">
+                    ${escapeHtml(t.eligibility)}
+                  </span>
+                  <span style="font-size:0.64rem; padding:1px 6px; border-radius:3px; background:rgba(148,163,184,0.12); color:${escapeHtml(rColor)};">
+                    ${escapeHtml(t.overall_status)}
+                  </span>
+                  <span style="font-size:0.62rem; color:var(--text-muted); margin-left:auto;">
+                    Ver: ${escapeHtml(t.protocol_version)} · Verified: ${escapeHtml((t.last_verified || '').slice(0, 10) || '—')}
+                  </span>
+                </div>
+                <div style="font-size:0.74rem; font-weight:600; color:var(--text-primary); margin-bottom:0.25rem;">${escapeHtml(t.title)}</div>
+                <div style="font-size:0.66rem; color:var(--text-secondary); margin-bottom:0.3rem;">
+                  <strong>Interventions:</strong> ${escapeHtml((t.interventions || []).slice(0, 4).join(', ') || '—')} ·
+                  <strong>Evidence Hash:</strong> <code>${escapeHtml((t.content_hash || '').slice(0, 18))}</code>
+                </div>
+                <div style="font-size:0.64rem; display:flex; flex-direction:column; gap:0.15rem;">
+                  ${(t.criteria || []).slice(0, 4).map(cr => {
+                    const cCol = cr.decision === 'SUPPORTED' ? '#4ade80' : (cr.decision === 'VIOLATED' ? '#f87171' : 'var(--amber)');
+                    const detail = cr.decision === 'UNKNOWN' ? ((cr.missing_data || []).join('; ') || cr.protocol_text) : ((cr.patient_evidence || []).join('; ') || cr.protocol_text);
+                    return `<div style="color:${escapeHtml(cCol)};">[${escapeHtml(cr.criterion_id)} · ${escapeHtml(cr.decision)}] ${escapeHtml(String(detail).slice(0, 140))}</div>`;
+                  }).join('')}
+                </div>
+                <div style="font-size:0.62rem; color:var(--text-muted); margin-top:0.25rem;">Clinician review required before referral (${escapeHtml(t.total_sites || 0)} registered sites).</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } catch (e) {
+      out.innerHTML = `<div style="color:#f87171; font-size:0.74rem;">${escapeHtml(e.message || 'Live search failed')}</div>`;
+    } finally {
+      this.disabled = false;
+      this.textContent = 'Live ClinicalTrials.gov Search';
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+  });
 
   c.querySelector('#btn-run-trials-match')?.addEventListener('click', async function() {
     this.disabled = true;

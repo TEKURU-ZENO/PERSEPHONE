@@ -89,11 +89,13 @@ class EligibilityExtractor:
         required_prior_therapies = [t.lower() for t in (trial.get("required_prior_therapies", []) if trial else [])]
         excluded_prior_therapies = [t.lower() for t in (trial.get("excluded_prior_therapies", []) if trial else [])]
 
-        # Extract required genes
+        # Extract required genes (distinguishing case-sensitive EGFR receptor gene from renal eGFR)
+        text_for_genes = re.sub(r"\beGFR\b|\bEGFR\b(?=\s*(?:>=|=>|<=|<|>)\s*\d|\s*(?:mL|ml)/min)", " RENAL_GFR ", text or "")
+        text_genes_upper = text_for_genes.upper()
         trial_req_biomarkers = [b.upper() for b in (trial.get("required_biomarkers", []) if trial else [])]
         required_genes = set(trial_req_biomarkers or trial_biomarkers)
         for g in cls.TARGET_GENES:
-            if g in text_upper or g in trial_biomarkers:
+            if re.search(rf"\b{re.escape(g)}\b", text_genes_upper) or g in trial_biomarkers:
                 required_genes.add(g)
 
         # Extract specific mutations

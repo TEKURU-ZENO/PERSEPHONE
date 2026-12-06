@@ -53,6 +53,8 @@ GET_ROUTES: Dict[str, Callable[[], Any]] = {
   '/validation/benchmark-registry': R.run_benchmark_registry,
   '/security/status': R.run_security_status,
   '/cases': R.run_cases_list,
+  '/trials/live/version': R.run_trials_live_version,
+  '/trials/live/status': R.run_trials_live_status,
 }
 
 # path -> function of the request body
@@ -74,6 +76,9 @@ POST_ROUTES: Dict[str, Callable[[dict], Any]] = {
   '/genomics/vcf': lambda data: parse_vcf(data.get('vcf_text')),
   '/pharmacogenomics/profile': R.run_pharmacogenomics,
   '/trials/match': R.run_trial_matching,
+  '/trials/live/sync': R.run_trials_live_sync,
+  '/trials/live/search': R.run_trials_live_search,
+  '/trials/live/match': R.run_trials_live_match,
   '/monitoring/timeline': R.run_monitoring_timeline,
   '/monitoring/response': R.run_monitoring_response,
   '/monitoring/alerts': R.run_monitoring_alerts,
@@ -117,6 +122,7 @@ POST_ROUTES: Dict[str, Callable[[dict], Any]] = {
 }
 
 CANCER_PREFIX = '/tumor-intelligence/cancers/'
+LIVE_TRIAL_PROTOCOL_PREFIX = '/trials/live/protocol/'
 
 
 def _cancer_route(rest: str) -> Callable[[], Any]:
@@ -136,6 +142,9 @@ def resolve(method: str, path: str) -> Optional[Callable[..., Any]]:
       return GET_ROUTES[path]
     if path.startswith(CANCER_PREFIX):
       return lambda: _cancer_route(path[len(CANCER_PREFIX):])()
+    if path.startswith(LIVE_TRIAL_PROTOCOL_PREFIX):
+      nct_arg = unquote(path[len(LIVE_TRIAL_PROTOCOL_PREFIX):]).strip('/')
+      return lambda: R.run_trials_live_protocol(nct_arg)
     return None
   return POST_ROUTES.get(path)
 

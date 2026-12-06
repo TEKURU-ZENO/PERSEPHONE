@@ -21,7 +21,7 @@
 
 - **Preregistration:** `research/preregistration/bm13_trial_matching.md` (`SHA-256: d30b6535e630ce90fce13e31a6444d1dc2f436ff5e2294b093b7034c6fad0785`)
 - **Full Detailed Report:** `research/evidence_extensions/bm13_trials/BM13_EXTERNAL_VALIDATION_REPORT.md`
-- **Independent Physician Gold Standard:** `1,015` three-physician criterion annotations across `105` real patient-trial pairs (`67` oncology rows across `19` oncology `NCT` protocols) from NIH/NCBI (`Jin et al., Nature Communications 2024`), plus `51` frozen live `ClinicalTrials.gov` v2 protocols and `1,152` genuine TCGA missing-data safety evaluations.
+- **Independent Physician Gold Standard:** `1,015` three-physician criterion annotations across `105` SIGIR idealised clinical vignettes (`67` oncology criteria across `19` oncology `NCT` protocols; Jin et al., *Nature Communications* 2024; note TrialGPT's full 183-patient evaluation also uses synthetic TREC cohorts), plus `51` frozen live `ClinicalTrials.gov` v2 protocols and `1,152` incomplete TCGA missing-data abstention safety audits (not referral eligibility accuracy).
 
 | System | Locked Holdout (`N=134`) Macro-F1 | All-1,015 OOF Macro-F1 | Missingness Recall (`INDETERMINATE`) | Pair `INELIGIBLE` Recall (`N=105`) | Pair False-Positive Eligible Rate on `INELIGIBLE` | TCGA Incomplete-Record Silent False-Eligible |
 |---|---:|---:|---:|---:|---:|---:|
@@ -33,7 +33,16 @@
 
 ---
 
-## 3. Summary of External Validation Across Remaining Benchmarks
+## 3. Operational Live ClinicalTrials.gov REST API v2 Connector Validation (Isolated from Frozen BM-13)
+
+- **Full Operational Report:** `research/evidence_extensions/live_trials/LIVE_CONNECTOR_EVALUATION_REPORT.md`
+- **API Version & Isolation:** ClinicalTrials.gov REST API v2 `2.0.5` (`dataTimestamp=2026-12-04T10:00:05`), `frozen_bm13_corpus_untouched=True` across `72` freshly synced oncology protocols (`23.76` mean criteria/protocol).
+- **Hybrid Retrieval vs Baselines (`Recall@10` / `Condition Precision@10` / `NDCG@10`):** `bm25=0.8827/0.925/0.9278`, `semantic=0.8589/0.975/0.8835`, `hybrid_rrf=0.8566/0.9625/0.897`, **`hybrid_rerank=0.8923/0.9875/0.9346`**.
+- **Operational Criterion Safety & Provenance:** Criterion safety Macro-F1 `1.0`; incomplete-record silent false-eligible rate `0/80` (`36` `INDETERMINATE` abstentions); 100% SHA-256 + ClinicalTrials.gov URL + `human_review_required` enforced.
+
+---
+
+## 4. Summary of External Validation Across Remaining Benchmarks
 
 - **`BM-03` (Early RECIST ORR):** Externally validated on unseen Phase III `OAK` (`N=493`, AUROC `0.8468` vs `0.5205`) and `IMvigor210` (`N=93`, AUROC `0.8712`).
 - **`BM-01` & `BM-02` (Longitudinal PSA & CT Forecasting):** Externally validated on Winnipeg `Shaw` (`N=15`) and Phase III `Study_4`/`Study_5` (`N=361`/`73`); negative inter-center / parametric findings preserved (`BASELINE_RETAINED`).

@@ -516,11 +516,11 @@ def main() -> int:
             "claim_id": "CLM-11-TRIAL-ELIGIBILITY",
             "module_or_agent": "Tri-State Clinical Trial Eligibility Engine (`trials/eligibility_extractor.py` & `tri_state_matcher.py`)",
             "exact_claim_text": (
-                f"On 1,015 NIH/NCBI three-physician criterion annotations across 105 real patient-trial pairs (and 51 frozen ClinicalTrials.gov v2 protocols), "
+                f"On 1,015 NIH/NCBI three-physician criterion annotations from 105 SIGIR idealised clinical vignettes (and 51 frozen ClinicalTrials.gov v2 protocols; note TrialGPT's broader 183-patient evaluation also includes synthetic TREC cohorts), "
                 f"PERSEPHONE-Eligibility outperforms Keyword ({c1_all['criterion_level']['PERSEPHONE-Eligibility']['macro_f1']:.4f} vs {c1_all['criterion_level']['Keyword-Lexical-Matcher']['macro_f1']:.4f}) "
                 f"and Structured-Boolean ({c1_all['criterion_level']['Structured-Boolean-Rule-Engine']['macro_f1']:.4f}) baselines, matches DeBERTa-v3 on single-criterion Macro-F1 "
-                f"({c1_all['criterion_level']['Clinical-Semantic-NLP-Matcher']['macro_f1']:.4f}, NO_MEANINGFUL_DIFFERENCE), and reduces patient-trial False-Positive Eligible calls on Ineligible patients "
-                f"from 15.38% (4/26) to 0.00% (0/26) with 0.00% (0/1,152) silent false-eligible calls on incomplete TCGA records."
+                f"({c1_all['criterion_level']['Clinical-Semantic-NLP-Matcher']['macro_f1']:.4f}, NO_MEANINGFUL_DIFFERENCE), and reduces vignette patient-trial False-Positive Eligible calls on Ineligible pairs "
+                f"from 15.38% (4/26) to 0.00% (0/26), while achieving 0.00% (0/1,152) silent false-eligible abstention safety on incomplete TCGA records."
             ),
             "intended_population": "Oncology trial prescreening candidates against frozen ClinicalTrials.gov protocols",
             "benchmark_ids": ["BM-13-TRIAL-CRITERION-ELIGIBILITY"],
@@ -537,7 +537,7 @@ def main() -> int:
             "evidence_classification": bm13_overall_cls,
             "implementation_status": "complete",
             "scientific_evidence_status": bm13_sci_status,
-            "known_failure_modes": "Local 184M NLI trails frontier GPT-4 on complex temporal clinical narratives (0.5474 vs 0.8576 Macro-F1); TCGA pairs lack physician chart review.",
+            "known_failure_modes": "Local 184M NLI trails frontier GPT-4 on complex temporal clinical narratives (0.5474 vs 0.8576 Macro-F1); NIH/NCBI SIGIR notes are idealised vignettes (TREC is synthetic), and TCGA incomplete-record pairs test missing-data abstention safety rather than real referral eligibility accuracy.",
             "deployment_restriction": "Coordinator prescreening support only; emits INDETERMINATE whenever protocol-required labs/ECOG/history are missing.",
             "external_validation_evidence": {"physician_criteria_n": 1015, "physician_pairs_n": 105, "fper_on_ineligible": 0.0},
         },
@@ -679,7 +679,7 @@ def main() -> int:
         "",
         "- **Preregistration:** `research/preregistration/bm13_trial_matching.md` (`SHA-256: " + bm13["preregistration"]["sha256"] + "`)",
         "- **Full Detailed Report:** `research/evidence_extensions/bm13_trials/BM13_EXTERNAL_VALIDATION_REPORT.md`",
-        "- **Independent Physician Gold Standard:** `1,015` three-physician criterion annotations across `105` real patient-trial pairs (`67` oncology rows across `19` oncology `NCT` protocols) from NIH/NCBI (`Jin et al., Nature Communications 2024`), plus `51` frozen live `ClinicalTrials.gov` v2 protocols and `1,152` genuine TCGA missing-data safety evaluations.",
+        "- **Independent Physician Gold Standard:** `1,015` three-physician criterion annotations across `105` SIGIR idealised clinical vignettes (`67` oncology criteria across `19` oncology `NCT` protocols; Jin et al., *Nature Communications* 2024; note TrialGPT's full 183-patient evaluation also uses synthetic TREC cohorts), plus `51` frozen live `ClinicalTrials.gov` v2 protocols and `1,152` incomplete TCGA missing-data abstention safety audits (not referral eligibility accuracy).",
         "",
         "| System | Locked Holdout (`N=134`) Macro-F1 | All-1,015 OOF Macro-F1 | Missingness Recall (`INDETERMINATE`) | Pair `INELIGIBLE` Recall (`N=105`) | Pair False-Positive Eligible Rate on `INELIGIBLE` | TCGA Incomplete-Record Silent False-Eligible |",
         "|---|---:|---:|---:|---:|---:|---:|",
@@ -700,7 +700,31 @@ def main() -> int:
         "",
         "---",
         "",
-        "## 3. Summary of External Validation Across Remaining Benchmarks",
+        "## 3. Operational Live ClinicalTrials.gov REST API v2 Connector Validation (Isolated from Frozen BM-13)",
+        "",
+        "- **Full Operational Report:** `research/evidence_extensions/live_trials/LIVE_CONNECTOR_EVALUATION_REPORT.md`",
+    ])
+    live_eval_path = ROOT / "research" / "evidence_extensions" / "live_trials" / "live_connector_eval_results.json"
+    if live_eval_path.is_file():
+        live_eval = json.loads(live_eval_path.read_text(encoding="utf-8"))
+        rc = live_eval.get("retrieval_comparison", {})
+        bm25_r = rc.get("bm25", {})
+        sem_r = rc.get("semantic", {})
+        rrf_r = rc.get("hybrid_rrf", {})
+        hyb_r = rc.get("hybrid_rerank", {})
+        sp = live_eval.get("criterion_safety_and_provenance", {})
+        pq = live_eval.get("protocol_parsing_quality", {})
+        fv = live_eval.get("freshness_and_versioning", {})
+        evr_lines.extend([
+            f"- **API Version & Isolation:** ClinicalTrials.gov REST API v2 `{fv.get('remote_api_version')}` (`dataTimestamp={fv.get('remote_data_timestamp')}`), `frozen_bm13_corpus_untouched={live_eval.get('frozen_bm13_sha256_verified')}` across `{pq.get('protocols_evaluated')}` freshly synced oncology protocols (`{pq.get('mean_criteria_per_protocol')}` mean criteria/protocol).",
+            f"- **Hybrid Retrieval vs Baselines (`Recall@10` / `Condition Precision@10` / `NDCG@10`):** `bm25={bm25_r.get('mean_recall_at_10')}/{bm25_r.get('mean_precision_at_10_condition_relevant')}/{bm25_r.get('mean_ndcg_at_10')}`, `semantic={sem_r.get('mean_recall_at_10')}/{sem_r.get('mean_precision_at_10_condition_relevant')}/{sem_r.get('mean_ndcg_at_10')}`, `hybrid_rrf={rrf_r.get('mean_recall_at_10')}/{rrf_r.get('mean_precision_at_10_condition_relevant')}/{rrf_r.get('mean_ndcg_at_10')}`, **`hybrid_rerank={hyb_r.get('mean_recall_at_10')}/{hyb_r.get('mean_precision_at_10_condition_relevant')}/{hyb_r.get('mean_ndcg_at_10')}`**.",
+            f"- **Operational Criterion Safety & Provenance:** Criterion safety Macro-F1 `{sp.get('criterion_gate_macro_f1')}`; incomplete-record silent false-eligible rate `{sp.get('silent_false_eligible_with_unknown_criteria')}/{sp.get('total_incomplete_patient_trial_evaluations')}` (`{sp.get('indeterminate_abstentions_on_incomplete_records')}` `INDETERMINATE` abstentions); 100% SHA-256 + ClinicalTrials.gov URL + `human_review_required` enforced.",
+        ])
+    evr_lines.extend([
+        "",
+        "---",
+        "",
+        "## 4. Summary of External Validation Across Remaining Benchmarks",
         "",
         "- **`BM-03` (Early RECIST ORR):** Externally validated on unseen Phase III `OAK` (`N=493`, AUROC `0.8468` vs `0.5205`) and `IMvigor210` (`N=93`, AUROC `0.8712`).",
         "- **`BM-01` & `BM-02` (Longitudinal PSA & CT Forecasting):** Externally validated on Winnipeg `Shaw` (`N=15`) and Phase III `Study_4`/`Study_5` (`N=361`/`73`); negative inter-center / parametric findings preserved (`BASELINE_RETAINED`).",
@@ -736,7 +760,7 @@ def main() -> int:
         "|---|---|---|---|---|---|",
         f"| `BCSS_TCGA_BRCA_WSI` | `nabil-m/bcss` (`@bc7c13d`), Amgad et al. *Bioinformatics* 2019 (PMID `30768158`) | `RADIOLOGY_PATHOLOGY_COLLECTION` | `45` unique TCGA-BRCA diagnostic H&E ROIs + 22-class pathologist masks (`24` dev, `7` int, `14` unseen-hospital ext) | `{sha256_file(ROOT / 'research' / 'evidence_extensions' / 'bm11_pathology' / 'image_dataset_manifest.json')}` | `CC0-1.0` |",
         f"| `CRC_VAL_HE_7K_MANNHEIM` | `nirschl-lab/kather_et_al_2018_val7k` (`@a404504`), Kather et al. *PLOS Med* 2019 (PMID `30677016`), NCT Heidelberg / Mannheim | `RADIOLOGY_PATHOLOGY_COLLECTION` | `1,436` real colorectal H&E patches (`0.50 um/px`, `0%` TCGA overlap) | `{bm11_manifest['cohorts']['crc_val_he_7k_mannheim']['arrow_sha256']}` | `CC-BY-4.0` |",
-        f"| `NCBI_TRIALGPT_ANNOTATIONS` | `ncbi/TrialGPT-Criterion-Annotations` (`@1cfcafd`), Jin et al. *Nat Commun* 2024 (NIH/NLM NCBI) | `MOLECULAR_GENOMIC_REFERENCE` | `1,015` 3-physician criterion labels (`105` real patient-trial pairs; `67` oncology rows) | `{bm13_manifest['ncbi_physician_criterion_annotations']['parquet_sha256']}` | U.S. Gov Public Domain / `CC0` |",
+        f"| `NCBI_TRIALGPT_ANNOTATIONS` | `ncbi/TrialGPT-Criterion-Annotations` (`@1cfcafd`), Jin et al. *Nat Commun* 2024 (NIH/NLM NCBI) | `MOLECULAR_GENOMIC_REFERENCE` | `1,015` 3-physician criterion labels (`105` SIGIR idealised patient-trial vignettes; `67` oncology rows) | `{bm13_manifest['ncbi_physician_criterion_annotations']['parquet_sha256']}` | U.S. Gov Public Domain / `CC0` |",
         f"| `CTGOV_FROZEN_51_NCT` | `ClinicalTrials.gov` REST API v2 live snapshot | `MOLECULAR_GENOMIC_REFERENCE` | `51` full oncology & benchmark protocols with raw API SHA-256 digests | `{bm13_manifest['frozen_clinicaltrials_gov_corpus']['sha256']}` | NLM Public Domain |",
         "",
     ])
@@ -750,6 +774,7 @@ def main() -> int:
         "|---|---|---|---|---|---|---|",
         "| `PERSEPHONE-Pathology` | Digital Pathology (`BM-11`) | Ruifrok-Johnston Beer-Lambert 20-d physics + `vinid/plip` ViT-B/32 (`512`-d + `6` text prompts) + spatial boundary guidance | `vinid/plip` pretrained on OpenPath (`208k` Twitter/LAION pathology pairs); linear head fitted on `24` `DEV_FIT` TCGA-BRCA patients | **0% TCGA WSI overlap** in OpenPath; **0% overlap** with 6 held-out TCGA hospitals & Mannheim CRC | Brier & 10-bin ECE reported on internal, unseen-hospital, and Mannheim splits | Pathologist decision-support (`<5%` tissue glass refused) |",
         "| `PERSEPHONE-Eligibility` | Clinical Trial Matching (`BM-13`) | Deterministic age/sex/allele/lab gate + top-3 sentence retrieval + `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli` (`@6f5cf0a2b59c`) | Pretrained on MNLI/FEVER/ANLI general NLI; multiclass calibration fitted strictly out-of-patient on NCBI TrialGPT | **0% ClinicalTrials.gov / TREC patient note pretraining** in MNLI/FEVER/ANLI | Tri-state (`ELIGIBLE`, `INELIGIBLE`, `INDETERMINATE`); `0.0%` FPER on ineligible pairs | Coordinator prescreening support (`INDETERMINATE` on missing labs/ECOG) |",
+        "| `PERSEPHONE-LiveTrialRetriever` | Live Operational Trial Connector | BM25 + `sentence-transformers/all-MiniLM-L6-v2` + RRF (`k=60`) + `BAAI/bge-reranker-base` blended reranker | Public open-domain IR/NLI checkpoints; zero patient/trial fine-tuning | Separate operational SQLite/WAL version store; isolated from frozen `BM-13` | Enforces downstream `EligibilitySafetyGate` (`human_review_required=True`) | Operational ClinicalTrials.gov v2 discovery & shortlist UI |",
         "| `early-recist-orr-l2-v2.0` | Early CT Response (`BM-03`) | L2-penalised Logistic Regression (`4` early lesion kinetic features) | Ghaffari Laleh Studies 1–3 (`POPLAR`, `BIRCH`, `FIR`) | Zero pretrained weights; validated on unseen Phase III `OAK` & `IMvigor210` | Brier `0.1370` on OAK; Wald/effective-N 95% CI | Promoted for LUAD/LUSC/BLCA with `>=2` CT scans |",
         "| `penalised-cox-clinical-v2.0` | Actuarial Survival (`BM-04`) | L2-penalised Breslow-Cox PH (`age + numeric_stage`) | TCGA PanCanAtlas `cdr.tsv` (70% train split per cancer) | Zero pretrained weights; transcriptomic risk retired after ICGC failure (`-0.003`) | 3-year Brier `<= 0.24` gate; asymptotic covariance 95% CI | Population baseline survival in 7 TCGA cohorts (`EXTERNAL_VALIDATION_PENDING`) |",
         "| `psa-shrinkage-exp` / `ias-stack` | Longitudinal PSA (`BM-01`) | Empirical-Bayes shrinkage exponential & mechanistic Lotka-Volterra LSODA | Canadian IAS Vancouver center (`N=72`) | Zero pretrained weights; tested on Winnipeg center (`N=15`) | Residual bootstrap `PI80`/`PI95` (`67.2%` inter-center PI95 coverage noted) | Shrinkage Exp / LVCF retained for Cycle-2; `<3` visits refused |",
@@ -774,7 +799,7 @@ def main() -> int:
         f"   - **Outcome:** Task A (`{ta['preregistered_verdict']}`), Task B External Segmentation (`{tb_ext['preregistered_verdict']}`), Task C1 Unseen Hospitals (`{tc1['preregistered_verdict']}`), Task C2 Mannheim Cross-Scanner (`{tc2['preregistered_verdict']}`).",
         "",
         f"2. **`BM-13-TRIAL-CRITERION-ELIGIBILITY` (`d4630ee`: `SUPERIORITY_DEMONSTRATED` on 48 author-constructed pairs -> PERSEPHONE: `{bm13_overall_cls}` on 1,015 NIH/NCBI physician criterion annotations + 51 frozen NCT protocols):**",
-        "   - **What changed:** Demoted the 48 internal pairs to a unit regression test. Evaluated 4 systems on `1,015` three-physician annotations (`105` patient-trial pairs) and `1,152` genuine TCGA incomplete-record pairs.",
+        "   - **What changed:** Demoted the 48 internal pairs to a unit regression test. Evaluated 4 systems on `1,015` three-physician annotations (`105` SIGIR idealised clinical vignettes; noting TrialGPT's 183-patient evaluation includes synthetic TREC cases) and `1,152` TCGA incomplete-record missing-data safety checks (strictly bounded to abstention & molecular exclusion safety, not referral accuracy).",
         f"   - **Outcome:** `PERSEPHONE-Eligibility` decisively beat `Keyword` (`{c1_all['criterion_level']['PERSEPHONE-Eligibility']['macro_f1']:.4f}` vs `{c1_all['criterion_level']['Keyword-Lexical-Matcher']['macro_f1']:.4f}`) and `Structured-Boolean` (`{c1_all['criterion_level']['Structured-Boolean-Rule-Engine']['macro_f1']:.4f}`), matched `DeBERTa-v3` on single-criterion F1 (`{c1_all['criterion_level']['Clinical-Semantic-NLP-Matcher']['macro_f1']:.4f}`, `NO_MEANINGFUL_DIFFERENCE`), and **eliminated patient-trial False-Positive Eligible calls on Ineligible patients (`0/26 = 0.00%` vs `4/26 = 15.38%` for raw DeBERTa-v3)** while maintaining `0/1,152` silent false-eligible calls on incomplete TCGA records.",
         "",
         "## 2. Overclaim Downgrades & Negative Results Preserved",
@@ -842,6 +867,8 @@ def main() -> int:
         "research/evidence_extensions/bm13_trials/frozen_protocols.json",
         "research/evidence_extensions/bm13_trials/bm13_results.json",
         "research/evidence_extensions/bm13_trials/BM13_EXTERNAL_VALIDATION_REPORT.md",
+        "research/evidence_extensions/live_trials/live_connector_eval_results.json",
+        "research/evidence_extensions/live_trials/LIVE_CONNECTOR_EVALUATION_REPORT.md",
         "datasets/reference/validated_outcome_coefficients.json",
         "datasets/reference/hpa_v25_oncology_ihc_extract.json",
     ]
@@ -893,6 +920,7 @@ def main() -> int:
             "run_bm11_eval": "python scripts/run_bm11_pathology_evaluation.py",
             "fetch_bm13_data": "python scripts/fetch_bm13_trial_data.py",
             "run_bm13_eval": "python scripts/run_bm13_trial_evaluation.py",
+            "eval_live_trials_connector": "python -u scripts/evaluate_live_trials_connector.py",
             "audit_12_benchmarks": "python scripts/audit_remaining_12_benchmarks.py",
             "build_evidence_package": "python scripts/build_scientific_evidence_package.py",
             "python_test_suite": "python -m pytest backend/python/tests -q",

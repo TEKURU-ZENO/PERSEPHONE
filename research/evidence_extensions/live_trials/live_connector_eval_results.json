@@ -1,0 +1,112 @@
+{
+  "evaluation_id": "PERSEPHONE-LIVE-CLINICALTRIALS-EVAL",
+  "generated_utc": "2026-12-06T18:18:46Z",
+  "runtime_seconds": 60.41,
+  "frozen_bm13_isolated": true,
+  "frozen_bm13_sha256_verified": true,
+  "freshness_and_versioning": {
+    "remote_api_version": "2.0.5",
+    "remote_data_timestamp": "2026-12-04T10:00:05",
+    "metadata_root_fields": 6,
+    "search_area_groups": 1,
+    "enum_types_count": 41,
+    "unchanged_timestamp_skip_worked": true,
+    "amendment_change_detection_op": "updated",
+    "version_history_retained_on_change": true,
+    "frozen_bm13_corpus_untouched": true
+  },
+  "live_sync_summary": {
+    "queries": [
+      {
+        "condition": "Non-Small Cell Lung Cancer",
+        "term": "EGFR OR KRAS",
+        "inserted": 15,
+        "updated": 0,
+        "unchanged": 0,
+        "failed": 0
+      },
+      {
+        "condition": "Breast Cancer",
+        "term": "BRCA OR PIK3CA",
+        "inserted": 15,
+        "updated": 0,
+        "unchanged": 0,
+        "failed": 0
+      },
+      {
+        "condition": "Colorectal Cancer",
+        "term": "MSI-H OR KRAS",
+        "inserted": 15,
+        "updated": 0,
+        "unchanged": 0,
+        "failed": 0
+      },
+      {
+        "condition": "Melanoma",
+        "term": "BRAF",
+        "inserted": 15,
+        "updated": 0,
+        "unchanged": 0,
+        "failed": 0
+      },
+      {
+        "condition": "Ovarian Cancer",
+        "term": "BRCA OR PARP",
+        "inserted": 12,
+        "updated": 0,
+        "unchanged": 3,
+        "failed": 0
+      }
+    ],
+    "unique_live_protocols_evaluated": 72
+  },
+  "protocol_parsing_quality": {
+    "protocols_evaluated": 72,
+    "protocols_with_structured_criteria": 72,
+    "parsing_yield_rate": 1.0,
+    "mean_criteria_per_protocol": 23.76,
+    "version_and_hash_integrity_rate": 1.0
+  },
+  "retrieval_comparison": {
+    "bm25": {
+      "mean_recall_at_10": 0.8827,
+      "mean_recall_at_25": 1.0,
+      "mean_precision_at_10_condition_relevant": 0.925,
+      "mean_ndcg_at_10": 0.9278,
+      "semantic_backend": "disabled",
+      "reranker_backend": "disabled"
+    },
+    "semantic": {
+      "mean_recall_at_10": 0.8589,
+      "mean_recall_at_25": 1.0,
+      "mean_precision_at_10_condition_relevant": 0.975,
+      "mean_ndcg_at_10": 0.8835,
+      "semantic_backend": "sentence-transformers:sentence-transformers/all-MiniLM-L6-v2",
+      "reranker_backend": "disabled"
+    },
+    "hybrid_rrf": {
+      "mean_recall_at_10": 0.8566,
+      "mean_recall_at_25": 1.0,
+      "mean_precision_at_10_condition_relevant": 0.9625,
+      "mean_ndcg_at_10": 0.897,
+      "semantic_backend": "sentence-transformers:sentence-transformers/all-MiniLM-L6-v2",
+      "reranker_backend": "disabled"
+    },
+    "hybrid_rerank": {
+      "mean_recall_at_10": 0.8923,
+      "mean_recall_at_25": 1.0,
+      "mean_precision_at_10_condition_relevant": 0.9875,
+      "mean_ndcg_at_10": 0.9346,
+      "semantic_backend": "sentence-transformers:sentence-transformers/all-MiniLM-L6-v2",
+      "reranker_backend": "cross-encoder:BAAI/bge-reranker-base"
+    }
+  },
+  "criterion_safety_and_provenance": {
+    "criterion_gate_macro_f1": 1.0,
+    "total_incomplete_patient_trial_evaluations": 80,
+    "silent_false_eligible_with_unknown_criteria": 0,
+    "indeterminate_abstentions_on_incomplete_records": 36,
+    "all_shortlists_flag_human_review_required": true,
+    "all_shortlists_carry_sha256_and_ctgov_url": true
+  }
+}

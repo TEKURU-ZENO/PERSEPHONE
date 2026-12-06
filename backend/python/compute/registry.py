@@ -1140,6 +1140,110 @@ class ComputeRegistry:
     deleted = store.delete_case(cid, actor_id=actor_id, actor_role=actor_role, reason=str(data.get("reason") or "user_delete"))
     return {"result": deleted, "metadata": profile_compute(start, algorithm="Encrypted_Case_Delete")}
 
+  # =========================================================================
+  # Live ClinicalTrials.gov v2 Operational Endpoints
+  # =========================================================================
+
+  @staticmethod
+  def run_trials_live_version():
+    start = time.perf_counter()
+    from backend.python.compute.trials.live_connector import ClinicalTrialsGovClient, ProtocolVersionStore
+    client = ClinicalTrialsGovClient(timeout_sec=8.0, max_retries=2)
+    store = ProtocolVersionStore()
+    try:
+      remote = client.get_version()
+      online = True
+    except Exception as exc:
+      remote = {"error": str(exc), "apiVersion": "", "dataTimestamp": ""}
+      online = False
+    return {
+      "result": {
+        "online": online,
+        "remote": remote,
+        "local_store": store.get_sync_state(),
+      },
+      "metadata": profile_compute(start, algorithm="ClinicalTrials_Live_Version"),
+    }
+
+  @staticmethod
+  def run_trials_live_status():
+    start = time.perf_counter()
+    from backend.python.compute.trials.live_connector import ProtocolVersionStore
+    store = ProtocolVersionStore()
+    return {
+      "result": store.get_sync_state(),
+      "metadata": profile_compute(start, algorithm="ClinicalTrials_Live_Status"),
+    }
+
+  @staticmethod
+  def run_trials_live_protocol(nct_id):
+    start = time.perf_counter()
+    from backend.python.compute.trials.live_connector import ProtocolVersionStore
+    store = ProtocolVersionStore()
+    clean_id = str(nct_id or "").strip().upper()
+    proto = store.get_protocol(clean_id)
+    if proto is None:
+      raise ValueError(f"Protocol '{clean_id}' not found in live operational registry.")
+    return {
+      "result": {
+        "protocol": proto,
+        "version_history": store.get_protocol_history(clean_id),
+        "criteria": store.get_criteria(clean_id),
+      },
+      "metadata": profile_compute(start, algorithm="ClinicalTrials_Live_Protocol"),
+    }
+
+  @staticmethod
+  def run_trials_live_sync(data):
+    start = time.perf_counter()
+    from backend.python.compute.trials.live_connector import TrialSyncService
+    svc = TrialSyncService()
+    res = svc.sync(
+      condition=str(data.get("condition") or ""),
+      term=str(data.get("term") or ""),
+      nct_ids=data.get("nct_ids"),
+      overall_status=data.get("overall_status"),
+      page_size=int(data.get("page_size", 25)),
+      max_pages=int(data.get("max_pages", 1)),
+      force=bool(data.get("force", False)),
+    )
+    return {"result": res, "metadata": profile_compute(start, algorithm="ClinicalTrials_Live_Sync")}
+
+  @staticmethod
+  def run_trials_live_search(data):
+    start = time.perf_counter()
+    from backend.python.compute.trials.hybrid_retriever import TrialSearchService
+    from backend.python.compute.trials.live_intelligence import LiveClinicalTrialsIntelligence
+    engine = LiveClinicalTrialsIntelligence()
+    sync_info = engine.ensure_populated(data.get("query") or data.get("patient") or data, sync_live=bool(data.get("sync_live", False)))
+    protocols = engine.store.list_protocols(limit=500)
+    res = TrialSearchService.search(
+      protocols,
+      data.get("query") or data.get("patient") or data.get("query_text") or "",
+      filters=data.get("filters"),
+      top_k=int(data.get("top_k", 20)),
+      mode=str(data.get("mode", "hybrid_rerank")),
+    )
+    res["sync_info"] = sync_info
+    return {"result": res, "metadata": profile_compute(start, algorithm="ClinicalTrials_Live_Hybrid_Search")}
+
+  @staticmethod
+  def run_trials_live_match(data):
+    start = time.perf_counter()
+    from backend.python.compute.trials.live_intelligence import LiveClinicalTrialsIntelligence
+    patient_raw = data.get("patient") if isinstance(data.get("patient"), dict) else data
+    engine = LiveClinicalTrialsIntelligence()
+    res = engine.match_patient_live(
+      patient_raw,
+      filters=data.get("filters"),
+      top_k_retrieve=int(data.get("top_k_retrieve", 25)),
+      top_k_shortlist=int(data.get("top_k_shortlist", 10)),
+      sync_live=bool(data.get("sync_live", False) or data.get("queryOnline", False)),
+      retrieval_mode=str(data.get("retrieval_mode", "hybrid_rerank")),
+    )
+    return {"result": res, "metadata": profile_compute(start, algorithm="ClinicalTrials_Live_TriState_Match")}
+
+
 
 
 
