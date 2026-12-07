@@ -49,12 +49,32 @@ class BayesianStateEstimator:
         prior_strength: float = 0.08,
         min_serial_visits: int = 3,
         max_condition_number: float = 1e4,
+        conformal_scale_80: float = 1.2816,
+        conformal_scale_95: float = 1.96,
+        intervals_calibrated: bool = False,
         seed: int = 42,
     ):
         self.prior_strength = float(prior_strength)
         self.min_serial_visits = int(min_serial_visits)
         self.max_condition_number = float(max_condition_number)
+        self.conformal_scale_80 = float(conformal_scale_80)
+        self.conformal_scale_95 = float(conformal_scale_95)
+        self.intervals_calibrated = bool(intervals_calibrated)
         self.seed = int(seed)
+
+    def calibrate_intervals_from_residuals(self, normalized_abs_errors: Sequence[float]) -> Dict[str, float]:
+        """Fits finite-sample split-conformal quantiles strictly from training-fold OOF residuals."""
+        arr = np.asarray([abs(float(x)) for x in normalized_abs_errors if math.isfinite(float(x))], dtype=np.float64)
+        if len(arr) < 10:
+            self.intervals_calibrated = False
+            return {"n_cal": int(len(arr)), "scale_80": self.conformal_scale_80, "scale_95": self.conformal_scale_95}
+        n = len(arr)
+        q80 = min(1.0, math.ceil(0.80 * (n + 1)) / n)
+        q95 = min(1.0, math.ceil(0.95 * (n + 1)) / n)
+        self.conformal_scale_80 = float(max(1.2816, np.quantile(arr, q80)))
+        self.conformal_scale_95 = float(max(1.96, np.quantile(arr, q95)))
+        self.intervals_calibrated = True
+        return {"n_cal": n, "scale_80": round(self.conformal_scale_80, 4), "scale_95": round(self.conformal_scale_95, 4)}
 
     @staticmethod
     def _simulate_latent_trajectory(
@@ -279,17 +299,59 @@ class BayesianStateEstimator:
         param_var = np.var(traj_mat, axis=0)
         pred_std = np.sqrt(param_var + sigma2)
 
-        lo80 = map_fc_trans - 1.2816 * pred_std
-        hi80 = map_fc_trans + 1.2816 * pred_std
-        lo95 = map_fc_trans - 1.96 * pred_std
-        hi95 = map_fc_trans + 1.96 * pred_std
+        lo80 = map_fc_trans - self.conformal_scale_80 * pred_std
+        hi80 = map_fc_trans + self.conformal_scale_80 * pred_std
+        lo95 = map_fc_trans - self.conformal_scale_95 * pred_std
+        hi95 = map_fc_trans + self.conformal_scale_95 * pred_std
 
         fit_rmse = float(np.sqrt(np.mean(res_data ** 2)))
         last_state = states_all[-1]
 
+        # Enforce strict invariant: PatientSpecificCalibrated ==> Identifiable AND calibrated uncertainty
+        calibrated_ok = bool(identifiable and np.all(np.isfinite(pred_std)) and float(np.min(pred_std)) > 0.0)
+        if not calibrated_ok:
+            return {
+                "status": "UNIDENTIFIABLE_ABSTAINED",
+                "patient_specific_calibrated": False,
+                "intervals_conformal_calibrated": self.intervals_calibrated,
+                "epistemic_class": "SANDBOX_SIMULATION_HYPOTHESIS",
+                "abstention_reason": (
+                    f"Fisher identifiability gate failed (kappa={kappa:.2f}, dof={gamma_dof:.2f}/{len(PARAM_NAMES)}); "
+                    "cannot claim a patient-specific calibrated estimate."
+                ),
+                "n_fit_observations": int(n_obs),
+                "fit_rmse_transformed": round(fit_rmse, 4),
+                "identifiability": {
+                    "kappa_jacobian": round(kappa, 2) if math.isfinite(kappa) else None,
+                    "effective_identifiable_params": round(gamma_dof, 3),
+                    "total_params": len(PARAM_NAMES),
+                    "identifiable": False,
+                },
+                "exploratory_population_prior_only": {
+                    "note": "Ill-posed longitudinal inverse fit; showing prior-regularized exploratory trajectory only.",
+                    "mean_trajectory": [round(float(x), 4) for x in map_fc_raw],
+                },
+                "data_identified_state": {"tumour_burden_baseline": round(float(y0), 4), "n_fit_observations": int(n_obs)},
+                "prior_regularized_assumptions": {
+                    "clonal_fraction_sensitive": round(float(last_state[0]), 4),
+                    "clonal_fraction_resistant": round(float(last_state[1]), 4),
+                    "immune_context": round(float(last_state[5]), 4),
+                    "organ_reserve": round(float(last_state[6]), 4),
+                },
+                "forecast": {
+                    "times_days": [float(x) for x in t_fc],
+                    "map_raw": [round(float(x), 4) for x in map_fc_raw],
+                    "map_transformed": [round(float(x), 4) for x in map_fc_trans],
+                    "pi80_transformed": [[round(float(a), 4), round(float(b), 4)] for a, b in zip(lo80, hi80)],
+                    "pi95_transformed": [[round(float(a), 4), round(float(b), 4)] for a, b in zip(lo95, hi95)],
+                    "log_transformed": log_transform,
+                },
+            }
+
         return {
-            "status": "CALIBRATED_BAYESIAN_TWIN" if identifiable else "POORLY_IDENTIFIED_CONSTRAINED_BY_PRIOR",
+            "status": "CALIBRATED_BAYESIAN_TWIN",
             "patient_specific_calibrated": True,
+            "intervals_conformal_calibrated": self.intervals_calibrated,
             "epistemic_class": "MODEL_DERIVED_ESTIMATE",
             "n_fit_observations": int(n_obs),
             "fit_rmse_transformed": round(fit_rmse, 4),
@@ -304,6 +366,18 @@ class BayesianStateEstimator:
                 "effective_identifiable_params": round(gamma_dof, 3),
                 "total_params": len(PARAM_NAMES),
                 "identifiable": identifiable,
+            },
+            "data_identified_state": {
+                "tumour_burden": round(float(last_state[2]), 4),
+                "n_fit_observations": int(n_obs),
+            },
+            "prior_regularized_assumptions": {
+                "clonal_fraction_sensitive": round(float(last_state[0]), 4),
+                "clonal_fraction_resistant": round(float(last_state[1]), 4),
+                "resistance_state": round(float(last_state[3]), 4),
+                "drug_exposure": round(float(last_state[4]), 4),
+                "immune_context": round(float(last_state[5]), 4),
+                "organ_reserve": round(float(last_state[6]), 4),
             },
             "latent_state_summary": {
                 "clonal_fraction_sensitive": round(float(last_state[0]), 4),

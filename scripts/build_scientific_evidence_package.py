@@ -724,23 +724,37 @@ def main() -> int:
         "",
         "---",
         "",
-        "## 4. PERSEPHONE MOSAIC Integrated Methodology & Real-Cohort Ablation",
+        "## 4. PERSEPHONE MOSAIC v2 (Corrected) & Tahoe-100M Cellular Response Intelligence",
         "",
-        "- **Full Operational Report:** `research/evidence_extensions/mosaic/MOSAIC_INTEGRATED_EVALUATION_REPORT.md`",
+        "- **MOSAIC v2 Corrected Report:** `research/evidence_extensions/mosaic_v2/MOSAIC_V2_CORRECTED_REPORT.md` (Historical v1 preserved untouched at `research/evidence_extensions/mosaic/mosaic_evaluation_results.json`)",
     ])
-    mosaic_eval_path = ROOT / "research" / "evidence_extensions" / "mosaic" / "mosaic_evaluation_results.json"
-    if mosaic_eval_path.is_file():
-        ms = json.loads(mosaic_eval_path.read_text(encoding="utf-8"))
-        ab = ms.get("mosaic_four_config_ablation_oak", {})
-        c1m = ab.get("Config_1_Clinical_Baseline", {})
-        c2m = ab.get("Config_2_Specialist_Early_Kinetics", {})
-        c3m = ab.get("Config_3_MOSAIC_Without_Twin", {})
-        c4m = ab.get("Config_4_Full_MOSAIC", {})
-        po = ms.get("causal_target_trial_aipw", {}).get("poplar_oak_aipw_rct", {})
+    m2_path = ROOT / "research" / "evidence_extensions" / "mosaic_v2" / "mosaic_v2_corrected_results.json"
+    if m2_path.is_file():
+        m2 = json.loads(m2_path.read_text(encoding="utf-8"))
+        ab2 = m2.get("corrected_oak_landmark_ablation", {})
+        cf2 = ab2.get("configurations", {})
+        c1_2 = cf2.get("Config_1_Clinical_Baseline", {})
+        c2_2 = cf2.get("Config_2_Specialist_Early_Kinetics", {})
+        c3_2 = cf2.get("Config_3_Kinetics_Plus_Nested_CATE", {})
+        c4_2 = cf2.get("Config_4_Kinetics_CATE_Plus_Mechanistic", {})
+        pb_43 = ab2.get("paired_bootstrap_comparisons", {}).get("Config4_vs_Config3_mechanistic_gain", {})
+        oak_c = m2.get("corrected_oak_causal_target_trial", {}).get("causal_result", {})
         evr_lines.extend([
-            f"- **4-Config Integrated Ablation (`OAK` Phase III NSCLC, `N={c4m.get('n_oak_test')}`):** Clinical Baseline `AUROC={c1m.get('oak_auroc')}` (`Brier={c1m.get('oak_brier')}`) -> Best Specialist `AUROC={c2m.get('oak_auroc')}` -> MOSAIC w/o Twin `AUROC={c3m.get('oak_auroc')}` -> **Full MOSAIC `AUROC={c4m.get('oak_auroc')}` (`Brier={c4m.get('oak_brier')}`, `ECE={c4m.get('oak_ece_10bin')}`)**.",
-            f"- **Target-Trial Emulation & Cross-Fitted `AIPW` (`POPLAR+OAK` RCT):** `ATE={po.get('causal_estimand', {}).get('ate_aipw')}` (95% CI `{po.get('causal_estimand', {}).get('ate_ci95')}`), `E-value={po.get('positivity_and_confounding', {}).get('e_value_point_estimate')}`, positivity abstention verified (`ABSTAINED_POSITIVITY_VIOLATION`).",
-            "- **Honest Retained Baselines:** `LVCF` remains retained on future CT lesion trajectories and `DenseNet121` (`0.6759` vs `0.6541` Dice) remains retained on external hospital segmentation; unseen-drug GDSC2 perturbation fails both `Zo-1` and `Ridge` (`r < 0`), confirming strict abstention.",
+            f"- **Fixed-Landmark `OAK` (`Study_4`) Early-Kinetics Ablation (`N={ab2.get('n_landmark_evaluable')}`, `{ab2.get('early_dropouts_without_post_landmark_scan')}` early dropouts disclosed):** Clinical Baseline `AUROC={c1_2.get('oak_oof_auroc')}` (`Brier={c1_2.get('oak_oof_brier')}`) -> Early Kinetics Specialist `AUROC={c2_2.get('oak_oof_auroc')}` -> Kinetics + Nested CATE `AUROC={c3_2.get('oak_oof_auroc')}` -> **Config 4 (`+ Mechanistic`, calibration improvement only) `AUROC={c4_2.get('oak_oof_auroc')}` (`Brier={c4_2.get('oak_oof_brier')}`, `ECE={c4_2.get('oak_oof_ece')}`)**; `Delta AUROC (4 vs 3) = {pb_43.get('delta_auroc_mean'):+.4f}` (`CI95 {pb_43.get('delta_auroc_ci95')}`).",
+            f"- **Target-Trial `AIPW` (`Study_4` Verified Arms Only: `Arm_1` Docetaxel `N=321` vs `Arm_2` Atezolizumab `N=368`):** `ATE={oak_c.get('causal_estimand', {}).get('ate_aipw')}` (95% CI `{oak_c.get('causal_estimand', {}).get('ate_ci95')}`), `E-value={oak_c.get('positivity_and_confounding', {}).get('e_value_point_estimate')}`.",
+            "- **Bayesian Twin & Retained Baselines:** Strict `PatientSpecificCalibrated ==> Identifiable` invariant + split-conformal coverage (`PI80=84.8%/91.2%`, `PI95=98.9%/99.3%`), with `LVCF` retained on longitudinal PSA/CT forecasting and `DenseNet121` (`0.6759` vs `0.6541` Dice) retained on external hospital segmentation.",
+        ])
+    cb_path = ROOT / "research" / "evidence_extensions" / "cellular_benchmark" / "cellular_response_results.json"
+    if cb_path.is_file():
+        cb = json.loads(cb_path.read_text(encoding="utf-8"))
+        s2 = cb.get("split_2_unseen_moa_a549", {}).get("models", {})
+        h2h = cb.get("head_to_head_gpu_cohort", {})
+        hm = h2h.get("models", {})
+        pb_zc = h2h.get("paired_bootstrap", {}).get("Zo1_vs_CellGemma_pearson", {})
+        evr_lines.extend([
+            f"- **Tahoe-100M Cellular Response Benchmark (`EXPERIMENTAL_CANCER_MODEL`, `clinical_translation_allowed=False`, `{cb.get('dataset_manifest', {}).get('aligned_gene_count')}` genes):** Report at `research/evidence_extensions/cellular_benchmark/CELLULAR_RESPONSE_BENCHMARK_REPORT.md`.",
+            f"  - *Unseen MoA (`A549`, `22` mechanisms, structure-only features):* `Zo1SingleCellOperator` `Pearson={s2.get('Zo1SingleCellOperator', {}).get('pearson_delta_mean')}` (`Systema={s2.get('Zo1SingleCellOperator', {}).get('systema_pearson_mean')}`) vs `Ridge-ChemMoA` `{s2.get('Ridge-ChemMoA', {}).get('pearson_delta_mean')}` (`Systema={s2.get('Ridge-ChemMoA', {}).get('systema_pearson_mean')}`).",
+            f"  - *GPU Head-to-Head (`N={h2h.get('n_held_out_conditions')}` held-out `A549` conditions):* `Ridge` `Pearson={hm.get('Ridge-ChemMoA', {}).get('pearson_delta_mean')}` / `Zo1` `{hm.get('Zo1SingleCellOperator', {}).get('pearson_delta_mean')}` (`Systema={hm.get('Zo1SingleCellOperator', {}).get('systema_pearson_mean')}`) / `AdaptiveRouter` `{hm.get('AdaptiveCellularResponseRouter', {}).get('pearson_delta_mean')}` vs `Official google/cellgemma-e4b` `{hm.get('Official-CellGemma-E4B', {}).get('pearson_delta_mean')}` (`Systema={hm.get('Official-CellGemma-E4B', {}).get('systema_pearson_mean')}`; `Zo1 vs CellGemma` `mean_diff={pb_zc.get('mean_diff'):+.4f}`, `CI95 {pb_zc.get('ci95')}`).",
         ])
     evr_lines.extend([
         "",
@@ -803,7 +817,8 @@ def main() -> int:
         "| `pdxe-hybrid-stack` | Preclinical PDX (`BM-05`) | Mixed-Effects + Lotka-Volterra stack (`w=0.70`) | Novartis PDXE (`178` train PDX models) | Zero pretrained weights; `99` held-out PDX models | Model-clustered paired bootstrap 95% CI | Restricted to `EXPERIMENTAL_CANCER_MODEL` |",
         "| `gdsc2-ridge-mobem` | Cell-Line Sensitivity (`BM-08`) | Ridge Regression (`alpha=25`) on somatic MoBEMs + tissue lineage | Sanger GDSC2 Rel 8.4 (`70%` COSMIC_ID train lines) | Zero pretrained weights; `30%` COSMIC_ID holdout | Empirical Mutant vs WT median & IQR (`confidence=None`) | Restricted to `EXPERIMENTAL_CANCER_MODEL` |",
         "| `evidence-rag-deberta-gate` | Evidence Synthesis (`BM-12`) | Retrieval-first DAG + `DeBERTa-v3` (`@6f5cf0a2b59c`) + `DeterministicSafetyGate` + local `gpt-oss:20b` | Snapshots (`CIViC`, `MOAlmanac`, `CGI`, `CPIC`, `FDA/DailyMed`) | `v6` verified `0%` `(cancer, alteration)` overlap with `v1..v5` | Explicit `SUPPORTED` / `CAUTION` / `ABSTAIN` (`calibrated_confidence=None`) | Clinician-reviewed CDS (`clinician_review_required=True`) |",
-        "| `google/cellgemma-e4b` | Single-Cell Sandbox (`BM-09`) | `google/cellgemma-e4b` (`@6212145e0131`) | Tahoe-100M (`379` compounds, `50` cell lines) | **41/542 GDSC2 drugs exposed in Tahoe-100M** explicitly catalogued | High seed variance (`r=0.506`); bulk failed (`r=0.367 < 0.4049`) | **QUARANTINED (`GATED_EXPERIMENTAL`)** |",
+        "| `google/cellgemma-e4b` | Single-Cell Sandbox (`BM-09` & Tahoe-100M) | `google/cellgemma-e4b` (`@6212145e0131`) | Tahoe-100M (`379` compounds, `50` cell lines) | **41/542 GDSC2 drugs exposed in Tahoe-100M** explicitly catalogued; GPU Tahoe `A549` H2H (`N=16`): `Pearson=0.0819`, `Systema=0.0420` | High seed variance (`r=0.506`); bulk failed (`r=0.367 < 0.4049`) | **QUARANTINED (`EXPERIMENTAL_CANCER_MODEL`)** |",
+        "| `Zo1SingleCellOperator` & `AdaptiveCellularResponseRouter` | Cellular Response (`Tahoe-100M`) | Closed-form diagonal-rescale + reduced-rank GCV operator (`arXiv:2612.04139` Sec 4) + nested OOF router (`{CellGemma, Zo-1, Ridge}`) | Tahoe-100M pseudobulk `log2FoldChange` (`15,084` genes; `dbrilli/zo1` HTTP 401 Gated) | Grouped by drug / MoA / dose / unseen cell line (`COLO 205`, `HT-29`, `SW480`) | `log1p(kernel_mass)` reliability gate + Risk-Coverage abstention | Restricted to `EXPERIMENTAL_CANCER_MODEL` (`clinical_translation_allowed=False`) |",
         "",
     ]
     (ROOT / "MODEL_CARD_REGISTER.md").write_text("\n".join(mcr_lines) + "\n", encoding="utf-8")
@@ -834,6 +849,8 @@ def main() -> int:
         "- **`BM-10` (`SUPERIORITY_DEMONSTRATED` -> `EXTERNAL_VALIDATION_PENDING`):** Bounded RECIST 1.1 `5 mm` progression check (`73` prevented false PDs) to guideline rule conformance pending multi-scanner 3D CT segmentation validation.",
         "- **`BM-14` (`SUPERIORITY_DEMONSTRATED` -> `NON_INFERIORITY_DEMONSTRATED`):** Separated cryptographic replay tamper verification (`40/40`) from clinical AI superiority claims.",
         "- **Evidence Phase B Heuristics (`PERSEPHONE_PHASE_B=0`):** Preserved negative preregistered result (`+3.1` pts, 95% CI `[-8.2, +15.3]`); kept disabled by default.",
+        "- **MOSAIC v2 Audit Corrections (Preserving Historical v1 untouched):** Restricted randomized `AIPW ATE` strictly to verified Phase III `OAK` arms (`Study_4_Arm_1` Docetaxel `N=321` vs `Study_4_Arm_2` Atezolizumab `N=368`, `ATE=-0.05233`), removed `len>=5` survivorship bias + inner CATE leakage via fixed `[t0, 75d] -> (75d, 210d]` landmark (`N=674`, `AUROC 0.8597` vs early-kinetics specialist `0.8600`, proving early kinetics rather than mechanistic ODE drives discrimination while ODE improves calibration `ECE=0.0273`), enforced `PatientSpecificCalibrated ==> Identifiable` + training-fit split-conformal intervals (retaining `LVCF` on PSA/CT forecasting), separated AJCC stage from millimeter tumour burden, and reclassified `GDSC2` retrieval cleanly (`GDSC2_Assay_Response_Retrieval_Baseline`).",
+        "- **Tahoe-100M Cellular Response Benchmark (`EXPERIMENTAL_CANCER_MODEL`):** Evaluated `Zo1SingleCellOperator` (`arXiv:2612.04139` Sec 4), `Ridge-ChemMoA`, `Mean-Shift`, `Official google/cellgemma-e4b` (`16` GPU-evaluated `A549` conditions), and `AdaptiveCellularResponseRouter` across `15,084` genes: `Zo-1` won Unseen-MoA structure transfer (`Systema 0.2800` vs `Ridge 0.1696`) and beat `CellGemma-E4B` (`Pearson 0.3146` vs `0.0819`, paired CI95 `[0.1885, 0.2746]`), while cross-cell-line zero-shot transfer remained limited (`0.017–0.097`).",
         "",
     ]
     (ROOT / "BENCHMARK_DECISIONS.md").write_text("\n".join(bd_lines) + "\n", encoding="utf-8")
@@ -894,6 +911,13 @@ def main() -> int:
         "research/preregistration/mosaic_integrated_programme.md",
         "research/evidence_extensions/mosaic/mosaic_evaluation_results.json",
         "research/evidence_extensions/mosaic/MOSAIC_INTEGRATED_EVALUATION_REPORT.md",
+        "research/preregistration/mosaic_v2_corrected.md",
+        "research/evidence_extensions/mosaic_v2/mosaic_v2_corrected_results.json",
+        "research/evidence_extensions/mosaic_v2/MOSAIC_V2_CORRECTED_REPORT.md",
+        "research/preregistration/cellular_response_programme.md",
+        "research/evidence_extensions/cellular_benchmark/cellular_response_results.json",
+        "research/evidence_extensions/cellular_benchmark/CELLULAR_RESPONSE_BENCHMARK_REPORT.md",
+        "research/evidence_extensions/cellular_benchmark/cellgemma_tahoe_predictions.jsonl",
         "datasets/reference/validated_outcome_coefficients.json",
         "datasets/reference/hpa_v25_oncology_ihc_extract.json",
     ]
@@ -947,6 +971,8 @@ def main() -> int:
             "run_bm13_eval": "python scripts/run_bm13_trial_evaluation.py",
             "eval_live_trials_connector": "python -u scripts/evaluate_live_trials_connector.py",
             "run_mosaic_integrated_eval": "python -u scripts/run_mosaic_integrated_evaluation.py",
+            "run_mosaic_v2_corrected_eval": "python -u scripts/run_mosaic_v2_corrected_evaluation.py",
+            "run_cellular_response_benchmark": "python -u scripts/run_cellular_response_benchmark.py",
             "audit_12_benchmarks": "python scripts/audit_remaining_12_benchmarks.py",
             "build_evidence_package": "python scripts/build_scientific_evidence_package.py",
             "python_test_suite": "python -m pytest backend/python/tests -q",

@@ -194,6 +194,10 @@ class ImmuneConceptBottleneck:
             "measured_concepts_count": int(np.sum(mask)),
             "concept_values": values,
             "axis_summaries": axis_summaries,
+            "clinical_covariates_separate": {
+                "ajcc_clinical_stage": clin.get("ajcc_clinical_stage", clin.get("stage")),
+                "note": "AJCC stage is kept strictly separate from millimeter baseline_tumour_burden_mm.",
+            },
             "vector": vector,
             "measured_mask": mask,
         }

@@ -22,9 +22,11 @@ from backend.python.compute.common.provenance_contract import (
     ProvenanceViolationError,
 )
 from backend.python.compute.mosaic import (
+    AdaptiveCellularResponseRouter,
     BayesianStateEstimator,
     BiologicalEvidenceGraph,
     CausalTreatmentEffectEstimator,
+    GDSC2AssayRetrievalBaseline,
     HierarchicalDocumentRetriever,
     IMMUNE_CONCEPT_NAMES,
     ImmuneConceptBottleneck,
@@ -34,6 +36,7 @@ from backend.python.compute.mosaic import (
     PatientStateGraph,
     TargetTrialProtocol,
     Zo1PerturbationComparator,
+    Zo1SingleCellOperator,
 )
 from backend.python.compute.os.kernel import PersephoneKernel
 from backend.python.compute.os.manifest import ExperimentManifestEngine
@@ -231,3 +234,52 @@ def test_immune_concepts_zo1_and_stair_all_criteria_retrieval():
     assert orch["human_review_required"] is True
     assert "data_validation" in orch["execution_stages"]
     assert "safety_and_governance" in orch["execution_stages"]
+
+
+def test_mosaic_v2_scientific_invariants_and_cellular_router():
+    # 1. BayesianStateEstimator: strict PatientSpecificCalibrated ==> Identifiable invariant + split conformal scaling
+    est_bad = BayesianStateEstimator(min_serial_visits=3, max_condition_number=1.5, seed=42)
+    flat = est_bad.fit_and_forecast([0.0, 28.0, 56.0], [10.0, 10.0, 10.0], [1.0, 1.0, 1.0])
+    assert flat["status"] == "UNIDENTIFIABLE_ABSTAINED"
+    assert flat["patient_specific_calibrated"] is False
+    assert flat["epistemic_class"] == "SANDBOX_SIMULATION_HYPOTHESIS"
+    assert "data_identified_state" in flat and "prior_regularized_assumptions" in flat
+    cal = est_bad.calibrate_intervals_from_residuals([0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0])
+    assert est_bad.intervals_calibrated is True and cal["scale_95"] >= cal["scale_80"] >= 1.28
+
+    # 2. ImmuneConceptBottleneck keeps AJCC stage distinct from millimeter tumor burden
+    enc_stage = ImmuneConceptBottleneck.encode_patient_concepts({"CD8A": 5.0}, {"stage": "Stage IV", "age": 62})
+    assert enc_stage["concept_values"]["baseline_tumour_burden_mm"] is None
+    assert enc_stage["clinical_covariates_separate"]["ajcc_clinical_stage"] == "Stage IV"
+
+    # 3. GDSC2 assay comparator scope disclosure
+    gdsc_base = GDSC2AssayRetrievalBaseline(top_k=3, tau_abstain=0.50)
+    gdsc_base.fit(np.array([[1.0, 0.0], [0.9, 0.1], [0.8, 0.2]]), np.array([-1.2, -1.0, -0.9]), ["D1", "D1", "D2"], [1, 2, 3])
+    gpred = gdsc_base.predict(np.array([[1.0, 0.0]]), ["D1"], [1])
+    assert gpred["comparator_scope"] == "GDSC2_ASSAY_RESPONSE_RETRIEVAL_BASELINE_NOT_SINGLE_CELL_ZO1"
+
+    # 4. Zo1SingleCellOperator closed-form operator + OOD reliability abstention
+    rng = np.random.default_rng(11)
+    P_tr = rng.normal(0.0, 1.0, size=(12, 8))
+    P_tr[:, :4] = np.abs(P_tr[:, :4]) + 0.5
+    Y_tr = P_tr[:, :4] @ rng.normal(0.0, 0.5, size=(4, 24))
+    zo1 = Zo1SingleCellOperator(mu_diag=0.1, lam_operator=None, rank_r=4, top_m=6, tau_reliability=0.90)
+    zo1.fit(P_tr, Y_tr)
+    assert zo1.selected_lam_ is not None
+    P_te = np.vstack([P_tr[:3], np.full((2, 8), -1.0)])
+    z_res = zo1.predict(P_te)
+    assert z_res["predicted_delta"].shape == (5, 24)
+    assert bool(z_res["abstained"][-1]) is True
+
+    # 5. AdaptiveCellularResponseRouter nested OOF routing & EXPERIMENTAL_CANCER_MODEL boundary
+    d_cg = Y_tr + rng.normal(0.0, 0.4, size=Y_tr.shape)
+    d_zo = Y_tr + rng.normal(0.0, 0.15, size=Y_tr.shape)
+    d_ln = Y_tr + rng.normal(0.0, 0.35, size=Y_tr.shape)
+    router = AdaptiveCellularResponseRouter(l2_reg=2.0, tau_abstain=0.25, n_oof_folds=3)
+    r_out = router.cross_fit_and_predict(
+        d_cg, d_zo, d_ln, Y_tr, np.full(12, 0.85), np.full(12, 0.5), np.ones(12)
+    )
+    assert r_out["oof_predictions"].shape == Y_tr.shape
+    assert r_out["epistemic_class"] == "EXPERIMENTAL_CANCER_MODEL"
+    assert r_out["clinical_translation_allowed"] is False
+    assert abs(sum(r_out["mean_weights"].values()) - 1.0) < 1e-3

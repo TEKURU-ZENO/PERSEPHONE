@@ -1,14 +1,19 @@
 """
-Zo-1-Inspired Retrieval-and-Rescale Perturbation Comparator (PERSEPHONE MOSAIC).
-
-Implements a lightweight, interpretable non-parametric / linear-rescaling comparator:
-  - Rather than relying on a single large pretrained foundation model, retrieves the top-K
-    most similar measured cell-line/drug perturbations in MoBEM genomic + drug-pathway space,
-  - Rescales retrieved IC50 responses via cross-validated ridge shift estimation,
-  - Emits calibrated cosine similarity confidence and ABSTAINS when `max_similarity < tau_abstain`.
-
-Evaluated strictly across the 3 non-overlapping experimental generalization regimes on real
-Sanger GDSC2 Release 8.4 + Tahoe-100M exposure boundaries (`BM-09` quarantine kept intact).
+Perturbation Comparators for PERSEPHONE Cellular Response Intelligence:
+1. `GDSC2AssayRetrievalBaseline` (formerly `Zo1PerturbationComparator`): exploratory assay-response
+   (LN_IC50) retrieval-and-rescale baseline over Sanger GDSC2 MoBEMs + pathway features. Strictly labelled
+   as an assay-response baseline, NOT equivalent to single-cell transcriptional Zo-1.
+2. `Zo1SingleCellOperator`: faithful closed-form implementation of Section 4 of Brilli & Georgila
+   ("Retrieval, not pretraining: Zo-1 sets the state of the art in single-cell perturbation prediction",
+    arXiv:2612.04139v1, Dec 2026):
+      - Axis C (cross-context kernel K_chem over shared perturbations across other contexts) &
+        Axis P (in-context perturbation kernel K_pert over related drugs in the target cell context),
+      - Stage 1: per-gene diagonal rescale `d` via ridge penalty `mu = 0.1`,
+      - Stage 2: reduced-rank closed-form residual operator
+        `W* = (X_c^T X_c + lam * I)^(-1) X_c^T R`, truncated to rank `r`,
+      - Reliability score: log1p(kernel evidence mass) enabling calibrated query abstention.
+   (Note: `dbrilli/zo1` HuggingFace weights are access-restricted / HTTP 401 gated, so this operator
+    implements the published Section 4 closed-form equations directly from the paper.)
 """
 from __future__ import annotations
 
@@ -18,9 +23,10 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
 
-class Zo1PerturbationComparator:
+class GDSC2AssayRetrievalBaseline:
     """
-    Lightweight retrieval-and-rescale perturbation comparator with similarity-based abstention.
+    Exploratory GDSC2 LN_IC50 assay-response retrieval-and-rescale baseline with similarity abstention.
+    Not comparable to single-cell transcriptional Pearson Delta benchmarks.
     """
 
     def __init__(
@@ -45,8 +51,7 @@ class Zo1PerturbationComparator:
     @staticmethod
     def _row_normalize(X: np.ndarray) -> np.ndarray:
         norms = np.linalg.norm(X, axis=1, keepdims=True)
-        norms = np.maximum(norms, 1e-9)
-        return X / norms
+        return X / np.maximum(norms, 1e-9)
 
     def fit(
         self,
@@ -54,7 +59,7 @@ class Zo1PerturbationComparator:
         y_ic50: np.ndarray,
         drug_names: Sequence[str],
         cosmic_ids: Sequence[int],
-    ) -> "Zo1PerturbationComparator":
+    ) -> "GDSC2AssayRetrievalBaseline":
         X_norm = self._row_normalize(np.asarray(features, dtype=np.float64))
         y_arr = np.asarray(y_ic50, dtype=np.float64).ravel()
         d_arr = np.asarray([str(d) for d in drug_names], dtype=object)
@@ -66,17 +71,14 @@ class Zo1PerturbationComparator:
         self._train_lines = c_arr
         self._global_mean = float(np.mean(y_arr)) if len(y_arr) > 0 else 0.0
 
-        # Additive residual calibration offsets (empirical Bayes shrinkage towards 0)
-        self._drug_offsets = {}
-        for d in np.unique(d_arr):
-            vals = y_arr[d_arr == d]
-            self._drug_offsets[str(d)] = float((np.sum(vals - self._global_mean)) / (len(vals) + 5.0))
-
-        self._line_offsets = {}
-        for cid in np.unique(c_arr):
-            vals = y_arr[c_arr == cid]
-            self._line_offsets[int(cid)] = float((np.sum(vals - self._global_mean)) / (len(vals) + 5.0))
-
+        self._drug_offsets = {
+            str(d): float(np.sum(y_arr[d_arr == d] - self._global_mean) / (np.sum(d_arr == d) + 5.0))
+            for d in np.unique(d_arr)
+        }
+        self._line_offsets = {
+            int(cid): float(np.sum(y_arr[c_arr == cid] - self._global_mean) / (np.sum(c_arr == cid) + 5.0))
+            for cid in np.unique(c_arr)
+        }
         return self
 
     def predict(
@@ -86,10 +88,10 @@ class Zo1PerturbationComparator:
         cosmic_ids: Sequence[int],
     ) -> Dict[str, Any]:
         if self._train_features is None or self._train_y is None:
-            raise RuntimeError("Zo1PerturbationComparator must be fitted before prediction.")
+            raise RuntimeError("GDSC2AssayRetrievalBaseline must be fitted before prediction.")
 
         Q = self._row_normalize(np.asarray(features, dtype=np.float64))
-        sims = Q @ self._train_features.T  # [N_query, N_train]
+        sims = Q @ self._train_features.T
 
         preds = np.zeros(len(Q), dtype=np.float64)
         max_sims = np.zeros(len(Q), dtype=np.float64)
@@ -106,21 +108,14 @@ class Zo1PerturbationComparator:
 
             w = np.exp(np.clip((top_s - max_sim) / max(1e-4, self.temperature), -30.0, 0.0))
             w_sum = float(np.sum(w))
-            if w_sum > 0:
-                w /= w_sum
-            else:
-                w = np.full(len(top_idx), 1.0 / max(1, len(top_idx)))
+            w = (w / w_sum) if w_sum > 0 else np.full(len(top_idx), 1.0 / max(1, len(top_idx)))
 
-            # Rescale retrieved neighbor responses to target cell-line / drug baseline
             base_ret = float(np.sum(w * self._train_y[top_idx]))
             d_q = str(drug_names[i])
             c_q = int(cosmic_ids[i])
             d_ret_mean = float(np.sum(w * np.array([self._drug_offsets.get(str(self._train_drugs[j]), 0.0) for j in top_idx])))
             c_ret_mean = float(np.sum(w * np.array([self._line_offsets.get(int(self._train_lines[j]), 0.0) for j in top_idx])))
-
-            delta_drug = self._drug_offsets.get(d_q, d_ret_mean) - d_ret_mean
-            delta_line = self._line_offsets.get(c_q, c_ret_mean) - c_ret_mean
-            preds[i] = base_ret + 0.5 * delta_drug + 0.5 * delta_line
+            preds[i] = base_ret + 0.5 * (self._drug_offsets.get(d_q, d_ret_mean) - d_ret_mean) + 0.5 * (self._line_offsets.get(c_q, c_ret_mean) - c_ret_mean)
 
         return {
             "predictions": preds,
@@ -128,4 +123,154 @@ class Zo1PerturbationComparator:
             "abstained": abstained,
             "abstain_rate": round(float(np.mean(abstained)), 4) if len(abstained) else 0.0,
             "epistemic_class": "EXPERIMENTAL_MEASUREMENT",
+            "comparator_scope": "GDSC2_ASSAY_RESPONSE_RETRIEVAL_BASELINE_NOT_SINGLE_CELL_ZO1",
+        }
+
+
+# Backward import alias preserved cleanly
+Zo1PerturbationComparator = GDSC2AssayRetrievalBaseline
+
+
+class Zo1SingleCellOperator:
+    """
+    Closed-form retrieval-and-rescaling operator following Section 4 of Brilli & Georgila
+    (arXiv:2612.04139v1, Dec 2026) over single-cell pseudobulk perturbation LFC vectors `delta(c, p)`.
+
+    Given kernel-retrieved analogue vectors `X` (N x G) and measured target responses `Y` (N x G):
+      1. Center columns `X_c = X - mean(X)`, `Y_c = Y - mean(Y)`.
+      2. Fit per-gene diagonal rescale `d` with ridge penalty `mu` (Eq. 7).
+      3. Compute residual `R = Y_c - X_c * d` and closed-form operator
+         `W* = (X_c^T X_c + lam * I)^(-1) X_c^T R` (dual form when N < G!), truncated to rank `r` (Eqs. 8-9).
+      4. Emit `log1p(kernel_mass)` + top-similarity reliability score for abstention gating.
+    """
+
+    def __init__(
+        self,
+        *,
+        mu_diag: float = 0.1,
+        lam_operator: Optional[float] = None,
+        rank_r: int = 128,
+        top_m: int = 16,
+        temperature: float = 0.20,
+        tau_reliability: float = 0.30,
+    ):
+        self.mu_diag = float(mu_diag)
+        self.lam_operator = None if lam_operator is None else float(lam_operator)
+        self.selected_lam_: Optional[float] = self.lam_operator
+        self.rank_r = int(rank_r)
+        self.top_m = int(top_m)
+        self.temperature = float(temperature)
+        self.tau_reliability = float(tau_reliability)
+
+        self._train_p_feats: Optional[np.ndarray] = None
+        self._train_deltas: Optional[np.ndarray] = None
+        self._x_mean: Optional[np.ndarray] = None
+        self._y_mean: Optional[np.ndarray] = None
+        self._d: Optional[np.ndarray] = None
+        self._dual_weights: Optional[np.ndarray] = None
+        self._v_r: Optional[np.ndarray] = None
+        self._xc: Optional[np.ndarray] = None
+
+    @staticmethod
+    def _l2_rows(M: np.ndarray) -> np.ndarray:
+        norms = np.linalg.norm(M, axis=1, keepdims=True)
+        return M / np.maximum(norms, 1e-9)
+
+    def _retrieve_analogue_matrix(
+        self,
+        query_p_feats: np.ndarray,
+        bank_p_feats: np.ndarray,
+        bank_deltas: np.ndarray,
+        *,
+        exclude_self: bool = False,
+    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+        Q = self._l2_rows(query_p_feats)
+        B = self._l2_rows(bank_p_feats)
+        sims = Q @ B.T
+        if exclude_self and sims.shape[0] == sims.shape[1]:
+            np.fill_diagonal(sims, -1e9)
+
+        X_out = np.zeros((len(Q), bank_deltas.shape[1]), dtype=np.float64)
+        rel_scores = np.zeros(len(Q), dtype=np.float64)
+        max_sims = np.zeros(len(Q), dtype=np.float64)
+        k_eff = min(self.top_m, max(1, B.shape[0] - (1 if exclude_self else 0)))
+
+        for i in range(len(Q)):
+            s_row = sims[i]
+            top_idx = np.argpartition(-s_row, k_eff - 1)[:k_eff] if k_eff < len(s_row) else np.arange(len(s_row))
+            top_s = np.maximum(0.0, s_row[top_idx])
+            m_sim = float(np.max(top_s)) if len(top_s) else 0.0
+            max_sims[i] = m_sim
+            w = top_s * np.exp(np.clip((top_s - m_sim) / max(1e-4, self.temperature), -20.0, 0.0))
+            mass = float(np.sum(w))
+            rel_scores[i] = float(math.log1p(mass) * max(0.0, m_sim))
+            w = (w / mass) if mass > 1e-9 else np.full(len(top_idx), 1.0 / len(top_idx))
+            X_out[i] = w @ bank_deltas[top_idx]
+        return X_out, rel_scores, max_sims
+
+    def fit(self, pert_features: np.ndarray, deltas_lfc: np.ndarray) -> "Zo1SingleCellOperator":
+        P = np.asarray(pert_features, dtype=np.float64)
+        Y = np.asarray(deltas_lfc, dtype=np.float64)
+        self._train_p_feats = P
+        self._train_deltas = Y
+
+        X, _, _ = self._retrieve_analogue_matrix(P, P, Y, exclude_self=True)
+        self._x_mean = np.mean(X, axis=0)
+        self._y_mean = np.mean(Y, axis=0)
+        Xc = X - self._x_mean
+        Yc = Y - self._y_mean
+        self._xc = Xc
+
+        denom = np.sum(Xc * Xc, axis=0) + self.mu_diag
+        self._d = np.sum(Xc * Yc, axis=0) / np.maximum(denom, 1e-9)
+        R = Yc - Xc * self._d
+
+        n_train = Xc.shape[0]
+        K = Xc @ Xc.T
+        if self.lam_operator is not None:
+            lam_use = self.lam_operator
+        else:
+            # Closed-form leave-one-out / GCV selection strictly on training Gram eigenspectrum
+            evals, evecs = np.linalg.eigh(K)
+            evals = np.maximum(evals, 0.0)
+            Rt = evecs.T @ R
+            mean_k = max(1.0, float(np.trace(K)) / max(1, n_train))
+            candidates = [mean_k * m for m in (0.1, 0.5, 2.0, 10.0, 50.0)]
+            best_gcv = float("inf")
+            lam_use = candidates[2]
+            for lam_c in candidates:
+                shrink = lam_c / (evals + lam_c)
+                loo_res = (evecs * shrink[None, :]) @ Rt
+                denom_df = max(1e-6, float(np.mean(shrink)))
+                gcv = float(np.mean((loo_res / denom_df) ** 2))
+                if gcv < best_gcv:
+                    best_gcv = gcv
+                    lam_use = float(lam_c)
+        self.selected_lam_ = lam_use
+        gram = K + lam_use * np.eye(n_train, dtype=np.float64)
+        alpha = np.linalg.solve(gram, R)
+        XW = K @ alpha
+
+        r_eff = min(self.rank_r, max(1, min(XW.shape) - 1))
+        _, _, vt = np.linalg.svd(XW, full_matrices=False)
+        V_r = vt[:r_eff, :]
+        self._v_r = V_r
+        self._dual_weights = alpha @ V_r.T
+        return self
+
+    def predict(self, query_pert_features: np.ndarray) -> Dict[str, Any]:
+        if self._train_p_feats is None or self._train_deltas is None or self._dual_weights is None or self._v_r is None:
+            raise RuntimeError("Zo1SingleCellOperator must be fitted before prediction.")
+        Q_p = np.asarray(query_pert_features, dtype=np.float64)
+        X_q, rel_scores, max_sims = self._retrieve_analogue_matrix(Q_p, self._train_p_feats, self._train_deltas, exclude_self=False)
+        Xc_q = X_q - self._x_mean
+        cross = (Xc_q @ self._xc.T) @ self._dual_weights
+        pred_delta = self._y_mean + Xc_q * self._d + (cross @ self._v_r)
+        abstained = rel_scores < self.tau_reliability
+        return {
+            "predicted_delta": pred_delta,
+            "reliability_scores": rel_scores,
+            "max_similarity": max_sims,
+            "abstained": abstained,
+            "abstain_rate": round(float(np.mean(abstained)), 4) if len(abstained) else 0.0,
         }

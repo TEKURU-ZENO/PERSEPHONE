@@ -1255,6 +1255,14 @@ class ComputeRegistry:
         "three_graphs": ["PatientStateGraph", "BiologicalEvidenceGraph", "MosaicExecutionDAG"],
         "immune_concepts_count": len(IMMUNE_CONCEPT_NAMES),
         "pathology_catalog": PATHOLOGY_FOUNDATION_CATALOG,
+        "cellular_models": {
+          "status": "BENCHMARKED_EXPERIMENTAL_ONLY",
+          "epistemic_class": "EXPERIMENTAL_CANCER_MODEL",
+          "clinical_translation_allowed": False,
+          "models": ["Zo1SingleCellOperator", "Ridge-ChemMoA", "google/cellgemma-e4b", "AdaptiveCellularResponseRouter"],
+          "results_report": "research/evidence_extensions/cellular_benchmark/CELLULAR_RESPONSE_BENCHMARK_REPORT.md",
+        },
+        "mosaic_v2_report": "research/evidence_extensions/mosaic_v2/MOSAIC_V2_CORRECTED_REPORT.md",
       },
       "metadata": profile_compute(start, algorithm="MOSAIC_Status"),
     }

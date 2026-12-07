@@ -35,14 +35,21 @@ from backend.python.compute.mosaic.pathology_comparator import (
     compute_hierarchical_bm11_summary,
     evaluate_matched_brca_multimodal_fusion,
 )
-from backend.python.compute.mosaic.perturbation_comparator import Zo1PerturbationComparator
+from backend.python.compute.mosaic.perturbation_comparator import (
+    GDSC2AssayRetrievalBaseline,
+    Zo1PerturbationComparator,
+    Zo1SingleCellOperator,
+)
+from backend.python.compute.mosaic.cellular_router import AdaptiveCellularResponseRouter
 from backend.python.compute.mosaic.pipeline import MosaicOrchestrator
 from backend.python.compute.mosaic.state_estimator import BayesianStateEstimator
 
 __all__ = [
+    "AdaptiveCellularResponseRouter",
     "BayesianStateEstimator",
     "BiologicalEvidenceGraph",
     "CausalTreatmentEffectEstimator",
+    "GDSC2AssayRetrievalBaseline",
     "HierarchicalDocumentRetriever",
     "HierarchicalSectionNode",
     "IMMUNE_CONCEPT_NAMES",
@@ -55,6 +62,7 @@ __all__ = [
     "StageResult",
     "TargetTrialProtocol",
     "Zo1PerturbationComparator",
+    "Zo1SingleCellOperator",
     "compute_hierarchical_bm11_summary",
     "evaluate_matched_brca_multimodal_fusion",
 ]

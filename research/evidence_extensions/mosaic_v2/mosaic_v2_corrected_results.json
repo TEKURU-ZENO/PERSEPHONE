@@ -1,0 +1,144 @@
+{
+  "programme_id": "PERSEPHONE-MOSAIC-V2-CORRECTED",
+  "generated_utc": "2026-12-07T06:26:32Z",
+  "runtime_seconds": 381.35,
+  "historical_v1_preserved": "research/evidence_extensions/mosaic/mosaic_evaluation_results.json",
+  "preregistration": "research/preregistration/mosaic_v2_corrected.md",
+  "corrected_oak_causal_target_trial": {
+    "arm_mapping_verified": {
+      "Study_4_Arm_1_Docetaxel_n": 321,
+      "Study_4_Arm_2_Atezolizumab_n": 368,
+      "excluded_without_landmark_scan": 12,
+      "raw_shrink_docetaxel": 0.243,
+      "raw_shrink_atezolizumab": 0.1929
+    },
+    "causal_result": {
+      "status": "IDENTIFIED_AIPW_ESTIMATE",
+      "sample_sizes": {
+        "total": 689,
+        "treated_A1": 368,
+        "control_A0": 321
+      },
+      "causal_estimand": {
+        "ate_aipw": -0.05233,
+        "ate_se": 0.03174,
+        "ate_ci95": [
+          -0.11454,
+          0.00988
+        ],
+        "adjusted_treated_mean": 0.1901,
+        "adjusted_control_mean": 0.2425,
+        "naive_unadjusted_diff": -0.05006
+      },
+      "positivity_and_confounding": {
+        "overlap_fraction_in_0.05_0.95": 1.0,
+        "min_propensity": 0.4697,
+        "max_propensity": 0.6022,
+        "positivity_gate_passed": true,
+        "e_value_point_estimate": 1.868,
+        "negative_control_check": {
+          "negative_control_outcome": "Baseline target lesion > 55 mm",
+          "nc_ate": 0.00658,
+          "nc_se": 0.01035,
+          "null_effect_consistent": true
+        }
+      }
+    }
+  },
+  "corrected_oak_landmark_ablation": {
+    "scope_disclosure": "OAK (Study_4) early-kinetics and mechanistic-feature landmark ablation on best observed target-lesion >=30% shrinkage proxy in [t_lm<=75d, 210d]. NOT a full multimodal MOSAIC or confirmed overall RECIST evaluation.",
+    "n_landmark_evaluable": 674,
+    "early_dropouts_without_post_landmark_scan": 15,
+    "positive_outcome_rate": 0.2018,
+    "configurations": {
+      "Config_1_Clinical_Baseline": {
+        "oak_oof_auroc": 0.487,
+        "oak_oof_brier": 0.1623,
+        "oak_oof_ece": 0.0339
+      },
+      "Config_2_Specialist_Early_Kinetics": {
+        "oak_oof_auroc": 0.86,
+        "oak_oof_brier": 0.099,
+        "oak_oof_ece": 0.0408
+      },
+      "Config_3_Kinetics_Plus_Nested_CATE": {
+        "oak_oof_auroc": 0.8586,
+        "oak_oof_brier": 0.098,
+        "oak_oof_ece": 0.0302
+      },
+      "Config_4_Kinetics_CATE_Plus_Mechanistic": {
+        "oak_oof_auroc": 0.8597,
+        "oak_oof_brier": 0.0975,
+        "oak_oof_ece": 0.0273
+      }
+    },
+    "paired_bootstrap_comparisons": {
+      "Config4_vs_Config3_mechanistic_gain": {
+        "delta_auroc_mean": 0.0011,
+        "delta_auroc_ci95": [
+          -0.0007,
+          0.0037
+        ],
+        "delta_brier_mean": -0.0005,
+        "delta_brier_ci95": [
+          -0.0022,
+          0.0005
+        ],
+        "bootstrap_reps": 1000
+      },
+      "Config4_vs_Config2_vs_specialist": {
+        "delta_auroc_mean": -0.0003,
+        "delta_auroc_ci95": [
+          -0.0034,
+          0.0031
+        ],
+        "delta_brier_mean": -0.0015,
+        "delta_brier_ci95": [
+          -0.0036,
+          0.0
+        ],
+        "bootstrap_reps": 1000
+      },
+      "Config4_vs_Config1_vs_clinical": {
+        "delta_auroc_mean": 0.3727,
+        "delta_auroc_ci95": [
+          0.3106,
+          0.4355
+        ],
+        "delta_brier_mean": -0.0648,
+        "delta_brier_ci95": [
+          -0.08,
+          -0.0505
+        ],
+        "bootstrap_reps": 1000
+      }
+    }
+  },
+  "corrected_bayesian_twin_calibration": {
+    "training_split_conformal": {
+      "n_cal": 660,
+      "scale_80": 5.1769,
+      "scale_95": 9.4429
+    },
+    "internal_holdout_bruchovsky": {
+      "n_patients": 28,
+      "invariant_calibrated_implies_identifiable_held": true,
+      "identifiable_fraction": 1.0,
+      "bayesian_median_log_psa_rmse": 2.2734,
+      "lvcf_median_log_psa_rmse": 1.5828,
+      "conformal_pi80_coverage": 0.8482,
+      "conformal_pi95_coverage": 0.9888,
+      "honest_verdict": "BASELINE_RETAINED (LVCF lower median error)"
+    },
+    "external_center_shaw": {
+      "n_patients": 15,
+      "invariant_calibrated_implies_identifiable_held": true,
+      "identifiable_fraction": 0.6667,
+      "bayesian_median_log_psa_rmse": 1.3693,
+      "lvcf_median_log_psa_rmse": 1.1182,
+      "conformal_pi80_coverage": 0.9124,
+      "conformal_pi95_coverage": 0.9927,
+      "honest_verdict": "BASELINE_RETAINED (LVCF lower median error)"
+    }
+  }
+}
