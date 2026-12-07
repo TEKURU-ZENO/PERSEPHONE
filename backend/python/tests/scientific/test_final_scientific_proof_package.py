@@ -39,7 +39,7 @@ def _sha256_matches_cross_platform(path: Path, expected_sha: str) -> bool:
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() == expected_sha:
         return True
-    if path.suffix.lower() in {".json", ".md", ".tsv", ".csv", ".txt", ".yml", ".yaml"}:
+    if path.suffix.lower() in {".json", ".jsonl", ".md", ".tsv", ".csv", ".txt", ".yml", ".yaml"}:
         lf = raw.replace(b"\r\n", b"\n")
         if hashlib.sha256(lf).hexdigest() == expected_sha:
             return True
