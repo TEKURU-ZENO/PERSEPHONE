@@ -27,6 +27,7 @@ const AUDIT_DIR = path.join(WORKSPACE_ROOT, 'audit');
 const PYTHON_SCR_HOST = process.env.PERSEPHONE_SCR_HOST_FOR_GATEWAY || '127.0.0.1';
 const PYTHON_SCR_PORT = Number(process.env.PERSEPHONE_SCR_PORT || 5000);
 const REQUIRE_AUTH = ['1', 'true', 'TRUE', 'yes'].includes(String(process.env.PERSEPHONE_REQUIRE_AUTH || '0').trim());
+const ALLOW_PRIVATE_BRIDGE_NOAUTH = ['1', 'true', 'TRUE', 'yes'].includes(String(process.env.PERSEPHONE_ALLOW_PRIVATE_BRIDGE_NOAUTH || '0').trim());
 
 function getAuthSecret() {
   const envSecret = String(process.env.PERSEPHONE_AUTH_SECRET || '').trim();
@@ -96,6 +97,13 @@ export function mintGatewayToken(actorId = 'gateway-local-workstation', role = '
 function isLoopbackReq(req) {
   const ip = String(req.socket?.remoteAddress || '');
   return ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ip);
+}
+
+function isTrustedLocalOrigin(req) {
+  if (isLoopbackReq(req)) return true;
+  if (!ALLOW_PRIVATE_BRIDGE_NOAUTH) return false;
+  const raw = String(req.socket?.remoteAddress || '').replace(/^::ffff:/, '');
+  return /^172\.(1[6-9]|2\d|3[01])\./.test(raw) || /^192\.168\./.test(raw) || /^10\./.test(raw);
 }
 
 const SECURITY_HEADERS = {
@@ -194,7 +202,7 @@ function findJsonFiles(dir, fileList = []) {
 // Zero-dependency HTTP proxy client
 function proxyRequestToSCR(req, res, path) {
   const headers = { ...req.headers, host: `${PYTHON_SCR_HOST}:${PYTHON_SCR_PORT}` };
-  if (!headers.authorization && !REQUIRE_AUTH && isLoopbackReq(req)) {
+  if (!headers.authorization && !REQUIRE_AUTH && isTrustedLocalOrigin(req)) {
     const svcToken = mintGatewayToken('gateway-local-workstation', 'researcher', ['*']);
     if (svcToken) {
       headers.authorization = `Bearer ${svcToken}`;
@@ -266,7 +274,7 @@ const server = http.createServer((req, res) => {
         res.end(JSON.stringify({ error: 'PERSEPHONE_AUTH_SECRET must be configured on gateway when PERSEPHONE_REQUIRE_AUTH=1.' }));
         return;
       }
-    } else if (REQUIRE_AUTH || !isLoopbackReq(req)) {
+    } else if (REQUIRE_AUTH || !isTrustedLocalOrigin(req)) {
       res.writeHead(401, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Authentication required on API gateway. Supply Authorization: Bearer <token>.' }));
       return;

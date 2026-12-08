@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 from http.server import ThreadingHTTPServer
 import json
+from pathlib import Path
 import threading
 import urllib.error
 import urllib.request
@@ -19,7 +20,11 @@ import pytest
 from backend.python.app import SCRHTTPRequestHandler
 from backend.python.compute.cell_response.gates import audit_tahoe_drug_exposure
 from backend.python.compute.clinical_validation.calibration import hybrid_ode as H
-from backend.python.compute.clinical_validation.calibration.ias_loader import load_all_ias_patients
+from backend.python.compute.clinical_validation.calibration.ias_loader import (
+    IASMeasurement,
+    IASPatient,
+    load_all_ias_patients,
+)
 from backend.python.compute.common.provenance_contract import ProvenanceViolationError
 from backend.python.compute.ingestion.fhir_mcode import ingest_fhir_bundle
 from backend.python.compute.mosaic import (
@@ -142,17 +147,36 @@ def test_invariant_04_nested_oof_cate_isolation():
 
 def test_invariant_05_and_06_hybrid_ode_prospective_and_integrator():
     """Hybrid ODE build_case(prospective_only=True) must not leak future switches, and integrator_check must pass."""
-    pts = [p for p in load_all_ias_patients() if H.eligible(p)]
-    cases = [H.build_case(p, prospective_only=True) for p in pts[:8]]
+    # Always build a deterministic in-memory numerical IASPatient (works in CI without data/ias_bruchovsky)
+    syn_ms = [
+        IASMeasurement("NUM-ODE-1", "2000/1/1", 100.0, 7.5, 12.0, 10.0, 1, 1, 1.0, 0.0),
+        IASMeasurement("NUM-ODE-1", "2000/2/1", 100.0, 7.5, 6.0, 4.0, 1, 1, 31.0, 30.0),
+        IASMeasurement("NUM-ODE-1", "2000/3/1", 100.0, 7.5, 3.0, 1.5, 1, 1, 61.0, 60.0),
+        IASMeasurement("NUM-ODE-1", "2000/4/1", 100.0, 7.5, 1.8, 1.0, 1, 1, 91.0, 90.0),
+        IASMeasurement("NUM-ODE-1", "2000/5/1", 0.0, 0.0, 2.2, 2.0, 1, 0, 121.0, 120.0),
+        IASMeasurement("NUM-ODE-1", "2000/6/1", 0.0, 0.0, 4.5, 5.0, 1, 0, 151.0, 150.0),
+        IASMeasurement("NUM-ODE-1", "2000/7/1", 100.0, 7.5, 8.0, 8.0, 2, 1, 181.0, 180.0),
+        IASMeasurement("NUM-ODE-1", "2000/8/1", 0.0, 0.0, 5.0, 2.0, 2, 0, 211.0, 210.0),
+        IASMeasurement("NUM-ODE-1", "2000/9/1", 0.0, 0.0, 7.0, 4.0, 2, 0, 241.0, 240.0),
+    ]
+    syn_patient = IASPatient("NUM-ODE-1", "Bruchovsky_et_al", Path("NUM-ODE-1.txt"), syn_ms)
+    try:
+        real_pts = [p for p in load_all_ias_patients() if H.eligible(p)]
+    except (FileNotFoundError, OSError):
+        real_pts = []
+    pts = [syn_patient] + real_pts[:7]
+
+    cases = [H.build_case(p, prospective_only=True) for p in pts]
     chk = H.integrator_check(cases)
     assert chk["passed"] is True
     assert chk["median_abs_log_difference"] < 0.01
     assert chk["max_abs_log_difference"] < 0.05
 
     # Mutate future cycle-2 switch status (`c2_recs[-1]`) and assert prospective Case.schedule is unchanged
-    p_switch = next((p for p in pts if len([r for r in p.measurements if r.cycle == 2]) >= 2), pts[0])
+    p_switch = next((p for p in pts if len([r for r in p.measurements if r.cycle == 2]) >= 2), syn_patient)
     c_orig = H.build_case(p_switch, prospective_only=True)
     assert len(c_orig.schedule) == 1
+    assert len(c_orig.observed_future_schedule) >= 1
     p_mut = copy.deepcopy(p_switch)
     c2_recs = [r for r in p_mut.measurements if r.cycle == 2]
     c2_recs[-1].treatment_status = int(not bool(c2_recs[-1].treatment_status))

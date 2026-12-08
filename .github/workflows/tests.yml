@@ -63,7 +63,8 @@ jobs:
           curl -sf http://127.0.0.1:3000/api/v1/python/health
           curl -sf -X POST http://127.0.0.1:3000/api/v1/python/cases/save -H "Content-Type: application/json" -d '{"id":"CI-CONTAINER-01","cancer_type":"NSCLC","stage":"Stage IV"}'
           curl -sf http://127.0.0.1:3000/api/v1/python/cases | grep -q "CI-CONTAINER-01"
-          curl -sf -X POST http://127.0.0.1:3000/api/v1/python/cases/delete -H "Content-Type: application/json" -d '{"id":"CI-CONTAINER-01"}'
+          ADMIN_TOK=$(python3 -c "import hmac,hashlib,base64,json,time; b=lambda d: base64.urlsafe_b64encode(d).rstrip(b'=').decode(); p=b(json.dumps({'sub':'ci-admin','role':'admin','scopes':['*'],'iat':int(time.time()),'exp':int(time.time())+300,'jti':'ci01'},separators=(',',':'),sort_keys=True).encode()); s=b(hmac.new(b'ci-container-hmac-secret-test',p.encode(),hashlib.sha256).digest()); print(f'persephone_tok.{p}.{s}')")
+          curl -sf -X POST http://127.0.0.1:3000/api/v1/python/cases/delete -H "Authorization: Bearer $ADMIN_TOK" -H "Content-Type: application/json" -d '{"id":"CI-CONTAINER-01"}'
       - name: Print container logs on failure
         if: failure()
         run: docker compose logs
