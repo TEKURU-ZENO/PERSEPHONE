@@ -95,65 +95,81 @@ def paired_bootstrap_binary(
 # ---------------------------------------------------------------------------
 def evaluate_corrected_oak_causal() -> Dict[str, Any]:
     ct_patients, _ = load_tumor_series(ROOT / "data" / "tumor_growth_laleh" / "pcbi.1009822.s006.xlsx", verify_hash=False)
-    # Verified randomized mapping in OAK (`Study_4`): Arm_1 = Docetaxel (A=0), Arm_2 = Atezolizumab / MPDL3280A (A=1)
-    # Only include patients with valid baseline d0 and landmark scan (`14 <= t1 - t0 <= 70d`) to prevent survivorship selection.
+    # Verified randomized mapping in OAK (`Study_4`): Arm_1 = Docetaxel (A=0), Arm_2 = Atezolizumab / MPDL3280A (A=1).
+    # Intention-to-treat causal analysis adjusts strictly for PRE-RANDOMISATION baseline covariates (`d0` only;
+    # post-randomisation `dt1` is excluded to avoid post-treatment bias).
     rows = []
-    excluded_no_landmark = 0
+    missing_post_baseline_by_arm = {0: 0, 1: 0}
     for p in ct_patients:
-        if p.study != "Study_4" or len(p.days) < 2:
+        if p.study != "Study_4" or len(p.days) < 1:
             continue
-        t0, t1 = float(p.days[0]), float(p.days[1])
+        t0 = float(p.days[0])
         d0 = float(p.diameters_mm[0])
-        if d0 <= 0 or not (14.0 <= (t1 - t0) <= 75.0):
-            excluded_no_landmark += 1
+        if d0 <= 0:
             continue
-        # Horizon shrinkage proxy within [t1, 210 days] (falling back to all available scans <= 210d)
-        in_win = [float(d) for d, t in zip(p.diameters_mm[1:], p.days[1:]) if (t - t0) <= 210.0]
+        is_atezo = 1 if p.arm == "Study_4_Arm_2" else 0
+        in_win = [float(d) for d, t in zip(p.diameters_mm[1:], p.days[1:]) if 1.0 <= (t - t0) <= 210.0]
         if not in_win:
-            in_win = [float(p.diameters_mm[1])]
+            missing_post_baseline_by_arm[is_atezo] += 1
+            continue
         min_win = min(in_win)
         shrink_30 = int(((min_win - d0) / d0) <= -0.30)
-        # Corrected arm mapping: Arm_2 = Atezolizumab (1), Arm_1 = Docetaxel (0)
-        is_atezo = 1 if p.arm == "Study_4_Arm_2" else 0
         rows.append({
             "patient_id": p.patient_id,
             "arm_raw": p.arm,
             "treatment_atezo": is_atezo,
             "d0": d0,
-            "dt1": t1 - t0,
             "y_shrink30_210d": shrink_30,
             "neg_ctrl_d0_gt_median": int(d0 > 55.0),
         })
 
     df = pd.DataFrame(rows)
     proto = TargetTrialProtocol(
-        study_name="OAK Phase III Randomized Target Trial (Corrected Arms)",
-        eligibility_criteria="Study_4 (OAK) NSCLC with baseline target lesion and early scan 14-75d post-t0",
+        study_name="OAK Phase III Randomized Target Trial (Baseline-Only ITT)",
+        eligibility_criteria="Study_4 (OAK) NSCLC randomized patients with baseline target lesion d0 > 0",
         treatment_strategy_1="Atezolizumab / MPDL3280A (Study_4_Arm_2)",
         treatment_strategy_0="Docetaxel Chemotherapy (Study_4_Arm_1)",
-        assignment_procedure="1:1 randomized assignment (Study_1/3/5 single-arm cohorts strictly excluded)",
+        assignment_procedure="1:1 randomized assignment (baseline covariates only; post-randomisation dt1 excluded)",
         time_zero="Baseline CT lesion assessment t0",
-        followup_window="[14d, 210d] fixed target-lesion horizon",
-        outcome_definition="Best observed >=30% target-lesion longest-diameter shrinkage proxy in [t1, 210d]",
-        censoring_rule="Patients without late visits retain observed [t1, last<=210d] status explicitly",
-        target_estimand="ATE_in_OAK_verified_arms",
+        followup_window="(0d, 210d] target-lesion shrinkage proxy horizon",
+        outcome_definition="Best observed >=30% target-lesion longest-diameter shrinkage proxy in (0d, 210d] (NOT confirmed RECIST 1.1 ORR)",
+        censoring_rule="Primary analysis on patients with >=1 post-baseline scan <=210d paired with Manski bounds for early dropouts without scans",
+        target_estimand="ATE_in_OAK_verified_arms_baseline_ITT",
         is_randomized=True,
         negative_control_outcome="Baseline target lesion > 55 mm",
     )
     est = CausalTreatmentEffectEstimator(proto, n_folds=5, random_state=42)
-    X = df[["d0", "dt1"]].to_numpy(dtype=np.float64)
+    X = df[["d0"]].to_numpy(dtype=np.float64)
     a = df["treatment_atezo"].to_numpy(dtype=int)
     y = df["y_shrink30_210d"].to_numpy(dtype=np.float64)
     nc_y = df["neg_ctrl_d0_gt_median"].to_numpy(dtype=np.float64)
 
     res = est.fit_and_estimate(X, a, y, negative_control_y=nc_y, binary_outcome=True)
+
+    # Informative censoring sensitivity bounds (Manski bounds + non-responder imputation) across missing post-t0 scans
+    n1_obs = int((a == 1).sum())
+    n0_obs = int((a == 0).sum())
+    n1_miss = int(missing_post_baseline_by_arm[1])
+    n0_miss = int(missing_post_baseline_by_arm[0])
+    s1_obs = float(y[a == 1].sum())
+    s0_obs = float(y[a == 0].sum())
+    ate_nonresp_imputed = round((s1_obs / (n1_obs + n1_miss)) - (s0_obs / (n0_obs + n0_miss)), 5)
+    manski_lower = round((s1_obs / (n1_obs + n1_miss)) - ((s0_obs + n0_miss) / (n0_obs + n0_miss)), 5)
+    manski_upper = round(((s1_obs + n1_miss) / (n1_obs + n1_miss)) - (s0_obs / (n0_obs + n0_miss)), 5)
+
     return {
         "arm_mapping_verified": {
-            "Study_4_Arm_1_Docetaxel_n": int((df["arm_raw"] == "Study_4_Arm_1").sum()),
-            "Study_4_Arm_2_Atezolizumab_n": int((df["arm_raw"] == "Study_4_Arm_2").sum()),
-            "excluded_without_landmark_scan": int(excluded_no_landmark),
+            "Study_4_Arm_1_Docetaxel_n": n0_obs,
+            "Study_4_Arm_2_Atezolizumab_n": n1_obs,
+            "missing_post_baseline_scan_docetaxel": n0_miss,
+            "missing_post_baseline_scan_atezolizumab": n1_miss,
             "raw_shrink_docetaxel": round(float(df[df["treatment_atezo"] == 0]["y_shrink30_210d"].mean()), 4),
             "raw_shrink_atezolizumab": round(float(df[df["treatment_atezo"] == 1]["y_shrink30_210d"].mean()), 4),
+        },
+        "informative_censoring_sensitivity": {
+            "endpoint_disclaimer": "Single best-observed target-lesion >=30% shrinkage proxy only; NOT confirmed overall RECIST 1.1 response.",
+            "nonresponder_imputed_unadjusted_diff": ate_nonresp_imputed,
+            "manski_worst_case_bounds": [manski_lower, manski_upper],
         },
         "causal_result": {
             "status": res["status"],
@@ -388,7 +404,7 @@ def evaluate_corrected_bayesian_twin_calibration() -> Dict[str, Any]:
     cal_info = est_cal.calibrate_intervals_from_residuals(bruch_norm_errors)
 
     def _score_holdout(group: List[Any]) -> Dict[str, Any]:
-        bay_rmses, lv_rmses, cov80, cov95, cal_flags = [], [], [], [], []
+        bay_rmses, lv_rmses, cov80, cov95, cal_flags, w80, w95 = [], [], [], [], [], [], []
         invariant_ok = True
         for p, t_fit, y_fit, u_fit, t_fc, y_fc, u_fc in group:
             res = est_cal.fit_and_forecast(t_fit, y_fit, u_fit, t_fc, u_fc, log_transform=True)
@@ -404,6 +420,8 @@ def evaluate_corrected_bayesian_twin_calibration() -> Dict[str, Any]:
             pi95 = np.array(res["forecast"]["pi95_transformed"], dtype=np.float64)
             cov80.extend(((obs_log >= pi80[:, 0]) & (obs_log <= pi80[:, 1])).tolist())
             cov95.extend(((obs_log >= pi95[:, 0]) & (obs_log <= pi95[:, 1])).tolist())
+            w80.extend((pi80[:, 1] - pi80[:, 0]).tolist())
+            w95.extend((pi95[:, 1] - pi95[:, 0]).tolist())
         return {
             "n_patients": len(group),
             "invariant_calibrated_implies_identifiable_held": invariant_ok,
@@ -412,6 +430,9 @@ def evaluate_corrected_bayesian_twin_calibration() -> Dict[str, Any]:
             "lvcf_median_log_psa_rmse": round(float(np.median(lv_rmses)), 4),
             "conformal_pi80_coverage": round(float(np.mean(cov80)), 4),
             "conformal_pi95_coverage": round(float(np.mean(cov95)), 4),
+            "mean_pi80_width": round(float(np.mean(w80)), 4) if w80 else None,
+            "mean_pi95_width": round(float(np.mean(w95)), 4) if w95 else None,
+            "model_structure_note": "4 free kinetic parameters fitted to 1 scalar PSA series; immune/organ state variables are contextual inputs.",
             "honest_verdict": "BASELINE_RETAINED (LVCF lower median error)" if np.median(lv_rmses) <= np.median(bay_rmses) else "BAYESIAN_BETTER",
         }
 
@@ -461,7 +482,8 @@ def main() -> int:
         "## 1. Corrected Causal Target-Trial Emulation (`OAK` `Study_4` Verified Arms Only)",
         "",
         f"- **Verified Arms:** `Study_4_Arm_1` = **Docetaxel** (`N={am['Study_4_Arm_1_Docetaxel_n']}`, shrink proxy `{am['raw_shrink_docetaxel']}`) vs `Study_4_Arm_2` = **Atezolizumab / MPDL3280A** (`N={am['Study_4_Arm_2_Atezolizumab_n']}`, shrink proxy `{am['raw_shrink_atezolizumab']}`). Excluded single-arm `Study_1`/`Study_3`/`Study_5` and unmapped `Study_2`.",
-        f"- **Doubly-Robust `AIPW ATE` (Atezolizumab minus Docetaxel in `[14d, 210d]` shrinkage proxy):** `{ca['ate_aipw']}` (SE `{ca['ate_se']}`, 95% CI `{ca['ate_ci95']}`), overlap `{causal_v2['causal_result']['positivity_and_confounding']['overlap_fraction_in_0.05_0.95']*100:.1f}%`, `E-value={causal_v2['causal_result']['positivity_and_confounding']['e_value_point_estimate']}`, negative control null consistent: `{causal_v2['causal_result']['positivity_and_confounding']['negative_control_check']['null_effect_consistent']}`.",
+        f"- **Doubly-Robust Baseline-Only ITT `AIPW ATE` (Atezolizumab minus Docetaxel in `(0d, 210d]` shrinkage proxy):** `{ca['ate_aipw']}` (SE `{ca['ate_se']}`, 95% CI `{ca['ate_ci95']}`), overlap `{causal_v2['causal_result']['positivity_and_confounding']['overlap_fraction_in_0.05_0.95']*100:.1f}%`, `E-value={causal_v2['causal_result']['positivity_and_confounding']['e_value_point_estimate']}`, negative control null consistent: `{causal_v2['causal_result']['positivity_and_confounding']['negative_control_check']['null_effect_consistent']}`.",
+        f"- **Informative Censoring Sensitivity (Missing Post-t0 Scans: Docetaxel `N={am['missing_post_baseline_scan_docetaxel']}`, Atezo `N={am['missing_post_baseline_scan_atezolizumab']}`):** Non-responder imputed unadjusted diff `{causal_v2['informative_censoring_sensitivity']['nonresponder_imputed_unadjusted_diff']}`, Manski worst-case bounds `{causal_v2['informative_censoring_sensitivity']['manski_worst_case_bounds']}` ({causal_v2['informative_censoring_sensitivity']['endpoint_disclaimer']}).",
         "",
         "## 2. Corrected OAK Early-Kinetics & Mechanistic-Feature Landmark Ablation",
         "",
@@ -481,10 +503,10 @@ def main() -> int:
         "",
         "## 3. Corrected Bayesian Twin Identifiability Invariant & Split-Conformal Coverage",
         "",
-        f"- **Strict Identifiability Invariant (`PatientSpecificCalibrated ==> Identifiable`):** Internal holdout `{br['invariant_calibrated_implies_identifiable_held']}` (`identifiable={br['identifiable_fraction']*100:.1f}%`), External `Shaw_et_al` `{sh['invariant_calibrated_implies_identifiable_held']}`.",
-        f"- **Split-Conformal Coverage (quantiles `scale80={twin_v2['training_split_conformal']['scale_80']}`, `scale95={twin_v2['training_split_conformal']['scale_95']}` fitted strictly on training split):**",
-        f"  - Internal `Bruchovsky` Holdout (`N={br['n_patients']}`): `PI80={br['conformal_pi80_coverage']*100:.1f}%`, `PI95={br['conformal_pi95_coverage']*100:.1f}%`; Median RMSE `{br['bayesian_median_log_psa_rmse']}` vs `LVCF` `{br['lvcf_median_log_psa_rmse']}` — **{br['honest_verdict']}**.",
-        f"  - External `Shaw` Center (`N={sh['n_patients']}`): `PI80={sh['conformal_pi80_coverage']*100:.1f}%`, `PI95={sh['conformal_pi95_coverage']*100:.1f}%`; Median RMSE `{sh['bayesian_median_log_psa_rmse']}` vs `LVCF` `{sh['lvcf_median_log_psa_rmse']}` — **{sh['honest_verdict']}**.",
+        f"- **Strict Identifiability Invariant (`PatientSpecificCalibrated ==> Identifiable`):** Internal holdout `{br['invariant_calibrated_implies_identifiable_held']}` (`identifiable={br['identifiable_fraction']*100:.1f}%`), External `Shaw_et_al` `{sh['invariant_calibrated_implies_identifiable_held']}` (`identifiable={sh['identifiable_fraction']*100:.1f}%`).",
+        f"- **Split-Conformal Coverage & Interval Sharpness (quantiles `scale80={twin_v2['training_split_conformal']['scale_80']}`, `scale95={twin_v2['training_split_conformal']['scale_95']}` fitted strictly on training split; 4 kinetic params on 1 scalar PSA series):**",
+        f"  - Internal `Bruchovsky` Holdout (`N={br['n_patients']}`): `PI80={br['conformal_pi80_coverage']*100:.1f}%` (width `{br['mean_pi80_width']}`), `PI95={br['conformal_pi95_coverage']*100:.1f}%` (width `{br['mean_pi95_width']}`); Median RMSE `{br['bayesian_median_log_psa_rmse']}` vs `LVCF` `{br['lvcf_median_log_psa_rmse']}` — **{br['honest_verdict']}**.",
+        f"  - External `Shaw` Center (`N={sh['n_patients']}`): `PI80={sh['conformal_pi80_coverage']*100:.1f}%` (width `{sh['mean_pi80_width']}`), `PI95={sh['conformal_pi95_coverage']*100:.1f}%` (width `{sh['mean_pi95_width']}`); Median RMSE `{sh['bayesian_median_log_psa_rmse']}` vs `LVCF` `{sh['lvcf_median_log_psa_rmse']}` — **{sh['honest_verdict']}**.",
         "",
     ]
     (OUT_DIR / "MOSAIC_V2_CORRECTED_REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

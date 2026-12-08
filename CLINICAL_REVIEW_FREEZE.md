@@ -11,7 +11,7 @@
    - `PersephoneKernel.evaluate_authoritative_governance` enforces `DeterministicSafetyGate` on **both** explicit drug requests and blackboard-derived top candidate drugs (`resolved_drug`), with automatic HGVS/dict somatic & germline variant normalization.
    - Uncalibrated ODE parameters (`model_params.json`), RL policies, and `CellGemma` (`BM-09`) are quarantined in `SANDBOX_SIMULATION_HYPOTHESIS` and cannot set or upgrade clinical governance verdicts.
    - Missing labs (`eGFR`, `AST/ALT`, `ANC`, `platelets`, `QTc`), missing diagnosis, or missing trial-protocol measurements deterministically trigger `ABSTAIN` / `INDETERMINATE`.
-   - `EncryptedCaseStore` enforces AES-256-GCM encryption at rest (`case_id` AAD), HIPAA Safe-Harbor direct-identifier rejection (`SSN`, email, phone, MRN), synthetic-case blocking, and SHA-256 hash-chained audit logs.
+   - `EncryptedCaseStore` enforces AES-256-GCM encryption at rest (`case_id` AAD), recursive HIPAA Safe-Harbor identifier rejection (`name` in patient context, `birthDate`, `SSN`, email, phone, MRN), synthetic-case blocking, external key support (`PERSEPHONE_CASE_STORE_KEY` / `PERSEPHONE_MASTER_KEY_FILE`), and SHA-256 hash-chained audit logs (local research security prototype; see `SECURITY.md`).
    - `SecurityTokenManager` enforces HMAC-SHA256 RBAC (`researcher`, `clinician_reviewer` case-scoped, `admin`).
 
 ## 2. Independent Clinician Review Execution Protocol (`Workstream O`)

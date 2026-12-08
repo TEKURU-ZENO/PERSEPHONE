@@ -3,14 +3,13 @@
 PERSEPHONE Cellular Response Intelligence Benchmark (`Workstreams A-D`)
 on real measured `tahoebio/Tahoe-100M` single-cell pseudobulk differential expression.
 
-Modes:
-  python -u scripts/run_cellular_response_benchmark.py --eval-splits-only
-      Runs Splits 1-4 across all cached Tahoe-100M shards without invoking CellGemma GPU.
-  python -u scripts/run_cellular_response_benchmark.py --generate
-      Loads official google/cellgemma-e4b once on GPU, generates & caches all 16 held-out A549
-      predictions to cellgemma_tahoe_predictions.jsonl, then scores Splits 1-4 + GPU Head-to-Head.
-  python -u scripts/run_cellular_response_benchmark.py
-      Scores Splits 1-4 + GPU Head-to-Head from cached cellgemma_tahoe_predictions.jsonl.
+Audit-hardened protocol:
+  - Zero `nan_to_num(nan=0.0)` imputation: per-gene masked Ridge & masked Zo1SingleCellOperator.
+  - Inside-training-fold gene panel selection (`>=85%` training coverage; plus complete-case sensitivity).
+  - Cluster-level bootstrap (by compound `drug` on Unseen Perturbation, by `moa_fine` on Unseen MoA).
+  - Independent Development-Cohort grouped-OOF router training -> frozen evaluation on untouched held-out drugs,
+    plus outer Leave-One-Drug-Out & Leave-One-MoA-Out tests, and drug-grouped LODO for 3-way CellGemma routing.
+  - Explicit `POTENTIALLY_TRAINING_EXPOSED_IN_TAHOE_100M` disclosure on official `google/cellgemma-e4b`.
 """
 from __future__ import annotations
 
@@ -31,7 +30,6 @@ if "--generate" in sys.argv and CG_DEPS_PATH.exists() and str(CG_DEPS_PATH) not 
 import numpy as np
 import pandas as pd
 from scipy.stats import wasserstein_distance
-from sklearn.linear_model import Ridge
 from sklearn.model_selection import GroupKFold
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,7 +45,6 @@ CG_CACHE_PATH = OUT_DIR / "cellgemma_tahoe_predictions.jsonl"
 PREREG_PATH = ROOT / "research" / "preregistration" / "cellular_response_programme.md"
 DRUG_META_PATH = ROOT / "data" / "tahoe" / "drug_metadata.parquet"
 
-CG_DEPS_PATH = Path(r"C:\Users\Dev Mehta\.gemini\antigravity\brain\6a1d99a5-7691-4033-a869-6f056ffe847e\scratch\cg_deps")
 A549_SHARDS = (0, 1, 2, 3, 4, 5)
 CROSS_CELL_SHARDS = (25, 50, 75)
 
@@ -80,14 +77,11 @@ def load_tahoe_conditions(
     tahoe_genes: Sequence[str],
     shard_ids: Sequence[int],
     drug_meta: pd.DataFrame,
-    min_gene_coverage: float = 0.85,
     allowed_genes: Optional[List[str]] = None,
 ) -> Tuple[pd.DataFrame, List[str], np.ndarray]:
     """
-    Loads Tahoe-100M pseudobulk differential expression shards into aligned:
-      - meta_df: [cell_line, drug, conc_um, moa_broad, moa_fine, targets, smiles, n_cells_trt]
-      - genes_kept: list of G aligned gene symbols
-      - Y_lfc: float32 [N, G] log2FoldChange matrix (NaN preserved for truly unmeasured entries)
+    Loads ALL overlapping Tahoe-100M pseudobulk differential expression genes cleanly with NaN
+    preserved (no global coverage pre-filtering and no zero imputation).
     """
     p_dir = tahoe_snap / "metadata" / "pseudobulk_differential_expression"
     gene_set = set(tahoe_genes)
@@ -100,19 +94,16 @@ def load_tahoe_conditions(
         parts.append(d)
     raw = pd.concat(parts, ignore_index=True)
 
-    # Aggregate plate replicates safely & pivot onto (cell_line, drug, conc)
     raw["conc_r"] = raw["concentration"].astype(float).round(4)
     cell_counts = raw.groupby(["Cell_Name_Vevo", "drug", "conc_r"])["n_cells_trt"].max()
     piv = raw.pivot_table(index=["Cell_Name_Vevo", "drug", "conc_r"], columns="gu", values="log2FoldChange", aggfunc="mean")
 
-    # Filter to drugs present in drug_metadata with valid SMILES
     dm = drug_meta.dropna(subset=["canonical_smiles"]).set_index("drug")
     keep_idx = [idx for idx in piv.index if str(idx[1]) in dm.index]
     piv = piv.loc[keep_idx]
 
     if allowed_genes is None:
-        cov = piv.notna().mean(axis=0)
-        genes_kept = [g for g in tahoe_genes if g in piv.columns and float(cov.get(g, 0.0)) >= min_gene_coverage]
+        genes_kept = [g for g in tahoe_genes if g in piv.columns]
     else:
         genes_kept = list(allowed_genes)
     piv = piv.reindex(columns=genes_kept)
@@ -143,10 +134,6 @@ def encode_drug_features(
     target_vocab: Optional[List[str]] = None,
     include_moa: bool = True,
 ) -> Tuple[np.ndarray, List[str], List[str]]:
-    """
-    Deterministic multi-scale SMILES hashed k-mer fingerprint (256d) + scalar physicochemical
-    counts (8d) + log10(dose_uM) + optionally known target & MoA mechanism one-hot vectors.
-    """
     if moa_vocab is None:
         moa_vocab = sorted(m for m in meta_df["moa_fine"].unique() if m and m != "unclear")[:48]
     if target_vocab is None:
@@ -170,7 +157,6 @@ def encode_drug_features(
 
     for r_idx, row in meta_df.iterrows():
         sm = str(row["smiles"] or "")
-        # Hashed SMILES 3-to-6-mer chemical fingerprint
         fp = np.zeros(dim_fp, dtype=np.float64)
         for k in (3, 4, 5, 6):
             for i in range(max(0, len(sm) - k + 1)):
@@ -182,7 +168,6 @@ def encode_drug_features(
             fp /= n_fp
         X[r_idx, :dim_fp] = fp
 
-        # Scalar SMILES chemistry counts
         off = dim_fp
         X[r_idx, off + 0] = len(sm) / 100.0
         X[r_idx, off + 1] = sum(c.islower() for c in sm) / 30.0
@@ -193,7 +178,6 @@ def encode_drug_features(
         X[r_idx, off + 6] = sm.count("(") / 15.0
         X[r_idx, off + 7] = sm.count("1") / 4.0
 
-        # Dose coordinate
         X[r_idx, off + dim_phy] = math.log10(max(1e-3, float(row["conc_um"]))) / 2.0
 
         if include_moa:
@@ -210,21 +194,97 @@ def encode_drug_features(
     return X, moa_vocab, target_vocab
 
 
+def fit_and_predict_masked_ridge(
+    X_tr: np.ndarray,
+    Y_tr_nan: np.ndarray,
+    X_te: np.ndarray,
+    alpha: float = 50.0,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    Exact per-gene observed-row Ridge regression (fit_intercept=True, NO nan_to_num(nan=0.0)):
+    Groups target genes sharing identical observed-row masks so each unique mask solves cleanly
+    in dual Gram space `[N_obs x N_obs] + alpha I` strictly on finite measured observations!
+    Returns `(pred_te [N_te, G], observed_train_mean [G])`.
+    """
+    X_tr64 = np.asarray(X_tr, dtype=np.float64)
+    X_te64 = np.asarray(X_te, dtype=np.float64)
+    M = np.isfinite(Y_tr_nan)
+    n_tr, g_tot = Y_tr_nan.shape
+
+    obs_counts = np.sum(M, axis=0)
+    y_mean = np.zeros(g_tot, dtype=np.float64)
+    has_y = obs_counts > 0
+    Y_safe = np.where(M, Y_tr_nan, 0.0).astype(np.float64)
+    y_mean[has_y] = np.sum(Y_safe[:, has_y], axis=0) / obs_counts[has_y]
+
+    pred_te = np.repeat(y_mean[None, :], len(X_te64), axis=0)
+
+    # Group gene columns by identical boolean observation masks
+    pattern_cols: Dict[bytes, List[int]] = {}
+    for g in range(g_tot):
+        if obs_counts[g] < 5:
+            continue
+        key = M[:, g].tobytes()
+        pattern_cols.setdefault(key, []).append(g)
+
+    eye_cache: Dict[int, np.ndarray] = {}
+    single_by_nobs: Dict[int, List[Tuple[np.ndarray, int]]] = {}
+    multi_patterns: List[Tuple[np.ndarray, np.ndarray]] = []
+    for key, cols in pattern_cols.items():
+        m_vec = np.frombuffer(key, dtype=bool)
+        n_obs = int(np.sum(m_vec))
+        if len(cols) == 1:
+            single_by_nobs.setdefault(n_obs, []).append((m_vec, cols[0]))
+        else:
+            multi_patterns.append((m_vec, np.array(cols, dtype=int)))
+
+    for m_vec, cols_arr in multi_patterns:
+        X_sub = X_tr64[m_vec]
+        x_m = np.mean(X_sub, axis=0)
+        Xc_tr = X_sub - x_m
+        Xc_te = X_te64 - x_m
+        Y_sub = Y_safe[m_vec][:, cols_arr]
+        y_m = np.mean(Y_sub, axis=0)
+        Yc = Y_sub - y_m[None, :]
+        n_obs = len(X_sub)
+        if n_obs not in eye_cache:
+            eye_cache[n_obs] = alpha * np.eye(n_obs, dtype=np.float64)
+        gram = Xc_tr @ Xc_tr.T + eye_cache[n_obs]
+        dual = np.linalg.solve(gram, Yc)
+        pred_te[:, cols_arr] = (Xc_te @ (Xc_tr.T @ dual)) + y_m[None, :]
+
+    for n_obs, items in single_by_nobs.items():
+        if n_obs not in eye_cache:
+            eye_cache[n_obs] = alpha * np.eye(n_obs, dtype=np.float64)
+        eye_mat = eye_cache[n_obs]
+        for start in range(0, len(items), 64):
+            chunk = items[start:start + 64]
+            b_sz = len(chunk)
+            cols_arr = np.array([c[1] for c in chunk], dtype=int)
+            X_b = np.empty((b_sz, n_obs, X_tr64.shape[1]), dtype=np.float64)
+            Y_b = np.empty((b_sz, n_obs, 1), dtype=np.float64)
+            for bi, (m_v, col_i) in enumerate(chunk):
+                X_b[bi] = X_tr64[m_v]
+                Y_b[bi, :, 0] = Y_safe[m_v, col_i]
+            x_m = np.mean(X_b, axis=1, keepdims=True)
+            y_m = np.mean(Y_b, axis=1, keepdims=True)
+            Xc_b = X_b - x_m
+            Yc_b = Y_b - y_m
+            G_b = np.matmul(Xc_b, np.swapaxes(Xc_b, 1, 2)) + eye_mat[None, :, :]
+            dual_b = np.linalg.solve(G_b, Yc_b)
+            W_b = np.matmul(np.swapaxes(Xc_b, 1, 2), dual_b)[:, :, 0]  # [B, D]
+            bias_b = y_m[:, 0, 0] - np.sum(x_m[:, 0, :] * W_b, axis=1)
+            pred_te[:, cols_arr] = (X_te64 @ W_b.T) + bias_b[None, :]
+
+    return pred_te, y_mean
+
+
 def evaluate_predictions(
     preds: np.ndarray,
     y_true_nan: np.ndarray,
     train_mean: np.ndarray,
     reliability: Optional[np.ndarray] = None,
 ) -> Tuple[Dict[str, float], np.ndarray, np.ndarray]:
-    """
-    Scores predictions across identically valid finite measured genes per perturbation:
-      - Pearson Delta
-      - Systema Pearson Delta (control/mean-shift subtracted)
-      - DE-Gene Recall@50
-      - Sign Accuracy over Top-200 True |DE| genes
-      - 1D Wasserstein distance
-      - Risk-Coverage Pearson Delta @ 50% top-confidence conditions
-    """
     n = len(preds)
     pearsons = np.zeros(n, dtype=np.float64)
     systemas = np.zeros(n, dtype=np.float64)
@@ -253,11 +313,7 @@ def evaluate_predictions(
         recalls[i] = len(top50_true & top50_pred) / 50.0 if sp_std > 1e-9 else 0.0
 
         top200 = np.argsort(-np.abs(y))[:200]
-        if sp_std > 1e-9:
-            signs[i] = float(np.mean(np.sign(p[top200]) == np.sign(y[top200])))
-        else:
-            signs[i] = 0.5
-
+        signs[i] = float(np.mean(np.sign(p[top200]) == np.sign(y[top200]))) if sp_std > 1e-9 else 0.5
         wass[i] = float(wasserstein_distance(p, y))
 
     if reliability is not None and n >= 4:
@@ -278,14 +334,27 @@ def evaluate_predictions(
     return summary, pearsons, systemas
 
 
-def paired_bootstrap_delta(a: np.ndarray, b: np.ndarray, reps: int = 1000, seed: int = 42) -> Dict[str, Any]:
+def clustered_bootstrap_delta(
+    a: np.ndarray,
+    b: np.ndarray,
+    clusters: Sequence[str],
+    reps: int = 1000,
+    seed: int = 42,
+) -> Dict[str, Any]:
+    """Resamples clusters (compounds or MoA mechanisms) with replacement, never single dose rows."""
     rng = np.random.default_rng(seed)
-    n = len(a)
+    c_arr = np.asarray([str(x) for x in clusters])
+    uniq = sorted(set(c_arr.tolist()))
+    idx_by_c = {c: np.where(c_arr == c)[0] for c in uniq}
+    k = len(uniq)
     diffs = np.empty(reps, dtype=np.float64)
     for r in range(reps):
-        idx = rng.integers(0, n, size=n)
-        diffs[r] = float(np.mean(a[idx] - b[idx]))
+        picked = rng.integers(0, k, size=k)
+        rows = np.concatenate([idx_by_c[uniq[u]] for u in picked])
+        diffs[r] = float(np.mean(a[rows] - b[rows]))
     return {
+        "cluster_unit": "drug_or_moa_group",
+        "n_clusters": int(k),
         "mean_diff": round(float(np.mean(a - b)), 4),
         "ci95": [round(float(np.percentile(diffs, 2.5)), 4), round(float(np.percentile(diffs, 97.5)), 4)],
         "bootstrap_reps": reps,
@@ -293,72 +362,77 @@ def paired_bootstrap_delta(a: np.ndarray, b: np.ndarray, reps: int = 1000, seed:
 
 
 def select_cellgemma_head_to_head_cohort(meta_df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Preregistered deterministic selection:
-      - 12 distinct moa-fine classes at A549 0.50 uM (excluding 'unclear'), picking 1 drug per MoA
-        by lowest sha256("persephone-tahoe-cg-v1:" + drug)
-      - Plus 4 paired 5.00 uM dose counterparts among those 12 drugs.
-    """
     a05 = meta_df[(meta_df["cell_line"] == "A549") & (meta_df["conc_um"].round(3) == 0.5) & (meta_df["moa_fine"] != "unclear")].copy()
     a05["u"] = [hash_u01("persephone-tahoe-cg-v1", d) for d in a05["drug"]]
     chosen_rows = []
-    for mf, grp in a05.groupby("moa_fine"):
+    for _, grp in a05.groupby("moa_fine"):
         chosen_rows.append(grp.sort_values("u").iloc[0])
     moa_picks = pd.DataFrame(chosen_rows).sort_values("u").head(12)
 
     a50 = meta_df[(meta_df["cell_line"] == "A549") & (meta_df["conc_um"].round(3) == 5.0) & (meta_df["drug"].isin(set(moa_picks["drug"])))].copy()
     a50["u"] = [hash_u01("persephone-tahoe-cg-v1", d) for d in a50["drug"]]
     dose_picks = a50.sort_values("u").head(4)
-    cohort = pd.concat([moa_picks.drop(columns=["u"]), dose_picks.drop(columns=["u"])], ignore_index=True)
-    return cohort
+    return pd.concat([moa_picks.drop(columns=["u"]), dose_picks.drop(columns=["u"])], ignore_index=True)
 
 
 def run_split_comparison(
     train_idx: np.ndarray,
     test_idx: np.ndarray,
     X_feat: np.ndarray,
-    Y_nan: np.ndarray,
+    Y_nan_all: np.ndarray,
     meta_df: pd.DataFrame,
-    Y_zero_train_cache: Optional[np.ndarray] = None,
+    min_train_coverage: float = 0.85,
 ) -> Dict[str, Any]:
     """
-    Fits Mean-Shift, Ridge, Zo1SingleCellOperator, and 2-way AdaptiveRouter strictly on `train_idx`
-    and evaluates on held-out `test_idx`.
+    Inside-training-fold gene panel selection + mask-aware observed-row fitting:
+      1. Select genes with `>=85%` measured coverage strictly inside `train_idx`.
+      2. Fit Mean-Shift, Masked Ridge, and Masked Zo1SingleCellOperator using observed masks ONLY.
+      3. Evaluate strictly on measured finite entries in `test_idx` + Complete-Case sensitivity (`100%` observed subset).
     """
-    Y_tr = np.nan_to_num(Y_nan[train_idx], nan=0.0).astype(np.float64)
-    mean_tr = np.nanmean(Y_nan[train_idx], axis=0)
-    mean_tr = np.nan_to_num(mean_tr, nan=0.0).astype(np.float64)
+    M_tr_all = np.isfinite(Y_nan_all[train_idx])
+    fold_gene_mask = np.mean(M_tr_all, axis=0) >= min_train_coverage
+    Y_tr = Y_nan_all[train_idx][:, fold_gene_mask]
+    Y_te = Y_nan_all[test_idx][:, fold_gene_mask]
+    M_tr = np.isfinite(Y_tr)
 
-    n_te = len(test_idx)
-    pred_mean = np.repeat(mean_tr[None, :], n_te, axis=0)
-
-    ridge = Ridge(alpha=50.0, fit_intercept=True).fit(X_feat[train_idx], Y_tr)
-    pred_ridge = ridge.predict(X_feat[test_idx])
+    pred_ridge, mean_tr = fit_and_predict_masked_ridge(X_feat[train_idx], Y_tr, X_feat[test_idx], alpha=50.0)
+    pred_mean = np.repeat(mean_tr[None, :], len(test_idx), axis=0)
 
     zo1 = Zo1SingleCellOperator(mu_diag=0.1, lam_operator=None, rank_r=128, top_m=16, temperature=0.20, tau_reliability=0.30)
-    zo1.fit(X_feat[train_idx], Y_tr)
+    zo1.fit(X_feat[train_idx], Y_tr, observed_mask=M_tr)
     z_out = zo1.predict(X_feat[test_idx])
     pred_zo1 = z_out["predicted_delta"]
     rel_zo1 = z_out["reliability_scores"]
 
-    res_mean, pm_arr, sm_arr = evaluate_predictions(pred_mean, Y_nan[test_idx], mean_tr)
-    res_ridge, pr_arr, sr_arr = evaluate_predictions(pred_ridge, Y_nan[test_idx], mean_tr)
-    res_zo1, pz_arr, sz_arr = evaluate_predictions(pred_zo1, Y_nan[test_idx], mean_tr, reliability=rel_zo1)
+    res_mean, pm_arr, sm_arr = evaluate_predictions(pred_mean, Y_te, mean_tr)
+    res_ridge, pr_arr, sr_arr = evaluate_predictions(pred_ridge, Y_te, mean_tr)
+    res_zo1, pz_arr, sz_arr = evaluate_predictions(pred_zo1, Y_te, mean_tr, reliability=rel_zo1)
     res_zo1["abstain_rate"] = z_out["abstain_rate"]
+
+    # Complete-case gene sensitivity (genes 100% finite across BOTH train & test inside this split)
+    cc_mask = np.all(np.isfinite(Y_tr), axis=0) & np.all(np.isfinite(Y_te), axis=0)
+    cc_n = int(np.sum(cc_mask))
+    cc_summary = {"complete_case_genes": cc_n}
+    if cc_n >= 200:
+        r_cc, _, _ = evaluate_predictions(pred_ridge[:, cc_mask], Y_te[:, cc_mask], mean_tr[cc_mask])
+        z_cc, _, _ = evaluate_predictions(pred_zo1[:, cc_mask], Y_te[:, cc_mask], mean_tr[cc_mask], reliability=rel_zo1)
+        cc_summary.update({"Ridge_pearson": r_cc["pearson_delta_mean"], "Zo1_pearson": z_cc["pearson_delta_mean"], "Zo1_systema": z_cc["systema_pearson_mean"]})
 
     return {
         "n_train": int(len(train_idx)),
-        "n_test": int(n_te),
+        "n_test": int(len(test_idx)),
+        "n_fold_genes": int(np.sum(fold_gene_mask)),
         "models": {
             "Mean-Shift": res_mean,
             "Ridge-ChemMoA": res_ridge,
             "Zo1SingleCellOperator": res_zo1,
         },
+        "complete_case_sensitivity": cc_summary,
         "paired_bootstrap_Zo1_vs_Ridge": {
-            "pearson_delta": paired_bootstrap_delta(pz_arr, pr_arr),
-            "systema_pearson": paired_bootstrap_delta(sz_arr, sr_arr),
+            "pearson_delta": clustered_bootstrap_delta(pz_arr, pr_arr, meta_df.iloc[test_idx]["drug"].tolist()),
+            "systema_pearson": clustered_bootstrap_delta(sz_arr, sr_arr, meta_df.iloc[test_idx]["drug"].tolist()),
         },
-        "_arrays": {"pz": pz_arr, "pr": pr_arr, "sz": sz_arr, "sr": sr_arr},
+        "_arrays": {"pz": pz_arr, "pr": pr_arr, "sz": sz_arr, "sr": sr_arr, "pred_zo1": pred_zo1, "pred_ridge": pred_ridge, "rel_zo1": rel_zo1, "fold_gene_mask": fold_gene_mask},
     }
 
 
@@ -384,35 +458,19 @@ def generate_cellgemma_cohort(
     mean_delta: Dict[str, float],
     max_new_tokens: int = 2048,
 ) -> None:
-    if CG_DEPS_PATH.exists() and str(CG_DEPS_PATH) not in sys.path:
-        sys.path.insert(0, str(CG_DEPS_PATH))
-
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     cache = load_cg_cache()
     baseline = CG.mean_shift(control, tahoe_genes, mean_delta)
 
-    pending = []
-    for _, row in cohort_df.iterrows():
-        key = (str(row["drug"]), round(float(row["conc_um"]), 4), str(row["cell_line"]))
-        if key not in cache:
-            pending.append(row)
-
-    print(f"[CellGemma GPU] {len(cache)} cached, {len(pending)} pending out of {len(cohort_df)} cohort conditions.", flush=True)
+    pending = [row for _, row in cohort_df.iterrows() if (str(row["drug"]), round(float(row["conc_um"]), 4), str(row["cell_line"])) not in cache]
     if not pending:
         return
 
-    # Set max_new_tokens cleanly at module global for bounded A549 inference
     CG.MAX_NEW_TOKENS = int(max_new_tokens)
-    t_load0 = time.time()
     gen = CG.Generator(CG.Generator.PRECISION_NF4_PLE_CPU)
-    print(f"[CellGemma GPU] Model loaded in {time.time() - t_load0:.1f}s.", flush=True)
-
     with open(CG_CACHE_PATH, "a", encoding="utf-8") as fp:
         for idx, row in enumerate(pending, 1):
-            drug = str(row["drug"])
-            conc = float(row["conc_um"])
-            cell = str(row["cell_line"])
-            smiles = str(row["smiles"])
+            drug, conc, cell, smiles = str(row["drug"]), float(row["conc_um"]), str(row["cell_line"]), str(row["smiles"])
             pert = CG.drug_text(drug, smiles, conc)
             prompt = CG.build_prompt(pert, tahoe_genes, control, baseline)
             t0 = time.time()
@@ -439,7 +497,16 @@ def generate_cellgemma_cohort(
             }
             fp.write(json.dumps(rec) + "\n")
             fp.flush()
-            print(f"  [{idx}/{len(pending)}] {drug} {conc}uM: {n_tok} tok in {secs}s (up={len(up)}, down={len(down)})", flush=True)
+
+
+def _pool_metrics_from_folds(per_cond_list: List[np.ndarray], fold_dicts: List[Dict[str, Dict[str, float]]]) -> Dict[str, Any]:
+    out = {"fold_macro_metrics": {}, "pooled_condition_metrics": {}}
+    for mname in fold_dicts[0]:
+        keys = fold_dicts[0][mname].keys()
+        out["fold_macro_metrics"][mname] = {k: round(float(np.mean([f[mname][k] for f in fold_dicts])), 4) for k in keys}
+    for mname, arr in per_cond_list.items():
+        out["pooled_condition_metrics"][mname] = round(float(np.mean(arr)), 4)
+    return out
 
 
 def run_benchmark(do_generate: bool = False, eval_splits_only: bool = False) -> int:
@@ -452,28 +519,30 @@ def run_benchmark(do_generate: bool = False, eval_splits_only: bool = False) -> 
     baseline_nat = CG.mean_shift(control, tahoe_genes, mean_delta)
     drug_meta = pd.read_parquet(DRUG_META_PATH)
 
-    print("[1/5] Loading A549 Tahoe-100M shards (0..5)...", flush=True)
-    meta_a549, genes_kept, Y_a549 = load_tahoe_conditions(tahoe_snap, tahoe_genes, A549_SHARDS, drug_meta, min_gene_coverage=0.85)
-    print(f"  A549 aligned matrix: {Y_a549.shape} (drugs={meta_a549['drug'].nunique()})", flush=True)
+    print("[1/5] Loading A549 Tahoe-100M shards (all overlapping genes, zero nan_to_num imputation)...", flush=True)
+    meta_a549, all_overlap_genes, Y_a549_all = load_tahoe_conditions(tahoe_snap, tahoe_genes, A549_SHARDS, drug_meta)
+    print(f"  A549 raw aligned matrix: {Y_a549_all.shape} (drugs={meta_a549['drug'].nunique()})", flush=True)
 
     X_full, moa_vocab, tgt_vocab = encode_drug_features(meta_a549, include_moa=True)
     X_struct, _, _ = encode_drug_features(meta_a549, moa_vocab=moa_vocab, target_vocab=tgt_vocab, include_moa=False)
 
-    # Split 1: Unseen Perturbation (5-fold grouped by drug across all 383 A549 conditions)
-    print("[2/5] Evaluating Split 1 (Unseen Perturbation) & Split 2 (Unseen MoA)...", flush=True)
+    # Split 1: Unseen Perturbation (Drug-Grouped 5-Fold CV with inside-fold gene panel selection)
+    print("[2/5] Evaluating Split 1 (Unseen Perturbation) & Split 2 (Unseen MoA) with inside-fold gene selection...", flush=True)
     gkf_drug = GroupKFold(n_splits=5)
     all_idx = np.arange(len(meta_a549))
-    pz_s1, pr_s1, pm_s1 = [], [], []
-    sz_s1, sr_s1 = [], []
+    pz_s1, pr_s1, pm_s1, sz_s1, sr_s1, clus_s1 = [], [], [], [], [], []
     fold_s1 = []
+    fold_genes_counts_s1 = []
     for tr, te in gkf_drug.split(all_idx, groups=meta_a549["drug"].to_numpy()):
-        res_f = run_split_comparison(tr, te, X_full, Y_a549, meta_a549)
+        res_f = run_split_comparison(tr, te, X_full, Y_a549_all, meta_a549)
         fold_s1.append(res_f["models"])
+        fold_genes_counts_s1.append(res_f["n_fold_genes"])
         arr = res_f["_arrays"]
         pz_s1.extend(arr["pz"])
         pr_s1.extend(arr["pr"])
         sz_s1.extend(arr["sz"])
         sr_s1.extend(arr["sr"])
+        clus_s1.extend(meta_a549.iloc[te]["drug"].tolist())
 
     def _avg_fold_metrics(folds: List[Dict[str, Dict[str, float]]]) -> Dict[str, Dict[str, float]]:
         out = {}
@@ -485,77 +554,85 @@ def run_benchmark(do_generate: bool = False, eval_splits_only: bool = False) -> 
     split1 = {
         "n_conditions": int(len(meta_a549)),
         "n_unique_drugs": int(meta_a549["drug"].nunique()),
-        "models": _avg_fold_metrics(fold_s1),
-        "paired_bootstrap_Zo1_vs_Ridge": {
-            "pearson_delta": paired_bootstrap_delta(np.array(pz_s1), np.array(pr_s1)),
-            "systema_pearson": paired_bootstrap_delta(np.array(sz_s1), np.array(sr_s1)),
+        "inside_fold_gene_counts": fold_genes_counts_s1,
+        "fold_macro_models": _avg_fold_metrics(fold_s1),
+        "pooled_condition_pearson": {
+            "Ridge-ChemMoA": round(float(np.mean(pr_s1)), 4),
+            "Zo1SingleCellOperator": round(float(np.mean(pz_s1)), 4),
+        },
+        "pooled_condition_systema": {
+            "Ridge-ChemMoA": round(float(np.mean(sr_s1)), 4),
+            "Zo1SingleCellOperator": round(float(np.mean(sz_s1)), 4),
+        },
+        "paired_bootstrap_by_drug_Zo1_vs_Ridge": {
+            "pearson_delta": clustered_bootstrap_delta(np.array(pz_s1), np.array(pr_s1), clus_s1),
+            "systema_pearson": clustered_bootstrap_delta(np.array(sz_s1), np.array(sr_s1), clus_s1),
         },
     }
 
-    # Split 2: Unseen MoA / Mechanism (structure-only features; zero MoA/target columns)
+    # Split 2: Unseen MoA / Mechanism (structure-only features; clustered bootstrap by moa_fine)
     known_mask = (meta_a549["moa_fine"] != "unclear").to_numpy()
     idx_known = np.where(known_mask)[0]
     gkf_moa = GroupKFold(n_splits=5)
     fold_s2 = []
-    pz_s2, pr_s2, sz_s2, sr_s2 = [], [], [], []
+    pz_s2, pr_s2, sz_s2, sr_s2, clus_s2 = [], [], [], [], []
     for tr_sub, te_sub in gkf_moa.split(idx_known, groups=meta_a549.iloc[idx_known]["moa_fine"].to_numpy()):
-        tr = idx_known[tr_sub]
-        te = idx_known[te_sub]
-        res_f = run_split_comparison(tr, te, X_struct, Y_a549, meta_a549)
+        tr, te = idx_known[tr_sub], idx_known[te_sub]
+        res_f = run_split_comparison(tr, te, X_struct, Y_a549_all, meta_a549)
         fold_s2.append(res_f["models"])
         arr = res_f["_arrays"]
         pz_s2.extend(arr["pz"])
         pr_s2.extend(arr["pr"])
         sz_s2.extend(arr["sz"])
         sr_s2.extend(arr["sr"])
+        clus_s2.extend(meta_a549.iloc[te]["moa_fine"].tolist())
 
     split2 = {
         "n_conditions_with_known_moa": int(len(idx_known)),
         "n_unique_moas": int(meta_a549.iloc[idx_known]["moa_fine"].nunique()),
-        "models": _avg_fold_metrics(fold_s2),
-        "paired_bootstrap_Zo1_vs_Ridge": {
-            "pearson_delta": paired_bootstrap_delta(np.array(pz_s2), np.array(pr_s2)),
-            "systema_pearson": paired_bootstrap_delta(np.array(sz_s2), np.array(sr_s2)),
+        "fold_macro_models": _avg_fold_metrics(fold_s2),
+        "pooled_condition_pearson": {
+            "Ridge-ChemMoA": round(float(np.mean(pr_s2)), 4),
+            "Zo1SingleCellOperator": round(float(np.mean(pz_s2)), 4),
+        },
+        "pooled_condition_systema": {
+            "Ridge-ChemMoA": round(float(np.mean(sr_s2)), 4),
+            "Zo1SingleCellOperator": round(float(np.mean(sz_s2)), 4),
+        },
+        "paired_bootstrap_by_moa_Zo1_vs_Ridge": {
+            "pearson_delta": clustered_bootstrap_delta(np.array(pz_s2), np.array(pr_s2), clus_s2),
+            "systema_pearson": clustered_bootstrap_delta(np.array(sz_s2), np.array(sr_s2), clus_s2),
         },
     }
 
-    # Split 3: Unseen Dose Transport (A549)
+    # Split 3: Unseen Dose Transport
     print("[3/5] Evaluating Split 3 (Unseen Dose) & Split 4 (Cross-Cell-Line Transport)...", flush=True)
-    tr_hi = np.where(meta_a549["conc_um"] < 4.0)[0]
-    te_hi = np.where(meta_a549["conc_um"] >= 4.0)[0]
-    s3_hi = run_split_comparison(tr_hi, te_hi, X_full, Y_a549, meta_a549)
+    s3_hi = run_split_comparison(np.where(meta_a549["conc_um"] < 4.0)[0], np.where(meta_a549["conc_um"] >= 4.0)[0], X_full, Y_a549_all, meta_a549)
     s3_hi.pop("_arrays")
-
-    tr_lo = np.where(meta_a549["conc_um"] > 0.1)[0]
-    te_lo = np.where(meta_a549["conc_um"] <= 0.1)[0]
-    s3_lo = run_split_comparison(tr_lo, te_lo, X_full, Y_a549, meta_a549)
+    s3_lo = run_split_comparison(np.where(meta_a549["conc_um"] > 0.1)[0], np.where(meta_a549["conc_um"] <= 0.1)[0], X_full, Y_a549_all, meta_a549)
     s3_lo.pop("_arrays")
 
-    # Split 4: Cross-Cell-Line Transport (Fit on A549 0.05 uM -> Test on COLO 205, HT-29, SW480)
-    meta_xcell, _, Y_xcell = load_tahoe_conditions(
-        tahoe_snap, tahoe_genes, CROSS_CELL_SHARDS, drug_meta, allowed_genes=genes_kept
-    )
+    # Split 4: Cross-Cell-Line Transport with inside-training gene panel (`A549 0.05 uM` >= 85% coverage)
+    meta_xcell, _, Y_xcell_all = load_tahoe_conditions(tahoe_snap, tahoe_genes, CROSS_CELL_SHARDS, drug_meta, allowed_genes=all_overlap_genes)
     a05_mask = (meta_a549["conc_um"] <= 0.1).to_numpy()
     a05_meta = meta_a549[a05_mask].reset_index(drop=True)
-    Y_a05 = Y_a549[a05_mask]
+    Y_a05_raw = Y_a549_all[a05_mask]
+    s4_gene_mask = np.mean(np.isfinite(Y_a05_raw), axis=0) >= 0.85
+    Y_a05 = Y_a05_raw[:, s4_gene_mask]
     X_a05, mv_x, tv_x = encode_drug_features(a05_meta, include_moa=True)
     X_xc, _, _ = encode_drug_features(meta_xcell, moa_vocab=mv_x, target_vocab=tv_x, include_moa=True)
 
-    # Build combined train=A549_0.05uM, test=per target cell line
-    Y_a05_tr = np.nan_to_num(Y_a05, nan=0.0).astype(np.float64)
-    mean_a05 = np.nan_to_num(np.nanmean(Y_a05, axis=0), nan=0.0).astype(np.float64)
-    ridge_xc = Ridge(alpha=50.0, fit_intercept=True).fit(X_a05, Y_a05_tr)
     zo1_xc = Zo1SingleCellOperator(mu_diag=0.1, lam_operator=None, rank_r=128, top_m=16, temperature=0.20, tau_reliability=0.30)
-    zo1_xc.fit(X_a05, Y_a05_tr)
+    zo1_xc.fit(X_a05, Y_a05, observed_mask=np.isfinite(Y_a05))
 
     split4_cells = {}
-    pz_all_xc, pr_all_xc, sz_all_xc, sr_all_xc = [], [], [], []
+    pz_all_xc, pr_all_xc, sz_all_xc, sr_all_xc, clus_xc = [], [], [], [], []
     for cl in sorted(meta_xcell["cell_line"].unique()):
         m = (meta_xcell["cell_line"] == cl).to_numpy()
         X_t = X_xc[m]
-        Y_t = Y_xcell[m]
+        Y_t = Y_xcell_all[m][:, s4_gene_mask]
+        pr, mean_a05 = fit_and_predict_masked_ridge(X_a05, Y_a05, X_t, alpha=50.0)
         pm = np.repeat(mean_a05[None, :], len(X_t), axis=0)
-        pr = ridge_xc.predict(X_t)
         zo_t = zo1_xc.predict(X_t)
         pz = zo_t["predicted_delta"]
         rm, _, _ = evaluate_predictions(pm, Y_t, mean_a05)
@@ -567,17 +644,18 @@ def run_benchmark(do_generate: bool = False, eval_splits_only: bool = False) -> 
         pr_all_xc.extend(pr_a)
         sz_all_xc.extend(sz_a)
         sr_all_xc.extend(sr_a)
+        clus_xc.extend(meta_xcell[m]["drug"].tolist())
 
     split4 = {
-        "train_cohort": "A549 0.05 uM (N=187)",
+        "train_cohort": f"A549 0.05 uM (N={len(a05_meta)}, fold_genes={int(np.sum(s4_gene_mask))})",
         "target_cell_lines": split4_cells,
-        "paired_bootstrap_Zo1_vs_Ridge_pooled": {
-            "pearson_delta": paired_bootstrap_delta(np.array(pz_all_xc), np.array(pr_all_xc)),
-            "systema_pearson": paired_bootstrap_delta(np.array(sz_all_xc), np.array(sr_all_xc)),
+        "paired_bootstrap_by_drug_Zo1_vs_Ridge": {
+            "pearson_delta": clustered_bootstrap_delta(np.array(pz_all_xc), np.array(pr_all_xc), clus_xc),
+            "systema_pearson": clustered_bootstrap_delta(np.array(sz_all_xc), np.array(sr_all_xc), clus_xc),
         },
     }
 
-    # Head-to-Head Cohort with Official CellGemma-E4B + Adaptive Router
+    # Head-to-Head GPU Cohort + INDEPENDENT DEV-TRAINED FROZEN ROUTER + DRUG-GROUPED LODO/LOMO
     cohort_df = select_cellgemma_head_to_head_cohort(meta_a549)
     if do_generate:
         print("[4/5] Generating Official google/cellgemma-e4b predictions on GPU...", flush=True)
@@ -586,111 +664,152 @@ def run_benchmark(do_generate: bool = False, eval_splits_only: bool = False) -> 
     head_to_head = {"status": "GPU_CACHE_PENDING"}
     if not eval_splits_only:
         cg_cache = load_cg_cache()
-        avail_rows = []
-        for _, row in cohort_df.iterrows():
-            key = (str(row["drug"]), round(float(row["conc_um"]), 4), str(row["cell_line"]))
-            if key in cg_cache:
-                avail_rows.append((row, cg_cache[key]))
-
-        if len(avail_rows) == len(cohort_df):
-            print(f"[5/5] Scoring Head-to-Head GPU Cohort (N={len(avail_rows)}) & Adaptive Router...", flush=True)
+        avail_keys = {(str(r["drug"]), round(float(r["conc_um"]), 4), str(r["cell_line"])) for _, r in cohort_df.iterrows()}
+        if all(k in cg_cache for k in avail_keys):
+            print(f"[5/5] Scoring Untouched Held-Out Cohort (N={len(cohort_df)}) with Frozen Dev-Trained Router + Drug-Grouped LODO...", flush=True)
             held_drugs = set(cohort_df["drug"].astype(str))
-            tr_h2h = np.where(~meta_a549["drug"].isin(held_drugs))[0]
+            dev_idx = np.where(~meta_a549["drug"].isin(held_drugs))[0]
             te_mask = meta_a549.apply(
-                lambda r: (str(r["drug"]), round(float(r["conc_um"]), 4), str(r["cell_line"])) in {(str(x[0]["drug"]), round(float(x[0]["conc_um"]), 4), str(x[0]["cell_line"])) for x in avail_rows},
-                axis=1,
+                lambda r: (str(r["drug"]), round(float(r["conc_um"]), 4), str(r["cell_line"])) in avail_keys, axis=1
             ).to_numpy()
-            te_h2h = np.where(te_mask)[0]
+            te_idx = np.where(te_mask)[0]
 
-            Y_tr_h = np.nan_to_num(Y_a549[tr_h2h], nan=0.0).astype(np.float64)
-            mean_tr_h = np.nan_to_num(np.nanmean(Y_a549[tr_h2h], axis=0), nan=0.0).astype(np.float64)
+            # Select genes strictly on Development Cohort (`dev_idx`, zero test cohort inspection)
+            dev_gene_mask = np.mean(np.isfinite(Y_a549_all[dev_idx]), axis=0) >= 0.85
+            dev_genes = [all_overlap_genes[j] for j, keep in enumerate(dev_gene_mask) if keep]
+            Y_dev = Y_a549_all[dev_idx][:, dev_gene_mask]
+            Y_te = Y_a549_all[te_idx][:, dev_gene_mask]
 
-            ridge_h = Ridge(alpha=50.0, fit_intercept=True).fit(X_full[tr_h2h], Y_tr_h)
+            # A. Build strictly grouped OOF predictions on Development Cohort (`~171` dev drugs) to fit & FREEZE router!
+            n_dev, g_dev = Y_dev.shape
+            oof_dev_ridge = np.zeros((n_dev, g_dev), dtype=np.float64)
+            oof_dev_zo1 = np.zeros((n_dev, g_dev), dtype=np.float64)
+            oof_dev_rel = np.zeros(n_dev, dtype=np.float64)
+            dev_gkf = GroupKFold(n_splits=5)
+            dev_groups = meta_a549.iloc[dev_idx]["drug"].to_numpy()
+            for d_tr, d_te in dev_gkf.split(np.arange(n_dev), groups=dev_groups):
+                g_tr = dev_idx[d_tr]
+                g_te = dev_idx[d_te]
+                pr_d, _ = fit_and_predict_masked_ridge(X_full[g_tr], Y_a549_all[g_tr][:, dev_gene_mask], X_full[g_te], alpha=50.0)
+                z_d = Zo1SingleCellOperator(mu_diag=0.1, lam_operator=None, rank_r=128, top_m=16, temperature=0.20, tau_reliability=0.30)
+                z_d.fit(X_full[g_tr], Y_a549_all[g_tr][:, dev_gene_mask], observed_mask=np.isfinite(Y_a549_all[g_tr][:, dev_gene_mask]))
+                zo_d = z_d.predict(X_full[g_te])
+                oof_dev_ridge[d_te] = pr_d
+                oof_dev_zo1[d_te] = zo_d["predicted_delta"]
+                oof_dev_rel[d_te] = zo_d["reliability_scores"]
+
+            dev_doses = [float(meta_a549.iloc[i]["conc_um"]) for i in dev_idx]
+            dev_tgt_flags = [1.0 if str(meta_a549.iloc[i]["targets"]).strip() else 0.0 for i in dev_idx]
+            # Fit & freeze 2-Way AdaptiveRouter on Development OOF predictions ONLY (CG channel zeroed identically in train+test)
+            frozen_dev_router = AdaptiveCellularResponseRouter(l2_reg=2.0, tau_abstain=0.25)
+            frozen_dev_router.fit(
+                np.zeros_like(oof_dev_zo1), oof_dev_zo1, oof_dev_ridge, Y_dev,
+                oof_dev_rel, dev_doses, dev_tgt_flags, observed_mask=np.isfinite(Y_dev),
+            )
+
+            # B. Fit final base models on full Dev Cohort & predict ONCE on Untouched Held-Out Cohort
+            pred_ridge_h, mean_dev_h = fit_and_predict_masked_ridge(X_full[dev_idx], Y_dev, X_full[te_idx], alpha=50.0)
+            pred_mean_h = np.repeat(mean_dev_h[None, :], len(te_idx), axis=0)
+
             zo1_h = Zo1SingleCellOperator(mu_diag=0.1, lam_operator=None, rank_r=128, top_m=16, temperature=0.20, tau_reliability=0.30)
-            zo1_h.fit(X_full[tr_h2h], Y_tr_h)
-
-            pred_mean_h = np.repeat(mean_tr_h[None, :], len(te_h2h), axis=0)
-            pred_ridge_h = ridge_h.predict(X_full[te_h2h])
-            zo_h = zo1_h.predict(X_full[te_h2h])
+            zo1_h.fit(X_full[dev_idx], Y_dev, observed_mask=np.isfinite(Y_dev))
+            zo_h = zo1_h.predict(X_full[te_idx])
             pred_zo1_h = zo_h["predicted_delta"]
 
-            # Reconstruct CellGemma natural-log shifts onto identical `genes_kept` aligned base-2 log2 ratio
+            te_doses = [float(meta_a549.iloc[i]["conc_um"]) for i in te_idx]
+            te_tgt_flags = [1.0 if str(meta_a549.iloc[i]["targets"]).strip() else 0.0 for i in te_idx]
+            te_drugs = [str(meta_a549.iloc[i]["drug"]) for i in te_idx]
+
+            frozen_res = frozen_dev_router.predict(
+                np.zeros_like(pred_zo1_h), pred_zo1_h, pred_ridge_h,
+                zo_h["reliability_scores"], te_doses, te_tgt_flags,
+            )
+            pred_frozen_router = frozen_res["predictions"]
+
+            # Reconstruct Official CellGemma-E4B on identical `dev_genes` (ratio log2 fold-change; exposure noted)
             g_to_pos = {g: i for i, g in enumerate(tahoe_genes)}
-            kept_idx_in_tahoe = [g_to_pos[g] for g in genes_kept]
-            pred_cg_h = np.zeros((len(te_h2h), len(genes_kept)), dtype=np.float64)
-            cg_secs = []
-            cg_toks = []
-            dose_list = []
-            tgt_known = []
-            for k_i, te_i in enumerate(te_h2h):
+            kept_idx_in_tahoe = [g_to_pos[g] for g in dev_genes]
+            pred_cg_h = np.zeros((len(te_idx), len(dev_genes)), dtype=np.float64)
+            cg_secs, cg_toks = [], []
+            for k_i, te_i in enumerate(te_idx):
                 r_m = meta_a549.iloc[te_i]
                 key = (str(r_m["drug"]), round(float(r_m["conc_um"]), 4), str(r_m["cell_line"]))
                 c_rec = cg_cache[key]
                 cg_secs.append(float(c_rec["seconds"]))
                 cg_toks.append(int(c_rec["new_tokens"]))
-                dose_list.append(float(r_m["conc_um"]))
-                tgt_known.append(1.0 if str(r_m["targets"]).strip() else 0.0)
                 delta_nat = CG.reconstruct(c_rec["text"], tahoe_genes, control, baseline_nat, decoder)
-                # Exact base-2 log fold change conversion: delta_log2 = delta_nat / ln(2)
                 pred_cg_h[k_i] = delta_nat[kept_idx_in_tahoe] / math.log(2.0)
 
-            Y_te_zero = np.nan_to_num(Y_a549[te_h2h], nan=0.0).astype(np.float64)
-            router = AdaptiveCellularResponseRouter(l2_reg=2.0, tau_abstain=0.25, n_oof_folds=4)
-            router_out = router.cross_fit_and_predict(
-                pred_cg_h, pred_zo1_h, pred_ridge_h, Y_te_zero, zo_h["reliability_scores"], dose_list, tgt_known
+            # C. Drug-grouped Leave-One-Drug-Out (12 drug groups) for 3-way routing including CellGemma-E4B
+            router_lodo = AdaptiveCellularResponseRouter(l2_reg=2.0, tau_abstain=0.25, n_oof_folds=len(set(te_drugs)))
+            lodo_3way = router_lodo.cross_fit_and_predict(
+                pred_cg_h, pred_zo1_h, pred_ridge_h, Y_te,
+                zo_h["reliability_scores"], te_doses, te_tgt_flags,
+                groups=te_drugs, observed_mask=np.isfinite(Y_te),
             )
-            pred_router_h = router_out["oof_predictions"]
+            pred_lodo_3way = lodo_3way["oof_predictions"]
 
-            m_mean, p_mean, s_mean = evaluate_predictions(pred_mean_h, Y_a549[te_h2h], mean_tr_h)
-            m_ridge, p_ridge, s_ridge = evaluate_predictions(pred_ridge_h, Y_a549[te_h2h], mean_tr_h)
-            m_zo1, p_zo1, s_zo1 = evaluate_predictions(pred_zo1_h, Y_a549[te_h2h], mean_tr_h, reliability=zo_h["reliability_scores"])
+            m_mean, p_mean, s_mean = evaluate_predictions(pred_mean_h, Y_te, mean_dev_h)
+            m_ridge, p_ridge, s_ridge = evaluate_predictions(pred_ridge_h, Y_te, mean_dev_h)
+            m_zo1, p_zo1, s_zo1 = evaluate_predictions(pred_zo1_h, Y_te, mean_dev_h, reliability=zo_h["reliability_scores"])
             m_zo1["abstain_rate"] = zo_h["abstain_rate"]
-            m_cg, p_cg, s_cg = evaluate_predictions(pred_cg_h, Y_a549[te_h2h], mean_tr_h)
-            m_rtr, p_rtr, s_rtr = evaluate_predictions(pred_router_h, Y_a549[te_h2h], mean_tr_h, reliability=router_out["reliability_index"])
-            m_rtr["abstain_rate"] = router_out["abstain_rate"]
+            m_cg, p_cg, s_cg = evaluate_predictions(pred_cg_h, Y_te, mean_dev_h)
+            m_frz, p_frz, s_frz = evaluate_predictions(pred_frozen_router, Y_te, mean_dev_h, reliability=frozen_res["reliability_index"])
+            m_frz["abstain_rate"] = frozen_res["abstain_rate"]
+            m_3w, p_3w, s_3w = evaluate_predictions(pred_lodo_3way, Y_te, mean_dev_h, reliability=lodo_3way["reliability_index"])
+            m_3w["abstain_rate"] = lodo_3way["abstain_rate"]
+
+            # Outer Leave-One-Drug-Out & Leave-One-MoA-Out on Dev OOF
+            dev_router_lodo = AdaptiveCellularResponseRouter(l2_reg=2.0, n_oof_folds=10).cross_fit_and_predict(
+                np.zeros_like(oof_dev_zo1), oof_dev_zo1, oof_dev_ridge, Y_dev,
+                oof_dev_rel, dev_doses, dev_tgt_flags, groups=dev_groups, observed_mask=np.isfinite(Y_dev),
+            )
+            dev_moas = [str(meta_a549.iloc[i]["moa_fine"]) for i in dev_idx]
+            dev_router_lomo = AdaptiveCellularResponseRouter(l2_reg=2.0, n_oof_folds=8).cross_fit_and_predict(
+                np.zeros_like(oof_dev_zo1), oof_dev_zo1, oof_dev_ridge, Y_dev,
+                oof_dev_rel, dev_doses, dev_tgt_flags, groups=dev_moas, observed_mask=np.isfinite(Y_dev),
+            )
+            dev_mean_vec = np.zeros(g_dev, dtype=np.float64)
+            m_d_zo, _, _ = evaluate_predictions(oof_dev_zo1, Y_dev, dev_mean_vec, reliability=oof_dev_rel)
+            m_d_lodo, _, _ = evaluate_predictions(dev_router_lodo["oof_predictions"], Y_dev, dev_mean_vec, reliability=dev_router_lodo["reliability_index"])
+            m_d_lomo, _, _ = evaluate_predictions(dev_router_lomo["oof_predictions"], Y_dev, dev_mean_vec, reliability=dev_router_lomo["reliability_index"])
 
             head_to_head = {
                 "status": "COMPLETED",
-                "n_held_out_conditions": int(len(te_h2h)),
-                "n_train_a549_conditions": int(len(tr_h2h)),
-                "cellgemma_inference_stats": {
+                "n_held_out_conditions": int(len(te_idx)),
+                "n_held_out_unique_drugs": int(len(set(te_drugs))),
+                "n_dev_conditions": int(len(dev_idx)),
+                "dev_selected_genes_count": int(len(dev_genes)),
+                "cellgemma_exposure_disclosure": {
                     "model_id": CG.MODEL_ID,
                     "revision": CG.REVISION,
+                    "exposure_status": "POTENTIALLY_TRAINING_EXPOSED_IN_TAHOE_100M",
+                    "independent_zero_shot": False,
                     "mean_seconds_per_prompt": round(float(np.mean(cg_secs)), 2),
                     "mean_new_tokens": round(float(np.mean(cg_toks)), 1),
+                    "note": "google/cellgemma-e4b is fine-tuned on Tahoe-100M without a public drug-level train/test exclusion manifest; results are NOT claimed as an unexposed zero-shot test.",
                 },
-                "models": {
+                "models_on_untouched_test_cohort": {
                     "Mean-Shift": m_mean,
                     "Ridge-ChemMoA": m_ridge,
                     "Zo1SingleCellOperator": m_zo1,
-                    "Official-CellGemma-E4B": m_cg,
-                    "AdaptiveCellularResponseRouter": m_rtr,
+                    "Frozen-Dev-Router-2Way": m_frz,
+                    "Official-CellGemma-E4B-PotentiallyExposed": m_cg,
+                    "DrugGrouped-LODO-Router-3Way": m_3w,
                 },
-                "router_mean_oof_weights": router_out["mean_weights"],
-                "paired_bootstrap": {
-                    "Zo1_vs_CellGemma_pearson": paired_bootstrap_delta(p_zo1, p_cg),
-                    "Zo1_vs_CellGemma_systema": paired_bootstrap_delta(s_zo1, s_cg),
-                    "Router_vs_Zo1_pearson": paired_bootstrap_delta(p_rtr, p_zo1),
-                    "Router_vs_CellGemma_pearson": paired_bootstrap_delta(p_rtr, p_cg),
-                    "Router_vs_Ridge_pearson": paired_bootstrap_delta(p_rtr, p_ridge),
+                "frozen_dev_router_mean_weights": frozen_res["mean_weights"],
+                "lodo_3way_router_mean_weights": lodo_3way["mean_weights"],
+                "dev_outer_grouped_router_checks": {
+                    "dev_Zo1_OOF_pearson": m_d_zo["pearson_delta_mean"],
+                    "dev_Router_LODO_pearson": m_d_lodo["pearson_delta_mean"],
+                    "dev_Router_LOMO_pearson": m_d_lomo["pearson_delta_mean"],
                 },
-                "per_condition_details": [
-                    {
-                        "drug": str(meta_a549.iloc[te_i]["drug"]),
-                        "conc_um": float(meta_a549.iloc[te_i]["conc_um"]),
-                        "moa_fine": str(meta_a549.iloc[te_i]["moa_fine"]),
-                        "pearson_cg": round(float(p_cg[k_i]), 4),
-                        "pearson_zo1": round(float(p_zo1[k_i]), 4),
-                        "pearson_ridge": round(float(p_ridge[k_i]), 4),
-                        "pearson_router": round(float(p_rtr[k_i]), 4),
-                        "router_weights": {
-                            "cg": round(float(router_out["oof_weights"][k_i, 0]), 3),
-                            "zo1": round(float(router_out["oof_weights"][k_i, 1]), 3),
-                            "lin": round(float(router_out["oof_weights"][k_i, 2]), 3),
-                        },
-                    }
-                    for k_i, te_i in enumerate(te_h2h)
-                ],
+                "paired_bootstrap_by_drug": {
+                    "Zo1_vs_CellGemma_pearson": clustered_bootstrap_delta(p_zo1, p_cg, te_drugs),
+                    "FrozenRouter_vs_Zo1_pearson": clustered_bootstrap_delta(p_frz, p_zo1, te_drugs),
+                    "FrozenRouter_vs_Ridge_pearson": clustered_bootstrap_delta(p_frz, p_ridge, te_drugs),
+                    "LODO3Way_vs_Zo1_pearson": clustered_bootstrap_delta(p_3w, p_zo1, te_drugs),
+                },
                 "epistemic_class": "EXPERIMENTAL_CANCER_MODEL",
                 "clinical_translation_allowed": False,
             }
@@ -707,7 +826,8 @@ def run_benchmark(do_generate: bool = False, eval_splits_only: bool = False) -> 
             "source": "tahoebio/Tahoe-100M (measured pseudobulk DESeq2 log2FoldChange)",
             "a549_shards": list(A549_SHARDS),
             "cross_cell_shards": list(CROSS_CELL_SHARDS),
-            "aligned_gene_count": int(len(genes_kept)),
+            "missing_value_policy": "Observed-gene masking ONLY; zero nan_to_num(nan=0.0) in fitting or evaluation",
+            "gene_panel_policy": "Selected inside each training fold (>=85% training coverage), never globally before splits",
             "official_zo1_hf_status": "dbrilli/zo1 HTTP 401 Restricted (GatedRepoError); arXiv:2612.04139 Sec 4 closed-form operator evaluated directly",
         },
         "split_1_unseen_perturbation_a549": split1,
@@ -718,64 +838,72 @@ def run_benchmark(do_generate: bool = False, eval_splits_only: bool = False) -> 
     }
     (OUT_DIR / "cellular_response_results.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
-    # Render clean Markdown Report
+    s1_m = split1["fold_macro_models"]
+    s2_m = split2["fold_macro_models"]
+    pb1 = split1["paired_bootstrap_by_drug_Zo1_vs_Ridge"]["systema_pearson"]
+    pb2 = split2["paired_bootstrap_by_moa_Zo1_vs_Ridge"]["systema_pearson"]
+
     md = [
         "# PERSEPHONE Cellular Response Intelligence Benchmark Report (`Tahoe-100M`)",
         "",
         f"- **Generated UTC:** `{payload['generated_utc']}` | **Runtime:** `{runtime:.2f}s`",
-        f"- **Epistemic Boundary:** `EXPERIMENTAL_CANCER_MODEL` (`clinical_translation_allowed: False`)",
-        f"- **Aligned Single-Cell Gene Vocabulary (`>=85%` measured coverage):** `{len(genes_kept)}` genes",
-        f"- **Official `Zo-1` Checkpoint Note:** `huggingface.co/dbrilli/zo1` returns HTTP 401 (`GatedRepoError`); evaluated closed-form `Zo1SingleCellOperator` per `arXiv:2612.04139` Section 4.",
+        "- **Epistemic Boundary:** `EXPERIMENTAL_CANCER_MODEL` (`clinical_translation_allowed: False`)",
+        "- **Audit Hardening:** Zero `nan_to_num(nan=0.0)` target imputation (exact observed-row masked Ridge & Zo-1); gene panels selected strictly inside each training fold; compound/MoA-clustered bootstrap; frozen dev-trained router evaluated once on untouched held-out drugs.",
+        "- **Official `Zo-1` & `CellGemma` Disclosures:** `huggingface.co/dbrilli/zo1` returns HTTP 401 (`GatedRepoError`), so closed-form `Zo1SingleCellOperator` (`arXiv:2612.04139` Sec 4) is evaluated. `google/cellgemma-e4b` is `POTENTIALLY_TRAINING_EXPOSED_IN_TAHOE_100M` (not an independent zero-shot comparison).",
         "",
-        f"## 1. Split 1 — Unseen Perturbation (Drug-Grouped 5-Fold CV on `A549`, `N={split1['n_conditions']}`)",
+        f"## 1. Split 1 — Unseen Perturbation (Drug-Grouped 5-Fold CV on `A549`, `N={split1['n_conditions']}`, `{split1['n_unique_drugs']}` drugs)",
         "",
-        "| Model | Pearson $\\Delta$ | Systema Pearson | DE Recall@50 | Sign Acc@200 | 1D Wass | Risk-Cov 50% |",
+        f"- **Inside-Fold `>=85%` Gene Counts:** `{split1['inside_fold_gene_counts']}`",
+        "",
+        "| Model | Fold-Macro Pearson $\\Delta$ | Pooled Pearson $\\Delta$ | Systema Pearson | DE Recall@50 | Sign Acc@200 | 1D Wass |",
         "|---|---:|---:|---:|---:|---:|---:|",
-    ]
-    for mname, mv in split1["models"].items():
-        md.append(f"| `{mname}` | `{mv['pearson_delta_mean']:.4f}` | `{mv['systema_pearson_mean']:.4f}` | `{mv['de_recall_at_50']:.4f}` | `{mv['sign_acc_top200']:.4f}` | `{mv['wasserstein_1d']:.4f}` | `{mv['risk_cov_pearson_50pct']:.4f}` |")
-    pb1 = split1["paired_bootstrap_Zo1_vs_Ridge"]["systema_pearson"]
-    md.extend([
+        f"| `Mean-Shift` | `{s1_m['Mean-Shift']['pearson_delta_mean']:.4f}` | `—` | `{s1_m['Mean-Shift']['systema_pearson_mean']:.4f}` | `{s1_m['Mean-Shift']['de_recall_at_50']:.4f}` | `{s1_m['Mean-Shift']['sign_acc_top200']:.4f}` | `{s1_m['Mean-Shift']['wasserstein_1d']:.4f}` |",
+        f"| `Ridge-ChemMoA` | `{s1_m['Ridge-ChemMoA']['pearson_delta_mean']:.4f}` | `{split1['pooled_condition_pearson']['Ridge-ChemMoA']:.4f}` | `{s1_m['Ridge-ChemMoA']['systema_pearson_mean']:.4f}` | `{s1_m['Ridge-ChemMoA']['de_recall_at_50']:.4f}` | `{s1_m['Ridge-ChemMoA']['sign_acc_top200']:.4f}` | `{s1_m['Ridge-ChemMoA']['wasserstein_1d']:.4f}` |",
+        f"| `Zo1SingleCellOperator` | `{s1_m['Zo1SingleCellOperator']['pearson_delta_mean']:.4f}` | `{split1['pooled_condition_pearson']['Zo1SingleCellOperator']:.4f}` | `{s1_m['Zo1SingleCellOperator']['systema_pearson_mean']:.4f}` | `{s1_m['Zo1SingleCellOperator']['de_recall_at_50']:.4f}` | `{s1_m['Zo1SingleCellOperator']['sign_acc_top200']:.4f}` | `{s1_m['Zo1SingleCellOperator']['wasserstein_1d']:.4f}` |",
         "",
-        f"- **Paired Bootstrap (`Zo1SingleCellOperator vs Ridge`, Systema Pearson):** `{pb1['mean_diff']:+.4f}` (`CI95 [{pb1['ci95'][0]:+.4f}, {pb1['ci95'][1]:+.4f}]`).",
+        f"- **Drug-Clustered Bootstrap (`Zo1 vs Ridge`, Systema Pearson, `N={pb1['n_clusters']}` drug clusters):** `{pb1['mean_diff']:+.4f}` (`CI95 {pb1['ci95']}`).",
         "",
         f"## 2. Split 2 — Unseen MoA / Mechanism (Structure-Only Features, `{split2['n_conditions_with_known_moa']}` conditions across `{split2['n_unique_moas']}` MoAs)",
         "",
-        "| Model | Pearson $\\Delta$ | Systema Pearson | DE Recall@50 | Sign Acc@200 | 1D Wass |",
-        "|---|---:|---:|---:|---:|---:|",
-    ])
-    for mname, mv in split2["models"].items():
-        md.append(f"| `{mname}` | `{mv['pearson_delta_mean']:.4f}` | `{mv['systema_pearson_mean']:.4f}` | `{mv['de_recall_at_50']:.4f}` | `{mv['sign_acc_top200']:.4f}` | `{mv['wasserstein_1d']:.4f}` |")
-    md.extend([
+        "| Model | Fold-Macro Pearson $\\Delta$ | Pooled Pearson $\\Delta$ | Systema Pearson | DE Recall@50 | Sign Acc@200 | 1D Wass |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+        f"| `Mean-Shift` | `{s2_m['Mean-Shift']['pearson_delta_mean']:.4f}` | `—` | `{s2_m['Mean-Shift']['systema_pearson_mean']:.4f}` | `{s2_m['Mean-Shift']['de_recall_at_50']:.4f}` | `{s2_m['Mean-Shift']['sign_acc_top200']:.4f}` | `{s2_m['Mean-Shift']['wasserstein_1d']:.4f}` |",
+        f"| `Ridge-ChemMoA` | `{s2_m['Ridge-ChemMoA']['pearson_delta_mean']:.4f}` | `{split2['pooled_condition_pearson']['Ridge-ChemMoA']:.4f}` | `{s2_m['Ridge-ChemMoA']['systema_pearson_mean']:.4f}` | `{s2_m['Ridge-ChemMoA']['de_recall_at_50']:.4f}` | `{s2_m['Ridge-ChemMoA']['sign_acc_top200']:.4f}` | `{s2_m['Ridge-ChemMoA']['wasserstein_1d']:.4f}` |",
+        f"| `Zo1SingleCellOperator` | `{s2_m['Zo1SingleCellOperator']['pearson_delta_mean']:.4f}` | `{split2['pooled_condition_pearson']['Zo1SingleCellOperator']:.4f}` | `{s2_m['Zo1SingleCellOperator']['systema_pearson_mean']:.4f}` | `{s2_m['Zo1SingleCellOperator']['de_recall_at_50']:.4f}` | `{s2_m['Zo1SingleCellOperator']['sign_acc_top200']:.4f}` | `{s2_m['Zo1SingleCellOperator']['wasserstein_1d']:.4f}` |",
+        "",
+        f"- **MoA-Clustered Bootstrap (`Zo1 vs Ridge`, Systema Pearson, `N={pb2['n_clusters']}` MoAs):** `{pb2['mean_diff']:+.4f}` (`CI95 {pb2['ci95']}`).",
         "",
         "## 3. Split 3 — Unseen Dose Transport (`A549`)",
         "",
-        f"- **Dose Escalation (`{0.05}, {0.5} -> 5.0 uM`, `N={s3_hi['n_test']}`):** `Zo1` Pearson `{s3_hi['models']['Zo1SingleCellOperator']['pearson_delta_mean']:.4f}` vs `Ridge` `{s3_hi['models']['Ridge-ChemMoA']['pearson_delta_mean']:.4f}` vs `Mean-Shift` `{s3_hi['models']['Mean-Shift']['pearson_delta_mean']:.4f}` (Systema `{s3_hi['models']['Zo1SingleCellOperator']['systema_pearson_mean']:.4f}` vs Ridge `{s3_hi['models']['Ridge-ChemMoA']['systema_pearson_mean']:.4f}`).",
+        f"- **Dose Escalation (`{0.05}, {0.5} -> 5.0 uM`, `N={s3_hi['n_test']}`):** `Zo1` Pearson `{s3_hi['models']['Zo1SingleCellOperator']['pearson_delta_mean']:.4f}` vs `Ridge` `{s3_hi['models']['Ridge-ChemMoA']['pearson_delta_mean']:.4f}` vs `Mean-Shift` `{s3_hi['models']['Mean-Shift']['pearson_delta_mean']:.4f}` (Complete-case `{s3_hi['complete_case_sensitivity']['complete_case_genes']}` genes: `Zo1={s3_hi['complete_case_sensitivity'].get('Zo1_pearson')}`, `Ridge={s3_hi['complete_case_sensitivity'].get('Ridge_pearson')}`).",
         f"- **Dose De-escalation (`{0.5}, {5.0} -> 0.05 uM`, `N={s3_lo['n_test']}`):** `Zo1` Pearson `{s3_lo['models']['Zo1SingleCellOperator']['pearson_delta_mean']:.4f}` vs `Ridge` `{s3_lo['models']['Ridge-ChemMoA']['pearson_delta_mean']:.4f}`.",
         "",
         "## 4. Split 4 — Cross-Cell-Line Zero-Shot Transport (`A549 0.05 uM` -> `COLO 205`, `HT-29`, `SW480`)",
         "",
         "| Target Cell Line | `N` | `Mean-Shift` Pearson | `Ridge` Pearson | `Zo1SingleCellOperator` Pearson | `Zo1` Systema |",
         "|---|---:|---:|---:|---:|---:|",
-    ])
+    ]
     for cl, cv in split4_cells.items():
         md.append(f"| `{cl}` | `{cv['n_test']}` | `{cv['Mean-Shift']['pearson_delta_mean']:.4f}` | `{cv['Ridge-ChemMoA']['pearson_delta_mean']:.4f}` | `{cv['Zo1SingleCellOperator']['pearson_delta_mean']:.4f}` | `{cv['Zo1SingleCellOperator']['systema_pearson_mean']:.4f}` |")
     if head_to_head.get("status") == "COMPLETED":
+        hm = head_to_head["models_on_untouched_test_cohort"]
+        pbs = head_to_head["paired_bootstrap_by_drug"]
+        dv = head_to_head["dev_outer_grouped_router_checks"]
         md.extend([
             "",
-            f"## 5. Head-to-Head Official `google/cellgemma-e4b` GPU Cohort (`A549`, `N={head_to_head['n_held_out_conditions']}`)",
+            f"## 5. Untouched Held-Out Cohort (`N={head_to_head['n_held_out_conditions']}` conditions across `{head_to_head['n_held_out_unique_drugs']}` drugs; Dev=`{head_to_head['n_dev_conditions']}`)",
             "",
             "| Model | Pearson $\\Delta$ | Systema Pearson | DE Recall@50 | Sign Acc@200 | 1D Wass | Risk-Cov 50% |",
             "|---|---:|---:|---:|---:|---:|---:|",
         ])
-        for mname, mv in head_to_head["models"].items():
+        for mname, mv in hm.items():
             md.append(f"| `{mname}` | `{mv['pearson_delta_mean']:.4f}` | `{mv['systema_pearson_mean']:.4f}` | `{mv['de_recall_at_50']:.4f}` | `{mv['sign_acc_top200']:.4f}` | `{mv['wasserstein_1d']:.4f}` | `{mv['risk_cov_pearson_50pct']:.4f}` |")
-        rw = head_to_head["router_mean_oof_weights"]
         md.extend([
             "",
-            f"- **Router Nested OOF Mean Weights:** `CellGemma-E4B={rw['CellGemma-E4B']}`, `Zo-1={rw['Zo-1-Operator']}`, `Ridge={rw['Linear-Ridge']}`.",
-            f"- **Bootstrap `Zo1 vs CellGemma-E4B` (Pearson $\\Delta$):** `{head_to_head['paired_bootstrap']['Zo1_vs_CellGemma_pearson']['mean_diff']:+.4f}` (`CI95 {head_to_head['paired_bootstrap']['Zo1_vs_CellGemma_pearson']['ci95']}`).",
-            f"- **Bootstrap `Router vs Zo1` (Pearson $\\Delta$):** `{head_to_head['paired_bootstrap']['Router_vs_Zo1_pearson']['mean_diff']:+.4f}` (`CI95 {head_to_head['paired_bootstrap']['Router_vs_Zo1_pearson']['ci95']}`).",
+            f"- **Frozen Dev-Trained Router Weights (`Zo1 + Ridge`, zero test label access):** `{head_to_head['frozen_dev_router_mean_weights']}`",
+            f"- **Drug-Clustered Bootstrap `FrozenRouter vs Zo1`:** `{pbs['FrozenRouter_vs_Zo1_pearson']['mean_diff']:+.4f}` (`CI95 {pbs['FrozenRouter_vs_Zo1_pearson']['ci95']}`)",
+            f"- **Drug-Clustered Bootstrap `Zo1 vs CellGemma-E4B (PotentiallyExposed)`:** `{pbs['Zo1_vs_CellGemma_pearson']['mean_diff']:+.4f}` (`CI95 {pbs['Zo1_vs_CellGemma_pearson']['ci95']}`)",
+            f"- **Dev Outer Grouped Router Checks (`Zo1 OOF={dv['dev_Zo1_OOF_pearson']}`):** `LODO={dv['dev_Router_LODO_pearson']}`, `LOMO={dv['dev_Router_LOMO_pearson']}`.",
         ])
     (OUT_DIR / "CELLULAR_RESPONSE_BENCHMARK_REPORT.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print(f"Benchmark written to {OUT_DIR} in {runtime:.2f}s!", flush=True)

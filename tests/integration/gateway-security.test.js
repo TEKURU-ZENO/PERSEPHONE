@@ -7,7 +7,8 @@ import assert from 'assert';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { safeId } from '../../backend/node/server.js';
+import { safeId, verifyBearerToken, mintGatewayToken } from '../../backend/node/server.js';
+import { spawn } from 'child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const GATEWAY = 'http://127.0.0.1:3000';
@@ -54,6 +55,55 @@ export async function run() {
   assert.strictEqual(page.status, 200);
   assert.strictEqual(page.headers.get('x-content-type-options'), 'nosniff');
   assert.ok((page.headers.get('content-security-policy') || '').includes("frame-ancestors 'none'"));
+
+  // Invariant 12: Gateway token minting/verification & PERSEPHONE_REQUIRE_AUTH=1 enforcement
+  const testSecret = 'ci-gateway-hmac-secret-test-1234';
+  const prevSecret = process.env.PERSEPHONE_AUTH_SECRET;
+  process.env.PERSEPHONE_AUTH_SECRET = testSecret;
+  try {
+    const tok = mintGatewayToken('ci-gw-tester', 'researcher', ['CASE-1']);
+    assert.ok(tok && tok.startsWith('persephone_tok.'));
+    const goodCheck = verifyBearerToken(`Bearer ${tok}`, testSecret);
+    assert.strictEqual(goodCheck.valid, true);
+    assert.strictEqual(goodCheck.claims.sub, 'ci-gw-tester');
+    const badCheck = verifyBearerToken(`Bearer ${tok}tampered`, testSecret);
+    assert.strictEqual(badCheck.valid, false);
+  } finally {
+    if (prevSecret === undefined) delete process.env.PERSEPHONE_AUTH_SECRET;
+    else process.env.PERSEPHONE_AUTH_SECRET = prevSecret;
+  }
+
+  // Ephemeral auth-strict gateway instance must return 401 when unauthenticated
+  const authPort = 39871;
+  const authGw = spawn(process.execPath, [path.join(ROOT, 'backend', 'node', 'server.js')], {
+    env: {
+      ...process.env,
+      PERSEPHONE_GATEWAY_HOST: '127.0.0.1',
+      PERSEPHONE_GATEWAY_PORT: String(authPort),
+      PERSEPHONE_REQUIRE_AUTH: '1',
+      PERSEPHONE_AUTH_SECRET: testSecret,
+    },
+    stdio: 'ignore',
+  });
+  try {
+    let ready = false;
+    for (let i = 0; i < 20; i++) {
+      try {
+        const probe = await fetch(`http://127.0.0.1:${authPort}/`);
+        if (probe.status === 200) { ready = true; break; }
+      } catch (_) {}
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    assert.ok(ready, 'Auth-strict test gateway failed to start');
+    const unauthRecs = await fetch(`http://127.0.0.1:${authPort}/api/recommendations`);
+    assert.strictEqual(unauthRecs.status, 401);
+    const forgedRecs = await fetch(`http://127.0.0.1:${authPort}/api/recommendations`, {
+      headers: { Authorization: 'Bearer persephone_tok.e30.invalid' },
+    });
+    assert.strictEqual(forgedRecs.status, 401);
+  } finally {
+    authGw.kill();
+  }
 
   console.log('  ✔ gateway-security.test.js passed');
 }

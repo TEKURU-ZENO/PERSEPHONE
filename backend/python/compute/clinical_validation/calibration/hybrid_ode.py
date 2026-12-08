@@ -67,6 +67,8 @@ class Case:
     c1_t: np.ndarray = field(repr=False, default=None)
     c1_psa: np.ndarray = field(repr=False, default=None)
     c1_schedule: List[Tuple[float, float, int]] = field(repr=False, default=None)
+    prospective_only: bool = True
+    observed_future_schedule: Optional[List[Tuple[float, float, int]]] = field(repr=False, default=None)
 
 
 def dates_out_of_order(patient: IASPatient) -> bool:
@@ -87,9 +89,18 @@ def eligible(patient: IASPatient) -> bool:
     return len(c1) >= 4 and len(c2) >= 2 and not dates_out_of_order(patient)
 
 
-def build_case(patient: IASPatient, fitted: Optional[Dict[str, float]] = None, fit_cycle: int = 1) -> Case:
-    """The forecast of cycle fit_cycle + 1 from a model of cycle fit_cycle (cycle 1 to 2 by default). The c1_* fields
-    hold the fitted cycle, whichever it is."""
+def build_case(
+    patient: IASPatient,
+    fitted: Optional[Dict[str, float]] = None,
+    fit_cycle: int = 1,
+    *,
+    prospective_only: bool = True,
+) -> Case:
+    """
+    The forecast of cycle fit_cycle + 1 from a model of cycle fit_cycle (cycle 1 to 2 by default).
+    When `prospective_only=True`, the cycle-2 treatment schedule uses ONLY the prespecified
+    regimen status known at cycle-2 entry (t0) without leaking future PSA-triggered switches.
+    """
     c1_records = [m for m in patient.measurements if m.cycle == fit_cycle]
     c2_records = [m for m in patient.measurements if m.cycle == fit_cycle + 1]
     c1_valid = [m for m in c1_records if m.psa is not None and m.psa >= 0.0]
@@ -101,14 +112,19 @@ def build_case(patient: IASPatient, fitted: Optional[Dict[str, float]] = None, f
         fitted = fit_ias_patient(patient=patient, cycle_nums=[fit_cycle], n_restarts=FIT_RESTARTS, random_seed=FIT_SEED,
                                  run_profile_likelihood=False, fixed_f_R=FIXED_F_R).fitted_parameters
     t0_c1 = c1_records[0].elapsed_days
+    obs_future_sched = _build_treatment_schedule(c2_records)
+    dur_c2 = float(t_obs[-1]) if len(t_obs) else 1.0
+    entry_status = int(c2_records[0].treatment_status) if c2_records else 1
+    sched = [(0.0, max(1.0, dur_c2), entry_status)] if prospective_only else obs_future_sched
     return Case(
         patient_id=patient.patient_id, cohort=patient.cohort, split=split_of(patient), params=dict(fitted),
         K=max(200.0, 2.5 * float(max(m.psa for m in c1_valid))),
         K_leaky=max(200.0, 2.5 * float(np.max(psa))),
-        v0=max(1e-2, float(psa[0])), schedule=_build_treatment_schedule(c2_records), t_obs=t_obs, psa_obs=psa,
-        duration=float(t_obs[-1]) if len(t_obs) else 1.0, lvcf=float(c1_valid[-1].psa),
+        v0=max(1e-2, float(psa[0])), schedule=sched, t_obs=t_obs, psa_obs=psa,
+        duration=dur_c2, lvcf=float(c1_valid[-1].psa),
         c1_t=np.array([m.elapsed_days - t0_c1 for m in c1_valid], dtype=float),
         c1_psa=np.array([m.psa for m in c1_valid], dtype=float), c1_schedule=_build_treatment_schedule(c1_records),
+        prospective_only=bool(prospective_only), observed_future_schedule=obs_future_sched,
     )
 
 
@@ -151,26 +167,41 @@ class Correction(torch.nn.Module):
 
 
 class Batch:
-    """Several patients on one half-day grid, so RK4 steps run for all of them at once."""
+    """Event-aligned variable-dt RK4 integrator in PyTorch so treatment switches and observations are exact."""
 
     def __init__(self, cases: Sequence[Case]):
         self.cases = list(cases)
-        steps = int(np.ceil(max(c.duration for c in self.cases) / DT)) + 1
+        max_dur = max(float(c.duration) for c in self.cases)
+        # Collect sorted union of half-day grid points, ALL treatment switch boundaries, and ALL observation times
+        pts = set(np.round(np.arange(int(np.ceil(max_dur / DT)) + 1) * DT, 6).tolist())
+        for c in self.cases:
+            for (s, e, _) in c.schedule:
+                if 0.0 <= s <= max_dur:
+                    pts.add(round(float(s), 6))
+                if 0.0 <= e <= max_dur:
+                    pts.add(round(float(e), 6))
+            for tv in c.t_obs:
+                if 0.0 <= tv <= max_dur:
+                    pts.add(round(float(tv), 6))
+        mesh = np.array(sorted(pts), dtype=np.float64)
+        self.mesh = mesh
+        self.dt_steps = torch.tensor(np.diff(mesh), dtype=torch.float32)
+        steps = len(mesh)
         B = len(self.cases)
-        tx = np.zeros((B, steps), dtype=np.float32)
-        since = np.zeros((B, steps), dtype=np.float32)
+        tx = np.zeros((B, steps - 1), dtype=np.float32)
+        since = np.zeros((B, steps - 1), dtype=np.float32)
         for b, c in enumerate(self.cases):
-            grid = np.arange(steps) * DT
-            for i, t in enumerate(grid):
+            for i in range(steps - 1):
+                t_mid = 0.5 * (mesh[i] + mesh[i + 1])
                 current = None
                 for (start, end, status) in c.schedule:
-                    if start - 1e-9 <= t < end - 1e-9:
+                    if start - 1e-9 <= t_mid < end - 1e-9:
                         current = (start, status)
                         break
-                if current is None:  # past the last interval: hold the last status
+                if current is None:
                     current = (c.schedule[-1][0], c.schedule[-1][2]) if c.schedule else (0.0, 0)
                 tx[b, i] = current[1]
-                since[b, i] = (t - current[0]) / 365.0
+                since[b, i] = (mesh[i] - current[0]) / 365.0
         self.tx, self.since, self.steps = torch.tensor(tx), torch.tensor(since), steps
         key = lambda k: torch.tensor([c.params[k] for c in self.cases], dtype=torch.float32)
         self.rS, self.rR, self.kS = key("alpha1"), key("alpha2"), key("ES")
@@ -178,16 +209,18 @@ class Batch:
         self.K = torch.tensor([c.K for c in self.cases], dtype=torch.float32)
         v0 = torch.tensor([c.v0 for c in self.cases], dtype=torch.float32)
         self.S0, self.R0 = (1.0 - self.fR) * v0, self.fR * v0
-        # Scored points: index 1 onward, at the nearest grid step.
-        self.obs_index = [np.rint(c.t_obs[1:] / DT).astype(int) for c in self.cases]
+        mesh_idx = {round(float(v), 6): k for k, v in enumerate(mesh)}
+        self.obs_index_full = [np.array([mesh_idx[round(float(tv), 6)] for tv in c.t_obs], dtype=int) for c in self.cases]
+        self.obs_index = [idx[1:] for idx in self.obs_index_full]
         self.obs_log = [torch.tensor(np.log(c.psa_obs[1:] + EPSILON), dtype=torch.float32) for c in self.cases]
 
     def simulate(self, model: Optional[Correction]) -> torch.Tensor:
-        """Total PSA (S + R) at every grid step, shape [patients, steps]."""
+        """Total PSA (S + R) at every event-aligned mesh node, shape [patients, steps]."""
         S, R = self.S0.clone(), self.R0.clone()
         out = [S + R]
         for i in range(self.steps - 1):
             tx, since = self.tx[:, i], self.since[:, i]
+            dt = self.dt_steps[i]
 
             def rhs(s, r):
                 s, r = torch.clamp(s, min=0.0), torch.clamp(r, min=0.0)
@@ -201,16 +234,15 @@ class Batch:
                 return ds, dr
 
             k1s, k1r = rhs(S, R)
-            k2s, k2r = rhs(S + 0.5 * DT * k1s, R + 0.5 * DT * k1r)
-            k3s, k3r = rhs(S + 0.5 * DT * k2s, R + 0.5 * DT * k2r)
-            k4s, k4r = rhs(S + DT * k3s, R + DT * k3r)
-            S = torch.clamp(S + DT / 6.0 * (k1s + 2 * k2s + 2 * k3s + k4s), min=0.0)
-            R = torch.clamp(R + DT / 6.0 * (k1r + 2 * k2r + 2 * k3r + k4r), min=0.0)
+            k2s, k2r = rhs(S + 0.5 * dt * k1s, R + 0.5 * dt * k1r)
+            k3s, k3r = rhs(S + 0.5 * dt * k2s, R + 0.5 * dt * k2r)
+            k4s, k4r = rhs(S + dt * k3s, R + dt * k3r)
+            S = torch.clamp(S + dt / 6.0 * (k1s + 2 * k2s + 2 * k3s + k4s), min=0.0)
+            R = torch.clamp(R + dt / 6.0 * (k1r + 2 * k2r + 2 * k3r + k4r), min=0.0)
             out.append(S + R)
         return torch.stack(out, dim=1)
 
     def scored(self, total: torch.Tensor) -> List[torch.Tensor]:
-        """Predicted log-PSA at each patient's scored points."""
         return [torch.log(torch.clamp(total[b, idx], min=EPSILON) + EPSILON) for b, idx in enumerate(self.obs_index)]
 
     def loss(self, model: Optional[Correction]) -> torch.Tensor:
@@ -223,19 +255,23 @@ class Batch:
         return np.array([float(torch.sqrt(((p - o) ** 2).mean())) for p, o in zip(preds, self.obs_log)])
 
     def forecasts(self, model: Optional[Correction]) -> List[np.ndarray]:
-        """Full forecast at each patient's observation times (index 0 included), for metrics."""
+        """Full forecast at each patient's exact observation times (index 0 included)."""
         with torch.no_grad():
             total = self.simulate(model).numpy()
-        return [np.maximum(EPSILON, total[b, np.rint(c.t_obs / DT).astype(int)]) for b, c in enumerate(self.cases)]
+        return [np.maximum(EPSILON, total[b, self.obs_index_full[b]]) for b in range(len(self.cases))]
 
 
 def integrator_check(cases: Sequence[Case]) -> Dict[str, float]:
-    """With the correction off, the RK4 grid forecast must match the existing simulator at the scored points."""
+    """With the correction off, the event-aligned RK4 grid MUST match scipy at BOTH median and max discrepancy."""
     batch = Batch(cases)
     grid = batch.forecasts(None)
     diffs = np.concatenate([np.abs(np.log(g[1:] + EPSILON) - np.log(lv_forecast(c)[1:] + EPSILON)) for g, c in zip(grid, cases)])
-    return {"median_abs_log_difference": round(float(np.median(diffs)), 5), "max_abs_log_difference": round(float(np.max(diffs)), 5),
-            "points": int(len(diffs)), "passed": bool(np.median(diffs) < 0.01)}
+    return {
+        "median_abs_log_difference": round(float(np.median(diffs)), 5),
+        "max_abs_log_difference": round(float(np.max(diffs)), 5),
+        "points": int(len(diffs)),
+        "passed": bool(np.median(diffs) < 0.01 and np.max(diffs) < 0.05),
+    }
 
 
 def train_correction(train: Sequence[Case], val: Sequence[Case], seed: int, max_epochs: int = 200, patience: int = 30,

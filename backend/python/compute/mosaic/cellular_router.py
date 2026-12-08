@@ -19,7 +19,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 from scipy.optimize import minimize
-from sklearn.model_selection import KFold
+from sklearn.model_selection import GroupKFold, KFold
 from sklearn.preprocessing import StandardScaler
 
 
@@ -92,27 +92,30 @@ class AdaptiveCellularResponseRouter:
         X_ctx_s: np.ndarray,
         preds_stack: np.ndarray,  # [N, 3, G]
         y_true: np.ndarray,       # [N, G]
+        observed_mask: Optional[np.ndarray] = None,
     ) -> Tuple[np.ndarray, np.ndarray]:
         n, m, g = preds_stack.shape
         f = X_ctx_s.shape[1]
+        mask = np.isfinite(y_true) if observed_mask is None else (np.asarray(observed_mask, dtype=bool) & np.isfinite(y_true))
+        y_safe = np.where(mask, y_true, 0.0)
+        mask_f = mask.astype(np.float64)
+        denom = float(max(1.0, np.sum(mask_f)))
 
         def _loss_and_grad(params: np.ndarray) -> Tuple[float, np.ndarray]:
             W = params[: f * m].reshape(f, m)
             b = params[f * m :]
             logits = X_ctx_s @ W + b
             weights = self._softmax(logits)  # [N, 3]
-            # Weighted mixture [N, G]
             y_hat = np.einsum("nm,nmg->ng", weights, preds_stack)
-            diff = y_hat - y_true
-            mse = float(np.mean(diff ** 2))
+            diff = (y_hat - y_safe) * mask_f
+            mse = float(np.sum(diff ** 2) / denom)
             reg = self.l2_reg * float(np.sum(W ** 2))
             loss = mse + reg
 
-            # Backprop through softmax into W and b cleanly
-            d_yhat = (2.0 / float(n * g)) * diff                 # [N, G]
-            d_w = np.einsum("ng,nmg->nm", d_yhat, preds_stack)    # [N, 3]
+            d_yhat = (2.0 / denom) * diff
+            d_w = np.einsum("ng,nmg->nm", d_yhat, preds_stack)
             dot = np.sum(d_w * weights, axis=1, keepdims=True)
-            d_logits = weights * (d_w - dot)                      # [N, 3]
+            d_logits = weights * (d_w - dot)
             gW = X_ctx_s.T @ d_logits + 2.0 * self.l2_reg * W
             gb = np.sum(d_logits, axis=0)
             return loss, np.concatenate([gW.ravel(), gb])
@@ -123,6 +126,67 @@ class AdaptiveCellularResponseRouter:
         b_opt = res.x[f * m :]
         return W_opt, b_opt
 
+    def fit(
+        self,
+        delta_cg: np.ndarray,
+        delta_zo1: np.ndarray,
+        delta_lin: np.ndarray,
+        y_true: np.ndarray,
+        zo1_reliability: Sequence[float],
+        dose_um: Sequence[float],
+        target_known_flags: Sequence[float],
+        *,
+        observed_mask: Optional[np.ndarray] = None,
+    ) -> "AdaptiveCellularResponseRouter":
+        """Fits and freezes router parameters strictly on an independent development set."""
+        X_ctx = self.build_context_features(
+            delta_cg, delta_zo1, delta_lin, zo1_reliability, dose_um, target_known_flags
+        )
+        preds_stack = np.stack([delta_cg, delta_zo1, delta_lin], axis=1)
+        self._scaler = StandardScaler().fit(X_ctx)
+        self._W_logits, self._b_logits = self._fit_logits(
+            self._scaler.transform(X_ctx), preds_stack, y_true, observed_mask=observed_mask
+        )
+        return self
+
+    def predict(
+        self,
+        delta_cg: np.ndarray,
+        delta_zo1: np.ndarray,
+        delta_lin: np.ndarray,
+        zo1_reliability: Sequence[float],
+        dose_um: Sequence[float],
+        target_known_flags: Sequence[float],
+    ) -> Dict[str, Any]:
+        """Applies frozen router weights to unseen conditions without touching test labels."""
+        if self._scaler is None or self._W_logits is None or self._b_logits is None:
+            raise RuntimeError("AdaptiveCellularResponseRouter must be fitted before predict().")
+        X_ctx = self.build_context_features(
+            delta_cg, delta_zo1, delta_lin, zo1_reliability, dose_um, target_known_flags
+        )
+        preds_stack = np.stack([delta_cg, delta_zo1, delta_lin], axis=1)
+        weights = self._softmax(self._scaler.transform(X_ctx) @ self._W_logits + self._b_logits)
+        preds = np.einsum("nm,nmg->ng", weights, preds_stack)
+        reliability_index = np.maximum(
+            np.asarray(zo1_reliability, dtype=np.float64),
+            0.5 * (X_ctx[:, 3] + np.asarray(target_known_flags, dtype=np.float64) * 0.4),
+        )
+        abstained = reliability_index < self.tau_abstain
+        return {
+            "predictions": preds,
+            "weights": weights,
+            "mean_weights": {
+                "CellGemma-E4B": round(float(np.mean(weights[:, 0])), 4),
+                "Zo-1-Operator": round(float(np.mean(weights[:, 1])), 4),
+                "Linear-Ridge": round(float(np.mean(weights[:, 2])), 4),
+            },
+            "reliability_index": reliability_index,
+            "abstained": abstained,
+            "abstain_rate": round(float(np.mean(abstained)), 4) if len(abstained) else 0.0,
+            "epistemic_class": "EXPERIMENTAL_CANCER_MODEL",
+            "clinical_translation_allowed": False,
+        }
+
     def cross_fit_and_predict(
         self,
         delta_cg: np.ndarray,
@@ -132,35 +196,46 @@ class AdaptiveCellularResponseRouter:
         zo1_reliability: Sequence[float],
         dose_um: Sequence[float],
         target_known_flags: Sequence[float],
+        *,
+        groups: Optional[Sequence[str]] = None,
+        observed_mask: Optional[np.ndarray] = None,
     ) -> Dict[str, Any]:
         """
-        Strict nested out-of-fold fitting: every evaluation sample receives router weights
-        fitted ONLY on the other `K - 1` folds, preventing any weight-training leakage.
+        Grouped out-of-fold router cross-fitting: when `groups` (e.g. drug names or MoAs)
+        is supplied, GroupKFold keeps every dose/replicate of the same group together.
         """
         X_ctx = self.build_context_features(
             delta_cg, delta_zo1, delta_lin, zo1_reliability, dose_um, target_known_flags
         )
-        preds_stack = np.stack([delta_cg, delta_zo1, delta_lin], axis=1)  # [N, 3, G]
+        preds_stack = np.stack([delta_cg, delta_zo1, delta_lin], axis=1)
         n, _, g = preds_stack.shape
+        mask = np.isfinite(y_true) if observed_mask is None else (np.asarray(observed_mask, dtype=bool) & np.isfinite(y_true))
 
-        k_eff = min(self.n_oof_folds, max(2, n // 4))
-        kf = KFold(n_splits=k_eff, shuffle=True, random_state=42)
+        if groups is not None:
+            g_arr = np.asarray([str(x) for x in groups])
+            k_eff = min(self.n_oof_folds, max(2, len(set(g_arr))))
+            splits = list(GroupKFold(n_splits=k_eff).split(X_ctx, groups=g_arr))
+        else:
+            k_eff = min(self.n_oof_folds, max(2, n // 4))
+            splits = list(KFold(n_splits=k_eff, shuffle=True, random_state=42).split(X_ctx))
 
         oof_pred = np.zeros((n, g), dtype=np.float64)
         oof_weights = np.zeros((n, 3), dtype=np.float64)
 
-        for tr_idx, te_idx in kf.split(X_ctx):
+        for tr_idx, te_idx in splits:
             sc = StandardScaler().fit(X_ctx[tr_idx])
-            W_f, b_f = self._fit_logits(sc.transform(X_ctx[tr_idx]), preds_stack[tr_idx], y_true[tr_idx])
+            W_f, b_f = self._fit_logits(
+                sc.transform(X_ctx[tr_idx]), preds_stack[tr_idx], y_true[tr_idx], observed_mask=mask[tr_idx]
+            )
             w_te = self._softmax(sc.transform(X_ctx[te_idx]) @ W_f + b_f)
             oof_weights[te_idx] = w_te
             oof_pred[te_idx] = np.einsum("nm,nmg->ng", w_te, preds_stack[te_idx])
 
-        # Fit final deployment router parameters on all available OOF predictions
         self._scaler = StandardScaler().fit(X_ctx)
-        self._W_logits, self._b_logits = self._fit_logits(self._scaler.transform(X_ctx), preds_stack, y_true)
+        self._W_logits, self._b_logits = self._fit_logits(
+            self._scaler.transform(X_ctx), preds_stack, y_true, observed_mask=mask
+        )
 
-        # Abstention check when BOTH Zo-1 kernel reliability and model agreement fall below floor
         reliability_index = np.maximum(
             np.asarray(zo1_reliability, dtype=np.float64),
             0.5 * (X_ctx[:, 3] + np.asarray(target_known_flags, dtype=np.float64) * 0.4),

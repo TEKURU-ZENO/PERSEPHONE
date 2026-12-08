@@ -50,7 +50,10 @@ jobs:
         run: docker compose config --quiet
       - name: Build both images
         run: docker compose build
-      - name: Start the stack and check the gateway reaches the compute runtime
+      - name: Start the stack and check gateway-to-SCR authenticated container roundtrip
+        env:
+          PERSEPHONE_AUTH_SECRET: ci-container-hmac-secret-test
+          PERSEPHONE_CASE_STORE_KEY: ci-container-case-store-key-32bytes
         run: |
           docker compose up -d
           for i in $(seq 1 60); do
@@ -58,6 +61,9 @@ jobs:
             sleep 2
           done
           curl -sf http://127.0.0.1:3000/api/v1/python/health
+          curl -sf -X POST http://127.0.0.1:3000/api/v1/python/cases/save -H "Content-Type: application/json" -d '{"id":"CI-CONTAINER-01","cancer_type":"NSCLC","stage":"Stage IV"}'
+          curl -sf http://127.0.0.1:3000/api/v1/python/cases | grep -q "CI-CONTAINER-01"
+          curl -sf -X POST http://127.0.0.1:3000/api/v1/python/cases/delete -H "Content-Type: application/json" -d '{"id":"CI-CONTAINER-01"}'
       - name: Print container logs on failure
         if: failure()
         run: docker compose logs

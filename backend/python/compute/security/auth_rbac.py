@@ -92,6 +92,21 @@ class SecurityTokenManager:
         env_secret = os.getenv("PERSEPHONE_AUTH_SECRET", "").strip()
         if env_secret:
             return env_secret.encode("utf-8")
+        secret_file = os.getenv("PERSEPHONE_AUTH_SECRET_FILE", "").strip()
+        if secret_file:
+            p = Path(secret_file)
+            if p.is_file():
+                val = p.read_text(encoding="utf-8").strip()
+                if val:
+                    return val.encode("utf-8")
+            p.parent.mkdir(parents=True, exist_ok=True)
+            generated = secrets.token_hex(32)
+            p.write_text(generated + "\n", encoding="utf-8")
+            try:
+                os.chmod(p, 0o640)
+            except OSError:
+                pass
+            return generated.encode("utf-8")
         return cls._EPHEMERAL_SECRET
 
     @classmethod

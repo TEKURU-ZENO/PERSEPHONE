@@ -1,45 +1,54 @@
 {
   "programme_id": "PERSEPHONE-MOSAIC-V2-CORRECTED",
-  "generated_utc": "2026-12-07T06:26:32Z",
-  "runtime_seconds": 381.35,
+  "generated_utc": "2026-12-08T07:25:17Z",
+  "runtime_seconds": 83.33,
   "historical_v1_preserved": "research/evidence_extensions/mosaic/mosaic_evaluation_results.json",
   "preregistration": "research/preregistration/mosaic_v2_corrected.md",
   "corrected_oak_causal_target_trial": {
     "arm_mapping_verified": {
-      "Study_4_Arm_1_Docetaxel_n": 321,
-      "Study_4_Arm_2_Atezolizumab_n": 368,
-      "excluded_without_landmark_scan": 12,
-      "raw_shrink_docetaxel": 0.243,
-      "raw_shrink_atezolizumab": 0.1929
+      "Study_4_Arm_1_Docetaxel_n": 324,
+      "Study_4_Arm_2_Atezolizumab_n": 376,
+      "missing_post_baseline_scan_docetaxel": 1,
+      "missing_post_baseline_scan_atezolizumab": 0,
+      "raw_shrink_docetaxel": 0.2438,
+      "raw_shrink_atezolizumab": 0.1968
+    },
+    "informative_censoring_sensitivity": {
+      "endpoint_disclaimer": "Single best-observed target-lesion >=30% shrinkage proxy only; NOT confirmed overall RECIST 1.1 response.",
+      "nonresponder_imputed_unadjusted_diff": -0.04627,
+      "manski_worst_case_bounds": [
+        -0.04935,
+        -0.04627
+      ]
     },
     "causal_result": {
       "status": "IDENTIFIED_AIPW_ESTIMATE",
       "sample_sizes": {
-        "total": 689,
-        "treated_A1": 368,
-        "control_A0": 321
+        "total": 700,
+        "treated_A1": 376,
+        "control_A0": 324
       },
       "causal_estimand": {
-        "ate_aipw": -0.05233,
-        "ate_se": 0.03174,
+        "ate_aipw": -0.04643,
+        "ate_se": 0.03147,
         "ate_ci95": [
-          -0.11454,
-          0.00988
+          -0.10811,
+          0.01526
         ],
-        "adjusted_treated_mean": 0.1901,
-        "adjusted_control_mean": 0.2425,
-        "naive_unadjusted_diff": -0.05006
+        "adjusted_treated_mean": 0.197,
+        "adjusted_control_mean": 0.2434,
+        "naive_unadjusted_diff": -0.04702
       },
       "positivity_and_confounding": {
         "overlap_fraction_in_0.05_0.95": 1.0,
-        "min_propensity": 0.4697,
-        "max_propensity": 0.6022,
+        "min_propensity": 0.4629,
+        "max_propensity": 0.5917,
         "positivity_gate_passed": true,
-        "e_value_point_estimate": 1.868,
+        "e_value_point_estimate": 1.775,
         "negative_control_check": {
           "negative_control_outcome": "Baseline target lesion > 55 mm",
-          "nc_ate": 0.00658,
-          "nc_se": 0.01035,
+          "nc_ate": 0.00809,
+          "nc_se": 0.01017,
           "null_effect_consistent": true
         }
       }
@@ -128,6 +137,9 @@
       "lvcf_median_log_psa_rmse": 1.5828,
       "conformal_pi80_coverage": 0.8482,
       "conformal_pi95_coverage": 0.9888,
+      "mean_pi80_width": 8.3404,
+      "mean_pi95_width": 15.2131,
+      "model_structure_note": "4 free kinetic parameters fitted to 1 scalar PSA series; immune/organ state variables are contextual inputs.",
       "honest_verdict": "BASELINE_RETAINED (LVCF lower median error)"
     },
     "external_center_shaw": {
@@ -138,6 +150,9 @@
       "lvcf_median_log_psa_rmse": 1.1182,
       "conformal_pi80_coverage": 0.9124,
       "conformal_pi95_coverage": 0.9927,
+      "mean_pi80_width": 10.5524,
+      "mean_pi95_width": 19.2479,
+      "model_structure_note": "4 free kinetic parameters fitted to 1 scalar PSA series; immune/organ state variables are contextual inputs.",
       "honest_verdict": "BASELINE_RETAINED (LVCF lower median error)"
     }
   }

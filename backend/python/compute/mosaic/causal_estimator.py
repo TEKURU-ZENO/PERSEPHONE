@@ -201,7 +201,32 @@ class CausalTreatmentEffectEstimator:
                 "null_effect_consistent": bool(nc_null_covered),
             }
 
-        # Fit full nuisance + CATE projection on out-of-fold pseudo-outcomes `psi`
+        # Fit full nuisance + CATE projection on out-of-fold pseudo-outcomes `psi`,
+        # AND compute genuine strictly out-of-fold CATE predictions via training folds only.
+        oof_cate_preds = np.zeros(n, dtype=np.float64)
+        for tr_idx, te_idx in skf.split(X_arr, a_arr):
+            sc_c = StandardScaler()
+            X_tr_c = sc_c.fit_transform(X_arr[tr_idx])
+            X_te_c = sc_c.transform(X_arr[te_idx])
+            # Re-compute training-fold-only nuisance pseudo-outcomes via inner folds so test samples never influence psi_tr
+            inner_k = min(3, max(2, min(int(np.sum(a_arr[tr_idx] == 1)), int(np.sum(a_arr[tr_idx] == 0))) // 2))
+            psi_tr = np.zeros(len(tr_idx), dtype=np.float64)
+            in_skf = StratifiedKFold(n_splits=inner_k, shuffle=True, random_state=self.random_state)
+            for itr, ite in in_skf.split(X_tr_c, a_arr[tr_idx]):
+                a_itr, y_itr = a_arr[tr_idx][itr], y_arr[tr_idx][itr]
+                if np.sum(a_itr == 1) < 2 or np.sum(a_itr == 0) < 2:
+                    continue
+                p_in = LogisticRegression(C=1.0, max_iter=1000, random_state=self.random_state).fit(X_tr_c[itr], a_itr)
+                e_ite = np.clip(p_in.predict_proba(X_tr_c[ite])[:, 1], lo, hi)
+                m1_in = self._fit_outcome_model(X_tr_c[itr][a_itr == 1], y_itr[a_itr == 1], self._binary_outcome, self.random_state)
+                m0_in = self._fit_outcome_model(X_tr_c[itr][a_itr == 0], y_itr[a_itr == 0], self._binary_outcome, self.random_state)
+                mu1_ite = self._predict_outcome(m1_in, X_tr_c[ite], self._binary_outcome)
+                mu0_ite = self._predict_outcome(m0_in, X_tr_c[ite], self._binary_outcome)
+                a_ite, y_ite = a_arr[tr_idx][ite], y_arr[tr_idx][ite]
+                psi_tr[ite] = (mu1_ite - mu0_ite) + (a_ite / e_ite) * (y_ite - mu1_ite) - ((1 - a_ite) / (1.0 - e_ite)) * (y_ite - mu0_ite)
+            c_fold = Ridge(alpha=25.0, random_state=self.random_state).fit(X_tr_c, psi_tr)
+            oof_cate_preds[te_idx] = c_fold.predict(X_te_c)
+
         self._scaler = StandardScaler().fit(X_arr)
         X_full_s = self._scaler.transform(X_arr)
         self._prop_full = LogisticRegression(C=1.0, max_iter=1000, random_state=self.random_state).fit(X_full_s, a_arr)
@@ -239,7 +264,8 @@ class CausalTreatmentEffectEstimator:
                 "e_value_point_estimate": round(e_val, 3),
                 "negative_control_check": nc_summary,
             },
-            "oof_cate_predictions": self._cate_ridge.predict(X_full_s).tolist(),
+            "oof_cate_predictions": oof_cate_preds.tolist(),
+            "in_sample_cate_fitted": self._cate_ridge.predict(X_full_s).tolist(),
             "oof_prognostic_risk": mu_prog_hat.tolist(),
         }
         return self._fitted_summary

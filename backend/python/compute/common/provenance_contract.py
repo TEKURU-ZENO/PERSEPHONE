@@ -271,7 +271,8 @@ def inspect_for_synthetic_contamination(
     )
 
     return {
-        "valid_for_scientific_pipeline": len(matched_markers) == 0,
+        "valid_for_scientific_pipeline": False,
+        "valid_for_exploratory_workstation": len(matched_markers) == 0,
         "is_legacy_or_synthetic_fixture": len(matched_markers) > 0,
         "synthetic_markers": matched_markers,
         "contract": contract.to_dict(),

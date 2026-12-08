@@ -338,12 +338,15 @@ class BayesianStateEstimator:
                     "immune_context": round(float(last_state[5]), 4),
                     "organ_reserve": round(float(last_state[6]), 4),
                 },
+                "model_structure_disclosure": "Fits 4 free kinetic parameters (r_s, r_r, k_kill, f_r) to 1 scalar longitudinal observable; immune_context and organ_reserve are supplied contextual assumptions, not independently inferred state variables.",
                 "forecast": {
                     "times_days": [float(x) for x in t_fc],
                     "map_raw": [round(float(x), 4) for x in map_fc_raw],
                     "map_transformed": [round(float(x), 4) for x in map_fc_trans],
                     "pi80_transformed": [[round(float(a), 4), round(float(b), 4)] for a, b in zip(lo80, hi80)],
                     "pi95_transformed": [[round(float(a), 4), round(float(b), 4)] for a, b in zip(lo95, hi95)],
+                    "mean_pi80_width": round(float(np.mean(hi80 - lo80)), 4) if len(hi80) else None,
+                    "mean_pi95_width": round(float(np.mean(hi95 - lo95)), 4) if len(hi95) else None,
                     "log_transformed": log_transform,
                 },
             }
@@ -379,6 +382,7 @@ class BayesianStateEstimator:
                 "immune_context": round(float(last_state[5]), 4),
                 "organ_reserve": round(float(last_state[6]), 4),
             },
+            "model_structure_disclosure": "Fits 4 free kinetic parameters (r_s, r_r, k_kill, f_r) to 1 scalar longitudinal observable; immune_context and organ_reserve are supplied contextual assumptions, not independently inferred state variables.",
             "latent_state_summary": {
                 "clonal_fraction_sensitive": round(float(last_state[0]), 4),
                 "clonal_fraction_resistant": round(float(last_state[1]), 4),
@@ -394,6 +398,8 @@ class BayesianStateEstimator:
                 "map_transformed": [round(float(x), 4) for x in map_fc_trans],
                 "pi80_transformed": [[round(float(a), 4), round(float(b), 4)] for a, b in zip(lo80, hi80)],
                 "pi95_transformed": [[round(float(a), 4), round(float(b), 4)] for a, b in zip(lo95, hi95)],
+                "mean_pi80_width": round(float(np.mean(hi80 - lo80)), 4) if len(hi80) else None,
+                "mean_pi95_width": round(float(np.mean(hi95 - lo95)), 4) if len(hi95) else None,
                 "log_transformed": log_transform,
             },
         }

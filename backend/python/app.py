@@ -207,6 +207,14 @@ class SCRHTTPRequestHandler(BaseHTTPRequestHandler):
     if not decision.allowed:
       self._send(decision.status_code, {"error": decision.reason})
       return
+    if path == '/cases':
+      scope_ctx = {
+        "_actor_id": decision.actor_id,
+        "_actor_role": decision.role,
+        "_case_scopes": list(decision.case_scopes),
+      }
+      self._send(*run_handler(f"GET {path}", lambda: handler(scope_ctx)))
+      return
     self._send(*run_handler(f"GET {path}", handler))
 
   def do_POST(self):
@@ -240,7 +248,12 @@ class SCRHTTPRequestHandler(BaseHTTPRequestHandler):
       self._send(decision.status_code, {"error": decision.reason})
       return
     if path in ('/cases/save', '/cases/get', '/cases/delete'):
-      data = {**data, "_actor_id": decision.actor_id, "_actor_role": decision.role}
+      data = {
+        **data,
+        "_actor_id": decision.actor_id,
+        "_actor_role": decision.role,
+        "_case_scopes": list(decision.case_scopes),
+      }
 
     self._send(*run_handler(f"POST {path}", lambda: handler(data)))
 

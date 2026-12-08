@@ -46,11 +46,11 @@
 
 - **MOSAIC v2 Corrected Report:** `research/evidence_extensions/mosaic_v2/MOSAIC_V2_CORRECTED_REPORT.md` (Historical v1 preserved untouched at `research/evidence_extensions/mosaic/mosaic_evaluation_results.json`)
 - **Fixed-Landmark `OAK` (`Study_4`) Early-Kinetics Ablation (`N=674`, `15` early dropouts disclosed):** Clinical Baseline `AUROC=0.487` (`Brier=0.1623`) -> Early Kinetics Specialist `AUROC=0.86` -> Kinetics + Nested CATE `AUROC=0.8586` -> **Config 4 (`+ Mechanistic`, calibration improvement only) `AUROC=0.8597` (`Brier=0.0975`, `ECE=0.0273`)**; `Delta AUROC (4 vs 3) = +0.0011` (`CI95 [-0.0007, 0.0037]`).
-- **Target-Trial `AIPW` (`Study_4` Verified Arms Only: `Arm_1` Docetaxel `N=321` vs `Arm_2` Atezolizumab `N=368`):** `ATE=-0.05233` (95% CI `[-0.11454, 0.00988]`), `E-value=1.868`.
-- **Bayesian Twin & Retained Baselines:** Strict `PatientSpecificCalibrated ==> Identifiable` invariant + split-conformal coverage (`PI80=84.8%/91.2%`, `PI95=98.9%/99.3%`), with `LVCF` retained on longitudinal PSA/CT forecasting and `DenseNet121` (`0.6759` vs `0.6541` Dice) retained on external hospital segmentation.
-- **Tahoe-100M Cellular Response Benchmark (`EXPERIMENTAL_CANCER_MODEL`, `clinical_translation_allowed=False`, `15084` genes):** Report at `research/evidence_extensions/cellular_benchmark/CELLULAR_RESPONSE_BENCHMARK_REPORT.md`.
-  - *Unseen MoA (`A549`, `22` mechanisms, structure-only features):* `Zo1SingleCellOperator` `Pearson=0.3968` (`Systema=0.28`) vs `Ridge-ChemMoA` `0.3402` (`Systema=0.1696`).
-  - *GPU Head-to-Head (`N=16` held-out `A549` conditions):* `Ridge` `Pearson=0.3204` / `Zo1` `0.3146` (`Systema=0.1112`) / `AdaptiveRouter` `0.3186` vs `Official google/cellgemma-e4b` `0.0819` (`Systema=0.042`; `Zo1 vs CellGemma` `mean_diff=+0.2327`, `CI95 [0.1885, 0.2746]`).
+- **Target-Trial `AIPW` (`Study_4` Verified Arms Only: `Arm_1` Docetaxel `N=324` vs `Arm_2` Atezolizumab `N=376`):** Baseline-only ITT `ATE=-0.04643` (95% CI `[-0.10811, 0.01526]`), `E-value=1.775`, Manski censoring bounds `[-0.04935, -0.04627]`.
+- **Bayesian Twin & Retained Baselines:** Strict `PatientSpecificCalibrated ==> Identifiable` invariant (`External Shaw identifiable=66.7%`) + split-conformal coverage (`PI80=84.8%/91.2%`, `PI95=98.9%/99.3%`), with `LVCF` retained on longitudinal PSA/CT forecasting and `DenseNet121` (`0.6759` vs `0.6541` Dice) retained on external hospital segmentation.
+- **Tahoe-100M Cellular Response Benchmark (`EXPERIMENTAL_CANCER_MODEL`, `clinical_translation_allowed=False`, inside-fold `>=85%` panels ~`15084` genes, zero `nan_to_num`):** Report at `research/evidence_extensions/cellular_benchmark/CELLULAR_RESPONSE_BENCHMARK_REPORT.md`.
+  - *Unseen MoA (`A549`, `22` mechanisms, structure-only features):* `Zo1SingleCellOperator` `Pearson=0.3978` (`Systema=0.2812`) vs `Ridge-ChemMoA` `0.3399` (`Systema=0.1613`; MoA-clustered `Systema diff=+0.1195`, `CI95 [0.0958, 0.1382]`).
+  - *Untouched Held-Out Cohort (`N=16` conditions, Dev=`339`):* `Ridge` `Pearson=0.3216` / `Zo1` `0.3161` (`Systema=0.1103`) / `Frozen-Dev-Router-2Way` `0.3239` (`diff vs Zo1=+0.0078`, `CI95 [0.0008, 0.0138]`) vs `Official google/cellgemma-e4b (POTENTIALLY_TRAINING_EXPOSED_IN_TAHOE_100M)` `0.0819` (`Zo1 vs CellGemma` `mean_diff=+0.2342`, `CI95 [0.1961, 0.2661]`).
 
 ---
 

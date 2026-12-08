@@ -1098,11 +1098,15 @@ class ComputeRegistry:
     return {"result": issued, "metadata": profile_compute(start, algorithm="RBAC_Issue_Token")}
 
   @staticmethod
-  def run_cases_list():
+  def run_cases_list(data=None):
     start = time.perf_counter()
     from backend.python.compute.security.case_store import EncryptedCaseStore
     store = EncryptedCaseStore()
-    cases = store.list_cases()
+    ctx = data if isinstance(data, dict) else {}
+    actor_id = str(ctx.get("_actor_id") or "local-loopback-dev")
+    actor_role = str(ctx.get("_actor_role") or "researcher")
+    scopes = ctx.get("_case_scopes") if "_case_scopes" in ctx else ["*"]
+    cases = store.list_cases(actor_id=actor_id, actor_role=actor_role, allowed_scopes=scopes)
     return {"result": {"cases": cases, "count": len(cases)}, "metadata": profile_compute(start, algorithm="Encrypted_Case_List")}
 
   @staticmethod
@@ -1110,7 +1114,12 @@ class ComputeRegistry:
     start = time.perf_counter()
     from backend.python.compute.security.case_store import EncryptedCaseStore
     store = EncryptedCaseStore()
-    case_obj = data.get("patient") or data.get("case") or data
+    raw_obj = data.get("patient") or data.get("case") or data
+    case_obj = {k: v for k, v in raw_obj.items() if not str(k).startswith("_")} if isinstance(raw_obj, dict) else raw_obj
+    cid = str((case_obj or {}).get("id") or "").strip() if isinstance(case_obj, dict) else ""
+    scopes = data.get("_case_scopes")
+    if scopes is not None and "*" not in scopes and cid not in scopes:
+      raise PermissionError(f"Principal is not scoped to save case '{cid}'.")
     actor_id = str(data.get("_actor_id") or "local-loopback-dev")
     actor_role = str(data.get("_actor_role") or "researcher")
     saved = store.save_case(case_obj, actor_id=actor_id, actor_role=actor_role)
@@ -1121,7 +1130,10 @@ class ComputeRegistry:
     start = time.perf_counter()
     from backend.python.compute.security.case_store import EncryptedCaseStore
     store = EncryptedCaseStore()
-    cid = data.get("id") or data.get("case_id")
+    cid = str(data.get("id") or data.get("case_id") or "").strip()
+    scopes = data.get("_case_scopes")
+    if scopes is not None and "*" not in scopes and cid not in scopes:
+      raise PermissionError(f"Principal is not scoped to read case '{cid}'.")
     actor_id = str(data.get("_actor_id") or "local-loopback-dev")
     actor_role = str(data.get("_actor_role") or "researcher")
     found = store.get_case(cid, actor_id=actor_id, actor_role=actor_role)
@@ -1134,7 +1146,10 @@ class ComputeRegistry:
     start = time.perf_counter()
     from backend.python.compute.security.case_store import EncryptedCaseStore
     store = EncryptedCaseStore()
-    cid = data.get("id") or data.get("case_id")
+    cid = str(data.get("id") or data.get("case_id") or "").strip()
+    scopes = data.get("_case_scopes")
+    if scopes is not None and "*" not in scopes and cid not in scopes:
+      raise PermissionError(f"Principal is not scoped to delete case '{cid}'.")
     actor_id = str(data.get("_actor_id") or "local-loopback-dev")
     actor_role = str(data.get("_actor_role") or "admin")
     deleted = store.delete_case(cid, actor_id=actor_id, actor_role=actor_role, reason=str(data.get("reason") or "user_delete"))

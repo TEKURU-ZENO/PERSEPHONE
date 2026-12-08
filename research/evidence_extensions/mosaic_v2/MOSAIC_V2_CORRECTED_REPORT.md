@@ -1,12 +1,13 @@
 # PERSEPHONE MOSAIC v2 Scientifically Corrected Evaluation Report
 
-- **Generated UTC:** `2026-12-07T06:26:32Z` | **Runtime:** `381.35s`
+- **Generated UTC:** `2026-12-08T07:25:17Z` | **Runtime:** `83.33s`
 - **Historical v1 Record Preserved Untouched:** `research/evidence_extensions/mosaic/mosaic_evaluation_results.json`
 
 ## 1. Corrected Causal Target-Trial Emulation (`OAK` `Study_4` Verified Arms Only)
 
-- **Verified Arms:** `Study_4_Arm_1` = **Docetaxel** (`N=321`, shrink proxy `0.243`) vs `Study_4_Arm_2` = **Atezolizumab / MPDL3280A** (`N=368`, shrink proxy `0.1929`). Excluded single-arm `Study_1`/`Study_3`/`Study_5` and unmapped `Study_2`.
-- **Doubly-Robust `AIPW ATE` (Atezolizumab minus Docetaxel in `[14d, 210d]` shrinkage proxy):** `-0.05233` (SE `0.03174`, 95% CI `[-0.11454, 0.00988]`), overlap `100.0%`, `E-value=1.868`, negative control null consistent: `True`.
+- **Verified Arms:** `Study_4_Arm_1` = **Docetaxel** (`N=324`, shrink proxy `0.2438`) vs `Study_4_Arm_2` = **Atezolizumab / MPDL3280A** (`N=376`, shrink proxy `0.1968`). Excluded single-arm `Study_1`/`Study_3`/`Study_5` and unmapped `Study_2`.
+- **Doubly-Robust Baseline-Only ITT `AIPW ATE` (Atezolizumab minus Docetaxel in `(0d, 210d]` shrinkage proxy):** `-0.04643` (SE `0.03147`, 95% CI `[-0.10811, 0.01526]`), overlap `100.0%`, `E-value=1.775`, negative control null consistent: `True`.
+- **Informative Censoring Sensitivity (Missing Post-t0 Scans: Docetaxel `N=1`, Atezo `N=0`):** Non-responder imputed unadjusted diff `-0.04627`, Manski worst-case bounds `[-0.04935, -0.04627]` (Single best-observed target-lesion >=30% shrinkage proxy only; NOT confirmed overall RECIST 1.1 response.).
 
 ## 2. Corrected OAK Early-Kinetics & Mechanistic-Feature Landmark Ablation
 
@@ -26,8 +27,8 @@
 
 ## 3. Corrected Bayesian Twin Identifiability Invariant & Split-Conformal Coverage
 
-- **Strict Identifiability Invariant (`PatientSpecificCalibrated ==> Identifiable`):** Internal holdout `True` (`identifiable=100.0%`), External `Shaw_et_al` `True`.
-- **Split-Conformal Coverage (quantiles `scale80=5.1769`, `scale95=9.4429` fitted strictly on training split):**
-  - Internal `Bruchovsky` Holdout (`N=28`): `PI80=84.8%`, `PI95=98.9%`; Median RMSE `2.2734` vs `LVCF` `1.5828` — **BASELINE_RETAINED (LVCF lower median error)**.
-  - External `Shaw` Center (`N=15`): `PI80=91.2%`, `PI95=99.3%`; Median RMSE `1.3693` vs `LVCF` `1.1182` — **BASELINE_RETAINED (LVCF lower median error)**.
+- **Strict Identifiability Invariant (`PatientSpecificCalibrated ==> Identifiable`):** Internal holdout `True` (`identifiable=100.0%`), External `Shaw_et_al` `True` (`identifiable=66.7%`).
+- **Split-Conformal Coverage & Interval Sharpness (quantiles `scale80=5.1769`, `scale95=9.4429` fitted strictly on training split; 4 kinetic params on 1 scalar PSA series):**
+  - Internal `Bruchovsky` Holdout (`N=28`): `PI80=84.8%` (width `8.3404`), `PI95=98.9%` (width `15.2131`); Median RMSE `2.2734` vs `LVCF` `1.5828` — **BASELINE_RETAINED (LVCF lower median error)**.
+  - External `Shaw` Center (`N=15`): `PI80=91.2%` (width `10.5524`), `PI95=99.3%` (width `19.2479`); Median RMSE `1.3693` vs `LVCF` `1.1182` — **BASELINE_RETAINED (LVCF lower median error)**.
 

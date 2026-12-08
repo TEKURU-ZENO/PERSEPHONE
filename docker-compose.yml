@@ -2,7 +2,7 @@
 #   docker compose up --build                 # dashboard on http://localhost:3000, evidence only
 #   docker compose --profile llm up --build   # adds a local model server; then pull a model:
 #   docker compose exec ollama ollama pull gpt-oss:20b
-# Ports are published on 127.0.0.1 only. Research use only: there is no login, so do not expose it to a network.
+# Ports are published on 127.0.0.1 only. Local research prototype: configure PERSEPHONE_REQUIRE_AUTH=1 & secrets before shared/network use.
 
 services:
   scr:
@@ -12,6 +12,10 @@ services:
     environment:
       PERSEPHONE_SCR_HOST: 0.0.0.0
       PERSEPHONE_SCR_PORT: "5000"
+      PERSEPHONE_REQUIRE_AUTH: ${PERSEPHONE_REQUIRE_AUTH:-0}
+      PERSEPHONE_AUTH_SECRET: ${PERSEPHONE_AUTH_SECRET:-}
+      PERSEPHONE_AUTH_SECRET_FILE: /run/persephone/auth_secret
+      PERSEPHONE_CASE_STORE_KEY: ${PERSEPHONE_CASE_STORE_KEY:-}
       PERSEPHONE_OLLAMA_URL: http://ollama:11434
       PERSEPHONE_OLLAMA_MODEL: ${PERSEPHONE_OLLAMA_MODEL:-gpt-oss:20b}
       NCBI_API_KEY: ${NCBI_API_KEY:-}
@@ -20,6 +24,7 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     volumes:
       - evidence_cache:/app/datasets/evidence_cache
+      - shared_auth:/run/persephone
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/v1/python/health', timeout=3)"]
       interval: 15s
@@ -37,11 +42,15 @@ services:
       PERSEPHONE_GATEWAY_PORT: "3000"
       PERSEPHONE_SCR_HOST_FOR_GATEWAY: scr
       PERSEPHONE_SCR_PORT: "5000"
+      PERSEPHONE_REQUIRE_AUTH: ${PERSEPHONE_REQUIRE_AUTH:-0}
+      PERSEPHONE_AUTH_SECRET: ${PERSEPHONE_AUTH_SECRET:-}
+      PERSEPHONE_AUTH_SECRET_FILE: /run/persephone/auth_secret
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
-      # Audit logs hold patient data, so they stay in a named volume, not in the image.
+      # Audit logs stay in a named volume, not in the image.
       - audit:/app/audit
+      - shared_auth:/run/persephone:ro
     depends_on:
       scr:
         condition: service_healthy
@@ -57,4 +66,5 @@ services:
 volumes:
   evidence_cache:
   audit:
+  shared_auth:
   ollama_models:

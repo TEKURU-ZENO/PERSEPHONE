@@ -34,16 +34,53 @@ SSN_RE = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
 EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 PHONE_RE = re.compile(r"(?:\+1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b")
 PHI_KEYS = frozenset({
-    "ssn", "social_security_number", "email", "phone", "phone_number",
-    "street_address", "home_address", "medical_record_number_raw", "mrn_raw",
-    "insurance_member_id",
+    "ssn", "social_security_number", "email", "phone", "phone_number", "fax",
+    "street_address", "home_address", "address", "zip_code", "postal_code",
+    "medical_record_number", "medical_record_number_raw", "mrn", "mrn_raw",
+    "insurance_member_id", "account_number",
+    "patient_name", "full_name", "given_name", "family_name", "first_name", "last_name",
+    "birthdate", "birth_date", "dob", "date_of_birth",
+    "ip_address", "device_serial", "biometric_id", "photo", "license_number",
 })
+PHI_SUBJECT_CONTEXT_KEYS = frozenset({
+    "patient", "subject", "demographics", "person", "contact", "patient_info",
+})
+PHI_SUBJECT_NAME_KEYS = frozenset({"name", "telecom"})
+
+
+def _scan_payload_for_phi(obj: Any, parent_key: Optional[str] = None, depth: int = 0) -> None:
+    """Recursively verifies nested dicts/lists contain no Safe-Harbor identifiers or synthetic markers."""
+    if isinstance(obj, dict):
+        in_subject_ctx = depth == 0 or (parent_key in PHI_SUBJECT_CONTEXT_KEYS)
+        for raw_key, val in obj.items():
+            key_norm = str(raw_key).strip().lower()
+            if val not in (None, "", [], {}):
+                if key_norm in PHI_KEYS or (in_subject_ctx and key_norm in PHI_SUBJECT_NAME_KEYS):
+                    raise ValueError(
+                        f"Direct identifier field '{raw_key}' is prohibited by HIPAA Safe-Harbor de-identification."
+                    )
+                if key_norm == "age" and isinstance(val, (int, float)) and not isinstance(val, bool) and val > 90:
+                    raise ValueError("Age > 90 must be aggregated to <=90 under HIPAA Safe-Harbor de-identification.")
+            _scan_payload_for_phi(val, parent_key=key_norm, depth=depth + 1)
+    elif isinstance(obj, list):
+        for item in obj:
+            _scan_payload_for_phi(item, parent_key=parent_key, depth=depth + 1)
+    elif isinstance(obj, str):
+        for rx in PROHIBITED_SYNTHETIC_MARKERS:
+            if rx.search(obj):
+                raise ValueError(f"Synthetic/demo case marker '{rx.pattern}' rejected by real-data provenance policy.")
+        if SSN_RE.search(obj):
+            raise ValueError("Potential Social Security Number pattern detected in case payload; de-identify before saving.")
+        if EMAIL_RE.search(obj):
+            raise ValueError("Direct email identifier detected in case payload; de-identify before saving.")
+        if PHONE_RE.search(obj):
+            raise ValueError("Direct telephone identifier detected in case payload; de-identify before saving.")
 
 
 def validate_deidentified_case(case: Dict[str, Any]) -> None:
     """
-    Verifies a case dictionary contains no direct HIPAA Safe-Harbor identifiers and no synthetic demo markers.
-    Raises ValueError on violation.
+    Verifies a case dictionary contains no direct HIPAA Safe-Harbor identifiers (recursively across
+    nested dicts/lists) and no synthetic demo markers. Raises ValueError on violation.
     """
     if not isinstance(case, dict):
         raise ValueError("Case payload must be a JSON object.")
@@ -54,22 +91,11 @@ def validate_deidentified_case(case: Dict[str, Any]) -> None:
     if case.get("phi_present") is True:
         raise ValueError("Case flagged with phi_present=True cannot be stored prior to de-identification.")
 
-    serialized = json.dumps(case, sort_keys=True)
-
     for rx in PROHIBITED_SYNTHETIC_MARKERS:
-        if rx.search(cid) or rx.search(serialized):
+        if rx.search(cid):
             raise ValueError(f"Synthetic/demo case marker '{rx.pattern}' rejected by real-data provenance policy.")
 
-    for key in case:
-        if str(key).strip().lower() in PHI_KEYS and case[key] not in (None, ""):
-            raise ValueError(f"Direct identifier field '{key}' is prohibited by HIPAA Safe-Harbor de-identification.")
-
-    if SSN_RE.search(serialized):
-        raise ValueError("Potential Social Security Number pattern detected in case payload; de-identify before saving.")
-    if EMAIL_RE.search(serialized):
-        raise ValueError("Direct email identifier detected in case payload; de-identify before saving.")
-    if PHONE_RE.search(serialized):
-        raise ValueError("Direct telephone identifier detected in case payload; de-identify before saving.")
+    _scan_payload_for_phi(case, parent_key=None, depth=0)
 
 
 class EncryptedCaseStore:
@@ -87,6 +113,18 @@ class EncryptedCaseStore:
         self._init_schema()
 
     def _load_or_create_local_keyfile(self) -> str:
+        external_key_path = os.getenv("PERSEPHONE_MASTER_KEY_FILE", "").strip()
+        if external_key_path:
+            ext_file = Path(external_key_path)
+            if not ext_file.is_file():
+                raise RuntimeError(f"PERSEPHONE_MASTER_KEY_FILE '{ext_file}' does not exist.")
+            return ext_file.read_text(encoding="utf-8").strip()
+        strict_auth = os.getenv("PERSEPHONE_REQUIRE_AUTH", "0").strip() in ("1", "true", "TRUE", "yes")
+        if strict_auth:
+            raise RuntimeError(
+                "PERSEPHONE_CASE_STORE_KEY or PERSEPHONE_MASTER_KEY_FILE is required when "
+                "PERSEPHONE_REQUIRE_AUTH=1; refusing co-located .master_key beside cases.db."
+            )
         key_file = self.db_path.parent / ".master_key"
         if key_file.is_file():
             return key_file.read_text(encoding="utf-8").strip()

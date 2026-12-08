@@ -18,8 +18,16 @@ jobs:
       with:
         node-version: 20
 
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
     - name: Run Syntax and Style Verification
       run: |
         echo "Verifying ES Module Syntax..."
         find . -name "*.js" -not -path "*/node_modules/*" | xargs -I {} node --check {}
         echo "All JS files passed syntax validation."
+        echo "Verifying Python Bytecode Compilation..."
+        python -m compileall -q backend/python scripts
+        echo "All Python modules compiled cleanly."

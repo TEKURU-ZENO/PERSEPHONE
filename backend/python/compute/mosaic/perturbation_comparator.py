@@ -181,6 +181,8 @@ class Zo1SingleCellOperator:
         query_p_feats: np.ndarray,
         bank_p_feats: np.ndarray,
         bank_deltas: np.ndarray,
+        bank_mask: np.ndarray,
+        fallback_mean: np.ndarray,
         *,
         exclude_self: bool = False,
     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -191,9 +193,13 @@ class Zo1SingleCellOperator:
             np.fill_diagonal(sims, -1e9)
 
         X_out = np.zeros((len(Q), bank_deltas.shape[1]), dtype=np.float64)
+        X_obs_mask = np.zeros((len(Q), bank_deltas.shape[1]), dtype=bool)
         rel_scores = np.zeros(len(Q), dtype=np.float64)
         max_sims = np.zeros(len(Q), dtype=np.float64)
         k_eff = min(self.top_m, max(1, B.shape[0] - (1 if exclude_self else 0)))
+
+        y_safe = np.where(bank_mask, bank_deltas, 0.0)
+        m_float = bank_mask.astype(np.float64)
 
         for i in range(len(Q)):
             s_row = sims[i]
@@ -205,32 +211,56 @@ class Zo1SingleCellOperator:
             mass = float(np.sum(w))
             rel_scores[i] = float(math.log1p(mass) * max(0.0, m_sim))
             w = (w / mass) if mass > 1e-9 else np.full(len(top_idx), 1.0 / len(top_idx))
-            X_out[i] = w @ bank_deltas[top_idx]
+
+            # Mask-aware analogue retrieval: renormalize per gene ONLY over observed neighbors
+            sub_m = m_float[top_idx]
+            w_gene = w[:, None] * sub_m
+            w_gene_sum = np.sum(w_gene, axis=0)
+            has_obs = w_gene_sum > 1e-12
+            row_val = fallback_mean.copy()
+            if np.any(has_obs):
+                num = np.sum(w[:, None] * y_safe[top_idx], axis=0)
+                row_val[has_obs] = num[has_obs] / w_gene_sum[has_obs]
+            X_out[i] = row_val
+            X_obs_mask[i] = has_obs
         return X_out, rel_scores, max_sims
 
-    def fit(self, pert_features: np.ndarray, deltas_lfc: np.ndarray) -> "Zo1SingleCellOperator":
+    def fit(
+        self,
+        pert_features: np.ndarray,
+        deltas_lfc: np.ndarray,
+        observed_mask: Optional[np.ndarray] = None,
+    ) -> "Zo1SingleCellOperator":
         P = np.asarray(pert_features, dtype=np.float64)
-        Y = np.asarray(deltas_lfc, dtype=np.float64)
+        Y_raw = np.asarray(deltas_lfc, dtype=np.float64)
+        M = np.isfinite(Y_raw) if observed_mask is None else (np.asarray(observed_mask, dtype=bool) & np.isfinite(Y_raw))
         self._train_p_feats = P
-        self._train_deltas = Y
+        self._train_deltas = Y_raw
+        self._train_mask = M
 
-        X, _, _ = self._retrieve_analogue_matrix(P, P, Y, exclude_self=True)
+        obs_counts = np.sum(M, axis=0)
+        y_mean = np.zeros(Y_raw.shape[1], dtype=np.float64)
+        has_y = obs_counts > 0
+        y_safe = np.where(M, Y_raw, 0.0)
+        y_mean[has_y] = np.sum(y_safe[:, has_y], axis=0) / obs_counts[has_y]
+        self._y_mean = y_mean
+
+        X, _, _ = self._retrieve_analogue_matrix(P, P, Y_raw, M, y_mean, exclude_self=True)
         self._x_mean = np.mean(X, axis=0)
-        self._y_mean = np.mean(Y, axis=0)
         Xc = X - self._x_mean
-        Yc = Y - self._y_mean
+        Yc = np.where(M, y_safe - self._y_mean, 0.0)
         self._xc = Xc
 
-        denom = np.sum(Xc * Xc, axis=0) + self.mu_diag
-        self._d = np.sum(Xc * Yc, axis=0) / np.maximum(denom, 1e-9)
-        R = Yc - Xc * self._d
+        # Observed-row-only per-gene diagonal rescale (never treats unobserved entries as zero)
+        denom = np.sum(np.where(M, Xc * Xc, 0.0), axis=0) + self.mu_diag
+        self._d = np.sum(np.where(M, Xc * Yc, 0.0), axis=0) / np.maximum(denom, 1e-9)
+        R = np.where(M, Yc - Xc * self._d, 0.0)
 
         n_train = Xc.shape[0]
         K = Xc @ Xc.T
         if self.lam_operator is not None:
             lam_use = self.lam_operator
         else:
-            # Closed-form leave-one-out / GCV selection strictly on training Gram eigenspectrum
             evals, evecs = np.linalg.eigh(K)
             evals = np.maximum(evals, 0.0)
             Rt = evecs.T @ R
@@ -262,7 +292,9 @@ class Zo1SingleCellOperator:
         if self._train_p_feats is None or self._train_deltas is None or self._dual_weights is None or self._v_r is None:
             raise RuntimeError("Zo1SingleCellOperator must be fitted before prediction.")
         Q_p = np.asarray(query_pert_features, dtype=np.float64)
-        X_q, rel_scores, max_sims = self._retrieve_analogue_matrix(Q_p, self._train_p_feats, self._train_deltas, exclude_self=False)
+        X_q, rel_scores, max_sims = self._retrieve_analogue_matrix(
+            Q_p, self._train_p_feats, self._train_deltas, self._train_mask, self._y_mean, exclude_self=False
+        )
         Xc_q = X_q - self._x_mean
         cross = (Xc_q @ self._xc.T) @ self._dual_weights
         pred_delta = self._y_mean + Xc_q * self._d + (cross @ self._v_r)

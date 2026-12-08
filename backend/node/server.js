@@ -5,6 +5,7 @@
  */
 
 import http from 'http';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -25,6 +26,77 @@ const AUDIT_DIR = path.join(WORKSPACE_ROOT, 'audit');
 
 const PYTHON_SCR_HOST = process.env.PERSEPHONE_SCR_HOST_FOR_GATEWAY || '127.0.0.1';
 const PYTHON_SCR_PORT = Number(process.env.PERSEPHONE_SCR_PORT || 5000);
+const REQUIRE_AUTH = ['1', 'true', 'TRUE', 'yes'].includes(String(process.env.PERSEPHONE_REQUIRE_AUTH || '0').trim());
+
+function getAuthSecret() {
+  const envSecret = String(process.env.PERSEPHONE_AUTH_SECRET || '').trim();
+  if (envSecret) return envSecret;
+  const secretFile = String(process.env.PERSEPHONE_AUTH_SECRET_FILE || '').trim();
+  if (secretFile && fs.existsSync(secretFile)) {
+    const val = fs.readFileSync(secretFile, 'utf8').trim();
+    if (val) return val;
+  }
+  return '';
+}
+
+export function verifyBearerToken(authHeader, secret) {
+  if (!authHeader || !String(authHeader).toLowerCase().startsWith('bearer ')) {
+    return { valid: false, status: 401, reason: 'Authorization header must use Bearer scheme.' };
+  }
+  const token = String(authHeader).slice(7).trim();
+  const parts = token.split('.');
+  if (parts.length !== 3 || parts[0] !== 'persephone_tok') {
+    return { valid: false, status: 401, reason: 'Malformed session token.' };
+  }
+  const [, payloadB64, sigB64] = parts;
+  if (!secret) {
+    // Allow upstream SCR to verify signature when gateway has no shared secret copy.
+    return { valid: true, deferredToScr: true };
+  }
+  const expectedSig = crypto.createHmac('sha256', secret).update(payloadB64).digest();
+  let providedSig;
+  try {
+    providedSig = Buffer.from(sigB64, 'base64url');
+  } catch (_) {
+    return { valid: false, status: 401, reason: 'Invalid base64url signature in session token.' };
+  }
+  if (providedSig.length !== expectedSig.length || !crypto.timingSafeEqual(expectedSig, providedSig)) {
+    return { valid: false, status: 401, reason: 'Session token signature verification failed.' };
+  }
+  let claims;
+  try {
+    claims = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+  } catch (_) {
+    return { valid: false, status: 401, reason: 'Invalid token payload JSON.' };
+  }
+  const now = Math.floor(Date.now() / 1000);
+  if (Number(claims.exp || 0) < now) {
+    return { valid: false, status: 401, reason: 'Session token has expired.' };
+  }
+  return { valid: true, claims };
+}
+
+export function mintGatewayToken(actorId = 'gateway-local-workstation', role = 'researcher', scopes = ['*'], ttlSeconds = 300) {
+  const secret = getAuthSecret();
+  if (!secret) return null;
+  const now = Math.floor(Date.now() / 1000);
+  const payload = {
+    exp: now + ttlSeconds,
+    iat: now,
+    jti: crypto.randomBytes(12).toString('hex'),
+    role,
+    scopes,
+    sub: actorId
+  };
+  const payloadB64 = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sigB64 = crypto.createHmac('sha256', secret).update(payloadB64).digest('base64url');
+  return `persephone_tok.${payloadB64}.${sigB64}`;
+}
+
+function isLoopbackReq(req) {
+  const ip = String(req.socket?.remoteAddress || '');
+  return ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ip);
+}
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -121,12 +193,19 @@ function findJsonFiles(dir, fileList = []) {
 
 // Zero-dependency HTTP proxy client
 function proxyRequestToSCR(req, res, path) {
+  const headers = { ...req.headers, host: `${PYTHON_SCR_HOST}:${PYTHON_SCR_PORT}` };
+  if (!headers.authorization && !REQUIRE_AUTH && isLoopbackReq(req)) {
+    const svcToken = mintGatewayToken('gateway-local-workstation', 'researcher', ['*']);
+    if (svcToken) {
+      headers.authorization = `Bearer ${svcToken}`;
+    }
+  }
   const options = {
     hostname: PYTHON_SCR_HOST,
     port: PYTHON_SCR_PORT,
     path: path,
     method: req.method,
-    headers: { ...req.headers, host: `${PYTHON_SCR_HOST}:${PYTHON_SCR_PORT}` },
+    headers,
     // Evidence runs with a local model can take minutes; anything longer is reported as an error.
     timeout: Number(process.env.PERSEPHONE_SCR_TIMEOUT_MS || 15 * 60 * 1000)
   };
@@ -169,6 +248,30 @@ const server = http.createServer((req, res) => {
   const pathname = parsedUrl.pathname;
 
   console.log(`[GATEWAY] ${req.method} ${pathname}`);
+
+  // Enforce gateway-level auth for all API routes except health liveness
+  if (pathname.startsWith('/api/') && pathname !== '/api/v1/python/health' && pathname !== '/api/health') {
+    const authHeader = req.headers.authorization;
+    const secret = getAuthSecret();
+    if (authHeader) {
+      const check = verifyBearerToken(authHeader, secret);
+      if (!check.valid) {
+        res.writeHead(check.status || 401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: check.reason }));
+        return;
+      }
+      // Gateway-local endpoints require secret-verified token when PERSEPHONE_REQUIRE_AUTH=1
+      if (!pathname.startsWith('/api/v1/python/') && REQUIRE_AUTH && check.deferredToScr) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'PERSEPHONE_AUTH_SECRET must be configured on gateway when PERSEPHONE_REQUIRE_AUTH=1.' }));
+        return;
+      }
+    } else if (REQUIRE_AUTH || !isLoopbackReq(req)) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Authentication required on API gateway. Supply Authorization: Bearer <token>.' }));
+      return;
+    }
+  }
 
   // Proxy SCR routes
   if (pathname.startsWith('/api/v1/python/')) {

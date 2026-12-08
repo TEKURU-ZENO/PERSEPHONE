@@ -101,7 +101,7 @@ def test_three_graph_separation_and_patient_state_guards():
         "stage": "Stage IV",
         "variants": ["BRAF V600E"],
         "timeline": [{"day": 0, "tumor_diameter_mm": 40.0}, {"day": 42, "tumor_diameter_mm": 32.0}],
-    })
+    }, strict_scientific_mode=False)
     assert p_graph.summary()["temporal_edges"] == 1
 
     # Reject MODEL_DERIVED_ESTIMATE masquerading as observed patient node
@@ -223,17 +223,26 @@ def test_immune_concepts_zo1_and_stair_all_criteria_retrieval():
     hits = stair.query("NTRK3 fusion translocation", top_k=2)
     assert hits and "INC-16" in hits[0]["section_path"]
 
-    # End-to-end MosaicOrchestrator smoke run
+    # End-to-end MosaicOrchestrator smoke run in explicit workstation mode
     orch = MosaicOrchestrator.run({
         "id": "ORCH-01",
         "cancer_type": "Non-Small Cell Lung Cancer",
         "stage": "Stage IV",
         "variants": ["EGFR L858R"],
         "labs": {"eGFR": 78.0, "AST_ALT_xULN": 1.1, "ANC": 2500, "platelets": 210000, "QTc": 415},
-    }, drug="Osimertinib")
+    }, strict_scientific_mode=False, execution_mode="workstation", drug="Osimertinib")
     assert orch["human_review_required"] is True
-    assert "data_validation" in orch["execution_stages"]
-    assert "safety_and_governance" in orch["execution_stages"]
+    for expected_stage in (
+        "data_validation",
+        "genomics_analysis",
+        "mechanistic_tumour_state",
+        "immune_concept_bottleneck",
+        "pathology_inference",
+        "cellular_response",
+        "clinical_trial_retrieval",
+        "safety_and_governance",
+    ):
+        assert expected_stage in orch["execution_stages"]
 
 
 def test_mosaic_v2_scientific_invariants_and_cellular_router():

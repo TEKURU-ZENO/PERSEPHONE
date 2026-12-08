@@ -43,13 +43,15 @@ export function buildPatient(fields) {
     const value = number(fields[key]);
     if (value !== null) labs[key] = value;
   });
-  const name = fields.name.trim() || fields.id.trim();
+  const label = (fields.label || fields.name || '').trim() || fields.id.trim();
   const diagnosis = fields.diagnosis.trim();
+  const rawAge = number(fields.age);
+  const safeAge = rawAge !== null && rawAge > 90 ? 90 : rawAge;
 
   return {
     id: fields.id.trim(),
-    name,
-    age: number(fields.age),
+    label,
+    age: safeAge,
     gender: fields.sex || null,
     sex: fields.sex || null,
     diagnosis,
@@ -57,7 +59,7 @@ export function buildPatient(fields) {
     cancerType: diagnosis,
     tumorType: diagnosis,
     stage: fields.stage.trim(),
-    avatar: initials(name),
+    avatar: initials(label),
     status: 'Entered',
     proposedDrug: fields.drug.trim() || null,
     recommendedTherapy: fields.drug.trim() || null,
@@ -118,10 +120,10 @@ export function openPatientEntry({ dismissable = true } = {}) {
     <form id="patient-entry-form" role="dialog" aria-modal="true" aria-labelledby="patient-entry-title" class="panel-card" style="width:100%; max-width:720px; padding:1.25rem; display:flex; flex-direction:column; gap:0.75rem; background:#0a1220; border:1px solid rgba(0,255,255,0.2); border-radius:8px;">
       <div>
         <h2 id="patient-entry-title" style="margin:0; font-size:1.05rem;">Enter a patient</h2>
-        <p class="text-muted" style="margin:0.3rem 0 0; font-size:0.75rem;">PERSEPHONE ships with no patients. Anything left blank is reported as not assessed, and a safety check that needs it will abstain. Saved only in this browser. Research use only.</p>
+        <p class="text-muted" style="margin:0.3rem 0 0; font-size:0.75rem;">PERSEPHONE ships with no patients. Anything left blank is reported as not assessed, and a safety check that needs it will abstain. Cases are de-identified and encrypted on the backend rather than stored in browser localStorage. Research use only.</p>
       </div>
       ${heading('Identity')}
-      ${grid(input('id', 'Patient ID (required)', 'required') + input('name', 'Name or label') + input('age', 'Age', 'type="number" min="0" max="130"') + `
+      ${grid(input('id', 'De-identified Patient ID (required)', 'required') + input('label', 'Study label (no PHI or names)') + input('age', 'Age (capped at 90 for Safe Harbor)', 'type="number" min="0" max="90"') + `
         <label style="display:flex; flex-direction:column; gap:3px; font-size:0.72rem; color:var(--text-secondary);">
           Sex
           <select name="sex" style="background:#0b1320; border:1px solid rgba(0,255,255,0.2); color:#fff; font-size:0.8rem; padding:6px 8px; border-radius:4px;">

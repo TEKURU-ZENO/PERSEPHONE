@@ -1,16 +1,16 @@
-# Security Policy & Compliance Dossier
+# Security Policy & Research Prototype Posture
 
-## 1. Protected Health Information (PHI) & HIPAA Compliance
-PERSEPHONE is an **exploratory computational oncology research prototype and simulation engine**.
-- **No Protected Health Information (PHI):** The system does not ingest, store, or transmit identifiable real-world patient records.
-- **Synthetic Data Baseline:** The dashboard ships with no patients. Test fixtures, synthetic cohorts, and histopathology/radiology images are entirely **synthetic and simulated** for research and technological benchmarking.
-- **Cryptographic Audit Integrity:** Clinical recommendations, decision contexts, and experiment manifests are hashed using SHA-256 and stored in an append-only `ProvenanceLedger` to provide a tamper-evident audit trail without exposing sensitive clinical data.
+## 1. Local Research Security Prototype (Not Clinical/HIPAA Certified)
+PERSEPHONE is an **exploratory computational oncology research platform**. Its security controls (`auth_rbac.py` and `case_store.py`) represent a **local/containerized research security prototype**, not an enterprise identity, EHR integration, or certified HIPAA-compliant production environment:
+- **No Protected Health Information (PHI) Ingestion:** PERSEPHONE must ONLY be used with de-identified research cohorts or de-identified local cases. HL7 FHIR R4 / mCODE ingestion strips direct identifiers (`name`, `birthDate`) by default and caps ages `>90`. Nested case payloads containing Safe Harbor identifier fields (`name` in patient context, `birthDate`, `ssn`, `email`, `phone`, `address`, `mrn`) or synthetic markers are rejected by `validate_deidentified_case`.
+- **Encrypted De-Identified Case Storage & Audit Chain:** De-identified cases stored via `/cases/save` are encrypted in SQLite with AES-256-GCM (PBKDF2-HMAC-SHA256 derived key + per-write nonce + AAD) and logged in a SHA-256 hash-chained `case_audit_log`. Browser `localStorage` is NOT used for patient persistence. For any authenticated deployment (`PERSEPHONE_REQUIRE_AUTH=1`), an external key (`PERSEPHONE_CASE_STORE_KEY` or `PERSEPHONE_MASTER_KEY_FILE`) and `PERSEPHONE_AUTH_SECRET` must be provided; co-located `.master_key` generation is restricted to loopback dev mode only.
+- **No Federated Clinical Auth / Production Controls:** Local HMAC-SHA256 bearer session tokens (`persephone_tok.*`) and RBAC scopes are self-contained research controls—not OIDC/SAML/SMART-on-FHIR federation, enterprise KMS/HSM key rotation, mTLS, or SOC2/HIPAA/FDA compliance.
 
 ---
 
 ## 2. Research Prototype Disclaimer
 > [!WARNING]
-> PERSEPHONE is designed exclusively for computational oncology simulation, biomedical modeling, and decision-support research. It is **not approved by the FDA or any global regulatory body for clinical practice, medical diagnosis, or active patient care**. All clinical recommendations, dosing projections, and scenario simulations must be reviewed by board-certified oncologists using validated clinical workflows.
+> PERSEPHONE is designed exclusively for computational oncology research, benchmarking, and decision-support prototyping. It is **not HIPAA-certified and not approved by the FDA or any global regulatory body for clinical practice, medical diagnosis, or active patient care**. Never enter real identifiable PHI into local research instances. All clinical projections and trial shortlists require verification by board-certified oncologists using validated clinical workflows.
 
 ---
 

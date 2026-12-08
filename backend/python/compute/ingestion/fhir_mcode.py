@@ -89,10 +89,16 @@ def _extract_unit(obs: Dict[str, Any]) -> Optional[str]:
     return None
 
 
-def ingest_fhir_bundle(bundle: Dict[str, Any], source_dataset: str = "FHIR_R4_BUNDLE") -> Dict[str, Any]:
+def ingest_fhir_bundle(
+    bundle: Dict[str, Any],
+    source_dataset: str = "FHIR_R4_BUNDLE",
+    *,
+    strip_identifiers: bool = True,
+) -> Dict[str, Any]:
     """
     Parses a FHIR R4 Bundle (including mCODE oncology profiles) into a canonical
-    PERSEPHONE case dictionary with full provenance and explicit missingness tracking.
+    PERSEPHONE case dictionary with full provenance, HIPAA Safe-Harbor identifier
+    stripping by default, and explicit missingness tracking.
     """
     if not isinstance(bundle, dict) or bundle.get("resourceType") != "Bundle":
         raise ValueError("Input must be a valid HL7 FHIR R4 Bundle resource (`resourceType == 'Bundle'`).")
@@ -139,18 +145,20 @@ def ingest_fhir_bundle(bundle: Dict[str, Any], source_dataset: str = "FHIR_R4_BU
         rid = str(res.get("id") or "")
 
         if rtype == "Patient":
-            patient_id = rid or patient_id
+            patient_id = rid or patient_id or f"FHIR-{bundle_sha256[:12]}"
             gender = res.get("gender")
-            birth_date = res.get("birthDate")
-            names = res.get("name") or []
-            if names and isinstance(names[0], dict):
-                given = " ".join(names[0].get("given") or [])
-                family = names[0].get("family") or ""
-                patient_name = (f"{given} {family}".strip()) or names[0].get("text")
+            if not strip_identifiers:
+                birth_date = res.get("birthDate")
+                names = res.get("name") or []
+                if names and isinstance(names[0], dict):
+                    given = " ".join(names[0].get("given") or [])
+                    family = names[0].get("family") or ""
+                    patient_name = (f"{given} {family}".strip()) or names[0].get("text")
             for ext in res.get("extension") or []:
                 if isinstance(ext, dict) and "age" in str(ext.get("url", "")).lower():
                     if ext.get("valueInteger") is not None:
-                        age = int(ext["valueInteger"])
+                        age_val = int(ext["valueInteger"])
+                        age = min(90, age_val) if strip_identifiers else age_val
 
         elif rtype == "Condition":
             cond_text = _concept_text(res.get("code"))
@@ -382,6 +390,7 @@ def ingest_fhir_bundle(bundle: Dict[str, Any], source_dataset: str = "FHIR_R4_BU
         collection_time=earliest_time,
         processing_history=[
             "parse_fhir_r4_bundle_resources",
+            "strip_hipaa_safe_harbor_identifiers" if strip_identifiers else "preserve_raw_identifiers",
             "map_mcode_primary_cancer_stage_and_genomic_variants",
             "validate_loinc_laboratory_units",
             "preserve_explicit_missingness",
@@ -394,9 +403,7 @@ def ingest_fhir_bundle(bundle: Dict[str, Any], source_dataset: str = "FHIR_R4_BU
 
     case_record: Dict[str, Any] = {
         "id": patient_id,
-        "name": patient_name,
         "age": age,
-        "birthDate": birth_date,
         "sex": gender,
         "gender": gender,
         "diagnosis": diagnosis,

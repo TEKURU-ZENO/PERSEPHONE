@@ -345,9 +345,11 @@ class PersephoneKernel:
             else (mode_l in ("scientific", "research", "benchmark", "training"))
         )
         provenance_audit = inspect_for_synthetic_contamination(case_data, strict_scientific_mode=enforce_strict)
-        if provenance_audit.get("is_legacy_or_synthetic_fixture") or not provenance_audit.get("valid_for_scientific_pipeline", True):
+        if provenance_audit.get("is_legacy_or_synthetic_fixture") or (
+            enforce_strict and not provenance_audit.get("valid_for_scientific_pipeline", False)
+        ):
             raise ProvenanceViolationError(
-                f"Prohibited synthetic/demo record blocked from execution (markers={provenance_audit.get('synthetic_markers')})."
+                f"Prohibited synthetic/demo/unverified record blocked from execution (markers={provenance_audit.get('synthetic_markers')})."
             )
         contract_with_scope = dict(provenance_audit["contract"])
         contract_with_scope["eligible_for_scientific_benchmark"] = (

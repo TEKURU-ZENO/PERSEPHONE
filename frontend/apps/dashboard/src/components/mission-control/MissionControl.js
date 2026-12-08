@@ -55,7 +55,7 @@ export function initMissionControl(containerEl) {
     const activeId = patientStore.getActivePatientId();
     containerEl.querySelector('#patient-count-val').textContent = patients.length;
     dropdown.innerHTML = patients.map(p => `
-      <option value="${escapeHtml(p.id)}" ${escapeHtml(activeId === p.id ? 'selected' : '')}>${escapeHtml(p.name)}${p.diagnosis ? ` (${escapeHtml(p.diagnosis)})` : ''}</option>
+      <option value="${escapeHtml(p.id)}" ${escapeHtml(activeId === p.id ? 'selected' : '')}>${escapeHtml(p.label || p.name || p.id)}${p.diagnosis ? ` (${escapeHtml(p.diagnosis)})` : ''}</option>
     `).join('');
     dropdown.disabled = !patients.length;
     removeBtn.disabled = !patients.length;

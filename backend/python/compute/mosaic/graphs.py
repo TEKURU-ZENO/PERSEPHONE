@@ -124,12 +124,14 @@ class PatientStateGraph:
         cls,
         patient: Dict[str, Any],
         *,
-        strict_scientific_mode: bool = False,
+        strict_scientific_mode: bool = True,
     ) -> "PatientStateGraph":
         audit = inspect_for_synthetic_contamination(patient, strict_scientific_mode=strict_scientific_mode)
-        if audit.get("is_legacy_or_synthetic_fixture") or not audit.get("valid_for_scientific_pipeline", True):
+        if audit.get("is_legacy_or_synthetic_fixture") or (
+            strict_scientific_mode and not audit.get("valid_for_scientific_pipeline", False)
+        ):
             raise ProvenanceViolationError(
-                f"Synthetic/demo record rejected from PatientStateGraph: {audit.get('synthetic_markers')}"
+                f"Synthetic/demo/unverified record rejected from PatientStateGraph: {audit.get('synthetic_markers')}"
             )
         pid = str(patient.get("id") or patient.get("patient_id") or audit["contract"]["source_record_id"])
         graph = cls(pid, audit["contract"])
@@ -188,15 +190,18 @@ class PatientStateGraph:
                 pt.get("tumor_diameter_mm") if pt.get("tumor_diameter_mm") is not None else pt.get("value")
             )
             dom = "radiology_recist" if pt.get("tumor_diameter_mm") is not None else "longitudinal_biomarker"
+            ts_raw = pt.get("day") if pt.get("day") is not None else (pt.get("elapsed_days") if pt.get("elapsed_days") is not None else pt.get("timestamp"))
+            if ts_raw is None:
+                continue
             graph.add_observation(ObservedPatientNode(
                 node_id=nid,
                 domain=dom,
                 feature_name="serial_measurement",
                 value=val,
                 unit="mm" if dom == "radiology_recist" else "ng/mL",
-                timestamp=str(pt.get("day") if pt.get("day") is not None else idx),
+                timestamp=str(ts_raw),
                 measurement_method="Serial longitudinal follow-up",
-                uncertainty={"treatment": pt.get("treatment") or pt.get("on_treatment")},
+                uncertainty={"treatment": pt.get("treatment") if pt.get("treatment") is not None else pt.get("on_treatment")},
                 source_record_id=pid,
             ))
             if prev_id is not None:

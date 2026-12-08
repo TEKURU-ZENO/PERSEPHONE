@@ -8,11 +8,21 @@ on:
     branches: [ main ]
     paths:
       - "backend/python/compute/clinical_validation/**"
+      - "backend/python/compute/mosaic/**"
+      - "backend/python/compute/security/**"
+      - "backend/python/compute/ingestion/**"
+      - "backend/python/compute/os/**"
+      - "backend/python/compute/common/**"
       - "datasets/knowledge/verified_*.json"
       - "datasets/knowledge/safety_rules.json"
       - "datasets/knowledge/published_benchmarks.json"
       - "research/results/**"
+      - "research/evidence_extensions/**"
       - "scripts/run_phase3.py"
+      - "scripts/run_mosaic*.py"
+      - "scripts/run_cellular*.py"
+      - "scripts/run_hybrid_ode.py"
+      - "scripts/build_scientific_evidence_package.py"
       - "research/results/ias_benchmark_summary.json"
 
 jobs:

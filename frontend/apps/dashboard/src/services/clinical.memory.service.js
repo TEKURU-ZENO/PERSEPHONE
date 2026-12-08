@@ -147,11 +147,7 @@ export const ClinicalMemoryService = {
       return await response.json();
     } catch (err) {
       console.error('[MEMORY SERVICE] Recommendation persistence failed:', err);
-      // Fallback local storage
-      const fallbackStore = JSON.parse(localStorage.getItem('persephone_recs') || '[]');
-      fallbackStore.push(rec);
-      localStorage.setItem('persephone_recs', JSON.stringify(fallbackStore));
-      return { status: 'fallback_localstorage' };
+      return { status: 'failed', error: err?.message || 'Recommendation persistence failed' };
     }
   },
 
